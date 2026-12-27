@@ -24,12 +24,14 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { ProductionSettingsService } from '../../../production/production-settings.service';
 import { CutoffWaiversCard } from '../cutoff-waivers-card/cutoff-waivers-card';
 import { planStopSentence } from '../cutoffs-section/cutoff-format';
 import { CutoffsSection } from '../cutoffs-section/cutoffs-section';
 import { CustomerNudgeDelaysCard } from '../customer-nudge-delays-card/customer-nudge-delays-card';
 import { ResupplyCutoffCard } from '../resupply-cutoff-card/resupply-cutoff-card';
 import { SettingRow } from '../setting-row/setting-row';
+import { planConsequenceOf, type KnownArrestMode } from './plan-consequence';
 import { GraceCard } from '../grace-card/grace-card';
 import { LateFeeSummaryCard } from '../late-fee-summary-card/late-fee-summary-card';
 
@@ -83,6 +85,7 @@ const CATCH_UP_PARAM = 'rattrapage';
 })
 export class OrderCutoffsPage {
   private readonly permissions = inject(PermissionsStore);
+  private readonly production = inject(ProductionSettingsService);
 
   /** Le paramètre `onglet` de l'adresse. */
   readonly onglet = input<string>();
@@ -102,15 +105,26 @@ export class OrderCutoffsPage {
   protected readonly general = signal<OrderCutoffView | null | undefined>(undefined);
   protected readonly resupplyTime = signal<string | null>(null);
 
+  /** Qui arrête le plan ; `undefined` tant que la lecture est en vol. */
+  private readonly arrestMode = signal<KnownArrestMode | undefined>(undefined);
+
   /**
-   * Quand le plan se fige, au-dessus des deux heures dont il dépend. `null`
-   * tant qu'une des deux manque, plutôt qu'une heure fausse.
+   * Ce que l'heure d'arrêt fait au plan, au-dessus des deux heures dont elle
+   * dépend. `null` tant qu'il manque une heure ou le mode, plutôt qu'une phrase
+   * fausse.
    */
-  protected readonly planStop = computed(() => {
+  protected readonly planConsequence = computed(() => {
     const rule = this.general() ?? null;
     const resupply = this.resupplyTime();
-    return rule === null || resupply === null ? null : planStopSentence(rule, resupply);
+    const mode = this.arrestMode();
+    return rule === null || resupply === null || mode === undefined
+      ? null
+      : planConsequenceOf(planStopSentence(rule, resupply), mode);
   });
+
+  constructor() {
+    void this.readArrestMode();
+  }
 
   /** Pourquoi aucune dérogation ne peut servir : elle n'ouvre que le rattrapage. */
   protected readonly waiversBlocked = computed(() => {
@@ -122,6 +136,24 @@ export class OrderCutoffsPage {
       ? "L'heure limite générale n'est pas posée : il n'y a rien à rattraper, une dérogation ne sert à rien."
       : 'Le rattrapage est à « Aucun » : aucune dérogation ne peut servir. Choisissez une durée ci-dessous.';
   });
+
+  /**
+   * Le mode est un réglage du fournil, sous son propre droit : sans lui, rien
+   * n'est demandé, et la phrase reste vraie dans les deux modes. Une lecture
+   * ratée se dit de même.
+   */
+  private async readArrestMode(): Promise<void> {
+    if (!this.seesLimits() || !this.permissions.can('production_settings:read')) {
+      this.arrestMode.set('unknown');
+      return;
+    }
+    try {
+      const settings = await this.production.settings();
+      this.arrestMode.set(settings.planArrest?.mode ?? 'automatic');
+    } catch {
+      this.arrestMode.set('unknown');
+    }
+  }
 
   protected reloadRule(): void {
     void this.hours()?.load();

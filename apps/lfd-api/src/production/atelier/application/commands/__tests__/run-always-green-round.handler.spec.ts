@@ -45,6 +45,10 @@ class ArrestedDays extends ProductionDayStatusReader {
     this.asked.push(day.value);
     return Promise.resolve(this.arrested.includes(day.value));
   }
+
+  lastReopenedAt(): Promise<Date | null> {
+    return Promise.resolve(null);
+  }
 }
 
 /** Le numéro d'une journée, réglé par le test : il monte quand on le dit. */

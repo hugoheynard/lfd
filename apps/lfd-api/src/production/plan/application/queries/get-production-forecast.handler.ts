@@ -14,6 +14,9 @@ import { ProductionPlanReader } from "../../domain/ports/production-plan.reader.
 import { ProductionDisplaySettings } from "../../../shared/print/index.js";
 import { ProductionDisplaySettingsReader } from "../../../shared/print/index.js";
 import { ProductionSettingsReader } from "../../domain/ports/production-settings.reader.js";
+import type { PlanArrestFallback } from "../../domain/entities/plan-arrest-setting.js";
+import { PlanArrestSettingReader } from "../../domain/ports/plan-arrest-setting.reader.js";
+import { awaitsManualArrest, planFallbackAt } from "../../domain/services/manual-arrest.js";
 import { forecastDayState, type HouseMoment } from "../../domain/services/forecast-day-state.js";
 import { type OrderCutoffRule, planStopsAt } from "../../../day/index.js";
 import { PlanStopRules } from "../services/plan-stop-rules.js";
@@ -41,7 +44,8 @@ import { GetProductionForecastQuery } from "./get-production-forecast.query.js";
  * L'état de chaque colonne (plan `arret-du-plan.md`, §5, lot A3) se dit
  * ici, à l'heure du `Clock`, avec l'heure limite générale (lue au commerce),
  * les jours fermés et les tentatives automatiques lus en même temps que le
- * reste. Chaque colonne porte l'instant où son plan s'arrête tout seul.
+ * reste. Chaque colonne porte l'instant où son plan s'arrête ;
+ * en mode manuel, une journée à arrêter porte aussi `manualArrest`.
  *
  * Depuis le lot R3d (2026-10-21), il lit aussi les réassorts pour demain —
  * figés au fournil pour une journée close, envoyés au commerce pour une
@@ -68,11 +72,12 @@ export class GetProductionForecastHandler implements IQueryHandler<
     private readonly resupplies: ExpectedResuppliesReader,
     private readonly display: ProductionDisplaySettingsReader,
     private readonly planned: ExpectedPlannedReader,
+    private readonly arrest: PlanArrestSettingReader,
   ) {}
 
   async execute(query: GetProductionForecastQuery): Promise<ProductionForecastView> {
     const range = ServiceRange.of(query.from, query.to);
-    const [arrested, expected, rules, closedDays, attempts, frozen, sent, display, drafts] =
+    const [arrested, expected, rules, closedDays, attempts, frozen, sent, display, drafts, arrest] =
       await Promise.all([
         this.plan.arrestedBetween(range),
         this.expected.expectedBetween(range),
@@ -83,6 +88,7 @@ export class GetProductionForecastHandler implements IQueryHandler<
         this.resupplies.expectedBetween(range),
         this.display.current(),
         this.planned.plannedBetween(range),
+        this.arrest.current(),
       ]);
     const matrix = withPlannedLayer(
       forecastMatrix(range, arrested, expected, { arrested: frozen, expected: sent }),
@@ -91,9 +97,15 @@ export class GetProductionForecastHandler implements IQueryHandler<
     const now = this.clock.now();
     const local = instantToLocal(now);
     const moment: HouseMoment = { today: local.day, now };
-    const closed = new Set(closedDays);
+    const context: ColumnContext = {
+      moment,
+      rules,
+      closedDays: new Set(closedDays),
+      attempts,
+      fallback: arrest?.fallback ?? null,
+    };
     return {
-      days: matrix.columns.map((column) => withState(column, moment, rules, closed, attempts)),
+      days: matrix.columns.map((column) => withState(column, context)),
       lines: matrix.rows,
       peakDate: matrix.peakDate,
       totalUnits: matrix.totalUnits,
@@ -103,24 +115,47 @@ export class GetProductionForecastHandler implements IQueryHandler<
   }
 }
 
-function withState(
-  column: PlannedForecastColumn,
-  moment: HouseMoment,
-  rules: readonly OrderCutoffRule[],
-  closedDays: ReadonlySet<string>,
-  attempts: readonly DatedAttemptTrace[],
-): ProductionForecastDay {
-  const closesAt = planStopsAt(rules, column.date);
+/** Ce qui vaut pour toutes les colonnes de la plage. */
+interface ColumnContext {
+  readonly moment: HouseMoment;
+  readonly rules: readonly OrderCutoffRule[];
+  readonly closedDays: ReadonlySet<string>;
+  readonly attempts: readonly DatedAttemptTrace[];
+  /** Le secours du mode manuel ; `null` : automatique. */
+  readonly fallback: PlanArrestFallback | null;
+}
+
+function withState(column: PlannedForecastColumn, context: ColumnContext): ProductionForecastDay {
+  const { moment, fallback } = context;
+  const closesAt = planStopsAt(context.rules, column.date);
+  const isClosedDay = context.closedDays.has(column.date);
+  const fallbackAt = fallback === null ? null : planFallbackAt(fallback, column.date, closesAt);
   const state = forecastDayState(
     {
       date: column.date,
       planClosed: column.closed,
       orderCount: column.orderCount,
-      isClosedDay: closedDays.has(column.date),
-      attempt: attempts.find((attempt) => attempt.day === column.date) ?? null,
+      isClosedDay,
+      attempt: context.attempts.find((attempt) => attempt.day === column.date) ?? null,
       closesAt,
+      ...(fallback === null
+        ? {}
+        : { manual: { fallbackAt, hasResupplies: column.resupplyUnits > 0 } }),
     },
     moment,
   );
-  return { ...column, state, closesAt: closesAt?.toISOString() ?? null };
+  const day = { ...column, state, closesAt: closesAt?.toISOString() ?? null };
+  if (fallback === null || column.closed || isClosedDay || state === "past") {
+    return day;
+  }
+  // Une journée vide n'attend personne : l'arrêt refuserait « rien à arrêter ».
+  const hasDemand = column.orderCount > 0 || column.resupplyUnits > 0;
+  const facts = { isClosedDay, isPlanClosed: column.closed, closesAt, fallbackAt };
+  return {
+    ...day,
+    manualArrest: {
+      awaiting: hasDemand && awaitsManualArrest(facts, moment.now),
+      fallbackAt: fallbackAt?.toISOString() ?? null,
+    },
+  };
 }

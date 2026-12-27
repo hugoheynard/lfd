@@ -30,10 +30,9 @@
       <!-- Masqué et non démonté : une heure saisie et pas encore enregistrée survit
            au changement d'onglet. -->
       <div class="blocks" [hidden]="tab() !== 'limits'" data-limits-tab>
-        @if (planStop(); as when) {
+        @if (planConsequence(); as consequence) {
           <fold-callout variant="info" data-cutoff-consequence>
-            <strong>{{ when }}, le plan du fournil se fige</strong> : liste à coliser, tournées,
-            paiements en suspens annulés. L'équipe peut encore saisir une commande « hors plan ».
+            <strong>{{ consequence.lead }}</strong> {{ consequence.rest }}
           </fold-callout>
         }
 

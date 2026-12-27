@@ -1,3 +1,4 @@
+import { FixedAwaitingPlans } from "../../../../application/commands/__tests__/plan-doubles.js";
 import { DirectUnitOfWork } from "../../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { ProposedThirdPartyApps } from "../../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
 import type { PromotionBuyerKind } from "../../../../../promotions/domain/promotion-targeting.js";
@@ -124,6 +125,7 @@ function scene(
         catalog: new InMemoryProductCatalog([]),
       }),
       new FixedClock(NOW),
+      new FixedAwaitingPlans(),
     ),
     backorders,
     replays,

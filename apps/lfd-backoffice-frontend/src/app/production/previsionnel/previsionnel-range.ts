@@ -133,6 +133,8 @@ export function forecastHeaders(
   today: string,
 ): readonly ForecastHeader[] {
   return days.map((day) => {
+    // Un plan qui attend une personne n'est pas en retard : ni alerte, ni « non arrêté ».
+    const awaiting = !day.closed && day.manualArrest?.awaiting === true;
     const date = new Date(`${day.date}T00:00:00.000Z`);
     return {
       date: day.date,
@@ -147,8 +149,8 @@ export function forecastHeaders(
       today: day.date === today,
       peak: day.date === peakDate,
       state: day.state,
-      tone: toneOf(day.state, day.date === today),
-      stateLabel: stateLabelOf(day.state),
+      tone: awaiting ? null : toneOf(day.state, day.date === today),
+      stateLabel: awaiting ? 'À arrêter' : stateLabelOf(day.state),
     };
   });
 }

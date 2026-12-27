@@ -50,7 +50,18 @@ export interface DeadlineFacts {
    * l'inscription au fournil.
    */
   readonly itemLimitFloor: ItemLimitFloor;
+  /**
+   * La règle générale est-elle opposée à celui qui demande ? `lifted` : elle ne
+   * ferme plus rien et n'ouvre aucun rattrapage — donc ni dérogation, ni
+   * surtaxe. La limite propre d'un article reste opposée, et se dépasse comme
+   * avant l'heure : la règle générale compte alors comme posée. **Absent :
+   * opposée.**
+   */
+  readonly generalRule?: GeneralRuleStance | undefined;
 }
+
+/** La règle générale du commerce, opposée ou levée (cf. {@link DeadlineFacts.generalRule}). */
+export type GeneralRuleStance = "opposed" | "lifted";
 
 /** Le plancher d'un dépassement de limite de produit (cf. {@link DeadlineFacts.itemLimitFloor}). */
 export type ItemLimitFloor = "general_rule_open" | "general_rule_posed";
@@ -93,9 +104,11 @@ const SEVERITY: Readonly<Record<OrderCutoffStatus, number>> = {
  */
 export function judgeOrderDeadline(facts: DeadlineFacts): OrderDeadlineVerdict {
   const general = generalDecision(facts);
+  // Levée, la règle ne juge plus ; sa limite posée reste le plancher d'un dépassement.
+  const opposedGeneral = facts.generalRule === "lifted" ? NOTHING_SOURCED : general;
   const lines = new Map<string, LineVerdict>();
   const exceeded: ExceededItemLimit[] = [];
-  let strictest: Sourced = facts.lines.length === 0 ? NOTHING_SOURCED : general;
+  let strictest: Sourced = facts.lines.length === 0 ? NOTHING_SOURCED : opposedGeneral;
   for (const line of facts.lines) {
     const own = itemDecision(line.limit, facts);
     const passed = exceededBy(line, own, general, facts);
@@ -105,7 +118,7 @@ export function judgeOrderDeadline(facts: DeadlineFacts): OrderDeadlineVerdict {
     // Une limite dépassée ne juge plus la ligne : la règle générale seule.
     const opposed = passed === null ? own : NOTHING_SOURCED;
     strictest = stricterOf(strictest, opposed);
-    const judged = stricterOf(general, opposed);
+    const judged = stricterOf(opposedGeneral, opposed);
     lines.set(line.sku, {
       status: judged.decision.status,
       source: judged.source,
@@ -141,12 +154,17 @@ function exceededBy(
   if (
     ofDay === null ||
     !isExceedable(line, general, facts) ||
-    (facts.itemLimitFloor === "general_rule_open" && general.decision.status === "closed") ||
+    (generalMustBeOpen(facts) && general.decision.status === "closed") ||
     own.decision.status !== "closed"
   ) {
     return null;
   }
   return { sku: line.sku, ...ofDay };
+}
+
+/** Le plancher exige-t-il une règle générale encore ouverte ? Jamais quand elle est levée. */
+function generalMustBeOpen(facts: DeadlineFacts): boolean {
+  return facts.itemLimitFloor === "general_rule_open" && facts.generalRule !== "lifted";
 }
 
 /** La limite propre de la ligne ce jour-là, telle qu'elle juge : rattrapage 0. */

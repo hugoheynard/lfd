@@ -14,7 +14,12 @@ import {
   type PendingDayState,
 } from "../auto-close-round.js";
 
-const OPEN: PendingDayState = { isClosedDay: false, isPlanClosed: false, attempt: null };
+const OPEN: PendingDayState = {
+  isClosedDay: false,
+  isPlanClosed: false,
+  attempt: null,
+  reopenedAt: null,
+};
 
 /** Les dates sont le SUJET : comparées à un instant fixé, jamais à l'horloge. */
 const TODAY = "2026-10-06";
@@ -69,6 +74,12 @@ describe("le pas du tour pour une journée (heure limite générale, 2026-10-21)
       "nothing",
     ],
     ["déjà arrêté", paris("21:00"), { ...OPEN, isPlanClosed: true }, "nothing"],
+    [
+      "rouvert, jamais tenté : s'arrête à la main",
+      paris("21:00"),
+      { ...OPEN, reopenedAt: paris("21:10") },
+      "nothing",
+    ],
     ["jour fermé", paris("21:00"), { ...OPEN, isClosedDay: true }, "nothing"],
   ])("%s", (_case, closesAt, state, expected) => {
     expect(closeStep(closesAt, NOW, state)).toBe(expected);

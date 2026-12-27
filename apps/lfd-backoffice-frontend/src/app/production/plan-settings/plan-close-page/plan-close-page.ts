@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ProductionAutomaticCloseView } from '@lfd/backoffice-contracts';
+import type {
+  ProductionAutomaticCloseView,
+  ProductionPlanArrestView,
+} from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
@@ -13,45 +16,38 @@ import {
   FoldIconComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
+  FoldPanelHostService,
 } from 'fold-ng';
 
+import { SettingRow } from '../../../reglages/commandes/setting-row/setting-row';
 import { parisToday } from '../../../shared/paris-today';
 import { ProductionSettingsService } from '../../production-settings.service';
 import { dayLabelOf } from '../../worksheet-day';
+import { effectiveFallback, momentInSentence, momentLabel } from '../plan-arrest-words';
 import { readProductionSettings } from '../production-settings.reading';
+import {
+  PlanArrestDialog,
+  type PlanArrestDialogData,
+} from './plan-arrest-dialog/plan-arrest-dialog';
 
-const DAY_BEFORE = 1;
-const SAME_DAY = 0;
-
-/** « 23 h », « 23 h 30 » — l'heure comme l'équipe la dit. */
-function spokenTime(time: string): string {
-  const [hours = '', minutes = ''] = time.split(':');
-  const hour = String(Number(hours));
-  return minutes === '00' ? `${hour} h` : `${hour} h ${minutes}`;
-}
+const AUTOMATIC: ProductionPlanArrestView = { mode: 'automatic' };
 
 /**
  * « la veille, 23 h (rattrapage compris) », « le jour même, 0 h 30 (…) » —
- * l'arrêt automatique tel que l'heure limite générale le fixe.
+ * l'heure d'arrêt du plan telle que l'heure limite générale la fixe.
  */
 export function automaticCloseLabel(close: ProductionAutomaticCloseView): string {
-  const when =
-    close.daysBefore === DAY_BEFORE
-      ? 'la veille'
-      : close.daysBefore === SAME_DAY
-        ? 'le jour même'
-        : `${String(close.daysBefore)} jours avant`;
-  return `${when}, ${spokenTime(close.time)} (rattrapage compris)`;
+  return `${momentLabel(close)} (rattrapage compris)`;
 }
 
 /**
  * **Plan de production › Arrêt du plan** (`documentation/fournil/arret-du-plan.md`)
- * — quand le plan du lendemain s'arrête, et les jours où le fournil ne produit
- * pas.
+ * — qui arrête le plan du lendemain, et les jours où le fournil ne produit pas.
  *
- * L'arrêt se lit ici, il ne s'y règle pas : il tombe à l'heure limite générale,
- * rattrapage compris (`fournil/arret-du-plan.md`, § 5), avec
- * le lien vers Réglages › Commandes › Heure limite.
+ * Le mode et l'arrêt de secours se règlent ici ; l'heure d'arrêt s'y lit
+ * seulement : c'est l'heure limite générale, rattrapage compris, avec le lien
+ * vers Réglages › Commandes › Heure limite. Sans elle, le manuel ne se choisit
+ * pas : il n'y aurait ni alerte ni secours.
  */
 @Component({
   selector: 'app-plan-close-page',
@@ -68,12 +64,14 @@ export function automaticCloseLabel(close: ProductionAutomaticCloseView): string
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     RouterLink,
+    SettingRow,
   ],
   templateUrl: './plan-close-page.html',
   styleUrl: './plan-close-page.scss',
 })
 export class PlanClosePage {
   private readonly api = inject(ProductionSettingsService);
+  private readonly panelHost = inject(FoldPanelHostService);
 
   protected readonly settings = readProductionSettings();
   protected readonly canWrite = this.settings.canWrite;
@@ -90,6 +88,35 @@ export class PlanClosePage {
     return close === null ? null : automaticCloseLabel(close);
   });
 
+  /** Le réglage en vigueur ; absent de la réponse, il vaut automatique. */
+  private readonly arrest = computed(() => this.settings.view()?.planArrest ?? AUTOMATIC);
+  protected readonly manual = computed(() => this.arrest().mode === 'manual');
+
+  /** Le secours, au jour et à l'heure où il arrêtera vraiment le plan ; `null` en automatique. */
+  protected readonly fallback = computed(() => {
+    const arrest = this.arrest();
+    if (arrest.mode === 'automatic') {
+      return null;
+    }
+    const effective = effectiveFallback(
+      arrest.fallback,
+      this.settings.view()?.automaticClose ?? null,
+    );
+    const moment = momentInSentence(effective);
+    return {
+      value: `${moment.charAt(0).toUpperCase()}${moment.slice(1)}`,
+      hint:
+        effective === arrest.fallback
+          ? 'Si personne n’a arrêté le plan, il s’arrête seul à cette heure.'
+          : `Réglé ${momentInSentence(arrest.fallback)} : l’heure d’arrêt du plan, plus tardive ou égale, compte à sa place.`,
+    };
+  });
+
+  /** Sans heure limite, l'automatique est le seul choix : rien à modifier. */
+  protected readonly canEditArrest = computed(
+    () => this.canWrite() && (this.automaticClose() !== null || this.manual()),
+  );
+
   protected readonly closedDays = computed(() =>
     (this.settings.view()?.closedDays ?? []).map((date) => ({ date, label: dayLabelOf(date) })),
   );
@@ -102,6 +129,18 @@ export class PlanClosePage {
       this.newDay() >= this.today &&
       !(this.settings.view()?.closedDays ?? []).includes(this.newDay()),
   );
+
+  protected editArrest(): void {
+    const data: PlanArrestDialogData = {
+      arrest: this.arrest(),
+      planStop: this.settings.view()?.automaticClose ?? null,
+    };
+    void this.panelHost.open(PlanArrestDialog, { data }).closed.then((saved) => {
+      if (saved === true) {
+        void this.settings.reload();
+      }
+    });
+  }
 
   protected async addDay(): Promise<void> {
     if (!this.canAddDay()) {

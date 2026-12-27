@@ -1,6 +1,7 @@
 import {
   ClosedPlansReader,
   PlanAdmissionDesk,
+  PlanAwaitingArrestReader,
   type PlanAdmission,
   type ServiceDay,
 } from "../../../../../production/channels/commerce/index.js";
@@ -52,6 +53,23 @@ export class RecordingAdmissionDesk extends PlanAdmissionDesk {
 }
 
 /**
+ * Les journées dont le plan attend d'être arrêté à la main — aucune par défaut,
+ * comme en mode automatique. Note chaque question.
+ */
+export class FixedAwaitingPlans extends PlanAwaitingArrestReader {
+  readonly asked: string[] = [];
+
+  constructor(private readonly awaiting: readonly string[] = []) {
+    super();
+  }
+
+  awaitsManualArrest(day: string): Promise<boolean> {
+    this.asked.push(day);
+    return Promise.resolve(this.awaiting.includes(day));
+  }
+}
+
+/**
  * Les réglages du jour même, fixés par le test. Un booléen ouvre (ou ferme)
  * aujourd'hui aux trois portes à la fois ; un objet règle chaque réglage.
  */
@@ -89,6 +107,7 @@ export function gateOf(
   plans: ClosedPlansReader = new FixedClosedPlans(),
   desk: PlanAdmissionDesk = new RecordingAdmissionDesk(),
   sameDayAllowed = false,
+  awaiting: PlanAwaitingArrestReader = new FixedAwaitingPlans(),
 ): OrderPlanGate {
   return new OrderPlanGate(
     plans,
@@ -96,6 +115,7 @@ export function gateOf(
     new FixedSameDay(sameDayAllowed),
     new FixedClock(GATE_NOW),
     sameDayArticlesOver(),
+    awaiting,
   );
 }
 

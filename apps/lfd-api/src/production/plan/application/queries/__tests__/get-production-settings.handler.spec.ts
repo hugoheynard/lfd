@@ -1,3 +1,5 @@
+import { PlanArrestSetting } from "../../../domain/entities/plan-arrest-setting.js";
+import { ArrestSetting } from "../../__tests__/plan-arrest-setting-doubles.js";
 import { FixedDossierCopySettings } from "../../__tests__/dossier-copy-settings-doubles.js";
 import { addDays } from "@lfd/contracts";
 
@@ -23,6 +25,7 @@ function subject() {
   const resupplyTime = new ResupplyTime();
   const tranches = new InMemoryTrancheSettings();
   const display = new InMemoryDisplaySettings();
+  const arrest = new ArrestSetting();
   const handler = new GetProductionSettingsHandler(
     new SettingsReader(closedDays),
     stopRulesOf(cutoffs, resupplyTime),
@@ -30,8 +33,9 @@ function subject() {
     tranches.reader(),
     display.reader(),
     new FixedDossierCopySettings(),
+    arrest,
   );
-  return { closedDays, cutoffs, resupplyTime, tranches, display, handler };
+  return { arrest, closedDays, cutoffs, resupplyTime, tranches, display, handler };
 }
 
 describe("GetProductionSettingsHandler", () => {
@@ -63,6 +67,7 @@ describe("GetProductionSettingsHandler", () => {
         crates: 1,
         pickupTable: 1,
       },
+      planArrest: { mode: "automatic" },
     });
   });
 
@@ -103,6 +108,19 @@ describe("GetProductionSettingsHandler", () => {
         crates: 1,
         pickupTable: 1,
       },
+      planArrest: { mode: "automatic" },
+    });
+  });
+
+  it("rend l'arrêt à la main et son secours ; l'heure d'arrêt reste servie", async () => {
+    const { handler, arrest, cutoffs } = subject();
+    cutoffs.current = [{ daysBefore: 1, time: "23:00", graceMinutes: 0 }];
+    const fallback = { daysBefore: 0, time: "04:00" } as const;
+    arrest.posed = PlanArrestSetting.of({ mode: "manual", fallback });
+
+    expect(await handler.execute()).toMatchObject({
+      automaticClose: { daysBefore: 1, time: "23:00" },
+      planArrest: { mode: "manual", fallback },
     });
   });
 

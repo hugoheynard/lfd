@@ -77,6 +77,10 @@
     </fold-callout>
   }
 
+  @if (planArrestNote(); as note) {
+    <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
+  }
+
   <!-- Ce que la passation jugera sous verrou : dit, la validation reste possible. -->
   @for (warning of warnings(); track warning) {
     <fold-callout variant="info">{{ warning }}</fold-callout>

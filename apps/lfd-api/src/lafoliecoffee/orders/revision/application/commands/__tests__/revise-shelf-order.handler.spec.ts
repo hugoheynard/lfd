@@ -29,6 +29,7 @@ import {
   FixedClosedPlans,
   FixedSameDay,
   RecordingAdmissionDesk,
+  FixedAwaitingPlans,
 } from "../../../../application/commands/__tests__/plan-doubles.js";
 import {
   content,
@@ -77,6 +78,7 @@ function shelfMount(scene: ShelfScene = {}) {
     new FixedSameDay(scene.sameDay ?? true),
     new FixedClock(now),
     sameDayArticlesOver(),
+    new FixedAwaitingPlans(),
   );
   const lock = new RecordingShelfStockLock();
   const stock = new FixedShelfStock().set(DAY, LABO_POINT.id, [

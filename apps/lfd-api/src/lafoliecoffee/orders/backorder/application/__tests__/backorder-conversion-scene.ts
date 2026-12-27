@@ -52,7 +52,11 @@ import { RecordingDurable } from "../../../application/commands/__tests__/durabl
 import { FixedDeliveryVat } from "../../../application/commands/__tests__/fixed-delivery-vat.js";
 import { FixedSalesTerms } from "../../../application/commands/__tests__/fixed-sales-terms.js";
 import { ownPayers } from "../../../application/commands/__tests__/payer-doubles.js";
-import { openPlanGate } from "../../../application/commands/__tests__/plan-doubles.js";
+import {
+  openPlanGate,
+  FixedAwaitingPlans,
+  gateOf,
+} from "../../../application/commands/__tests__/plan-doubles.js";
 import { CartAdjustments } from "../../../application/services/cart-adjustments.service.js";
 import { CustomerAudiences } from "../../../application/services/customer-audiences.service.js";
 import { OrderCutoffNotice } from "../../../application/services/order-cutoff-notice.service.js";
@@ -321,6 +325,8 @@ export interface SceneOptions {
   readonly role?: OrderRole | null;
   /** Les payeurs maison : la commande naît interne (aucun par défaut). */
   readonly inHouse?: KnownInHousePayers;
+  /** Les plans qui attendent un arrêt à la main (aucun par défaut). */
+  readonly awaiting?: FixedAwaitingPlans;
 }
 
 function clockOf(options: Pick<SceneOptions, "late">): FixedClock {
@@ -329,10 +335,10 @@ function clockOf(options: Pick<SceneOptions, "late">): FixedClock {
 
 /** La composition réelle, à l'horloge de la scène. */
 export function draftingIn(
-  options: Pick<SceneOptions, "late" | "waiver" | "lateFee" | "inHouse">,
+  options: Pick<SceneOptions, "late" | "waiver" | "lateFee" | "inHouse" | "awaiting">,
 ): OrderDrafting {
   const clock = clockOf(options);
-  const plans = openPlanGate();
+  const plans = gateOf(undefined, undefined, false, options.awaiting);
   return new OrderDrafting(
     new OrderLinePricing(
       catalog,
@@ -409,6 +415,7 @@ export function conversionScene(options: SceneOptions) {
     new OrderCutoffNotice(
       deadlineOf({ cutoffs: { list: () => Promise.resolve([GENERAL]) }, catalog }),
       clock,
+      new FixedAwaitingPlans(),
     ),
     options.backorders,
     options.replays,

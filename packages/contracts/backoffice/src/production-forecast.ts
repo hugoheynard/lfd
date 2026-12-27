@@ -118,6 +118,21 @@ export interface ProductionForecastDay {
    * seul, et l'arrêt à la main reste ouvert.
    */
   readonly closesAt: string | null;
+  /**
+   * Présent en mode manuel sur une journée à arrêter : personne ne l'arrête à
+   * `closesAt`, une personne le peut à partir de là. Absent en automatique.
+   * Un champ plutôt qu'un état de plus : un écran servi avant lui ne
+   * connaîtrait pas la valeur.
+   */
+  readonly manualArrest?: ProductionForecastManualArrest;
+}
+
+/** Une journée dont le plan s'arrête à la main. */
+export interface ProductionForecastManualArrest {
+  /** L'heure est passée, le secours pas encore sonné : le plan attend une personne. */
+  readonly awaiting: boolean;
+  /** L'instant ISO du secours ; `null` : aucune heure limite posée. */
+  readonly fallbackAt: string | null;
 }
 
 /** Une ligne : un produit, et ce qu'il pèse chaque jour de la plage. */

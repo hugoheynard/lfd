@@ -67,6 +67,7 @@ import {
   estimateRowsOf,
   estimateSummary,
   isBlockingRefusal,
+  planArrestNoteOf,
 } from '../order-estimate';
 import { buyerName } from '../buyer-name';
 import type { OrderEntryBuyer } from '../order-entry-customer';
@@ -290,6 +291,13 @@ export class PanierCommande {
     const soft = refusal !== null && !isBlockingRefusal(refusal) ? [refusal] : [];
     return [...soft, ...estimate.warnings].map((notice) => notice.message);
   });
+  /** L'heure limite est passée et le plan attend : ce que devient la commande. */
+  protected readonly planArrestNote = computed(() =>
+    planArrestNoteOf(
+      this.estimate()?.cutoff ?? null,
+      this.settlement() === 'link' && !this.payerIsPublic() && !this.payerIsInHouse(),
+    ),
+  );
   /** Le point du comptoir quand le « Retrait immédiat » est proposé — relayé à l'acheminement. */
   readonly counterPlaceId = input<string | null>(null);
   /**

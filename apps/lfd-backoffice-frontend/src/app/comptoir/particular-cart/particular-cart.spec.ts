@@ -70,6 +70,21 @@ describe('ParticularCart — le panier du particulier', () => {
     el(fixture).querySelector<HTMLButtonElement>('[data-confirm]')?.click();
     expect(placed).toBe(1);
   });
+
+  it('dit que la commande entre au plan quand il attend d’être arrêté', () => {
+    const fixture = mount();
+    const estimate = (cutoff: object) => ({ amounts: null, cutoff, refusal: null, warnings: [] });
+    const open = { status: 'open', until: null, exceeded: [], closedByItemLimit: [] };
+    fixture.componentRef.setInput('estimate', estimate(open));
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-plan-arrest-note]')).toBeNull();
+
+    fixture.componentRef.setInput('estimate', estimate({ ...open, awaitingPlanArrest: true }));
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-plan-arrest-note]')?.textContent).toContain(
+      'La commande entre au plan',
+    );
+  });
 });
 
 describe('ParticularCart — offrir la commande (O7c)', () => {

@@ -42,16 +42,22 @@ export class ResupplyPlanStoppedError extends BusinessError {
 /**
  * Le FOURNIL envoie « pour demain » après l'heure du réassort ou l'arrêt de
  * son plan (R3a). Le message lui parle à lui : la demande du comptoir
- * n'a pas de recours, le fournil en a un, produire hors plan.
+ * n'a pas de recours, le fournil en a un, produire hors plan. L'heure passe
+ * sans que le plan s'arrête quand il s'arrête à la main : le message ne dit
+ * « arrêté » que s'il l'est.
  */
 export class BakehouseResupplyAfterStopError extends BusinessError {
   constructor(
     readonly serviceDay: string,
     readonly limitLabel: string,
+    planStopped: boolean,
   ) {
+    const cause = planStopped
+      ? `Le plan du ${serviceDay} est arrêté (heure du réassort : ${limitLabel})`
+      : `L'heure du réassort pour le ${serviceDay} est passée (${limitLabel})`;
     super(
       "resupply.order.bakehouse_after_stop",
-      `Le plan du ${serviceDay} est arrêté (heure du réassort : ${limitLabel}) : un réassort pour demain ne s'y inscrit plus. Ajoutez les pièces à la fournée hors plan — le retirage (« Reprendre le tirage ») ne reprend que les commandes —, puis envoyez-les « au plus tôt » le jour même pour que le point les réceptionne.`,
+      `${cause} : un réassort pour demain ne s'y inscrit plus. Ajoutez les pièces à la fournée hors plan — le retirage (« Reprendre le tirage ») ne reprend que les commandes —, puis envoyez-les « au plus tôt » le jour même pour que le point les réceptionne.`,
     );
   }
 }

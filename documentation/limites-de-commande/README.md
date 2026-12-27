@@ -60,8 +60,9 @@ et la relance de règlement.
 
 À côté de cette garde : le **jour même** non autorisé refuse
 (`orders.same_day_closed`), le **plan arrêté** refuse le client
-(`orders.production_plan_closed`, `order-plan-gate.service.ts` ; l'équipe est
-reçue « hors plan »), et, **après** la garde, l'opération datée oppose sa propre
+(`orders.production_plan_closed`, `order-plan-gate.service.ts` ; l'équipe n'est reçue
+« hors plan » que si l'heure limite ne la ferme pas ; en arrêt manuel, sa saisie
+entre au plan jusqu'à l'arrêt : [`../fournil/arret-du-plan.md`](../fournil/arret-du-plan.md)), et, **après** la garde, l'opération datée oppose sa propre
 fenêtre (`ensureWithinOperation`, `order-operation-guard.ts`) — sans dérogation
 possible. Toutes s'appliquent : c'est la plus tôt qui ferme.
 

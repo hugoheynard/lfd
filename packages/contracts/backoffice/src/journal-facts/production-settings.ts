@@ -34,6 +34,19 @@ const dossierCopies = () =>
     pickupTable: count().optional(),
   });
 
+/** Qui arrête le plan, et le secours du mode manuel. */
+const planArrest = () =>
+  z.discriminatedUnion("mode", [
+    payload({ mode: z.literal("automatic") }),
+    payload({
+      mode: z.literal("manual"),
+      fallback: payload({
+        daysBefore: z.union([z.literal(1), z.literal(0)]),
+        time: clockTime(),
+      }),
+    }),
+  ]);
+
 const closeSettings = () =>
   payload({
     mode: z.enum(["auto", "manual"]),
@@ -102,6 +115,13 @@ export const PRODUCTION_SETTINGS_FACTS = {
    */
   "production_settings.close_changed": retired(
     payload({ before: closeSettings(), after: closeSettings() }),
+  ),
+  /**
+   * L'arrêt du plan, automatique ou manuel : l'état posé et celui qu'il
+   * remplace, défaut compris. Un réglage unique, sans `subjectLabel`.
+   */
+  "production_plan_arrest_setting.updated": fact(
+    payload({ arrest: planArrest(), previous: planArrest() }),
   ),
   /**
    * Où le contrôle qualité se rend (Réglages › Commandes, décision de Hugo,

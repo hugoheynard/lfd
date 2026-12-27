@@ -1,10 +1,12 @@
 import {
   type ProductionClosedDayPayload,
   type ProductionDossierCopiesPayload,
+  type ProductionPlanArrestPayload,
   type ProductionSettingsView,
   type ProductionTranchesPayload,
   productionClosedDayPayloadSchema,
   productionDossierCopiesPayloadSchema,
+  productionPlanArrestPayloadSchema,
   productionTranchesPayloadSchema,
 } from "@lfd/backoffice-contracts";
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";
@@ -15,6 +17,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import { AddProductionClosedDayCommand } from "../application/commands/add-production-closed-day.command.js";
 import { SetDossierCopiesCommand } from "../application/commands/set-dossier-copies.command.js";
+import { SetPlanArrestCommand } from "../application/commands/set-plan-arrest.command.js";
 import { SetProductionTranchesCommand } from "../application/commands/set-production-tranches.command.js";
 import { RemoveProductionClosedDayCommand } from "../application/commands/remove-production-closed-day.command.js";
 import { GetProductionSettingsQuery } from "../application/queries/get-production-settings.query.js";
@@ -25,15 +28,13 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
 const NO_CONTENT = 204;
 
 /**
- * **Production › Réglages** — l'arrêt automatique en lecture et les jours
- * fermés (plan `documentation/fournil/arret-du-plan.md`, Q6, lot A1), et les
+ * **Production › Réglages** — l'heure d'arrêt du plan en lecture, qui l'arrête
+ * (`documentation/fournil/arret-du-plan.md`), les jours fermés et les
  * tranches. Le rangement de la fiche (`PUT display`) est un réglage de
  * l'atelier : son contrôleur est `ProductionDisplaySettingsController`, sous
  * le même préfixe.
  *
- * Sous `production_settings` : lire en `GET`, régler sinon. `PUT close` (le
- * mode et ses heures) est retiré le 2026-10-21 : l'arrêt suit l'heure limite
- * générale (`fournil/arret-du-plan.md` §5). Le contrôleur
+ * Sous `production_settings` : lire en `GET`, régler sinon. Le contrôleur
  * ne juge que la FORME ; la date d'un jour fermé est jugée par le domaine. Il
  * n'injecte que les bus.
  */
@@ -47,7 +48,9 @@ export class ProductionSettingsController {
 
   /** L'arrêt automatique (lu de l'heure limite générale) et les jours fermés à venir. */
   @Get()
-  @AgentRead("Les réglages de la production : arrêt automatique du plan, jours fermés, tranches")
+  @AgentRead(
+    "Les réglages de la production : arrêt du plan (automatique ou à la main), jours fermés, tranches",
+  )
   settings(): Promise<ProductionSettingsView> {
     return this.queries.execute<GetProductionSettingsQuery, ProductionSettingsView>(
       new GetProductionSettingsQuery(),
@@ -88,6 +91,25 @@ export class ProductionSettingsController {
   ): Promise<void> {
     await this.commands.execute<SetDossierCopiesCommand, void>(
       new SetDossierCopiesCommand(body, staffUserId),
+    );
+  }
+
+  /**
+   * Pose qui arrête le plan : tout seul à l'heure limite, ou une personne, avec
+   * l'heure de l'arrêt de secours. 400 sur un mode manuel sans secours ou une
+   * heure mal formée ; 409 en manuel sans heure limite générale.
+   */
+  @Put("plan-arrest")
+  @Idempotent(
+    "pose des valeurs : rejouée, la même requête trouve un réglage égal et ne sauve ni ne journalise",
+  )
+  @HttpCode(NO_CONTENT)
+  async setPlanArrest(
+    @Body(new ZodBody(productionPlanArrestPayloadSchema)) body: ProductionPlanArrestPayload,
+    @StaffUserId() staffUserId: string,
+  ): Promise<void> {
+    await this.commands.execute<SetPlanArrestCommand, void>(
+      new SetPlanArrestCommand(body, staffUserId),
     );
   }
 

@@ -115,6 +115,7 @@ export class QuoteOrderHandler implements IQueryHandler<QuoteOrderQuery, OrderQu
                 )
               ).supply,
               query.asStaff && query.exceedItemLimits,
+              query.asStaff ? "staff" : "customer",
             ),
       // Le sous-total de la composition même de la commande (`priceBasket`
       // puis `draftedAmountsOf`, lot L3) : arrondi au centime une fois par

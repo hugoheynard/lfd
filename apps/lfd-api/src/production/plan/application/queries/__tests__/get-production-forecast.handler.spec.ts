@@ -1,3 +1,4 @@
+import { ArrestSetting } from "../../__tests__/plan-arrest-setting-doubles.js";
 import { localToInstant } from "@lfd/contracts";
 
 import { InMemoryDisplaySettings } from "../../../../shared/print/application/__tests__/production-display-settings-doubles.js";
@@ -54,6 +55,8 @@ interface World {
   readonly attempts: AttemptLog;
   /** Le rangement du fournil ; absent = personne ne l'a posé. */
   readonly display?: InMemoryDisplaySettings;
+  /** Qui arrête le plan ; absent = automatique. */
+  readonly arrest?: ArrestSetting;
 }
 
 function world(now: Date = at("2026-09-03", "10:00")): World {
@@ -82,6 +85,7 @@ function handlerOf(
     resupplies,
     (w.display ?? new InMemoryDisplaySettings()).reader(),
     planned,
+    w.arrest ?? new ArrestSetting(),
   );
 }
 
@@ -392,5 +396,48 @@ describe("GetProductionForecastHandler", () => {
         "2026-09-06:overdue",
       );
     });
+  });
+});
+
+describe("qui arrête le plan, au prévisionnel", () => {
+  const query = new GetProductionForecastQuery("2026-09-03", "2026-09-05");
+  const demand = new ExpectedStub([
+    {
+      day: "2026-09-04",
+      items: [{ sku: "PAI-BAG", productName: "Baguette", quantity: 4, saleUnit: "piece" }],
+      orderCount: 1,
+    },
+  ]);
+
+  it("en manuel : la colonne qui attend le dit, avec l'instant du secours, sans retard", async () => {
+    const w = {
+      ...world(at("2026-09-03", "20:30")),
+      arrest: ArrestSetting.manual({ daysBefore: 0, time: "04:00" }),
+    };
+    const view = await handlerOf(new PlanStub([]), demand, w).execute(query);
+
+    expect(view.days.map((day) => [day.date, day.state, day.manualArrest])).toEqual([
+      [
+        "2026-09-03",
+        "open",
+        { awaiting: false, fallbackAt: at("2026-09-03", "04:00").toISOString() },
+      ],
+      [
+        "2026-09-04",
+        "open",
+        { awaiting: true, fallbackAt: at("2026-09-04", "04:00").toISOString() },
+      ],
+      [
+        "2026-09-05",
+        "open",
+        { awaiting: false, fallbackAt: at("2026-09-05", "04:00").toISOString() },
+      ],
+    ]);
+  });
+
+  it("en automatique : le champ est absent", async () => {
+    const view = await handlerOf(new PlanStub([]), demand).execute(query);
+
+    expect(view.days.some((day) => "manualArrest" in day)).toBe(false);
   });
 });

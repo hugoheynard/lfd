@@ -16,6 +16,10 @@ export class RepositoryBackedStatus extends ProductionDayStatusReader {
   async isClosed(day: ServiceDay): Promise<boolean> {
     return (await this.days.load(day)).isClosed;
   }
+
+  lastReopenedAt(): Promise<Date | null> {
+    return Promise.resolve(null);
+  }
 }
 
 /**
@@ -34,5 +38,9 @@ export class FixedStatus extends ProductionDayStatusReader {
   isClosed(): Promise<boolean> {
     this.trace.push("status");
     return Promise.resolve(this.closed);
+  }
+
+  lastReopenedAt(): Promise<Date | null> {
+    return Promise.resolve(null);
   }
 }

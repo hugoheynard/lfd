@@ -100,6 +100,7 @@ describe("moduleOf — le fournil", () => {
       "production_tranche_settings.",
       "production_display_settings.",
       "production_dossier_copy_settings.",
+      "production_plan_arrest_setting.",
       "production_batch_shortcut.",
       "production_workstation.",
       "production_tracking_settings.",

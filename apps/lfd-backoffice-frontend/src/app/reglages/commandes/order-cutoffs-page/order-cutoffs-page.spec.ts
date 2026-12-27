@@ -1,12 +1,17 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { type OrderCutoffView } from '@lfd/contracts';
-import { DEFAULT_ORDER_CUTOFF_SETTINGS, type StaffPermission } from '@lfd/backoffice-contracts';
-import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_ORDER_CUTOFF_SETTINGS,
+  type ProductionSettingsView,
+  type StaffPermission,
+} from '@lfd/backoffice-contracts';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { OrderCutoffWaiversService } from '../../../commandes/order-cutoff-waivers.service';
 import { OrderLateFeeService } from '../../../comptabilite/order-late-fee/order-late-fee.service';
+import { ProductionSettingsService } from '../../../production/production-settings.service';
 import { NotifyService } from '../../../notify.service';
 import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
 import { OrderCutoffsService } from '../order-cutoffs.service';
@@ -30,6 +35,7 @@ const GENERAL: OrderCutoffView = {
 async function mount(
   permissions: readonly StaffPermission[],
   general: OrderCutoffView | null = null,
+  readSettings: () => Promise<Partial<ProductionSettingsView>> = () => Promise.resolve({}),
 ): Promise<ComponentFixture<OrderCutoffsPage>> {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -37,6 +43,7 @@ async function mount(
     providers: [
       provideRouter([]),
       { provide: OrderCutoffsService, useValue: { general: () => Promise.resolve(general) } },
+      { provide: ProductionSettingsService, useValue: { settings: readSettings } },
       { provide: OrderLateFeeService, useValue: { read: () => Promise.resolve(null) } },
       {
         provide: OrderCutoffSettingsService,
@@ -59,6 +66,12 @@ async function mount(
 
 const root = (fixture: ComponentFixture<OrderCutoffsPage>): HTMLElement =>
   fixture.nativeElement as HTMLElement;
+
+const consequence = (fixture: ComponentFixture<OrderCutoffsPage>): string =>
+  root(fixture)
+    .querySelector('[data-cutoff-consequence]')
+    ?.textContent?.replace(/\s+/gu, ' ')
+    .trim() ?? '';
 
 async function openCatchUp(fixture: ComponentFixture<OrderCutoffsPage>): Promise<void> {
   const tab = [...root(fixture).querySelectorAll<HTMLElement>('[role="tab"]')].find((entry) =>
@@ -134,9 +147,53 @@ describe('OrderCutoffsPage', () => {
     const fixture = await mount(['lfc_order_settings:read'], { ...GENERAL, time: '22:30' });
 
     expect(root(fixture).querySelector('[data-cutoff-consequence]')?.textContent).toContain(
-      'La veille à 23:30',
+      'la veille à 23:30',
     );
     expect(root(fixture).querySelector('app-cutoffs-section [data-cutoff-consequence]')).toBeNull();
+  });
+
+  it('en automatique, dit que le plan s’arrête tout seul', async () => {
+    const fixture = await mount(
+      ['lfc_order_settings:read', 'production_settings:read'],
+      GENERAL,
+      () => Promise.resolve({}),
+    );
+
+    expect(consequence(fixture)).toContain("le plan du fournil s'arrête tout seul");
+  });
+
+  it('en manuel, dit qu’il peut être arrêté à la main et que l’équipe saisit encore', async () => {
+    const fixture = await mount(
+      ['lfc_order_settings:read', 'production_settings:read'],
+      GENERAL,
+      () =>
+        Promise.resolve({
+          planArrest: { mode: 'manual', fallback: { daysBefore: 0, time: '04:00' } },
+        }),
+    );
+
+    expect(consequence(fixture)).toContain('peut être arrêté à la main');
+    expect(consequence(fixture)).toContain("l'équipe peut encore saisir");
+    expect(consequence(fixture)).not.toContain('tout seul');
+  });
+
+  it('🔴 sans `production_settings:read`, n’appelle rien et dit une phrase vraie dans les deux modes', async () => {
+    const read = vi.fn(() => Promise.resolve({}));
+    const fixture = await mount(['lfc_order_settings:read'], GENERAL, read);
+
+    expect(read).not.toHaveBeenCalled();
+    expect(consequence(fixture)).toContain("ne s'arrête pas avant");
+    expect(consequence(fixture)).not.toMatch(/tout seul|à la main/u);
+  });
+
+  it('une lecture ratée du mode garde la même phrase', async () => {
+    const fixture = await mount(
+      ['lfc_order_settings:read', 'production_settings:read'],
+      GENERAL,
+      () => Promise.reject(new Error('réseau')),
+    );
+
+    expect(consequence(fixture)).toContain("ne s'arrête pas avant");
   });
 
   it('renvoie au référentiel sous `pim_catalog:read`, par un simple lien', async () => {

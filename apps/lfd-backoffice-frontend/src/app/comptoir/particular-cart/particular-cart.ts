@@ -32,6 +32,7 @@ import {
   estimateRowsOf,
   estimateSummary,
   estimateTotalsSource,
+  planArrestNoteOf,
 } from '../../commandes/nouvelle-commande/order-estimate';
 import { fulfillmentWindowLabel } from '../../shared/window-label';
 import { ParticularDeliveryFields } from '../particular-delivery-fields/particular-delivery-fields';
@@ -200,6 +201,10 @@ export class ParticularCart {
   );
   protected readonly warnings = computed(
     () => this.estimate()?.warnings.map((notice) => notice.message) ?? [],
+  );
+  /** L'heure limite est passée et le plan attend ; aucun lien de paiement au comptoir. */
+  protected readonly planArrestNote = computed(() =>
+    planArrestNoteOf(this.estimate()?.cutoff ?? null, false),
   );
 
   protected readonly blockers = computed(() => {

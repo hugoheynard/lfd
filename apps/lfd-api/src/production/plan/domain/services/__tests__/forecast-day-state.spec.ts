@@ -148,3 +148,63 @@ describe("l'état d'une journée du prévisionnel", () => {
     expect(forecastDayState(facts, at)).toBe(expected);
   });
 });
+
+describe("en mode manuel, rien n'est en retard avant le secours", () => {
+  const AT_FOUR = { fallbackAt: paris("04:00"), hasResupplies: false };
+  it.each<[string, ForecastDayFacts, HouseMoment, ProductionForecastDayState]>([
+    [
+      "demain, heure passée, secours demain",
+      day(TOMORROW, {
+        orderCount: 3,
+        manual: { fallbackAt: paris("04:00", TOMORROW), hasResupplies: false },
+      }),
+      moment("22:00"),
+      "open",
+    ],
+    [
+      "demain, secours de ce soir passé",
+      day(TOMORROW, {
+        orderCount: 3,
+        manual: { fallbackAt: paris("22:00"), hasResupplies: false },
+      }),
+      moment("22:05"),
+      "overdue",
+    ],
+    [
+      "aujourd'hui, avant le secours",
+      day(TODAY, { orderCount: 3, manual: AT_FOUR }),
+      moment("03:00"),
+      "open",
+    ],
+    [
+      "aujourd'hui, après le secours",
+      day(TODAY, { orderCount: 3, manual: AT_FOUR }),
+      moment("04:10"),
+      "overdue",
+    ],
+    [
+      "aujourd'hui, après le secours, des réassorts seuls",
+      day(TODAY, { manual: { ...AT_FOUR, hasResupplies: true } }),
+      moment("04:10"),
+      "overdue",
+    ],
+    [
+      "aujourd'hui, après le secours, vide",
+      day(TODAY, { manual: AT_FOUR }),
+      moment("05:00"),
+      "open",
+    ],
+    [
+      "échoué avant la bascule, secours à venir",
+      day(TODAY, {
+        orderCount: 3,
+        manual: AT_FOUR,
+        attempt: attempt("failed", paris("03:00"), 240),
+      }),
+      moment("03:00"),
+      "open",
+    ],
+  ])("%s → %s", (_case, facts, at, expected) => {
+    expect(forecastDayState(facts, at)).toBe(expected);
+  });
+});

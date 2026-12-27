@@ -116,6 +116,8 @@ export {
 // ports que le fournil DÉCLARE et IMPLÉMENTE — lire les journées arrêtées
 // (proposer, refuser tôt), et admettre une commande sous le verrou de la journée.
 export { ClosedPlansReader } from "./closed-plans.reader.js";
+// En mode manuel, l'équipe saisit après l'heure tant que le plan attend.
+export { PlanAwaitingArrestReader } from "./plan-awaiting-arrest.reader.js";
 export { PlanAdmissionDesk, type PlanAdmission } from "./plan-admission.desk.js";
 // La réouverture d'une journée (Hugo, 2026-10-14) : le fait que le commerce
 // écoute pour rendre `placed` les commandes que l'arrêt défait avait confirmées.

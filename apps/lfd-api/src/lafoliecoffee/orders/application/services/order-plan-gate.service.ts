@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 import {
   ClosedPlansReader,
   PlanAdmissionDesk,
+  PlanAwaitingArrestReader,
   ServiceDay,
 } from "../../../../production/channels/commerce/index.js";
 import type { Instant } from "../../../../platform/context/request-context.js";
@@ -44,6 +45,7 @@ export class OrderPlanGate {
     private readonly sameDay: SameDayOrderReader,
     private readonly clock: Clock,
     private readonly articles: SameDayArticles,
+    private readonly arrests: PlanAwaitingArrestReader,
   ) {}
 
   /**
@@ -55,12 +57,35 @@ export class OrderPlanGate {
    * @throws {SameDayOrderClosedError} la journée n'est pas après aujourd'hui, et le réglage ne l'ouvre pas à cette porte.
    */
   async ensureNotTooSoon(day: string | null, door: SameDayDoor, at: Instant): Promise<void> {
-    if (day === null || day > instantToLocal(at).day) {
-      return;
-    }
-    if (!sameDayOpenTo(await this.sameDay.settings(), door)) {
+    if (day !== null && (await this.isTooSoon(day, door, at))) {
       throw new SameDayOrderClosedError(day);
     }
+  }
+
+  /**
+   * Le même jugement pour la saisie de l'équipe : le réglage « jour même » ne
+   * lui est pas opposé tant que le plan de ce jour attend d'être arrêté à la
+   * main — la fournée n'est pas partie, minuit passé ou non.
+   *
+   * @throws {SameDayOrderClosedError} fermé à cette porte, et le plan n'attend pas.
+   */
+  async ensureStaffNotTooSoon(day: string | null, door: SameDayDoor, at: Instant): Promise<void> {
+    if (
+      day !== null &&
+      (await this.isTooSoon(day, door, at)) &&
+      !(await this.awaitsManualArrest(day))
+    ) {
+      throw new SameDayOrderClosedError(day);
+    }
+  }
+
+  /** Le plan de cette journée attend-il un arrêt à la main ? Pour l'équipe seulement. */
+  awaitsManualArrest(day: string): Promise<boolean> {
+    return this.arrests.awaitsManualArrest(day);
+  }
+
+  private async isTooSoon(day: string, door: SameDayDoor, at: Instant): Promise<boolean> {
+    return day <= instantToLocal(at).day && !sameDayOpenTo(await this.sameDay.settings(), door);
   }
 
   /**

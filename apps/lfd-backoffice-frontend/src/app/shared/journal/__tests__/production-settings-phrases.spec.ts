@@ -32,6 +32,27 @@ describe('le réglage d’arrêt (production_settings.close_changed)', () => {
   });
 });
 
+describe('qui arrête le plan (production_plan_arrest_setting.updated)', () => {
+  it('dit le mode et le secours, avant et après, sans rien laisser au détail', () => {
+    const changed = fact('production_plan_arrest_setting.updated', {
+      arrest: { mode: 'manual', fallback: { daysBefore: 0, time: '04:00' } },
+      previous: { mode: 'automatic' },
+    });
+    expect(sentence(changed)).toBe(
+      'Colette Martin a réglé l’arrêt du plan : manuel, arrêt de secours le jour même à 04:00 ; c’était automatique',
+    );
+    expect(renderFact(changed).detail).toEqual([]);
+  });
+
+  it('nomme la veille', () => {
+    const changed = fact('production_plan_arrest_setting.updated', {
+      arrest: { mode: 'automatic' },
+      previous: { mode: 'manual', fallback: { daysBefore: 1, time: '23:30' } },
+    });
+    expect(sentence(changed)).toContain('c’était manuel, arrêt de secours la veille à 23:30');
+  });
+});
+
 describe('les jours fermés (production_closed_day.*)', () => {
   it('dit le jour fermé puis rouvert', () => {
     const payload = { subjectLabel: '2026-12-25', serviceDay: '2026-12-25' };

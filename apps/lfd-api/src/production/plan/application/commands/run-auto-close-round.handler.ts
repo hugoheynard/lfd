@@ -4,17 +4,24 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { Clock } from "../../../../platform/time/clock.js";
 import { DayOrdersReader } from "../../../channels/commerce/day-orders.reader.js";
+import { DayResuppliesReader } from "../../../channels/commerce/day-resupplies.reader.js";
 import { ProductionDayEmptyError } from "../../../day/index.js";
 import { AutoCloseAttempts } from "../../domain/ports/auto-close-attempts.js";
 import { AutoCloseRoundReader } from "../../domain/ports/auto-close-round.reader.js";
 import { AutomaticDayCloser } from "../../domain/ports/automatic-day-closer.js";
 import { ProductionSettingsReader } from "../../domain/ports/production-settings.reader.js";
+import type { PlanArrestSetting } from "../../domain/entities/plan-arrest-setting.js";
+import { PlanArrestSettingReader } from "../../domain/ports/plan-arrest-setting.reader.js";
 import {
+  closeDue,
+  type CloseStep,
   closeStep,
   closesOnItsOwnDay,
+  type PendingDayState,
   todayNeedsCatchUp,
 } from "../../domain/services/auto-close-round.js";
-import { planStopsAt } from "../../../day/index.js";
+import { manualCloseStep, planFallbackAt } from "../../domain/services/manual-arrest.js";
+import { type OrderCutoffRule, planStopsAt } from "../../../day/index.js";
 import { PlanStopRules } from "../services/plan-stop-rules.js";
 import { ServiceDay } from "../../../day/index.js";
 import { PlanArrestBell } from "../services/plan-arrest-bell.js";
@@ -28,16 +35,24 @@ import {
  * **Le tour de l'arrêt du plan** (plan `arret-du-plan.md`, §3, §4, B2,
  * S4, S7, S8, lot A2), à l'heure de la maison.
  *
- * Depuis le 2026-10-21, l'heure limite générale déclenche tout
- * (`fournil/arret-du-plan.md` §5) : pour le LENDEMAIN,
- * passé la fin du rattrapage de la règle générale pour lui, UNE tentative par
- * journée — la vraie clôture, balayage compris — dont la trace est prise en
- * base avant d'agir ; rien un jour fermé, rien sans heure limite posée. Plus
- * de mode manuel, plus d'alerte du soir.
+ * **En automatique**, pour le LENDEMAIN : passé la fin du rattrapage de la
+ * règle générale pour lui, UNE tentative par journée — la vraie clôture,
+ * balayage compris — dont la trace est prise en base avant d'agir ; rien un
+ * jour fermé, rien sans heure limite posée. Pour AUJOURD'HUI : la même
+ * tentative quand son arrêt tombe aujourd'hui même (une limite « le jour
+ * même », un rattrapage qui passe minuit) ; sinon jamais d'arrêt, une alerte
+ * de rattrapage s'il porte des commandes sans plan arrêté.
  *
- * Pour AUJOURD'HUI : la même tentative quand son arrêt tombe aujourd'hui même
- * (une limite « le jour même », un rattrapage qui passe minuit) ; sinon jamais
- * d'arrêt, une alerte de rattrapage s'il porte des commandes sans plan arrêté.
+ * **En manuel**, pour demain comme pour aujourd'hui : à l'heure, une cloche
+ * (« le plan attend d'être arrêté ») et aucune trace, pour qu'un retour en
+ * automatique arrête encore ; à l'heure du secours, la tentative ordinaire,
+ * qui reprend une tentative restée vide avant lui. L'alerte du plan
+ * d'aujourd'hui se tait tant que le secours est à venir.
+ *
+ * Un mode manuel posé après l'heure du secours ne le fait pas sonner pour cette
+ * journée : une alerte demande d'arrêter à la main.
+ *
+ * Une journée rouverte n'est jamais reprise, dans aucun des deux modes.
  *
  * Une tentative restée `pending` plus de quinze minutes (processus mort entre
  * la prise et l'issue) n'est pas retentée non plus : une alerte dédiée part,
@@ -71,6 +86,8 @@ export class RunAutoCloseRoundHandler implements ICommandHandler<
     private readonly closer: AutomaticDayCloser,
     private readonly bell: PlanArrestBell,
     private readonly stopRules: PlanStopRules,
+    private readonly arrest: PlanArrestSettingReader,
+    private readonly resupplies: DayResuppliesReader,
   ) {}
 
   async execute(): Promise<AutoCloseRoundReport> {
@@ -81,34 +98,132 @@ export class RunAutoCloseRoundHandler implements ICommandHandler<
     // La plus tardive de l'heure limite générale (rattrapage compris) et de
     // l'heure du réassort (lot R3a, 2026-10-21).
     const rules = await this.stopRules.rules();
-    const outcome = await this.forDay(tomorrow, planStopsAt(rules, tomorrow.value), now);
-    const todayClosesAt = planStopsAt(rules, today.value);
-    if (closesOnItsOwnDay(todayClosesAt, today.value)) {
-      const todayOutcome = await this.forDay(today, todayClosesAt, now);
-      return { tomorrow: tomorrow.value, outcome, todayOutcome, todayOverdue: false };
-    }
-    const todayOverdue = await this.catchUp(today, now);
-    return { tomorrow: tomorrow.value, outcome, todayOutcome: "nothing", todayOverdue };
+    const setting = await this.arrest.current();
+    const outcome = await this.forDay(stopOf(tomorrow, rules, setting), now);
+    const stop = stopOf(today, rules, setting);
+    const automatic = stop.fallbackAt === null;
+    // En manuel, aujourd'hui passe toujours par le tour : un secours posé à
+    // 23:58 la veille se joue au premier passage d'après minuit.
+    const todayOutcome =
+      automatic && !closesOnItsOwnDay(stop.closesAt, today.value)
+        ? "nothing"
+        : await this.forDay(stop, now);
+    const todayOverdue =
+      todayOutcome === "nothing" &&
+      stoppedBeforeToday(stop, today, now) &&
+      (await this.catchUp(today, now));
+    return { tomorrow: tomorrow.value, outcome, todayOutcome, todayOverdue };
   }
 
-  private async forDay(
-    day: ServiceDay,
-    closesAt: Date | null,
-    now: Date,
-  ): Promise<AutoCloseRoundOutcome> {
-    const step = closeStep(closesAt, now, {
+  private async forDay(stop: DayStop, now: Date): Promise<AutoCloseRoundOutcome> {
+    const { day, closesAt, fallbackAt, armed } = stop;
+    const state: PendingDayState = {
       isClosedDay: (await this.settings.closedDaysFrom(day.value)).includes(day.value),
       isPlanClosed: await this.days.isPlanClosed(day),
       attempt: await this.days.attemptOf(day),
-    });
-    if (step === "attempt_close") {
-      return this.attempt(day, now);
+      reopenedAt: await this.days.lastReopenedAt(day),
+    };
+    return fallbackAt === null
+      ? this.automaticRound(day, closeStep(closesAt, now, state), now)
+      : this.manualRound({ day, closesAt, fallbackAt, armed }, state, now);
+  }
+
+  private async automaticRound(
+    day: ServiceDay,
+    step: CloseStep,
+    now: Date,
+  ): Promise<AutoCloseRoundOutcome> {
+    switch (step) {
+      case "nothing":
+        return "nothing";
+      case "attempt_close":
+        return this.attempt(day, now);
+      case "alert_stalled":
+        await this.bell.autoCloseStalled(day, now);
+        return "stalled";
     }
-    if (step === "alert_stalled") {
-      await this.bell.autoCloseStalled(day, now);
-      return "stalled";
+  }
+
+  private async manualRound(
+    stop: ManualDayStop,
+    state: PendingDayState,
+    now: Date,
+  ): Promise<AutoCloseRoundOutcome> {
+    const { day, fallbackAt } = stop;
+    const step = manualCloseStep(stop.closesAt, fallbackAt, now, state);
+    switch (step) {
+      case "nothing":
+        return "nothing";
+      case "alert_stalled":
+        await this.bell.autoCloseStalled(day, now);
+        return "stalled";
+      case "attempt_fallback":
+        return stop.armed
+          ? this.attemptFallback(day, fallbackAt, now)
+          : this.alertUnarmed(day, now);
+      case "alert_awaiting":
+        return this.alertAwaiting(day, fallbackAt, now);
+      case "alert_reopened":
+        return state.reopenedAt === null
+          ? "nothing"
+          : this.alertReopened(day, state.reopenedAt, now);
     }
-    return "nothing";
+  }
+
+  private async alertAwaiting(
+    day: ServiceDay,
+    fallbackAt: Date,
+    now: Date,
+  ): Promise<AutoCloseRoundOutcome> {
+    if (!(await this.hasSomethingToArrest(day))) {
+      return "nothing";
+    }
+    await this.bell.awaitingArrest(day, fallbackAt, now);
+    return "awaiting";
+  }
+
+  private async alertReopened(
+    day: ServiceDay,
+    reopenedAt: Date,
+    now: Date,
+  ): Promise<AutoCloseRoundOutcome> {
+    if (!(await this.hasSomethingToArrest(day))) {
+      return "nothing";
+    }
+    await this.bell.reopenedNotArrested(day, reopenedAt, now);
+    return "reopened";
+  }
+
+  private async alertUnarmed(day: ServiceDay, now: Date): Promise<AutoCloseRoundOutcome> {
+    if (!(await this.hasSomethingToArrest(day))) {
+      return "nothing";
+    }
+    await this.bell.fallbackMissed(day, now);
+    return "unarmed";
+  }
+
+  /** Des commandes, ou des réassorts seuls : l'arrêt accepte les deux. */
+  private async hasSomethingToArrest(day: ServiceDay): Promise<boolean> {
+    return (
+      (await this.orders.producibleFor(day)).length > 0 ||
+      (await this.resupplies.placedFor(day)).length > 0
+    );
+  }
+
+  /** Le secours : la tentative de la journée, ou celle restée vide avant lui. */
+  private async attemptFallback(
+    day: ServiceDay,
+    fallbackAt: Date,
+    now: Date,
+  ): Promise<AutoCloseRoundOutcome> {
+    const claimed =
+      (await this.attempts.claim(day, now)) ||
+      (await this.attempts.reclaimEmpty(day, fallbackAt, now));
+    const outcome = claimed ? await this.closeClaimed(day, now) : "nothing";
+    if (outcome === "closed") {
+      await this.bell.fallbackArrested(day, now);
+    }
+    return outcome;
   }
 
   /** La trace d'abord : c'est l'insertion qui décide qui tente (B2). */
@@ -116,6 +231,10 @@ export class RunAutoCloseRoundHandler implements ICommandHandler<
     if (!(await this.attempts.claim(day, now))) {
       return "nothing";
     }
+    return this.closeClaimed(day, now);
+  }
+
+  private async closeClaimed(day: ServiceDay, now: Date): Promise<AutoCloseRoundOutcome> {
     try {
       await this.closer.close(day);
     } catch (error) {
@@ -153,4 +272,39 @@ export class RunAutoCloseRoundHandler implements ICommandHandler<
     }
     return overdue;
   }
+}
+
+/** L'arrêt d'une journée : son heure, et celle du secours en mode manuel. */
+interface DayStop {
+  readonly day: ServiceDay;
+  readonly closesAt: Date | null;
+  /** `null` : mode automatique, ou aucune heure n'arrête le plan. */
+  readonly fallbackAt: Date | null;
+  /** Le secours était-il réglé quand son heure a sonné ? (`isArmedFor`) */
+  readonly armed: boolean;
+}
+
+/** La même, en mode manuel : le secours a son heure. */
+interface ManualDayStop extends DayStop {
+  readonly fallbackAt: Date;
+}
+
+function stopOf(
+  day: ServiceDay,
+  rules: readonly OrderCutoffRule[],
+  setting: PlanArrestSetting | null,
+): DayStop {
+  const fallback = setting?.fallback ?? null;
+  const closesAt = planStopsAt(rules, day.value);
+  const fallbackAt = fallback === null ? null : planFallbackAt(fallback, day.value, closesAt);
+  const armed = fallbackAt !== null && setting !== null && setting.isArmedFor(fallbackAt);
+  return { day, closesAt, fallbackAt, armed };
+}
+
+/** Ce qui devait arrêter le plan d'aujourd'hui — l'heure, ou le secours — tombait-il avant ? */
+function stoppedBeforeToday(stop: DayStop, today: ServiceDay, now: Date): boolean {
+  const { closesAt, fallbackAt } = stop;
+  return fallbackAt === null
+    ? !closesOnItsOwnDay(closesAt, today.value)
+    : closeDue(fallbackAt, now) && !closesOnItsOwnDay(fallbackAt, today.value);
 }

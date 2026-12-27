@@ -118,6 +118,9 @@
 @for (blocker of blockers(); track blocker) {
   <fold-callout variant="warning" data-blocker>{{ blocker }}</fold-callout>
 }
+@if (planArrestNote(); as note) {
+  <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
+}
 @for (warning of warnings(); track warning) {
   <fold-callout variant="info">{{ warning }}</fold-callout>
 }

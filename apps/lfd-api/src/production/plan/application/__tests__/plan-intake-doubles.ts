@@ -21,6 +21,7 @@ import type {
 import { DayResupplies } from "../../../channels/commerce/__tests__/day-resupplies-doubles.js";
 import { FixedReopenRelease } from "../../../channels/commerce/__tests__/reopen-release-doubles.js";
 import type { ReopenReleasePending } from "../../../channels/commerce/reopen-release.pending.js";
+import { ArrestSetting } from "./plan-arrest-setting-doubles.js";
 import { stopRulesOf } from "./settings-doubles.js";
 
 /** Ce qu'il faut pour lire l'arrêt et le retirage ; chaque pièce a un défaut vide. */
@@ -53,6 +54,8 @@ export interface AdmissionParts {
   readonly resupplyTime?: ResupplyTime;
   readonly sweeper?: PendingSettlementSweeper;
   readonly authors?: StaffAuthorDirectory;
+  /** Qui arrête le plan ; par défaut, automatique. */
+  readonly arrest?: ArrestSetting;
 }
 
 /** L'admission d'un arrêt, montée sur des doublés ; l'en-tête passe par le dépôt par défaut. */
@@ -63,5 +66,6 @@ export function admissionOf(parts: AdmissionParts): PlanArrestAdmission {
     parts.sweeper ?? new SilentSweeper(),
     parts.authors ?? new FixedStaffAuthorDirectory(),
     parts.clock,
+    parts.arrest ?? new ArrestSetting(),
   );
 }

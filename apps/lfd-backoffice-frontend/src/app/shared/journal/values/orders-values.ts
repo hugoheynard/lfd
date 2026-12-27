@@ -290,6 +290,15 @@ export const PRODUCTION_CLOSE_MODE = domain('mode d’arrêt du plan', {
   manual: 'Manuel',
 });
 
+/**
+ * Qui arrête le plan (`production_plan_arrest_setting.updated`). Pour la phrase
+ * seule : le catalogue en fait des littéraux, pas une énumération.
+ */
+export const PLAN_ARREST_MODE = domain('arrêt du plan', {
+  automatic: 'Automatique',
+  manual: 'Manuel',
+});
+
 /** Le rangement du fournil (`production_display_settings.updated`) : par rayon ou par poste. */
 export const PRODUCTION_GROUPING = domain('rangement du fournil', {
   shelf: 'Par rayon (mode boutique)',
@@ -471,5 +480,7 @@ export const ORDERS_VALUES: ValueFamily = {
     amount: 'Montant',
     // Le sort du reste d'un départ incomplet (`order.shortfall_decided`, plan E6c2).
     abandoned: 'Abandonné, non relivré',
+    // Qui arrête le plan (`arrest.mode`).
+    automatic: 'Automatique',
   },
 };

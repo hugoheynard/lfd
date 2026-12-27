@@ -190,7 +190,8 @@ ligne, « pros » **et** « en ligne » ; l'équipe (comptoir, Commercial) suit
 à cette clientèle, et toute passation qui vise une journée non postérieure à
 aujourd'hui est refusée (`orders.same_day_closed`). Exception inchangée :
 l'équipe sur un plan arrêté, saisie **fabriquée**, est reçue hors plan sans que
-ce réglage s'y oppose.
+ce réglage s'y oppose ; en arrêt manuel, il ne lui est pas opposé non plus tant
+que le plan attend ([`../fournil/arret-du-plan.md`](../fournil/arret-du-plan.md)).
 
 Plan d'aujourd'hui **arrêté**, un client n'est plus refusé : sa commande est
 prise sur la vitrine de son point (`supply = shelf`), sans heure limite —

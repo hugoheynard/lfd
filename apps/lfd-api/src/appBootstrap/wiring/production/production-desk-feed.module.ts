@@ -8,7 +8,10 @@ import {
   ProductionOrderRevisionDesk,
   ProductionOrderWithdrawalDesk,
 } from "../../../production/day/production-day.module.js";
-import { ProductionPlanAdmissionDesk } from "../../../production/plan/production-plan.module.js";
+import {
+  ManualPlanAwaitingArrestReader,
+  ProductionPlanAdmissionDesk,
+} from "../../../production/plan/production-plan.module.js";
 import { ProductionLaunchedResupplies } from "../../../production/resupply/production-resupply.module.js";
 import {
   ClosedPlansReader,
@@ -19,6 +22,7 @@ import {
   OrderRevisionDesk,
   OrderWithdrawalDesk,
   PlanAdmissionDesk,
+  PlanAwaitingArrestReader,
 } from "../../../production/channels/commerce/index.js";
 import { ProductionModule } from "../../../production/production.module.js";
 
@@ -54,6 +58,8 @@ import { ProductionModule } from "../../../production/production.module.js";
     // journées arrêtées, la passation s'y admet sous le verrou de la journée.
     { provide: ClosedPlansReader, useExisting: PrismaClosedPlansReader },
     { provide: PlanAdmissionDesk, useExisting: ProductionPlanAdmissionDesk },
+    // Le mode manuel : la saisie de l'équipe entre au plan tant qu'il attend.
+    { provide: PlanAwaitingArrestReader, useExisting: ManualPlanAwaitingArrestReader },
     // L'annulation d'un réassort « au plus tôt » demande, sous le même
     // verrou, s'il est lancé (R4a) : le fournil répond, le commerce refuse.
     { provide: LaunchedResupplies, useExisting: ProductionLaunchedResupplies },
@@ -68,6 +74,7 @@ import { ProductionModule } from "../../../production/production.module.js";
     InscribedOrdersReader,
     ClosedPlansReader,
     PlanAdmissionDesk,
+    PlanAwaitingArrestReader,
     LaunchedResupplies,
     CurrentArrestHold,
   ],

@@ -22,10 +22,18 @@
   @if (state() === 'ready') {
     @if (dayToCatchUp(); as day) {
       <fold-page-section bleed class="pv-catch-up">
-        <fold-callout variant="alert" appearance="flat">
-          La fournée de ce matin n’a pas été arrêtée hier soir : les commandes à remettre le
-          {{ day.weekday }} {{ day.dayMonth }} peuvent encore changer, et rien ne part au four tant
-          qu’elle ne l’est pas.
+        <fold-callout [variant]="todayAwaits() ? 'info' : 'alert'" appearance="flat">
+          @if (todayAwaits()) {
+            La fournée de ce matin (commandes du {{ day.weekday }} {{ day.dayMonth }}) est à arrêter
+            à la main : rien ne part au four tant qu’elle ne l’est pas.
+            @if (todayFallback(); as fallback) {
+              Arrêt de secours {{ fallback }}.
+            }
+          } @else {
+            La fournée de ce matin n’a pas été arrêtée hier soir : les commandes à remettre le
+            {{ day.weekday }} {{ day.dayMonth }} peuvent encore changer, et rien ne part au four
+            tant qu’elle ne l’est pas.
+          }
           <!-- Le geste suit `production_count_stop:write` ; l'alerte, elle, se dit à
                tout lecteur du plan. La garde est À PLAT, dans chaque branche : un
                `@if` imbriqué ôterait au bloc sa racine unique, et le bouton
@@ -36,7 +44,7 @@
               [open]="true"
               [loading]="arresting()"
               keepOpenOnConfirm
-              intent="danger"
+              [intent]="todayAwaits() ? 'primary' : 'danger'"
               [message]="
                 'Arrêter maintenant la fournée de ce matin (commandes du ' +
                 day.weekday +
@@ -56,7 +64,7 @@
               foldButton
               actions
               size="sm"
-              intent="danger"
+              [intent]="todayAwaits() ? 'primary' : 'danger'"
               (click)="arrestingDay.set(day.date)"
             >
               Arrêter la fournée de ce matin
@@ -141,10 +149,15 @@
             `production_count_stop:write`. Sans ce droit, ni le bouton ni sa
             place : la route le refuserait en 403.
           -->
+          <!-- En mode manuel, où en est cette journée : une information, pas un
+               geste, donc dite aussi à qui ne tient pas le droit d'arrêter. -->
+          @if (state() === 'ready' && manualArrest(); as status) {
+            <p class="pv-arrest-status" data-manual-arrest>{{ status }}</p>
+          }
           @if (state() === 'ready' && canArrest()) {
             @if (dayToArrest(); as day) {
-              <!-- Avant l'heure limite, le plan s'arrête seul et le serveur refuse
-                   l'arrêt à la main : rien à proposer (Hugo, 2026-11-25). -->
+              <!-- Avant l'heure limite, le serveur refuse l'arrêt à la main, dans
+                   les deux modes : aucun bouton à proposer (Hugo, 2026-11-25). -->
               @if (autoCloseAhead() !== null) {
               } @else if (arrestingDay() === day.date) {
                 <fold-inline-confirm

@@ -214,6 +214,8 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "production_display_settings.",
     // Les exemplaires du dossier (Réglages › Production, 2026-11-29) — même piège.
     "production_dossier_copy_settings.",
+    // Qui arrête le plan (Production › Arrêt du plan) — même piège.
+    "production_plan_arrest_setting.",
     // Les raccourcis du fournil, « 1 plaque · 24 » (Réglages › Production, 2026-10-28).
     "production_batch_shortcut.",
     // Les postes du fournil (Réglages › Production, 2026-11-16).

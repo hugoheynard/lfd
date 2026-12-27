@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import type { DeliveryAvailabilityView } from '@lfd/contracts';
+import type { DeliveryAvailabilityView, OrderQuoteCutoffView } from '@lfd/contracts';
 import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -305,6 +305,37 @@ describe('PanierCommande — l’estimation (lot P2)', () => {
       'Reste en vitrine',
     );
     expect(validate(host)).toBeDefined();
+  });
+
+  describe('l’heure limite passée, le plan pas encore arrêté', () => {
+    const CUTOFF: OrderQuoteCutoffView = {
+      status: 'open',
+      until: null,
+      exceeded: [],
+      closedByItemLimit: [],
+    };
+    const awaiting = { ...ESTIMATE, cutoff: { ...CUTOFF, awaitingPlanArrest: true as const } };
+    const noteOf = (host: HTMLElement): string =>
+      squash(host.querySelector('[data-plan-arrest-note]')?.textContent);
+
+    it('au compte, dit que la commande entre au plan', () => {
+      const host = mount2({ estimate: awaiting, draft: draftSettled('account') });
+      expect(noteOf(host)).toContain('entre au plan du fournil tant qu’il n’est pas arrêté');
+      expect(noteOf(host)).not.toContain('lien de paiement');
+    });
+
+    it('au lien, dit aussi qu’il sera annulé s’il n’est pas réglé à l’arrêt', () => {
+      const host = mount2({ estimate: awaiting, draft: draftSettled('link') });
+      expect(noteOf(host)).toContain('annulé s’il n’est pas réglé à l’arrêt du plan');
+    });
+
+    it('sans ce signal du serveur, ne dit rien', () => {
+      const host = mount2({
+        estimate: { ...ESTIMATE, cutoff: CUTOFF },
+        draft: draftSettled('link'),
+      });
+      expect(noteOf(host)).toBe('');
+    });
   });
 
   /** Plan total vu, T3 (Hugo, 2026-11-03) : pas de validation sur une estimation en vol. */

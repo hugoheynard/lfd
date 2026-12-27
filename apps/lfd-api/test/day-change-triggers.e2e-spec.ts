@@ -73,6 +73,9 @@ const UNWATCHED: Readonly<Record<string, string>> = {
   // Les exemplaires du dossier (Réglages › Production, 2026-11-29) : un réglage.
   "production.production_dossier_copy_settings":
     "les exemplaires du dossier, un réglage unique sans journée",
+  // Qui arrête le plan (Production › Arrêt du plan) : un réglage.
+  "production.production_plan_arrest_setting":
+    "l'arrêt du plan, automatique ou à la main, un réglage unique sans journée",
   // Les raccourcis du fournil (Réglages › Production, 2026-10-28) : un réglage par produit.
   "production.production_batch_shortcut":
     "les raccourcis du fournil, un réglage par produit sans journée",

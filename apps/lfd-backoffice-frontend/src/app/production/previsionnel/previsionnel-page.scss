@@ -124,6 +124,14 @@
   gap: var(--fold-space-xs);
 }
 
+/* Où en est le plan en mode manuel : une phrase dans la ligne des gestes, sans alerte. */
+.pv-arrest-status {
+  align-self: center;
+  margin: 0;
+  color: var(--fold-color-text-secondary);
+  font-size: var(--fold-text-sm);
+}
+
 /* ── LA PLACE DE LA TABLE ───────────────────────────────────────────────────
    Le layout porte la bande et s'arrête là : `flex: 0 0 auto`, il prend ce que
    son contenu mesure. Tout le reste de la hauteur est à la table.

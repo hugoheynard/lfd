@@ -147,6 +147,10 @@ export class ArrestedOrNot extends ProductionDayStatusReader {
   isClosed(): Promise<boolean> {
     return Promise.resolve(this.closed);
   }
+
+  lastReopenedAt(): Promise<Date | null> {
+    return Promise.resolve(null);
+  }
 }
 
 /** Les commandes retirées par l'équipe, posées par le test. */

@@ -6,6 +6,7 @@ import {
   GATE_NOW,
   gateOf,
   RecordingAdmissionDesk,
+  FixedAwaitingPlans,
 } from "../../commands/__tests__/plan-doubles.js";
 import { sameDayArticlesOver } from "../../../../order-cutoffs/application/__tests__/same-day-articles-doubles.js";
 import { catalogItem } from "../../../../catalog/application/__tests__/sale-operations-doubles.js";
@@ -95,6 +96,7 @@ describe("OrderPlanGate — le jour même, par clientèle (L4)", () => {
       sameDay,
       new FixedClock(GATE_NOW),
       sameDayArticlesOver([], [catalogItem("VIE-001", { name: "Croissant" })]),
+      new FixedAwaitingPlans(),
     );
   }
 
@@ -140,5 +142,27 @@ describe("OrderPlanGate — le jour même, par clientèle (L4)", () => {
 
   it("dit aujourd'hui à l'heure de Paris du serveur", () => {
     expect(gateWith(new FixedSameDay(false)).today()).toBe(TODAY);
+  });
+});
+
+describe("OrderPlanGate — le jour même de l'équipe, plan en attente d'arrêt", () => {
+  it("laisse entrer l'équipe aujourd'hui, réglage fermé", async () => {
+    const gate = gateOf(undefined, undefined, false, new FixedAwaitingPlans([TODAY]));
+
+    await expect(gate.ensureStaffNotTooSoon(TODAY, "counter", GATE_NOW)).resolves.toBeUndefined();
+  });
+
+  it("la refuse quand le plan n'attend pas", async () => {
+    await expect(gateOf().ensureStaffNotTooSoon(TODAY, "counter", GATE_NOW)).rejects.toBeInstanceOf(
+      SameDayOrderClosedError,
+    );
+  });
+
+  it("n'ouvre rien aux clients", async () => {
+    const gate = gateOf(undefined, undefined, false, new FixedAwaitingPlans([TODAY]));
+
+    await expect(gate.ensureNotTooSoon(TODAY, "public_online", GATE_NOW)).rejects.toBeInstanceOf(
+      SameDayOrderClosedError,
+    );
   });
 });

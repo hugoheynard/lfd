@@ -5,7 +5,6 @@ import {
   attemptNeedsHand,
   closeDue,
   closesOnItsOwnDay,
-  todayNeedsCatchUp,
   type AttemptTrace,
 } from "./auto-close-round.js";
 
@@ -22,6 +21,16 @@ export interface ForecastDayFacts {
   readonly attempt: AttemptTrace | null;
   /** L'instant où son plan s'arrête tout seul (`planClosesAt`), ou `null`. */
   readonly closesAt: Date | null;
+  /** Présent en mode manuel : c'est le secours, pas l'heure, qui met en retard. */
+  readonly manual?: ManualForecastFacts | undefined;
+}
+
+/** Ce que le mode manuel ajoute à une colonne. */
+export interface ManualForecastFacts {
+  /** L'instant du secours (`planFallbackAt`), ou `null` : aucune heure limite. */
+  readonly fallbackAt: Date | null;
+  /** La journée porte des réassorts pour demain : seuls, ils s'arrêtent aussi. */
+  readonly hasResupplies: boolean;
 }
 
 /** L'instant de la maison auquel l'état est dit. */
@@ -44,8 +53,10 @@ export interface HouseMoment {
  * 4. `closedDay` — jour fermé du fournil ;
  * 5. `open` — le reste.
  *
- * Les seuils sont ceux du tour (A2) — `closeDue`, `attemptNeedsHand`,
- * `todayNeedsCatchUp` —, pas une copie : l'écran et la cloche ne peuvent pas
+ * En mode manuel, rien n'est en retard avant l'arrêt de secours : le plan
+ * attend une personne, et la colonne le dit autrement (`manualArrest`).
+ *
+ * Les seuils sont ceux du tour (A2) — `closeDue`, `attemptNeedsHand` —, pas une copie : l'écran et la cloche ne peuvent pas
  * dire deux choses différentes de la même journée.
  */
 export function forecastDayState(
@@ -65,14 +76,31 @@ export function forecastDayState(
 }
 
 function overdue(facts: ForecastDayFacts, moment: HouseMoment): boolean {
+  const { manual } = facts;
+  if (manual === undefined || manual.fallbackAt === null) {
+    return overdueAfter(facts.closesAt, facts.orderCount > 0, facts, moment);
+  }
+  return (
+    closeDue(manual.fallbackAt, moment.now) &&
+    overdueAfter(manual.fallbackAt, facts.orderCount > 0 || manual.hasResupplies, facts, moment)
+  );
+}
+
+/** `stopsAt` : l'instant après lequel le plan devrait être arrêté. */
+function overdueAfter(
+  stopsAt: Date | null,
+  hasDemand: boolean,
+  facts: ForecastDayFacts,
+  moment: HouseMoment,
+): boolean {
   if (facts.attempt !== null && attemptNeedsHand(facts.attempt, moment.now)) {
     return true;
   }
-  if (facts.date === moment.today && !closesOnItsOwnDay(facts.closesAt, moment.today)) {
-    return todayNeedsCatchUp(false, facts.orderCount);
+  if (facts.date === moment.today && !closesOnItsOwnDay(stopsAt, moment.today)) {
+    return hasDemand;
   }
   if (facts.date === moment.today || facts.date === addDays(moment.today, 1)) {
-    return !facts.isClosedDay && facts.orderCount > 0 && closeDue(facts.closesAt, moment.now);
+    return !facts.isClosedDay && hasDemand && closeDue(stopsAt, moment.now);
   }
   return false;
 }

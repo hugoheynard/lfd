@@ -1,3 +1,8 @@
+.cards {
+  /* Des titres de carte dans la police du texte : une page de réglages reste sobre. */
+  --fold-font-label: var(--fold-font-sans);
+}
+
 .cards,
 .stack {
   display: flex;

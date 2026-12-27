@@ -22,7 +22,8 @@
     @if (timeIsValid()) {
       <fold-callout variant="info">
         Passé la veille à {{ time() }}, le réassort « Pour demain » est refusé. Le plan du fournil
-        se fige à la plus tardive de cette heure et de l'heure limite générale, rattrapage compris.
+        ne s'arrête pas avant la plus tardive de cette heure et de l'heure limite générale,
+        rattrapage compris.
       </fold-callout>
     } @else {
       <fold-callout variant="alert">Renseignez une heure au format HH:MM.</fold-callout>

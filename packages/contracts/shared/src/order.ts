@@ -1814,6 +1814,12 @@ export interface OrderQuoteCutoffView {
    * commande plus pour ce jour ».
    */
   readonly closedByItemLimit: readonly OrderQuoteItemLimitLineView[];
+  /**
+   * La saisie de l'ÉQUIPE passe après l'heure limite parce que le plan attend
+   * d'être arrêté à la main : l'écran dit qu'elle entre au plan, et qu'un
+   * lien de paiement non réglé sera annulé à l'arrêt. Jamais servi au client.
+   */
+  readonly awaitingPlanArrest?: true;
 }
 
 /** Une limite de produit que la saisie passerait. */

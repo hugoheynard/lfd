@@ -1,9 +1,16 @@
+import type { ProductionForecastDay } from '@lfd/backoffice-contracts';
+
 const WEEKDAY = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long' });
 const TIME = new Intl.DateTimeFormat('fr-FR', {
   timeZone: 'Europe/Paris',
   hour: '2-digit',
   minute: '2-digit',
 });
+
+/** « lundi à 23:00 », à l'heure de Paris. */
+function momentOf(at: Date): string {
+  return `${WEEKDAY.format(at)} à ${TIME.format(at)}`;
+}
 
 /**
  * **L'arrêt automatique encore à venir** de la journée que le bouton du soir
@@ -27,5 +34,33 @@ export function autoCloseAheadLabel(closesAt: string | null, now: Date): string 
   if (at.getTime() <= now.getTime()) {
     return null;
   }
-  return `Arrêt automatique ${WEEKDAY.format(at)} à ${TIME.format(at)}`;
+  return `Arrêt automatique ${momentOf(at)}`;
+}
+
+/** Ce qu'une journée dit de son arrêt. */
+type ArrestTimes = Pick<ProductionForecastDay, 'closesAt' | 'manualArrest'>;
+
+/** Le secours encore à venir : « mardi à 05:00 », ou `null` s'il n'y en a pas. */
+export function fallbackMoment(day: ArrestTimes): string | null {
+  const at = day.manualArrest?.fallbackAt ?? null;
+  return at === null ? null : momentOf(new Date(at));
+}
+
+/**
+ * **Où en est un plan qui s'arrête à la main** : à partir de quand il peut
+ * l'être, puis, l'heure passée, qu'il attend et quand le secours sonne. `null`
+ * en automatique, et une fois le secours passé : la colonne dit alors son retard.
+ */
+export function manualArrestLabel(day: ArrestTimes, now: Date): string | null {
+  const { manualArrest, closesAt } = day;
+  if (manualArrest === undefined) {
+    return null;
+  }
+  if (manualArrest.awaiting) {
+    const fallback = fallbackMoment(day);
+    return fallback === null ? 'À arrêter à la main' : `À arrêter. Arrêt de secours ${fallback}`;
+  }
+  return autoCloseAheadLabel(closesAt, now) === null || closesAt === null
+    ? null
+    : `À arrêter à la main, à partir de ${momentOf(new Date(closesAt))}`;
 }
