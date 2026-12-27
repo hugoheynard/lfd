@@ -249,6 +249,17 @@ export function httpErrorCode(error: unknown): string | null {
   return typeof body.code === "string" ? body.code : null;
 }
 
+/** La réponse brute de Nest à une adresse qu'il ne connaît pas : « Cannot PUT /admin/… ». */
+const UNKNOWN_ROUTE = /^Cannot (?:GET|POST|PUT|PATCH|DELETE) \//u;
+
+/**
+ * Une route inconnue ne vient pas d'une saisie : la page et le serveur ne sont
+ * pas à la même version, le temps d'un déploiement le plus souvent.
+ */
+const VERSION_GAP_MESSAGE =
+  "Cette action n'a pas abouti : le serveur ne connaît pas encore cette action, car il n'est " +
+  "pas à la même version que cette page. Réessayez dans quelques minutes, puis rechargez la page.";
+
 export function httpErrorMessage(error: unknown, fallback = "Une erreur est survenue."): string {
   if (typeof error !== "object" || error === null) {
     return fallback;
@@ -261,7 +272,7 @@ export function httpErrorMessage(error: unknown, fallback = "Une erreur est surv
     if (typeof body === "object" && body !== null && "message" in body) {
       const message = body.message;
       if (typeof message === "string" && message.trim() !== "") {
-        return message;
+        return UNKNOWN_ROUTE.test(message) ? VERSION_GAP_MESSAGE : message;
       }
     }
   }
