@@ -40,9 +40,8 @@ comptées : leur billet ne resservira pas.
 ## Le point faible à connaître
 
 Les clés seront chiffrées avec `FIELD_ENCRYPTION_KEY`, celle qui protège déjà les coordonnées
-bancaires. 🔴 **Hugo n'a plus sa valeur** : elle n'existe que dans GitHub, qui ne la rend pas
-([`todo-cle-de-chiffrement-des-champs.md`](../todos/todo-cle-de-chiffrement-des-champs.md),
-2026-11-22). Si elle disparaissait :
+bancaires. Hugo en a récupéré la valeur le 2026-12-27, à garder hors de GitHub. Si elle se
+perdait quand même :
 
 - **les QR déjà envoyés marcheraient toujours** : la moitié qui les vérifie n'est pas secrète, elle se
   range en clair ;
@@ -53,12 +52,11 @@ bancaires. 🔴 **Hugo n'a plus sa valeur** : elle n'existe que dans GitHub, qui
 Le serveur ne se refait pas de clé tout seul dans ce cas : si la valeur est seulement fausse un moment,
 il suffit de la corriger, et rien n'est perdu.
 
-La billetterie s'en remettrait donc d'un clic. Les coordonnées bancaires, non : ce sujet reste le plus
-pressé des deux, et il ne dépend pas de ce plan.
+La billetterie s'en remettrait donc d'un clic. Les coordonnées bancaires, non.
 
-## Ce que Hugo doit trancher
+## Ce que Hugo a tranché (2026-12-27)
 
-| #   | Question                              | Proposition                                                                                                                                                           |
+| #   | Question                              | Décision                                                                                                                                                              |
 | --- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Combien de temps avant de servir ?    | **48 heures pour le QR, aussitôt pour les liens.** Un téléphone chargé avant et jamais reconnecté depuis verrait « signature non vérifiable » sur les billets récents |
 | 2   | Qui peut changer ou retirer une clé ? | **Un droit à part**, accordé à l'écran, à toi seul au départ : retirer une clé annule des QR de toutes les sociétés                                                   |
@@ -82,7 +80,7 @@ pressé des deux, et il ne dépend pas de ce plan.
 | Un passage reçu garde son premier classement ; un QR qui ne se vérifie pas est `unknown`, et son billet **n'est pas marqué entré**                                                      | `record-door-passages.ts`, `door-passage.ts`                                      | le serveur doit savoir lire une clé retirée (§ 5)                 |
 
 **Écarté : dériver les clés de `FIELD_ENCRYPTION_KEY`**, comme les liens d'annulation. Ce serait sans
-table, mais son remplacement est déjà prévu, et il tuerait tous les QR. Une clé aléatoire scellée se
+table, mais la remplacer un jour tuerait tous les QR. Une clé aléatoire scellée se
 rescelle sans changer.
 
 ## 2. La table `folie_event.ticketing_key`
