@@ -57,11 +57,11 @@ le dernier run entièrement vert.
 
 ## 4. Le bâti
 
-| Lot | Contenu                                                                               |
-| --- | ------------------------------------------------------------------------------------- |
-| C1  | `area-bases.mjs` : une base par domaine, fonction pure et ses tests, sans la brancher |
-| C2  | Le job « Périmètre » **affiche** ce qu'il ferait, et lance comme aujourd'hui          |
-| C3  | Après une semaine sans écart injustifié, il décide                                    |
+| Lot | Contenu                                                                             |
+| --- | ----------------------------------------------------------------------------------- |
+| C1  | Un script neuf : une base par domaine, fonction pure et ses tests, sans la brancher |
+| C2  | Le job « Périmètre » **affiche** ce qu'il ferait, et lance comme aujourd'hui        |
+| C3  | Après une semaine sans écart injustifié, il décide                                  |
 
 - Un test compare la table « domaine → jobs » à `ci.yml` : un job ajouté sans y
   être rangé fait échouer la CI.
