@@ -18,7 +18,7 @@ describe('pageNameOf', () => {
 
   it('🔴 ne rend rien plutôt qu’une chaîne vide', () => {
     // Une route sans titre ne doit pas peindre un séparateur qui n'introduit
-    // rien — « LFC PRO / » se lit comme un écran dont le nom n'a pas chargé.
+    // rien — « LFC / » se lit comme un écran dont le nom n'a pas chargé.
     expect(pageNameOf(undefined)).toBeNull();
     expect(pageNameOf('')).toBeNull();
     expect(pageNameOf(' — LFC B2B admin')).toBeNull();

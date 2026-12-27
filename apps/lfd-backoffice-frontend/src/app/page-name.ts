@@ -31,7 +31,7 @@ export function pageNameOf(title: string | undefined): string | null {
  *
  * Dans un espace de travail, le nom de la VUE est déjà écrit deux fois : en
  * tête du rail secondaire et dans le bandeau de la page. Le répéter une
- * troisième fois en haut à gauche laissait « LFC PRO / Tableau de bord » sans
+ * troisième fois en haut à gauche laissait « LFC / Tableau de bord » sans
  * jamais dire qu'on était dans le Commercial — alors que c'est précisément ce
  * que le fil d'en-tête doit porter : le général, puis le particulier.
  *
