@@ -130,22 +130,75 @@ client. On corrige alors en avançant.
 - La clôture montre une ligne par facture séparée, avec sa commande : champ
   additif dans `PointageClosureGroupView` et `MonthlyInvoiceView`.
 
-### 4.4 Espace client
+### 4.4 Espace client — lot 2, l'affichage
 
-Trop court pour être bâti : à détailler avant le lot 2, dont ce que voit un
-site facturé au principal.
+Le client voit qu'une commande est facturée à part, et reconnaît sa facture. Il
+ne choisit rien : c'est le lot 3. Des lectures seulement, aucune migration.
 
-- Lot 2 : « Facturée séparément » sur la commande.
-- Lot 3 : le client choisit au panier et sur sa commande, si l'équipe l'a
-  ouvert sur sa fiche. Mur `company_id` dans la requête du verrou.
+**Ce que l'espace client dit aujourd'hui** (ouvert le 2026-12-27) :
+
+- la fiche d'une commande au compte dit « portée à la facture du mois, avec la
+  TVA et le TTC » (`payAccountNote`) : faux pour une commande à part ;
+- « Mes factures » montre numéro, type, période, émission, montant et statut :
+  deux factures de la même période ne se distinguent que par le montant ;
+- l'e-mail « Votre facture » dit le numéro et la période : le client en reçoit
+  deux pour la même période, sans savoir pourquoi.
+
+**Ce qui change**
+
+| Où                               | Texte                                                          |
+| -------------------------------- | -------------------------------------------------------------- |
+| Fiche de la commande à part      | « Au compte · sur sa propre facture, avec la TVA et le TTC »   |
+| Son complément ou son reliquat   | « Au compte · sur la facture de la commande CMD-12 »           |
+| « Mes factures », sous le numéro | « Commande CMD-12, facturée à part »                           |
+| E-mail « Votre facture »         | « Cette facture concerne la commande CMD-12, facturée à part » |
+
+- **« Facture du mois » devient « votre facture »** dans les textes du client :
+  panier, confirmation, fiche, e-mail de commande, bon de commande. Un client à
+  la semaine n'a pas de facture du mois, et la phrase reste vraie pour une
+  commande à part. ⚠️ Proposé, à confirmer par Hugo.
+- **Trois langues** (français, anglais, italien) ; l'e-mail reste modifiable à
+  l'écran, son bloc nouveau ne paraît que pour une facture à part.
+
+**Qui voit quoi**
+
+- La mention sur la commande : quiconque voit déjà la commande. Elle ne dit ni
+  montant ni numéro de facture.
+- La facture : les rôles d'aujourd'hui (détenteur, administrateur, facturation).
+- **Un site facturé au principal** : la même mention sur sa commande. La facture
+  va au principal ; le site la voit s'il a l'un de ces rôles, comme toute facture
+  qui porte une de ses commandes (`PrismaCompanyInvoicesReader.visibleTo`).
+- Payeur sur devis de période : la marque est neutralisée, rien ne s'affiche.
+
+**Côté serveur** (champs additifs)
+
+- `CustomerOrderView.separateInvoice?: { orderNumber }`, lu sur
+  `orders.separate_invoice_order_id` et neutralisé par `separationIsNeutral`.
+  La commande citée appartient à la même famille : son numéro ne sort pas du mur.
+- `MyIssuedInvoiceView.separateOrderNumber?`, lu sur
+  `invoice_monthly_outcome.separate_order_id`, en une lecture pour la liste.
+- L'e-mail reçoit le même numéro, en variable facultative.
+
+**Tranches** : 2a la commande et les textes ; 2b « Mes factures » et l'e-mail.
+
+**Tests** : la mention pour l'origine, le complément et le reliquat ; rien pour
+une commande ordinaire ou un payeur sur devis ; un client d'une autre société ne
+la voit pas ; deux factures d'une période se distinguent ; l'e-mail d'une facture
+habituelle ne change pas.
+
+### 4.5 Espace client — lot 3, le choix
+
+À détailler. Le client choisit au panier et sur sa commande, si l'équipe l'a
+ouvert sur sa fiche. Mur `company_id` dans la requête du verrou.
 
 ## 5. Lots
 
-| Lot | Contenu                                          |
-| --- | ------------------------------------------------ |
-| 1   | Données, émission, carte et saisie, clôture      |
-| 2   | L'affichage dans l'espace client                 |
-| 3   | Le choix par le client, ouvert client par client |
+| Lot | Contenu                                           |
+| --- | ------------------------------------------------- |
+| 0   | L'issue s'écrit sans nommer la clé (déployé seul) |
+| 1   | Données, émission, carte et saisie, clôture       |
+| 2   | L'affichage dans l'espace client                  |
+| 3   | Le choix par le client, ouvert client par client  |
 
 ## 6. Tests
 
