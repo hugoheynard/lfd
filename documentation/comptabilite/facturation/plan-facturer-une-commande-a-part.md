@@ -1,8 +1,7 @@
 # Plan — facturer une commande à part
 
-> ✅ **Lots 0 et 1 en production le 2026-12-27** (`f184027496`, puis
-> `b57b1dd345`, vérifiés en ligne). 🟦 **Lots 2 et 3 bâtis sur
-> `dev` le 2026-12-27.** Contredit par `vitruve` avant
+> ✅ **Lots 0 à 3 en production le 2026-12-27** (le dernier : `c9b53be8f0`, vérifié
+> en ligne). Contredit par `vitruve` avant
 > d'être bâti ; le § 8 dit ce que cela a changé, le § 9 ce que le bâti a tranché.
 >
 > 🔴 **Après la première facture à part émise, l'API ne revient plus à un code
