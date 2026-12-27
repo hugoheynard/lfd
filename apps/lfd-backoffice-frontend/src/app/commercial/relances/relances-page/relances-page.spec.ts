@@ -35,6 +35,7 @@ function row(over: Partial<OrderReminderRowView> = {}): OrderReminderRowView {
     ordersForDay: 0,
     expectedOrder: null,
     lastContact: null,
+    subAccounts: null,
     orderAfterContact: null,
     ...over,
   };
@@ -56,10 +57,16 @@ function answer(origin: 'self_service' | 'back_office') {
     placedAt: `${TODAY}T11:00:00.000Z`,
     serviceDay: TOMORROW,
     origin,
+    subAccountName: null,
+    subAccountsSince: 0,
   };
 }
 
-async function setup(first: readonly OrderReminderRowView[], canWrite = true) {
+/** Les clients de ces tests n'ont pas commandé : on les montre, sauf demande contraire. */
+async function setup(
+  first: readonly OrderReminderRowView[],
+  { canWrite = true, hideNever = false } = {},
+) {
   let rows = first;
   let watched: VersionWatch | null = null;
   const read = vi.fn((date: string): Promise<OrderRemindersView> =>
@@ -93,6 +100,7 @@ async function setup(first: readonly OrderReminderRowView[], canWrite = true) {
   });
   const fixture = TestBed.createComponent(RelancesPage);
   await settle(fixture);
+  if (!hideNever) await showNever(fixture);
   return {
     fixture,
     read,
@@ -132,6 +140,14 @@ async function show(fixture: ComponentFixture<RelancesPage>, label: string): Pro
   ].find((option) => option.textContent?.includes(label) === true);
   expect(toggle).toBeDefined();
   toggle?.click();
+  await settle(fixture);
+}
+
+/** Décoche « Masquer jamais commandé », coché d'office. */
+async function showNever(fixture: ComponentFixture<RelancesPage>): Promise<void> {
+  (fixture.nativeElement as HTMLElement)
+    .querySelector<HTMLInputElement>('[data-hide-never] input')
+    ?.click();
   await settle(fixture);
 }
 
@@ -186,6 +202,21 @@ describe('Relances', () => {
     expect(text(page.fixture)).toContain('Commandé par le client');
   });
 
+  it('lit un groupe par ses sous-comptes, et leur dit le contact du principal', async () => {
+    const parent = { id: 'co_1', name: 'Chalet Sharpei' };
+    const { fixture } = await setup([
+      row({
+        lastContact: CALLED,
+        subAccounts: { count: 2, orderedForDay: 1, lastOrderAt: `${TODAY}T08:00:00.000Z` },
+      }),
+      row({ companyId: 's_1', name: 'Étage 1', parent, orderedForDay: true, ordersForDay: 1 }),
+    ]);
+    await show(fixture, 'Commandé pour demain');
+    expect(text(fixture)).toContain('par 1 sous-compte sur 2');
+    expect(text(fixture)).toContain('Chalet Sharpei contacté : Téléphone, aujourd’hui');
+    expect(text(fixture)).not.toContain('Rien pour demain');
+  });
+
   it('annule un contact noté par erreur, et rend le bouton', async () => {
     const page = await setup([row({ lastContact: CALLED })]);
     page.become([row()]);
@@ -208,10 +239,11 @@ describe('Relances', () => {
     const { fixture } = await setup([
       row({
         lastOrderAt: `${TODAY}T08:00:00.000Z`,
-        lastOrder: { orderId: 'o_9', orderNumber: 'ORD-9', pretaxCents: 12_345 },
+        lastOrder: { orderId: 'o_9', orderNumber: 'ORD-9', pretaxCents: 12_345, isFirst: true },
       }),
     ]);
     const cell = (fixture.nativeElement as HTMLElement).querySelector('[data-last-order]');
+    expect(text(fixture)).toContain('Première commande');
     expect(cell?.textContent).toMatch(/ORD-9\s*· 123,45\s€ HT/u);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     cell?.querySelector('a')?.click();
@@ -246,17 +278,14 @@ describe('Relances', () => {
     expect(text(fixture)).toContain('Commande offerte le');
   });
 
-  it('masque les clients jamais commandé, chiffres compris, sauf dans leur propre filtre', async () => {
-    const { fixture } = await setup([
-      row(),
-      row({ companyId: 'co_2', name: 'Bistro Habitué', lastOrderAt: `${TODAY}T08:00:00.000Z` }),
-    ]);
-    expect(text(fixture)).toContain('Sans commande pour demain · 2');
-
-    (fixture.nativeElement as HTMLElement)
-      .querySelector<HTMLInputElement>('[data-hide-never] input')
-      ?.click();
-    await settle(fixture);
+  it('masque d’office les clients jamais commandé, chiffres compris, sauf dans leur filtre', async () => {
+    const { fixture } = await setup(
+      [
+        row(),
+        row({ companyId: 'co_2', name: 'Bistro Habitué', lastOrderAt: `${TODAY}T08:00:00.000Z` }),
+      ],
+      { hideNever: true },
+    );
     expect(text(fixture)).toContain('Sans commande pour demain · 1');
     expect(text(fixture)).toContain('Tous · 1');
     expect(text(fixture)).toContain('Bistro Habitué');
@@ -265,6 +294,9 @@ describe('Relances', () => {
     await show(fixture, 'Jamais commandé');
     expect(text(fixture)).toContain('Jamais commandé · 1');
     expect(text(fixture)).toContain('Chalet Sharpei');
+
+    await showNever(fixture);
+    expect(text(fixture)).toContain('Sans commande pour demain · 2');
   });
 
   it('dit quand c’est l’équipe qui a pris la commande', async () => {
@@ -275,7 +307,7 @@ describe('Relances', () => {
   });
 
   it('ne propose pas de noter un contact sans le droit d’écrire les comptes', async () => {
-    const { fixture } = await setup([row()], false);
+    const { fixture } = await setup([row()], { canWrite: false });
     expect(button(fixture, 'data-called')).toBeNull();
     expect(button(fixture, 'data-other')).toBeNull();
   });

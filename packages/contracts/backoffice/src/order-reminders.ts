@@ -29,6 +29,10 @@ export interface OrderAfterContactView {
   readonly serviceDay: string | null;
   /** Par l'équipe (`back_office`), par le client, ou par son panier récurrent. */
   readonly origin: OrderOrigin;
+  /** Le sous-compte qui l'a passée ; `null` : le client contacté lui-même. */
+  readonly subAccountName: string | null;
+  /** Combien de ses sous-comptes ont commandé depuis le contact. */
+  readonly subAccountsSince: number;
 }
 
 /**
@@ -51,6 +55,17 @@ export interface ReminderLastOrderView {
   readonly orderNumber: string;
   /** Le total HT commandé, en centimes ; `null` : commande interne, sans montant. */
   readonly pretaxCents: number | null;
+  /** C'est aussi sa première : il n'en a pas passé d'autre, offertes à part. */
+  readonly isFirst: boolean;
+}
+
+/** Ce que les sous-comptes d'un compte principal ont commandé. */
+export interface ReminderSubAccountsView {
+  readonly count: number;
+  /** Combien d'entre eux ont une commande pour le jour demandé. */
+  readonly orderedForDay: number;
+  /** L'instant de leur dernière commande ; `null` : aucun n'a jamais commandé. */
+  readonly lastOrderAt: string | null;
 }
 
 /** Quelqu'un à joindre chez le client. */
@@ -97,7 +112,12 @@ export interface OrderReminderRowView {
   readonly expectedOrder: ExpectedOrderView | null;
   /** `null` : aucun contact noté dans la fenêtre. */
   readonly lastContact: OrderReminderContactView | null;
-  /** `null` : rien commandé depuis le dernier contact, ou pas de contact. */
+  /** `null` : il n'est le principal d'aucun sous-compte. */
+  readonly subAccounts: ReminderSubAccountsView | null;
+  /**
+   * La suite du dernier contact : la sienne, ou celle d'un de ses sous-comptes.
+   * `null` : rien depuis, ou pas de contact.
+   */
   readonly orderAfterContact: OrderAfterContactView | null;
 }
 

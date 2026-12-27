@@ -244,8 +244,35 @@ describe("GET /admin/order-reminders", () => {
 
     const row = await rowOf(company.id);
     expect(row.lastOrder).toMatchObject({ orderId: last, pretaxCents: 1_000 });
+    expect(row.lastOrder?.isFirst).toBe(false);
     expect(row.ordersForDay).toBe(2);
     expect((await read()).ordersForDay).toBe(2);
+  });
+
+  it("dit la première commande, sans compter les offertes ni les annulées", async () => {
+    const company = await createCompany(ctx.prisma);
+    await ordered(company.id, { offer: "tasting", placedAt: daysAgo(3) });
+    await ordered(company.id, { status: "cancelled", placedAt: daysAgo(2) });
+    await ordered(company.id);
+    expect((await rowOf(company.id)).lastOrder?.isFirst).toBe(true);
+  });
+
+  it("lit un groupe avec ses sous-comptes : le jour, et la suite de l'appel", async () => {
+    const parent = await createCompany(ctx.prisma, { raisonSociale: "Groupe" });
+    const site = await createCompany(ctx.prisma, { raisonSociale: "Site" });
+    await ctx.prisma.company.update({
+      where: { id: site.id },
+      data: { parentCompanyId: parent.id },
+    });
+    await call(parent.id);
+    const order = await ordered(site.id);
+
+    expect(await rowOf(parent.id)).toMatchObject({
+      lastOrderAt: null,
+      orderedForDay: false,
+      subAccounts: { count: 1, orderedForDay: 1 },
+      orderAfterContact: { orderId: order, subAccountName: "Site", subAccountsSince: 1 },
+    });
   });
 
   it("tient une commande offerte pour du démarchage, pas une commande interne", async () => {

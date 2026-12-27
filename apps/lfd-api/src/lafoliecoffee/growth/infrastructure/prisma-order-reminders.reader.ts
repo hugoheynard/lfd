@@ -51,6 +51,8 @@ interface LastOrderRow {
   readonly deliveryFeeCents: number;
   readonly lateFeeCents: number;
   readonly offerNature: string | null;
+  /** Combien de commandes de cette sorte le compte a passées. */
+  readonly orders: number;
 }
 
 /**
@@ -125,7 +127,8 @@ export class PrismaOrderRemindersReader extends OrderRemindersReader {
         "o"."voucher_discount_cents" AS "voucherDiscountCents",
         "o"."delivery_fee_cents" AS "deliveryFeeCents",
         "o"."late_fee_cents" AS "lateFeeCents",
-        "o"."offer_nature" AS "offerNature"
+        "o"."offer_nature" AS "offerNature",
+        (COUNT(*) OVER (PARTITION BY "o"."company_id", "kind"."offered"))::int AS "orders"
       FROM "orders" "o"
       CROSS JOIN LATERAL (
         SELECT COALESCE("o"."offer_nature" <> ${IN_HOUSE_OFFER_NATURE}, false) AS "offered"
@@ -144,6 +147,7 @@ export class PrismaOrderRemindersReader extends OrderRemindersReader {
               orderNumber: row.orderNumber,
               placedAt: row.placedAt,
               pretaxCents: row.offerNature === null ? orderPretaxCents(row) : null,
+              isFirst: row.orders === 1,
             },
           ]),
       ),

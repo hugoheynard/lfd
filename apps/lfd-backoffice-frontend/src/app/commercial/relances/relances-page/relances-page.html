@@ -91,12 +91,20 @@
         </ng-template>
 
         <ng-template foldCell="situation" let-row>
-          @if (row.orderedForDay) {
-            <fold-badge variant="success" [content]="orderedLabel(row)" />
-          } @else if (row.lastOrderAt === null) {
-            <fold-badge variant="alert" content="Jamais commandé" />
-          } @else {
-            <fold-badge variant="warning" [content]="'Rien pour ' + dayName()" />
+          <span class="badges">
+            @if (servedForDay(row)) {
+              <fold-badge variant="success" [content]="'Commandé pour ' + dayName()" />
+            } @else if (!hasOrdered(row)) {
+              <fold-badge variant="alert" content="Jamais commandé" />
+            } @else {
+              <fold-badge variant="warning" [content]="'Rien pour ' + dayName()" />
+            }
+            @if (row.lastOrder?.isFirst) {
+              <fold-badge variant="accent" content="Première commande" data-first-order />
+            }
+          </span>
+          @if (dayDetail(row); as detail) {
+            <span class="line" data-day-detail>{{ detail }}</span>
           }
           @if (row.expectedOrder; as expected) {
             @let badge = expectedOrderBadge(expected);
@@ -106,7 +114,12 @@
             }
           }
           @if (row.lastOrderAt; as last) {
-            <span class="secondary">Dernière passée le {{ parisDate(last) }}</span>
+            <span class="secondary"
+              >{{ row.lastOrder?.isFirst ? 'Passée' : 'Dernière passée' }} le
+              {{ parisDate(last) }}</span
+            >
+          } @else if (row.subAccounts?.lastOrderAt; as last) {
+            <span class="secondary">Dernière d’un sous-compte le {{ parisDate(last) }}</span>
           }
           @if (row.lastOfferedAt; as offered) {
             <span class="secondary" data-offered>Commande offerte le {{ parisDate(offered) }}</span>
@@ -149,6 +162,9 @@
               </fold-inline-confirm>
             }
           </span>
+          @if (principalContact(row); as sentence) {
+            <span class="secondary" data-principal-contact>{{ sentence }}</span>
+          }
           @if (row.lastContact?.by; as by) {
             <span class="secondary">par {{ by }}</span>
           }
