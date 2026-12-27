@@ -62,6 +62,23 @@ describe('InvoiceDialog', () => {
     expect(el.querySelector('[data-invoice-pdf]')).toBeNull();
   });
 
+  it('dit la commande qu’elle porte à part, et rien pour une facture habituelle', async () => {
+    const mention = (el: HTMLElement): string | undefined =>
+      el.querySelector('[data-invoice-separate-order]')?.textContent?.trim();
+    const answer = (): Promise<IssuedInvoiceView> => Promise.resolve(SEPTEMBER_DETAIL);
+
+    expect(mention(await render(answer))).toBeUndefined();
+    expect(
+      mention(
+        await render(answer, {
+          companyId: 'cmp_1',
+          invoiceId: 'inv_1',
+          separateOrderNumber: 'CMD-12',
+        }),
+      ),
+    ).toBe('Commande CMD-12, facturée à part');
+  });
+
   it('une ligne offerte dit sa mention, comme le PDF', async () => {
     const [line] = SEPTEMBER_DETAIL.lines;
     if (line === undefined) {

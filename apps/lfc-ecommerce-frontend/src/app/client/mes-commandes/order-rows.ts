@@ -285,6 +285,11 @@ export interface HistoryOrder {
   readonly budgetCommitment?: BudgetCommitmentView;
   /** La référence de commande du client ; absente quand la commande n'en porte pas. */
   readonly externalOrderNumber?: string;
+  /**
+   * La commande dont la facture à part porte celle-ci : elle-même, ou celle
+   * dont elle est le complément ou le reliquat. Absente : la facture habituelle.
+   */
+  readonly separateInvoice?: { readonly orderNumber: string };
 }
 
 /**
@@ -484,6 +489,7 @@ export function historyRowOf(order: RowSource, org: string, copy: RowCopy): Hist
     ...(order.externalOrderNumber === undefined
       ? {}
       : { externalOrderNumber: order.externalOrderNumber }),
+    ...(order.separateInvoice === undefined ? {} : { separateInvoice: order.separateInvoice }),
   };
 }
 

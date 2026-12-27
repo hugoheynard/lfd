@@ -33,6 +33,11 @@ export type PayerCommitmentTerms =
 /** Un payeur privé — et toute commande sans société. */
 export const PRIVATE_PAYER: PayerCommitmentTerms = { kind: "private" };
 
+/** Le payeur donne son numéro sur le devis de sa période : une facture par clôture, jamais deux. */
+export function answersOnPeriodQuote(terms: PayerCommitmentTerms): boolean {
+  return terms.kind === "public" && terms.timing === "on_period_quote";
+}
+
 /**
  * **L'engagement que la commande portera** (E2′) :
  *

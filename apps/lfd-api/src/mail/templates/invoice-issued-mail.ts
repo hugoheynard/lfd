@@ -26,6 +26,11 @@ export interface InvoiceIssuedMailData {
   readonly issuedOn: string;
   /** « du 5 au 11 octobre 2026 » — la période du payeur ; `null` hors facture de période. */
   readonly period: string | null;
+  /**
+   * La commande que cette facture porte à part ; absente d'une facture
+   * habituelle, et d'une demande rangée sans elle : l'e-mail n'en dit rien.
+   */
+  readonly separateOrderNumber?: string;
   /** « 1 234,56 € ». */
   readonly total: string;
   /** « jeudi 15 octobre 2026 ». */
@@ -124,9 +129,12 @@ function bodyOf(data: InvoiceIssuedMailData, copy: InvoiceIssuedCopy): string {
     period,
     total: data.total,
   });
-  return (
-    `${copy.greeting}\n\n${intro}` + (data.document === null ? "" : `\n\n${copy.attachedNote}`)
-  );
+  const separate =
+    data.separateOrderNumber === undefined
+      ? ""
+      : `\n\n${fill(copy.separateOrderNote, { ref: data.separateOrderNumber })}`;
+  const attached = data.document === null ? "" : `\n\n${copy.attachedNote}`;
+  return `${copy.greeting}\n\n${intro}${separate}${attached}`;
 }
 
 function rowsOf(data: InvoiceIssuedMailData, copy: InvoiceIssuedCopy): readonly LayoutRow[] {

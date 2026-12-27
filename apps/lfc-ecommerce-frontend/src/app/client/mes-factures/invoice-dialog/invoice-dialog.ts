@@ -47,6 +47,11 @@ export interface InvoiceDialogData {
   readonly settlement?: MyInvoiceSettlementView | null;
   /** L'adresse du lien de paiement tant qu'elle se paie par carte et n'est pas réglée ; `null` sinon. */
   readonly payByCardUrl?: string | null;
+  /**
+   * La commande que la facture porte à part, telle que la liste la lit : la
+   * pièce figée ne le dit pas. Absente pour toute autre pièce.
+   */
+  readonly separateOrderNumber?: string | undefined;
 }
 
 /** Les statuts d'une facture au virement pas encore réglée. */
@@ -94,11 +99,12 @@ export class InvoiceDialog {
     stack = false,
     settlement: MyInvoiceSettlementView | null = null,
     payByCardUrl: string | null = null,
+    separateOrderNumber?: string,
   ): void {
     panels.open<InvoiceDialogData, void>(InvoiceDialog, {
       side: dialogSide(),
       stack,
-      data: { companyId, invoiceId, settlement, payByCardUrl },
+      data: { companyId, invoiceId, settlement, payByCardUrl, separateOrderNumber },
     });
   }
 
@@ -123,6 +129,12 @@ export class InvoiceDialog {
   protected readonly meta = computed(() => {
     const invoice = this.invoice();
     return invoice === null ? '' : invoiceMeta(invoice, this.copy(), this.locale());
+  });
+
+  /** « Commande CMD-12, facturée à part » ; `null` pour toute autre pièce. */
+  protected readonly separateOrder = computed(() => {
+    const number = this.data().separateOrderNumber;
+    return number === undefined ? null : fill(this.copy().separateOrder, { number });
   });
 
   protected readonly payByCardUrl = computed(() => this.data().payByCardUrl ?? null);

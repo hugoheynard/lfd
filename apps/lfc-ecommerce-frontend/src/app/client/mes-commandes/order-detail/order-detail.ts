@@ -238,10 +238,25 @@ export class OrderDetail {
       : copy.refundedPartial.replace('{amount}', formatCents(refund.refundedCents));
   });
 
+  /**
+   * Où tombe une commande au compte : sur la facture habituelle, sur la sienne,
+   * ou sur celle de la commande qu'elle complète.
+   */
+  private readonly accountNote = computed(() => {
+    const copy = this.t().orders;
+    const { reference, separateInvoice } = this.order();
+    if (separateInvoice === undefined) {
+      return copy.payAccountNote;
+    }
+    return separateInvoice.orderNumber === reference
+      ? copy.payAccountSeparateNote
+      : fill(copy.payAccountSeparateWithNote, { number: separateInvoice.orderNumber });
+  });
+
   protected readonly paymentNote = computed(() => {
     const copy = this.t().orders;
     const notes: Record<OrderPayment, string> = {
-      account: copy.payAccountNote,
+      account: this.accountNote(),
       card: copy.payCardNote,
       due: copy.payDueNote,
       refused: copy.payRefusedNote,

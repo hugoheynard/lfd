@@ -146,6 +146,17 @@
               </button>
             </div>
 
+            <ng-template foldCell="number" let-row>
+              <span class="number">
+                <span>{{ row.number }}</span>
+                @if (separateOrderOf(row); as separate) {
+                  <span class="note" [attr.data-separate-order]="row.invoiceId">{{
+                    separate
+                  }}</span>
+                }
+              </span>
+            </ng-template>
+
             <ng-template foldCell="status" let-row>
               <span class="status" [attr.data-status]="row.invoiceId">
                 @if (row.settlement; as settlement) {

@@ -41,6 +41,10 @@ import {
   OrderCardRefundReadings,
   type OrderRefundsReading,
 } from "./order-card-refund-readings.js";
+import {
+  OrderSeparateInvoiceReadings,
+  type SeparateInvoiceMention,
+} from "./order-separate-invoice-readings.js";
 import { fulfillmentOf } from "./order-fulfillment.parse.js";
 import { type NamedAccount, subAccountNameOf } from "../domain/services/sub-account-name.js";
 import { billedCustomerOf } from "./order-sheet-customer.js";
@@ -181,6 +185,9 @@ export const ORDER_SELECT = {
   budgetCommitmentNumber: true,
   budgetCommitmentServiceCode: true,
   externalOrderNumber: true,
+  // La facture à part et son payeur (`OrderSeparateInvoiceReadings`).
+  separateInvoiceOrderId: true,
+  billedCompanyId: true,
   subtotalCents: true,
   discountCents: true,
   discountAdjustment: true,
@@ -282,7 +289,6 @@ const OWNED_ORDER_SELECT = {
   loyaltyVoucherId: true,
   revision: true,
   revisedAt: true,
-  billedCompanyId: true,
   billedCompany: { select: { raisonSociale: true } },
   // Élargit la sélection commune : le bon nomme le site par son enseigne.
   company: {
@@ -299,9 +305,13 @@ const OWNED_ORDER_SELECT = {
 type OwnedOrderRow = Prisma.OrderGetPayload<{ select: typeof OWNED_ORDER_SELECT }>;
 
 /** Une ligne lue par {@link OWNED_ORDER_SELECT}, rendue au port. */
-function ownedOrderOf(row: OwnedOrderRow, reading: OrderRefundsReading): OwnedOrder {
+function ownedOrderOf(
+  row: OwnedOrderRow,
+  reading: OrderRefundsReading,
+  separateInvoice: SeparateInvoiceMention | undefined,
+): OwnedOrder {
   return {
-    view: toOrderView(row, reading),
+    view: toOrderView(row, reading, separateInvoice),
     companyId: row.companyId,
     placedByUserId: row.placedByUserId,
     ...(isMovedToNote(row) ? { movedToNote: true } : {}),
@@ -326,6 +336,7 @@ export class PrismaOrderReader extends OrderReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly refunds: OrderCardRefundReadings,
+    private readonly separateInvoices: OrderSeparateInvoiceReadings,
   ) {
     super();
   }
@@ -338,6 +349,7 @@ export class PrismaOrderReader extends OrderReader {
       select: ORDER_SELECT,
     });
     const readings = await this.refunds.readingsOf(rows.map((row) => row.id));
+    // Jamais de facture à part : une commande sans société n'est pas au compte.
     return rows.map((row) => toOrderView(row, readings.get(row.id) ?? NO_REFUNDS));
   }
 
@@ -350,13 +362,15 @@ export class PrismaOrderReader extends OrderReader {
       return null;
     }
     const readings = await this.refunds.readingsOf([row.id]);
-    return ownedOrderOf(row, readings.get(row.id) ?? NO_REFUNDS);
+    const separate = await this.separateInvoices.readingsOf([row]);
+    return ownedOrderOf(row, readings.get(row.id) ?? NO_REFUNDS, separate.get(row.id));
   }
 
   /**
-   * Deux requêtes quel que soit le nombre de commandes (la sélection, puis les
-   * remboursements par lot) : le gardien des versions du bon en compose des
-   * dizaines dans la transaction de l'arrêt du plan.
+   * Un nombre fixe de requêtes quel que soit le nombre de commandes (la
+   * sélection, les remboursements, puis les factures à part s'il y en a) : le
+   * gardien des versions du bon en compose des dizaines dans la transaction de
+   * l'arrêt du plan.
    */
   override async findManyById(
     orderIds: readonly string[],
@@ -369,8 +383,12 @@ export class PrismaOrderReader extends OrderReader {
       select: OWNED_ORDER_SELECT,
     });
     const readings = await this.refunds.readingsOf(rows.map((row) => row.id));
+    const separate = await this.separateInvoices.readingsOf(rows);
     return new Map(
-      rows.map((row) => [row.id, ownedOrderOf(row, readings.get(row.id) ?? NO_REFUNDS)]),
+      rows.map((row) => [
+        row.id,
+        ownedOrderOf(row, readings.get(row.id) ?? NO_REFUNDS, separate.get(row.id)),
+      ]),
     );
   }
 
@@ -639,19 +657,24 @@ function budgetCommitmentFieldOf(
     : { budgetCommitment: { number: number ?? "", serviceCode: serviceCode ?? "" } };
 }
 
-export function toOrderView(row: OrderRow, refunds: OrderRefundsReading): OrderView {
+export function toOrderView(
+  row: OrderRow,
+  refunds: OrderRefundsReading,
+  separateInvoice?: SeparateInvoiceMention,
+): OrderView {
+  const settlement = settlementRegimeOf(
+    row.paymentStatus,
+    row.totalCents,
+    row.settlementVenue,
+    offerMarkOf(row.offerNature),
+    row.intendedSettlement,
+  );
   return {
     id: row.id,
     orderNumber: row.orderNumber,
     status: row.status,
     paymentStatus: row.paymentStatus,
-    settlement: settlementRegimeOf(
-      row.paymentStatus,
-      row.totalCents,
-      row.settlementVenue,
-      offerMarkOf(row.offerNature),
-      row.intendedSettlement,
-    ),
+    settlement,
     requestedDeliveryDate: toIsoDate(row.requestedDeliveryDate),
     fulfillmentMethod: row.fulfillmentMethod,
     deliveryAddressId: row.deliveryAddressId,
@@ -664,6 +687,8 @@ export function toOrderView(row: OrderRow, refunds: OrderRefundsReading): OrderV
     note: row.note,
     ...budgetCommitmentFieldOf(row.budgetCommitmentNumber, row.budgetCommitmentServiceCode),
     ...(row.externalOrderNumber === null ? {} : { externalOrderNumber: row.externalOrderNumber }),
+    // Seule une commande au compte part sur une facture de période.
+    ...(settlement === "account" && separateInvoice !== undefined ? { separateInvoice } : {}),
     subtotalCents: row.subtotalCents,
     discountCents: row.discountCents,
     discountAdjustment: parseAdjustment(row.discountAdjustment),

@@ -53,6 +53,7 @@ export const GLOSSARY_INVOICES: Readonly<Record<string, string>> = {
   rejectedWithOne: 'Rejetée avec une autre facture',
   noStatus: 'Sans statut',
   download: 'Télécharger',
+  separateOrder: 'Commande facturée à part',
   selectRow: 'Case de sélection d’une ligne',
   selectAll: 'Tout sélectionner',
   downloadSelection: 'Télécharger la sélection',

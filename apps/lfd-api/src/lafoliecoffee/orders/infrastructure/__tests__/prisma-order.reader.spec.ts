@@ -168,3 +168,20 @@ describe("toOrderView — la livraison offerte", () => {
     expect(view.freeDelivery).toEqual({ waivedCents: 2_400, waivedTtcCents: null, label });
   });
 });
+
+describe("la facture à part sur la vue", () => {
+  const MENTION = { orderNumber: "CMD-12" };
+
+  it("dite pour une commande au compte, absente sans elle", () => {
+    const onAccount = row({ intendedSettlement: "account" });
+
+    expect(toOrderView(onAccount, NO_REFUNDS, MENTION).separateInvoice).toEqual(MENTION);
+    expect(toOrderView(onAccount, NO_REFUNDS)).not.toHaveProperty("separateInvoice");
+  });
+
+  it("tue pour une commande payée par carte", () => {
+    const paid = row({ paymentStatus: "paid" });
+
+    expect(toOrderView(paid, NO_REFUNDS, MENTION)).not.toHaveProperty("separateInvoice");
+  });
+});

@@ -25,6 +25,7 @@ import { StoredZipWriter } from "./domain/ports/stored-zip-writer.js";
 import { InvoiceMailOrigins } from "./domain/ports/invoice-mail-origins.js";
 import { InvoiceRecapReader } from "./domain/ports/invoice-recap.reader.js";
 import { InvoicePeriodsReader } from "./domain/ports/invoice-periods.reader.js";
+import { SeparateInvoiceOrdersReader } from "./domain/ports/separate-invoice-orders.reader.js";
 import { InvoiceSettlementFactsReader } from "./domain/ports/invoice-settlement-facts.reader.js";
 import { InvoiceTransferSettlementReader } from "./domain/ports/invoice-transfer-settlement.reader.js";
 import { InvoiceSiteContactsReader } from "./domain/ports/invoice-site-contacts.reader.js";
@@ -34,6 +35,7 @@ import { PrismaCompanyInvoicesReader } from "./infrastructure/prisma-company-inv
 import { PrismaCompanyLabelReader } from "./infrastructure/prisma-company-label.reader.js";
 import { PrismaInvoiceRecapReader } from "./infrastructure/prisma-invoice-recap.reader.js";
 import { PrismaInvoicePeriodsReader } from "./infrastructure/prisma-invoice-periods.reader.js";
+import { PrismaSeparateInvoiceOrdersReader } from "./infrastructure/prisma-separate-invoice-orders.reader.js";
 import { PrismaInvoiceSettlementFactsReader } from "./infrastructure/prisma-invoice-settlement-facts.reader.js";
 import { PaymentInvoiceTransferSettlementReader } from "./infrastructure/payment-invoice-transfer-settlement.reader.js";
 import { PrismaInvoiceSiteContactsReader } from "./infrastructure/prisma-invoice-site-contacts.reader.js";
@@ -53,6 +55,7 @@ export const ISSUED_INVOICE_PROVIDERS: readonly Provider[] = [
   { provide: CompanyLabelReader, useClass: PrismaCompanyLabelReader },
   { provide: StoredZipWriter, useClass: FflateStoredZipWriter },
   { provide: InvoicePeriodsReader, useClass: PrismaInvoicePeriodsReader },
+  { provide: SeparateInvoiceOrdersReader, useClass: PrismaSeparateInvoiceOrdersReader },
   { provide: InvoiceRecapReader, useClass: PrismaInvoiceRecapReader },
   { provide: InvoiceSettlementFactsReader, useClass: PrismaInvoiceSettlementFactsReader },
   {

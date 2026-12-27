@@ -8,6 +8,8 @@ export const GLOSSARY_P: Readonly<Record<string, string>> = {
   pay: 'Régler',
   payAccount: 'Règlement — au compte',
   payAccountNote: 'Règlement — au compte, note',
+  payAccountSeparateNote: 'Règlement — au compte, sur sa propre facture',
+  payAccountSeparateWithNote: 'Règlement — au compte, sur la facture d’une autre commande',
   payInHouse: 'Règlement — commande interne',
   payInHouseNote: 'Règlement — commande interne, note',
   payBlockedIdentity: 'Règlement retenu — identité incomplète',

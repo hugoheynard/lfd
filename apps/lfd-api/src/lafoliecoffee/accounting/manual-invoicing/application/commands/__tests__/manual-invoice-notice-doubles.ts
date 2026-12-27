@@ -12,6 +12,7 @@ import { MemoryInvoiceOrderIds } from "../../../../application/services/__tests_
 import {
   FixedInvoicePeriods,
   FixedPayerContacts,
+  FixedSeparateOrders,
 } from "../../../../application/services/__tests__/issued-invoice-doubles.js";
 import { FixedOneOffBuyers } from "../../../../application/services/__tests__/one-off-buyer-doubles.js";
 import { CreditNoteNoticeSender } from "../../../../application/services/credit-note-notice-sender.js";
@@ -68,6 +69,7 @@ export function manualNoticeWorld(contacts: ReadonlyMap<string, PayerNoticeConta
     uow,
     mails,
     new RecordingInvoicePayLinks(),
+    new FixedSeparateOrders(),
   );
   const durable = new RecordingDurable();
   const send = new SendManualInvoiceNoticeHandler(

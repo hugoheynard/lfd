@@ -1,9 +1,9 @@
 # Plan — facturer une commande à part
 
 > ✅ **Lots 0 et 1 en production le 2026-12-27** (`f184027496`, puis
-> `b57b1dd345`, vérifiés en ligne). Les lots 2 et 3 (espace client) sont à
-> détailler. Contredit par `vitruve` avant d'être bâti ; le § 8 dit ce que cela a
-> changé, le § 9 ce que le bâti a tranché.
+> `b57b1dd345`, vérifiés en ligne). 🟦 **Lot 2 bâti sur `dev` le 2026-12-27.** Le
+> lot 3 (le choix par le client) est à détailler. Contredit par `vitruve` avant
+> d'être bâti ; le § 8 dit ce que cela a changé, le § 9 ce que le bâti a tranché.
 >
 > 🔴 **Après la première facture à part émise, l'API ne revient plus à un code
 > d'avant le lot 1** : on corrige en avançant (§ 4.1).
@@ -153,10 +153,8 @@ ne choisit rien : c'est le lot 3. Des lectures seulement, aucune migration.
 | « Mes factures », sous le numéro | « Commande CMD-12, facturée à part »                           |
 | E-mail « Votre facture »         | « Cette facture concerne la commande CMD-12, facturée à part » |
 
-- **« Facture du mois » devient « votre facture »** dans les textes du client :
-  panier, confirmation, fiche, e-mail de commande, bon de commande. Un client à
-  la semaine n'a pas de facture du mois, et la phrase reste vraie pour une
-  commande à part. ⚠️ Proposé, à confirmer par Hugo.
+- **« La facture du mois » reste** dans les textes ordinaires (décidé par Hugo le
+  2026-12-27) ; seule une commande à part dit autre chose.
 - **Trois langues** (français, anglais, italien) ; l'e-mail reste modifiable à
   l'écran, son bloc nouveau ne paraît que pour une facture à part.
 
@@ -179,7 +177,7 @@ ne choisit rien : c'est le lot 3. Des lectures seulement, aucune migration.
   `invoice_monthly_outcome.separate_order_id`, en une lecture pour la liste.
 - L'e-mail reçoit le même numéro, en variable facultative.
 
-**Tranches** : 2a la commande et les textes ; 2b « Mes factures » et l'e-mail.
+**Tranches** : 2a la commande ; 2b « Mes factures » et l'e-mail.
 
 **Tests** : la mention pour l'origine, le complément et le reliquat ; rien pour
 une commande ordinaire ou un payeur sur devis ; un client d'une autre société ne
@@ -252,3 +250,8 @@ ouvert sur sa fiche. Mur `company_id` dans la requête du verrou.
   corrige.
 - **Brouillon de saisie** : le choix n'est pas conservé, comme l'engagement et la
   référence du client.
+- **Papiers** : le bon de commande et le bon de livraison gardent « TVA et TTC
+  sur la facture du mois », même pour une commande à part : ils peuvent être
+  émis avant que l'équipe la mette à part.
+- **Payeur passé au devis de période après l'émission** : sa commande ne dit plus
+  la mention, « Mes factures » la garde.

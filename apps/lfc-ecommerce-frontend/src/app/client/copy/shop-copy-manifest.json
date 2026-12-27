@@ -7659,6 +7659,20 @@
           "variables": []
         },
         {
+          "key": "orders.payAccountSeparateNote",
+          "fr": "sur sa propre facture, avec la TVA et le TTC",
+          "en": "on its own invoice, with VAT and the total incl. VAT",
+          "it": "su una fattura a parte, con IVA e totale IVA inclusa",
+          "variables": []
+        },
+        {
+          "key": "orders.payAccountSeparateWithNote",
+          "fr": "sur la facture de la commande {number}, avec la TVA et le TTC",
+          "en": "on the invoice for order {number}, with VAT and the total incl. VAT",
+          "it": "sulla fattura dell’ordine {number}, con IVA e totale IVA inclusa",
+          "variables": ["number"]
+        },
+        {
           "key": "orders.totalPretax",
           "fr": "HT",
           "en": "excl. VAT",
@@ -12793,6 +12807,13 @@
           "fr": "corrige la facture {number}",
           "en": "corrects invoice {number}",
           "it": "rettifica la fattura {number}",
+          "variables": ["number"]
+        },
+        {
+          "key": "account.invoices.separateOrder",
+          "fr": "Commande {number}, facturée à part",
+          "en": "Order {number}, invoiced separately",
+          "it": "Ordine {number}, fatturato a parte",
           "variables": ["number"]
         },
         {

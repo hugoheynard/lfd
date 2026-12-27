@@ -18,6 +18,7 @@ import { InvoiceNoticeEvent } from "../../domain/events/invoice-notice.events.js
 import { InvoiceMailOrigins } from "../../domain/ports/invoice-mail-origins.js";
 import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.js";
 import { InvoiceOrderIdsReader } from "../../domain/ports/invoice-order-links.js";
+import { SeparateInvoiceOrdersReader } from "../../domain/ports/separate-invoice-orders.reader.js";
 import { InvoiceById, invoiceOfRecord } from "../../../../invoicing/channels/readings/index.js";
 import type { InvoiceRecipient } from "../../domain/services/invoice-notice-recipients.js";
 import { CreditNoteNoticeSender } from "./credit-note-notice-sender.js";
@@ -94,6 +95,7 @@ export class InvoiceNoticeSender {
     private readonly uow: UnitOfWork,
     private readonly mail: Mail,
     private readonly payLinks: PayLinks,
+    private readonly separateOrders: SeparateInvoiceOrdersReader,
   ) {}
 
   /**
@@ -232,6 +234,7 @@ export class InvoiceNoticeSender {
       state,
       period,
       client === null ? "" : `${client}${INVOICES_PATH}`,
+      (await this.separateOrders.orderNumbersOf([state.id])).get(state.id),
     );
     if (content === null) {
       return null;

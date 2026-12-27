@@ -212,8 +212,12 @@ export class InvoicesPage {
 
   protected readonly tableLabels = computed(() => ({ selectAll: this.copy().selectAll }));
   protected readonly key = (row: MyIssuedInvoiceView): string => row.invoiceId;
-  protected readonly selectionLabel = (row: MyIssuedInvoiceView): string =>
-    fill(this.copy().selectRow, { number: row.number });
+  /** Le nom de la case : le numéro, et la commande quand la facture la porte à part. */
+  protected readonly selectionLabel = (row: MyIssuedInvoiceView): string => {
+    const label = fill(this.copy().selectRow, { number: row.number });
+    const separate = this.separateOrderOf(row);
+    return separate === null ? label : `${label} — ${separate}`;
+  };
   protected readonly selectionCount = computed(() =>
     fill(this.copy().downloadSelection, { n: String(this.selected().size) }),
   );
@@ -265,6 +269,13 @@ export class InvoicesPage {
     return row.settlement === null ? null : rejectedWithOthers(row.settlement, this.copy());
   }
 
+  /** « Commande CMD-12, facturée à part » ; `null` pour toute autre pièce. */
+  protected separateOrderOf(row: MyIssuedInvoiceView): string | null {
+    return row.separateOrderNumber === undefined
+      ? null
+      : fill(this.copy().separateOrder, { number: row.separateOrderNumber });
+  }
+
   protected open(row: MyIssuedInvoiceView): void {
     const id = this.companyId();
     if (id !== null) {
@@ -275,6 +286,7 @@ export class InvoicesPage {
         false,
         row.settlement,
         row.payByCardUrl ?? null,
+        row.separateOrderNumber,
       );
     }
   }

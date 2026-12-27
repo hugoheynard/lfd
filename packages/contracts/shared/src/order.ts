@@ -986,6 +986,12 @@ export interface OrderView {
    * commande n'en porte pas.
    */
   readonly externalOrderNumber?: string;
+  /**
+   * La commande dont la facture à part porte celle-ci : elle-même, ou celle
+   * dont elle est le complément ou le reliquat. Absente : la facture habituelle
+   * du client. Ne dit ni montant ni numéro de facture.
+   */
+  readonly separateInvoice?: { readonly orderNumber: string };
   /** Sous-total marchandises **HT**, en centimes. */
   readonly subtotalCents: number;
   /** Remise (retrait) déduite du sous-total, en centimes. `0` si aucune. */
@@ -1400,6 +1406,12 @@ export interface CustomerOrderView {
   readonly budgetCommitment?: BudgetCommitmentView;
   /** Sa référence de commande, qu'il relit et corrige ; absente quand la commande n'en porte pas. */
   readonly externalOrderNumber?: string;
+  /**
+   * La commande dont la facture à part porte celle-ci : elle-même, ou celle
+   * dont elle est le complément ou le reliquat. Absente : la facture habituelle
+   * du client. Ne dit ni montant ni numéro de facture.
+   */
+  readonly separateInvoice?: { readonly orderNumber: string };
 }
 
 /**
@@ -1501,6 +1513,7 @@ export function toCustomerOrder(view: OrderView): CustomerOrderView {
     ...(view.externalOrderNumber === undefined
       ? {}
       : { externalOrderNumber: view.externalOrderNumber }),
+    ...(view.separateInvoice === undefined ? {} : { separateInvoice: view.separateInvoice }),
   };
 }
 

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { isPublicLegalForm, toLegalForm } from "@lfd/contracts";
 
+import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { PayerCommitmentRequirements } from "../../orders/domain/ports/payer-commitment-requirements.js";
 import { commitmentTimingOf } from "./prisma-chorus-routing.repository.js";
@@ -8,6 +9,37 @@ import {
   PRIVATE_PAYER,
   type PayerCommitmentTerms,
 } from "../../orders/domain/services/budget-commitment-rule.js";
+
+/** Ce que {@link payerTermsOf} lit d'une société. */
+export const PAYER_TERMS_SELECT = {
+  formeJuridique: true,
+  chorusRouting: {
+    select: {
+      commitmentRequired: true,
+      serviceCodeRequired: true,
+      defaultServiceCode: true,
+      commitmentTiming: true,
+    },
+  },
+} as const satisfies Prisma.CompanySelect;
+
+type PayerTermsRow = Prisma.CompanyGetPayload<{ select: typeof PAYER_TERMS_SELECT }>;
+
+/** La règle, écrite une fois pour un payeur seul et pour un lot. */
+export function payerTermsOf(company: PayerTermsRow): PayerCommitmentTerms {
+  const form = toLegalForm(company.formeJuridique);
+  if (form === null || !isPublicLegalForm(form)) {
+    return PRIVATE_PAYER;
+  }
+  const routing = company.chorusRouting;
+  return {
+    kind: "public",
+    commitmentRequired: routing?.commitmentRequired ?? false,
+    serviceCodeRequired: routing?.serviceCodeRequired ?? false,
+    defaultServiceCode: routing?.defaultServiceCode ?? "",
+    timing: routing === null ? "at_order" : commitmentTimingOf(routing.commitmentTiming),
+  };
+}
 
 /**
  * Ce qu'un payeur exige de l'engagement budgétaire, lu là où le compte le
@@ -25,29 +57,8 @@ export class PrismaPayerCommitmentRequirements extends PayerCommitmentRequiremen
   async of(payerCompanyId: string): Promise<PayerCommitmentTerms> {
     const company = await this.prisma.company.findUnique({
       where: { id: payerCompanyId },
-      select: {
-        formeJuridique: true,
-        chorusRouting: {
-          select: {
-            commitmentRequired: true,
-            serviceCodeRequired: true,
-            defaultServiceCode: true,
-            commitmentTiming: true,
-          },
-        },
-      },
+      select: PAYER_TERMS_SELECT,
     });
-    const form = company === null ? null : toLegalForm(company.formeJuridique);
-    if (company === null || form === null || !isPublicLegalForm(form)) {
-      return PRIVATE_PAYER;
-    }
-    const routing = company.chorusRouting;
-    return {
-      kind: "public",
-      commitmentRequired: routing?.commitmentRequired ?? false,
-      serviceCodeRequired: routing?.serviceCodeRequired ?? false,
-      defaultServiceCode: routing?.defaultServiceCode ?? "",
-      timing: routing === null ? "at_order" : commitmentTimingOf(routing.commitmentTiming),
-    };
+    return company === null ? PRIVATE_PAYER : payerTermsOf(company);
   }
 }

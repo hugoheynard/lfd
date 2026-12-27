@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2308 textes
+## Sommaire — 2311 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -40,11 +40,11 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 72 |
 | [La navigation](#espace-nav) | `nav` | 19 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
-| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 322 |
+| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 324 |
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 25 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
-| [Mon compte (factures comprises)](#espace-account) | `account` | 547 |
+| [Mon compte (factures comprises)](#espace-account) | `account` | 548 |
 | [Le compte pro — le dictionnaire général](#espace-pro) | `pro` | 8 |
 | [Le compte pro — l’écran](#espace-proaccount) | `proAccount` | 27 |
 | [Mes sites — la carte de chaque site, réglée par le compte principal](#espace-sitemenu) | `siteMenu` | 78 |
@@ -55,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2308** |
+| **Total** | | **2311** |
 
 ## Le parcours de commande
 
@@ -1176,7 +1176,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Mes commandes (récapitulatif compris) — `orders`
 
-Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 322 textes.
+Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 324 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1401,6 +1401,8 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.payDue` | À régler | To pay | Da pagare |  |
 | `orders.payRefused` | Paiement refusé | Payment declined | Pagamento rifiutato |  |
 | `orders.payAccountNote` | portée à la facture du mois, avec la TVA et le TTC | carried to the monthly invoice, with VAT and the total incl. VAT | riportato sulla fattura del mese, con IVA e totale IVA inclusa |  |
+| `orders.payAccountSeparateNote` | sur sa propre facture, avec la TVA et le TTC | on its own invoice, with VAT and the total incl. VAT | su una fattura a parte, con IVA e totale IVA inclusa |  |
+| `orders.payAccountSeparateWithNote` | sur la facture de la commande {number}, avec la TVA et le TTC | on the invoice for order {number}, with VAT and the total incl. VAT | sulla fattura dell’ordine {number}, con IVA e totale IVA inclusa | `{number}` |
 | `orders.totalPretax` | HT | excl. VAT | IVA escl. |  |
 | `orders.payCardNote` | réglée à la commande | paid at checkout | pagato all’ordine |  |
 | `orders.payDueNote` | le paiement par carte n’a pas abouti | the card payment did not go through | il pagamento con carta non è andato a buon fine |  |
@@ -1654,7 +1656,7 @@ Source : `screens/loyalty.copy.ts` · 38 textes.
 
 ### Mon compte (factures comprises) — `account`
 
-Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 547 textes.
+Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 548 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -2170,6 +2172,7 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.invoices.chorusPending` | en cours de dépôt sur Chorus | being filed on Chorus | in corso di deposito su Chorus |  |
 | `account.invoices.period` | commandes de {period} | orders of {period} | ordini di {period} | `{period}` |
 | `account.invoices.corrects` | corrige la facture {number} | corrects invoice {number} | rettifica la fattura {number} | `{number}` |
+| `account.invoices.separateOrder` | Commande {number}, facturée à part | Order {number}, invoiced separately | Ordine {number}, fatturato a parte | `{number}` |
 | `account.invoices.open` | Voir | View | Apri |  |
 | `account.invoices.close` | Fermer | Close | Chiudi |  |
 | `account.invoices.detailLoading` | Lecture de la facture… | Loading the invoice… | Lettura della fattura… |  |

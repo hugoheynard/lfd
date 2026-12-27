@@ -48,6 +48,14 @@ const SKIP_DIRS = new Set(["node_modules", "client", "__tests__"]);
  */
 export const ADMITTED = new Map([
   [
+    "apps/lfd-api/src/lafoliecoffee/account/infrastructure/prisma-period-quote-payers.reader.ts",
+    {
+      calls: 1,
+      reason:
+        "juge par identifiant les payeurs de commandes déjà passées, sans rien lister : comme `findUnique`, un payeur supprimé reste sur devis de période, sinon ses commandes se diraient facturées à part",
+    },
+  ],
+  [
     "apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-payer-references.reader.ts",
     {
       calls: 1,

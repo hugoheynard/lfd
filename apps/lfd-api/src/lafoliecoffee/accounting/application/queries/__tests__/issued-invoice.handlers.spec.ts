@@ -19,6 +19,7 @@ import {
   FixedInvoicePeriods,
   SEPTEMBER_2026,
   FixedRoles,
+  FixedSeparateOrders,
   FixedSettlementFacts,
   FixedChorusStandings,
   FixedTransferSettlements,
@@ -109,6 +110,7 @@ describe("« Mes factures » côté client (E6)", () => {
     new FixedSettlementFacts(),
     CLOCK,
     invoiceCardLinks(),
+    new FixedSeparateOrders(),
   );
   const read = new GetMyCompanyInvoiceHandler(roles, visible, ...DETAIL);
 
@@ -145,6 +147,27 @@ describe("« Mes factures » côté client (E6)", () => {
       // Une facture au prélèvement n'a pas de lien de paiement.
       payByCardUrl: null,
     });
+  });
+
+  it("deux factures : celle d'une commande à part la nomme, l'habituelle non, en une lecture", async () => {
+    const separateOrders = new FixedSeparateOrders(new Map([["inv_2", "CMD-12"]]));
+    const view = await new ListMyCompanyInvoicesHandler(
+      roles,
+      visible,
+      periods,
+      chorus,
+      new FixedSettlementFacts(),
+      CLOCK,
+      invoiceCardLinks(),
+      separateOrders,
+    ).execute(new ListMyCompanyInvoicesQuery("u_owner", "c_port"));
+
+    expect(view.invoices.map((invoice) => [invoice.number, invoice.separateOrderNumber])).toEqual([
+      ["FA-LFD-2026-000002", "CMD-12"],
+      ["FA-LFD-2026-000001", undefined],
+    ]);
+    expect(view.invoices[1]).not.toHaveProperty("separateOrderNumber");
+    expect(separateOrders.calls).toHaveLength(1);
   });
 
   it("un non-membre : 404 ; un autre rôle : 403", async () => {
@@ -197,6 +220,7 @@ describe("« Mes factures » d'un site (E6, suite (a))", () => {
     new FixedSettlementFacts(),
     CLOCK,
     invoiceCardLinks(),
+    new FixedSeparateOrders(),
   );
   const read = new GetMyCompanyInvoiceHandler(roles, siteVisible, ...DETAIL);
 
@@ -247,6 +271,7 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
       facts,
       CLOCK,
       invoiceCardLinks(),
+      new FixedSeparateOrders(),
     );
 
     const view = await list.execute(new ListMyCompanyInvoicesQuery("u_compta", "c_port"));
@@ -280,6 +305,7 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
       facts,
       CLOCK,
       invoiceCardLinks(),
+      new FixedSeparateOrders(),
     );
 
     const view = await list.execute(
@@ -308,6 +334,7 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
       facts,
       CLOCK,
       invoiceCardLinks(),
+      new FixedSeparateOrders(),
     );
 
     const view = await list.execute(new ListMyCompanyInvoicesQuery("u_site", "c_site"));
@@ -325,6 +352,7 @@ describe("« Mes factures » : règlement, total dû, filtres (plan page-mes-fac
       facts,
       CLOCK,
       invoiceCardLinks(),
+      new FixedSeparateOrders(),
     );
 
     await expect(
@@ -428,6 +456,7 @@ describe("« Mes factures » d'un organisme public : l'échéance part du dépô
       new FixedSettlementFacts(),
       CLOCK,
       invoiceCardLinks(),
+      new FixedSeparateOrders(),
     );
 
   it("non déposée : virement attendu, sans date, et l'état « à déposer »", async () => {

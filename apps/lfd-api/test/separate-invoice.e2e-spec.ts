@@ -17,10 +17,12 @@ import type {
   MonthlyInvoiceReportView,
   MonthlyInvoicesView,
 } from "@lfd/backoffice-contracts";
-import { type AdminPlacedOrderResponse } from "@lfd/contracts";
+import type { AdminPlacedOrderResponse, CustomerOrderView } from "@lfd/contracts";
+import type { MyIssuedInvoicesView } from "@lfd/shop-contracts";
 import { INVOICE_SEPARATION_ERRORS, type InvoiceSeparationView } from "@lfd/backoffice-contracts";
 
 import { invoicingMomentOf } from "../src/lafoliecoffee/accounting/domain/services/invoicing-closures.js";
+import { CustomerRole } from "../src/platform/database/client/client.js";
 import { StatementMonth } from "../src/lafoliecoffee/accounting/domain/value-objects/statement-month.js";
 import { transferSinceMonthStart } from "./bank-transfer-scene.js";
 import {
@@ -48,7 +50,7 @@ import {
 import { approve, CROISSANT, remittedAccountOrder, team } from "./delivered-correction-scene.js";
 import { proposeSupplement } from "./delivered-supplement-scene.js";
 import { E2E_STAFF_ID, jsonBody, serviceDay } from "./e2e-harness.js";
-import { addBillingAddress, handOver } from "./factories.js";
+import { addBillingAddress, attachTo, createCompany, createUser, handOver } from "./factories.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 import { placeServedOrder, type ServedOrder } from "./served-order.js";
 import { PAIN_AU_CHOCOLAT, proposeSubstitution } from "./substitution-scene.js";
@@ -125,6 +127,31 @@ async function firstOrderOf(companyId: string): Promise<ServedOrder> {
     paymentIntentId: null,
     totalCents: row.totalCents,
   };
+}
+
+/** Celui qui a passé la commande, dans son espace client. */
+async function customerOf(orderId: string) {
+  const { placedBy } = await ctx.prisma.order.findUniqueOrThrow({
+    where: { id: orderId },
+    select: { placedBy: { select: { auth0Sub: true } } },
+  });
+  return ctx.asSub(placedBy.auth0Sub ?? "");
+}
+
+/** La mention de la facture à part, sur la fiche du client. */
+async function mentionOf(orderId: string): Promise<CustomerOrderView["separateInvoice"]> {
+  const customer = await customerOf(orderId);
+  return jsonBody<CustomerOrderView>(await customer.get(`/orders/${orderId}`).expect(200))
+    .separateInvoice;
+}
+
+/** La même mention dans « Mes commandes » de la société, par commande. */
+async function listedMentions(companyId: string, anyOrderId: string) {
+  const customer = await customerOf(anyOrderId);
+  const orders = jsonBody<readonly CustomerOrderView[]>(
+    await customer.get(`/companies/${companyId}/orders`).expect(200),
+  );
+  return new Map(orders.map((order) => [order.id, order.separateInvoice]));
 }
 
 function toNextClosure(): void {
@@ -289,6 +316,10 @@ describe("la famille d'une commande", () => {
     );
     expect(refused.code).toBe(INVOICE_SEPARATION_ERRORS.followsOrigin);
     expect(refused.message).toContain(origin.orderNumber);
+    const mention = { orderNumber: origin.orderNumber };
+    expect([await mentionOf(origin.id), await mentionOf(supplementId)]).toEqual([mention, mention]);
+    const listed = await listedMentions(companyId, origin.id);
+    expect([listed.get(origin.id), listed.get(supplementId)]).toEqual([mention, mention]);
 
     await put(origin.id, false).expect(204);
     expect([await markOf(origin.id), await markOf(supplementId)]).toEqual([null, null]);
@@ -356,6 +387,8 @@ describe("la famille d'une commande", () => {
 
     expect(await markOf(converted.id)).toBe(originId);
     expect((await card(converted.id)).separateOrder?.orderId).toBe(originId);
+    const { orderNumber } = await ctx.prisma.order.findUniqueOrThrow({ where: { id: originId } });
+    expect(await mentionOf(converted.id)).toEqual({ orderNumber });
     await put(originId, false).expect(204);
     expect(await markOf(converted.id)).toBeNull();
     await put(converted.id, true).expect(204);
@@ -490,5 +523,85 @@ describe("un payeur passé au devis de période après la marque", () => {
       .expect(200);
 
     expect(await invoicedOrders()).toEqual([[ordinary.id, marked.id].sort()]);
+  });
+});
+
+describe("ce que le client en voit", () => {
+  const SEND_NOTICES = "/admin/accounting/collection-procedure/send-invoice-notices";
+
+  it("la commande à part est dite, l'ordinaire non ; une autre société ne voit ni l'une ni l'autre", async () => {
+    const entityId = await setUpEntity(staff);
+    const companyId = await invoicedPayer(ctx, staff, entityId, closesAt);
+    const [ordinary, marked] = [await firstOrderOf(companyId), await served(companyId, 3)];
+    await put(marked.id, true).expect(204);
+
+    expect(await mentionOf(marked.id)).toEqual({ orderNumber: marked.orderNumber });
+    expect(await mentionOf(ordinary.id)).toBeUndefined();
+    const listed = await listedMentions(companyId, ordinary.id);
+    expect([listed.get(marked.id), listed.get(ordinary.id)]).toEqual([
+      { orderNumber: marked.orderNumber },
+      undefined,
+    ]);
+
+    const other = await createCompany(ctx.prisma, { raisonSociale: "Autre maison" });
+    const stranger = await createUser(ctx.prisma, { auth0Sub: "separate-stranger" });
+    await attachTo(ctx.prisma, stranger.id, other.id, CustomerRole.owner);
+    const theirs = ctx.asSub("separate-stranger");
+    await theirs.get(`/orders/${marked.id}`).expect(404);
+    await theirs.get(`/companies/${companyId}/orders`).expect(404);
+    expect(
+      jsonBody<unknown[]>(await theirs.get(`/companies/${other.id}/orders`).expect(200)),
+    ).toEqual([]);
+  });
+
+  it("payeur passé au devis de période : la marque posée avant ne se dit plus", async () => {
+    const entityId = await setUpEntity(staff);
+    const companyId = await invoicedPayer(ctx, staff, entityId, closesAt);
+    const marked = await firstOrderOf(companyId);
+    await put(marked.id, true).expect(204);
+    expect(await mentionOf(marked.id)).toEqual({ orderNumber: marked.orderNumber });
+
+    await onPeriodQuote(companyId);
+
+    expect(await mentionOf(marked.id)).toBeUndefined();
+    expect((await listedMentions(companyId, marked.id)).get(marked.id)).toBeUndefined();
+  });
+
+  it("deux factures d'une période se distinguent, dans « Mes factures » et par l'e-mail", async () => {
+    const entityId = await setUpEntity(staff);
+    const companyId = await invoicedPayer(ctx, staff, entityId, closesAt);
+    const marked = await served(companyId, 3);
+    await put(marked.id, true).expect(204);
+    await issue(entityId);
+    await ctx.drain();
+
+    const customer = await customerOf(marked.id);
+    const { invoices } = jsonBody<MyIssuedInvoicesView>(
+      await customer.get(`/companies/${companyId}/invoices`).expect(200),
+    );
+    expect(invoices).toHaveLength(2);
+    expect(new Set(invoices.map((invoice) => invoice.periodLabel)).size).toBe(1);
+    const separate = invoices.filter((invoice) => invoice.separateOrderNumber !== undefined);
+    expect(separate.map((invoice) => invoice.separateOrderNumber)).toEqual([marked.orderNumber]);
+
+    // Retenus à l'émission, les deux e-mails partent à « Envoyer aux clients ».
+    await staff()
+      .post(SEND_NOTICES)
+      .set(INTENT_KEY, freshIntent())
+      .send({ legalEntityId: entityId, periodClosesAt: closesAt.toISOString() })
+      .expect(204);
+    await ctx.drain();
+    const requested = await ctx.prisma.outboxMessage.findMany({
+      where: { type: "mail.requested", key: { startsWith: "mail.requested:invoice.notice:" } },
+    });
+    expect(requested).toHaveLength(2);
+    const naming = requested.filter((message) =>
+      JSON.stringify(message.payload).includes("separateOrderNumber"),
+    );
+    expect(naming).toHaveLength(1);
+    expect(naming[0]?.key).toContain(separate[0]?.invoiceId);
+    expect(JSON.stringify(naming[0]?.payload)).toContain(
+      `"separateOrderNumber":"${marked.orderNumber}"`,
+    );
   });
 });

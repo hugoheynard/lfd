@@ -22,6 +22,14 @@ export const SEPTEMBER: MyIssuedInvoiceView = {
   settlement: { status: 'collection_planned', date: '2026-10-15', otherInvoicesOnDebit: 0 },
 };
 
+/** Une commande facturée à part, sur la même période que {@link SEPTEMBER}. */
+export const SEPTEMBER_SEPARATE: MyIssuedInvoiceView = {
+  ...SEPTEMBER,
+  invoiceId: 'inv_part',
+  number: 'FA-LFD-2026-000008',
+  separateOrderNumber: 'CMD-12',
+};
+
 export const CREDIT_NOTE: MyIssuedInvoiceView = {
   ...SEPTEMBER,
   invoiceId: 'cn_1',

@@ -70,6 +70,11 @@ export interface MyIssuedInvoiceView extends IssuedInvoiceSummaryView {
   /** `null` pour un avoir : il n'a pas de statut de règlement. */
   readonly settlement: MyInvoiceSettlementView | null;
   /**
+   * Le numéro de la commande que cette facture porte à part. Absent : la facture
+   * habituelle, un avoir, ou un serveur plus ancien.
+   */
+  readonly separateOrderNumber?: string;
+  /**
    * L'adresse du lien de paiement d'une facture à payer par carte, tant
    * qu'elle n'est pas réglée — le bouton « Payer ». `null` : une autre pièce,
    * réglée, ou sans lien vivant. Absent : un serveur plus ancien.

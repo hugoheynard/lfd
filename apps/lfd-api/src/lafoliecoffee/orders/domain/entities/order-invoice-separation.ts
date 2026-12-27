@@ -8,7 +8,10 @@ import {
 } from "../errors/invoice-separation-errors.js";
 import type { AccountEngagement } from "../ports/account-order-engagement.js";
 import type { QuotedOrder } from "../ports/quoted-orders.reader.js";
-import type { PayerCommitmentTerms } from "../services/budget-commitment-rule.js";
+import {
+  answersOnPeriodQuote,
+  type PayerCommitmentTerms,
+} from "../services/budget-commitment-rule.js";
 
 /** Une commande citée par son numéro. */
 export interface NamedOrder {
@@ -198,8 +201,7 @@ export class OrderInvoiceSeparation {
     if (taken !== null) {
       return taken;
     }
-    const { payerTerms } = facts;
-    return separate && payerTerms.kind === "public" && payerTerms.timing === "on_period_quote"
+    return separate && answersOnPeriodQuote(facts.payerTerms)
       ? new InvoiceSeparationPayerOnQuoteError()
       : null;
   }

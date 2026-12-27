@@ -127,6 +127,7 @@ export const CUSTOMER_CASES: Pick<
       paymentMeans: null,
       payByCardUrl: "https://boutique.lafoliedouce.fr/payer/tok_exemple",
     },
+    separateOrder: { ...INVOICE, separateOrderNumber: "CMD-12" },
   },
   "customer.quote-sent": {
     full: MANUAL_QUOTE,

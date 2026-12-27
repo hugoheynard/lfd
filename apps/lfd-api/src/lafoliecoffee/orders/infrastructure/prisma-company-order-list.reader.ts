@@ -14,6 +14,10 @@ import {
   OrderCardRefundReadings,
   type OrderRefundsReading,
 } from "./order-card-refund-readings.js";
+import {
+  OrderSeparateInvoiceReadings,
+  type SeparateInvoiceMention,
+} from "./order-separate-invoice-readings.js";
 import { CUSTOMER_VISIBLE, ORDER_SELECT, toOrderView } from "./prisma-order.reader.js";
 
 const LIST_SELECT = {
@@ -37,6 +41,7 @@ export class PrismaCompanyOrderListReader extends CompanyOrderListReader {
   constructor(
     private readonly prisma: PrismaService,
     private readonly refunds: OrderCardRefundReadings,
+    private readonly separateInvoices: OrderSeparateInvoiceReadings,
   ) {
     super();
   }
@@ -50,7 +55,10 @@ export class PrismaCompanyOrderListReader extends CompanyOrderListReader {
       select: LIST_SELECT,
     });
     const readings = await this.refunds.readingsOf(rows.map((row) => row.id));
-    return rows.map((row) => entryOf(row, scope.companyId, readings.get(row.id) ?? NO_REFUNDS));
+    const separate = await this.separateInvoices.readingsOf(rows);
+    return rows.map((row) =>
+      entryOf(row, scope.companyId, readings.get(row.id) ?? NO_REFUNDS, separate.get(row.id)),
+    );
   }
 }
 
@@ -86,12 +94,13 @@ function entryOf(
   row: ListRow,
   listedCompanyId: string,
   refunds: OrderRefundsReading,
+  separateInvoice: SeparateInvoiceMention | undefined,
 ): CompanyOrderEntry {
   const site =
     row.companyId === null || row.companyId === listedCompanyId || row.company === null
       ? null
       : { companyId: row.companyId, name: companyDisplayName(row.company) };
-  return { view: toOrderView(row, refunds), site, author: authorOf(row) };
+  return { view: toOrderView(row, refunds, separateInvoice), site, author: authorOf(row) };
 }
 
 /** Le nom de celui qui a passé la commande — l'équipe si elle l'a saisie (§7.6). */

@@ -5,6 +5,7 @@ import { GetOrderInvoiceSeparationHandler } from "./application/queries/get-orde
 import { OrderInvoiceSeparationReader } from "./domain/ports/order-invoice-separation.reader.js";
 import { OrderInvoiceSeparationRepository } from "./domain/ports/order-invoice-separation.repository.js";
 import { AdminOrderInvoiceSeparationController } from "./http/admin-order-invoice-separation.controller.js";
+import { OrderSeparateInvoiceReadings } from "./infrastructure/order-separate-invoice-readings.js";
 import { PrismaOrderInvoiceSeparationRepository } from "./infrastructure/prisma-order-invoice-separation.repository.js";
 
 /**
@@ -14,10 +15,12 @@ import { PrismaOrderInvoiceSeparationRepository } from "./infrastructure/prisma-
  * `AccountOrderEngagementReader`, `QuotedOrdersReader` et
  * `PayerCommitmentRequirements` sont reliés comme pour l'engagement
  * budgétaire ; `ExpectedInvoicePeriodReader` l'est avec le premier.
+ * `OrderSeparateInvoiceReadings` le dit au client sur ses commandes.
  */
 export const ORDER_INVOICE_SEPARATION_PROVIDERS: readonly Provider[] = [
   SetOrderInvoiceSeparationHandler,
   GetOrderInvoiceSeparationHandler,
+  OrderSeparateInvoiceReadings,
   { provide: OrderInvoiceSeparationRepository, useClass: PrismaOrderInvoiceSeparationRepository },
   { provide: OrderInvoiceSeparationReader, useClass: PrismaOrderInvoiceSeparationRepository },
 ];

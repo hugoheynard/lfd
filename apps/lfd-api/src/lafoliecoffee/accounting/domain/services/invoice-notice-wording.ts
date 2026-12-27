@@ -24,6 +24,8 @@ export interface InvoiceNoticeContent {
   /** Le numéro de la facture au virement, à reporter ; `null` pour tout autre moyen. */
   readonly bankTransferReference: string | null;
   readonly invoicesUrl: string;
+  /** La commande que la facture porte à part ; absente d'une facture habituelle. */
+  readonly separateOrderNumber?: string;
 }
 
 /** L'échéance d'une facture rien à payer, telle que l'e-mail l'imprime. */
@@ -53,6 +55,7 @@ export function invoiceNoticeContent(
   state: InvoiceHead,
   period: BillingCycle | null,
   invoicesUrl: string,
+  separateOrderNumber?: string,
 ): InvoiceNoticeContent | null {
   if (state.correctedInvoiceId !== null || (state.dueOn === null && !state.nothingDue)) {
     return null;
@@ -71,6 +74,7 @@ export function invoiceNoticeContent(
     paymentMeans: paymentMeansText(state),
     bankTransferReference: state.paymentMeans?.code === SEPA_CREDIT_TRANSFER ? state.number : null,
     invoicesUrl,
+    ...(separateOrderNumber === undefined ? {} : { separateOrderNumber }),
   };
 }
 

@@ -968,6 +968,15 @@
         ],
         "fr": " pour les commandes {period}"
       },
+      "separateOrderNote": {
+        "variables": [
+          "ref"
+        ],
+        "required": [
+          "ref"
+        ],
+        "fr": "Cette facture concerne la commande {ref}, facturée à part."
+      },
       "attachedNote": {
         "variables": [],
         "required": [],
