@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import type { OrderLateFeePayload, OrderLateFeeView } from '@lfd/contracts';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
+import { FoldPanelRef } from 'fold-ng';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import type { VatRate } from '../../../pim/data/models';
 import { VatRateHttpApi } from '../../../pim/catalogue/vat-rates/vat-http-api';
-import { OrderLateFeePage } from '../order-late-fee-page';
+import { LateFeeDialog } from '../late-fee-dialog';
 import { OrderLateFeeService } from '../order-late-fee.service';
 
 /** Un taux du référentiel, réduit à ce que l'écran en lit. */
@@ -17,9 +17,10 @@ function rate(name: string, percent: number): VatRate {
 }
 
 interface Harness {
-  readonly page: OrderLateFeePage;
+  readonly page: LateFeeDialog;
   readonly save: ReturnType<typeof vi.fn>;
   readonly clear: ReturnType<typeof vi.fn>;
+  readonly close: ReturnType<typeof vi.fn>;
 }
 
 const WRITE: readonly StaffPermission[] = ['b2b_late_fee:read', 'b2b_late_fee:write'];
@@ -31,8 +32,10 @@ async function mount(
 ): Promise<Harness> {
   const save = vi.fn(async () => undefined);
   const clear = vi.fn(async () => undefined);
+  const close = vi.fn();
   TestBed.configureTestingModule({
     providers: [
+      { provide: FoldPanelRef, useValue: { close } },
       {
         provide: OrderLateFeeService,
         useValue: { read: async () => setting, save, clear },
@@ -55,14 +58,14 @@ async function mount(
       },
     ],
   });
-  const page = TestBed.runInInjectionContext(() => new OrderLateFeePage());
+  const page = TestBed.runInInjectionContext(() => new LateFeeDialog());
   // Le constructeur a déjà lancé le chargement ; on le rejoue pour attendre
   // dessus plutôt que d'espérer une microtâche.
   await TestBed.runInInjectionContext(() => page['load']());
-  return { page, save, clear };
+  return { page, save, clear, close };
 }
 
-describe("l'écran de surtaxe de retard", () => {
+describe('LateFeeDialog — la surtaxe de retard', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
   });
@@ -156,24 +159,17 @@ describe("l'écran de surtaxe de retard", () => {
     expect(page['orphanRate']()).toBe(false);
   });
 
-  /** Le renvoi pointait le référentiel ; l'heure et son rattrapage vivent aux Réglages (2026-10-21). */
-  it('renvoie à la page de l’heure limite', async () => {
-    TestBed.configureTestingModule({
-      imports: [OrderLateFeePage],
-      providers: [
-        provideRouter([]),
-        { provide: OrderLateFeeService, useValue: { read: async () => null } },
-        { provide: VatRateHttpApi, useValue: { list: async () => [] } },
-        { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
-        { provide: PermissionsStore, useValue: { can: () => true } },
-      ],
-    });
-    const fixture = TestBed.createComponent(OrderLateFeePage);
-    // Le renvoi n'apparaît qu'une fois le réglage lu : on attend le chargement.
-    await fixture.componentInstance['load']();
-    fixture.detectChanges();
+  it('se ferme une fois enregistré, et reste ouvert sur un refus du serveur', async () => {
+    const { page, save, close } = await mount(
+      { fee: { mode: 'amount', cents: 1500 }, vatRatePercent: 20 },
+      [rate('Normal', 20)],
+    );
+    save.mockRejectedValueOnce(new Error('refusé'));
+    await page['submit']();
+    expect(page['refusal']()).toContain("n'a pas pu être enregistrée");
+    expect(close).not.toHaveBeenCalled();
 
-    const link = (fixture.nativeElement as HTMLElement).querySelector('[data-cutoff-link] a');
-    expect(link?.getAttribute('href')).toBe('/reglages/commandes/heure-limite');
+    await page['submit']();
+    expect(close).toHaveBeenCalledWith(true);
   });
 });

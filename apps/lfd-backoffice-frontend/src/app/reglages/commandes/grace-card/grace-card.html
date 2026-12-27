@@ -1,0 +1,38 @@
+<fold-card separators="header" data-grace-card>
+  <fold-element-title
+    cardHeader
+    variant="title"
+    title="Durée du rattrapage"
+    subtitle="Le temps, après l'heure limite, où une dérogation peut encore laisser passer une commande."
+  />
+
+  @if (rule(); as posed) {
+    <app-setting-row
+      label="Après l'heure limite"
+      [value]="value(posed)"
+      [hint]="hint(posed)"
+      data-grace-duration
+    >
+      @if (canWrite()) {
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          icon="edit"
+          aria-label="Modifier la durée du rattrapage"
+          (click)="edit(posed)"
+          data-edit-grace
+        >
+          Modifier
+        </button>
+      }
+    </app-setting-row>
+  } @else {
+    <app-setting-row
+      label="Après l'heure limite"
+      value="Aucun — l'heure limite générale n'est pas posée"
+      hint="Elle se pose dans l'onglet « Heures limites »."
+      data-grace-duration
+    />
+  }
+</fold-card>

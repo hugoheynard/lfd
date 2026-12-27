@@ -413,20 +413,12 @@ export const EXPLOITATION_VIEWS: readonly WorkspaceView[] = [
   },
   {
     key: 'commandes-heure-limite',
-    label: 'Heure limite de commande',
+    label: 'Heure limite et rattrapage',
     link: '/reglages/commandes/heure-limite',
     icon: 'clock',
     section: 'Commandes',
-    needs: 'lfc_order_settings:read',
-  },
-  {
-    // Son propre droit : qui règle la surtaxe n'ouvre pas forcément l'heure limite.
-    key: 'commandes-surtaxe-de-retard',
-    label: 'Surtaxe de retard',
-    link: '/reglages/commandes/surtaxe-de-retard',
-    icon: 'clock',
-    section: 'Commandes',
-    needs: 'b2b_late_fee:read',
+    // La surtaxe s'y règle, sous son propre droit : il suffit à ouvrir la page.
+    needsAny: ['lfc_order_settings:read', 'b2b_late_fee:read'],
   },
   {
     // Où le contrôle qualité se rend (Hugo, 2026-10-26, `le-controle-qualite.md` D10).

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type { OrderLateFeeView } from '@lfd/contracts';
 import { formatAdjustmentValue } from '@lfd/b2b-ui/pricing';
 import {
@@ -8,10 +7,13 @@ import {
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
+  FoldPanelHostService,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
+import { LateFeeDialog } from '../../../comptabilite/order-late-fee/late-fee-dialog';
 import { OrderLateFeeService } from '../../../comptabilite/order-late-fee/order-late-fee.service';
+import { SettingRow } from '../setting-row/setting-row';
 
 type LoadState = 'forbidden' | 'loading' | 'ready' | 'error';
 
@@ -21,16 +23,11 @@ function percentLabel(percent: number): string {
 }
 
 /**
- * **La surtaxe de retard, EN LECTURE** sur la page de l'heure limite — ce
- * qu'une dérogation coûte, à côté du rattrapage qu'elle ouvre (Hugo,
- * 2026-10-21 : « la surtaxe en lecture seule » ; point 2 de
- * `limites-de-commande/schema-des-reglages.md`).
+ * **La surtaxe de retard** — ce qu'une dérogation coûte, à côté du rattrapage
+ * qu'elle ouvre. Elle se règle dans son dialogue, sous `b2b_late_fee`.
  *
- * Elle se RÈGLE toujours en Comptabilité, sous `b2b_late_fee` : ce montant est
- * une pénalité facturée, et son droit n'est pas celui des réglages de commande.
  * La carte garde ce droit : sans `b2b_late_fee:read`, elle le dit et ne lit
- * rien (le serveur refuserait) ; avec `b2b_late_fee:write`, elle renvoie à
- * l'écran qui la règle.
+ * rien (le serveur refuserait).
  */
 @Component({
   selector: 'app-late-fee-summary-card',
@@ -41,7 +38,7 @@ function percentLabel(percent: number): string {
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
-    RouterLink,
+    SettingRow,
   ],
   templateUrl: './late-fee-summary-card.html',
   styleUrl: './late-fee-summary-card.scss',
@@ -49,6 +46,7 @@ function percentLabel(percent: number): string {
 export class LateFeeSummaryCard {
   private readonly api = inject(OrderLateFeeService);
   private readonly permissions = inject(PermissionsStore);
+  private readonly panelHost = inject(FoldPanelHostService);
 
   protected readonly canEdit = computed(() => this.permissions.can('b2b_late_fee:write'));
 
@@ -87,5 +85,13 @@ export class LateFeeSummaryCard {
     } catch {
       this.state.set('error');
     }
+  }
+
+  protected edit(): void {
+    void this.panelHost.open(LateFeeDialog).closed.then((saved) => {
+      if (saved === true) {
+        void this.load();
+      }
+    });
   }
 }

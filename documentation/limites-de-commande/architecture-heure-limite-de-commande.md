@@ -638,19 +638,20 @@ bug dans le calcul de TVA.
 
 ### L'écran, et pourquoi il est là où il est
 
-Le réglage vit sous **« Réglages → Commandes → Surtaxe de retard »**
-(`/reglages/commandes/surtaxe-de-retard`), une vue à lui, gardée par **son propre
-droit, `b2b_late_fee`** — lecture pour l'écran et `GET /admin/order-late-fee`,
-écriture pour `PUT` et `DELETE`. Accordé à `admin` et `comptabilite`, à eux
-seuls.
+Le réglage vit sous **« Réglages → Commandes → Heure limite et rattrapage »**,
+onglet « Rattrapage » (`/reglages/commandes/heure-limite?onglet=rattrapage`),
+avec la durée et les dérogations (décidé par Hugo le 2026-12-26) : combien de
+temps on rattrape, qui passe, à quel prix. Il garde **son propre droit,
+`b2b_late_fee`** — lecture pour la carte et `GET /admin/order-late-fee`, écriture
+pour `PUT` et `DELETE`. Accordé à `admin` et `comptabilite`, à eux seuls, il
+suffit à ouvrir la page, qui ne montre alors que la surtaxe.
 
-Elle est rangée à côté de l'heure limite (décidé par Hugo le 2026-12-15), mais
-**pas sous `b2b_settings`** : ce droit édite toutes les règles de la plateforme
+**Pas sous `b2b_settings`** : ce droit édite toutes les règles de la plateforme
 et le commercial le lit, alors que le montant d'une pénalité facturée relève de
-la comptabilité. Les anciennes adresses `/reglages/surtaxe-de-retard` et
-`/comptabilite/surtaxe-de-retard` redirigent. Afficher la surtaxe sur une
-commande, un bon ou un mail ne dépend pas de ce droit : seul le **réglage** est
-muré.
+la comptabilité. Les anciennes adresses `/reglages/commandes/surtaxe-de-retard`,
+`/reglages/surtaxe-de-retard` et `/comptabilite/surtaxe-de-retard` redirigent.
+Afficher la surtaxe sur une commande, un bon ou un mail ne dépend pas de ce
+droit : seul le **réglage** est muré.
 
 Les deux autres ajustements de panier vivent pourtant sous « Retraits &
 livraisons », et y poser le troisième aurait été le geste facile. Mais ces
@@ -1069,7 +1070,7 @@ Deux écarts subsistent, et ils sont assumés :
 | Elle s'affiche APRÈS la remise et la livraison, jamais avant                 | `orderTotalRows` ; `packages/b2b-ui/src/order/__tests__/order-totals.spec.ts`                                                                      |
 | Aucune ligne quand il n'y a pas de surtaxe                                   | même spec — trois lignes seulement : sous-total, TVA, total                                                                                        |
 | Le taux est rendu en pourcentage, pas en fraction                            | `formatLateFeeTerms` ; même spec (« 0,2 % » se lit comme un montant plausible)                                                                     |
-| L'écran n'envoie jamais un montant sans taux                                 | `comptabilite/order-late-fee/__tests__/order-late-fee-page.spec.ts` (admin front)                                                                  |
+| L'écran n'envoie jamais un montant sans taux                                 | `comptabilite/order-late-fee/__tests__/late-fee-dialog.spec.ts` (admin front)                                                                      |
 | Le réglage n'est lu et écrit que sous `b2b_late_fee`                         | `test/late-fee-access.e2e-spec.ts` ; `test/staff-roles.e2e-spec.ts`                                                                                |
 | « Aucune » retire le réglage au lieu d'écrire un montant nul                 | même spec — `clear()` appelé, `save()` non                                                                                                         |
 | Un taux disparu du référentiel reste proposé, et signalé                     | même spec — `orphanRate`, et le choix reste dans la liste                                                                                          |

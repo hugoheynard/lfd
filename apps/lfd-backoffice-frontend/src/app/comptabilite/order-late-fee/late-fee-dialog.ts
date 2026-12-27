@@ -1,14 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import type { CartAdjustment } from '@lfd/contracts';
+import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
-  FoldCardComponent,
   FoldEmptyStateComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
-  FoldPageLayoutComponent,
+  FoldPanelBodyComponent,
+  FoldPanelFooterComponent,
+  FoldPanelHeaderComponent,
+  FoldPanelRef,
+  type FoldPanelDefaults,
   type FoldSelectOption,
 } from 'fold-ng';
 
@@ -38,13 +41,10 @@ function percentLabel(percent: number): string {
 }
 
 /**
- * **Réglages › Commandes › Surtaxe de retard** — ce qu'une dérogation coûte.
- *
- * Rangée à côté de l'heure limite (décidé par Hugo le 2026-12-15), sous son
+ * **La surtaxe de retard** — ce qu'une dérogation coûte, réglée depuis l'onglet
+ * « Rattrapage » de l'heure limite (décidé par Hugo le 2026-12-26), sous son
  * propre droit `b2b_late_fee` : le montant d'une pénalité facturée ne se règle
- * pas avec les droits des autres réglages. Sans `b2b_late_fee:write`, l'écran
- * se lit seulement. Elle n'est pas dans « Retraits & livraisons » : elle
- * n'appartient ni à un point ni à une zone, c'est une politique de la maison.
+ * pas avec les droits des autres réglages.
  *
  * ## Le taux n'a pas de défaut, et l'écran le dit
  *
@@ -55,23 +55,26 @@ function percentLabel(percent: number): string {
  * dit ce qui se passerait — il ne laisse pas découvrir la règle en production.
  */
 @Component({
-  selector: 'app-order-late-fee-page',
+  selector: 'app-late-fee-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldCardComponent,
     FoldEmptyStateComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
-    FoldPageLayoutComponent,
+    FoldPanelBodyComponent,
+    FoldPanelFooterComponent,
+    FoldPanelHeaderComponent,
     PriceAlterationField,
   ],
-  templateUrl: './order-late-fee-page.html',
-  styleUrl: './order-late-fee-page.scss',
+  templateUrl: './late-fee-dialog.html',
+  styleUrl: './late-fee-dialog.scss',
 })
-export class OrderLateFeePage {
+export class LateFeeDialog {
+  static readonly foldPanel: FoldPanelDefaults = { side: 'center', width: 'md', surface: 'solid' };
+
+  private readonly ref = inject<FoldPanelRef<boolean>>(FoldPanelRef);
   private readonly api = inject(OrderLateFeeService);
   private readonly vatRates = inject(VatRateHttpApi);
   private readonly notify = inject(NotifyService);
@@ -82,6 +85,7 @@ export class OrderLateFeePage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly saving = signal(false);
+  protected readonly refusal = signal<string | null>(null);
   protected readonly fee = signal<CartAdjustment | null>(null);
   protected readonly vatRatePercent = signal<number | null>(null);
   protected readonly rates = signal<readonly VatRate[]>([]);
@@ -202,6 +206,7 @@ export class OrderLateFeePage {
       return;
     }
     this.saving.set(true);
+    this.refusal.set(null);
     try {
       if (fee === null) {
         await this.api.clear();
@@ -210,11 +215,15 @@ export class OrderLateFeePage {
         await this.api.save({ fee, vatRatePercent: percent });
         this.notify.success('Surtaxe enregistrée.');
       }
-      await this.load();
+      this.ref.close(true);
     } catch (error) {
-      this.notify.error(error);
+      this.refusal.set(httpErrorMessage(error, "La surtaxe n'a pas pu être enregistrée."));
     } finally {
       this.saving.set(false);
     }
+  }
+
+  protected cancel(): void {
+    this.ref.close();
   }
 }

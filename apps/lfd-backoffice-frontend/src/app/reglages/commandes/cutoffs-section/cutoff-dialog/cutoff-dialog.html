@@ -1,0 +1,46 @@
+<fold-panel-header [title]="heading()" />
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <fold-select
+      label="La limite tombe"
+      [value]="daysBefore().toString()"
+      (valueChange)="onDaysBefore($event)"
+    >
+      @for (choice of daysBeforeChoices; track choice.value) {
+        <option [value]="choice.value">{{ choice.label }}</option>
+      }
+    </fold-select>
+
+    <!-- `<input type="time">` en natif : Signal Forms ne couvre pas les dates et
+         heures, et le contrôle du navigateur est meilleur que tout masque maison. -->
+    <label class="time">
+      <span class="time-label">À quelle heure</span>
+      <input type="time" [value]="time()" (change)="onTime($event)" required />
+    </label>
+
+    @if (timeIsValid()) {
+      <!-- La règle se relit en une phrase : c'est là qu'on voit qu'on a écrit
+           « le jour même » en pensant « la veille ». -->
+      <fold-callout variant="info">{{ recap() }}</fold-callout>
+    } @else {
+      <fold-callout variant="alert">Renseignez une heure au format HH:MM.</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton emphasis="outline" intent="neutral" (click)="cancel()">Annuler</button>
+  <button
+    foldButton
+    [disabled]="!canSubmit()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-dialog-save
+  >
+    {{ isCreate() ? 'Poser' : 'Enregistrer' }}
+  </button>
+</fold-panel-footer>

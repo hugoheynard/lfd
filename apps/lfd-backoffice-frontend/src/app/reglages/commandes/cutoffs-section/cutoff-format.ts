@@ -13,6 +13,8 @@ export function cutoffSentence(rule: OrderCutoffView): string {
 
 function dayPhrase(daysBefore: number): string {
   switch (daysBefore) {
+    case -1:
+      return 'Le lendemain';
     case 0:
       return 'Le jour même';
     case 1:
@@ -54,4 +56,55 @@ export function graceSentence(rule: OrderCutoffView): string | null {
     return `+ ${hours} h de rattrapage`;
   }
   return `+ ${rule.graceMinutes} min de rattrapage`;
+}
+
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const EVE = 1;
+
+function minutesOf(time: string): number {
+  const [hours = '0', minutes = '0'] = time.split(':');
+  return Number(hours) * MINUTES_PER_HOUR + Number(minutes);
+}
+
+/** Un instant compté en minutes depuis le début du jour servi : « La veille à 23:00 ». */
+function momentPhrase(minutes: number): string {
+  const day = Math.floor(minutes / MINUTES_PER_DAY);
+  const inDay = minutes - day * MINUTES_PER_DAY;
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  const time = `${pad(Math.floor(inDay / MINUTES_PER_HOUR))}:${pad(inDay % MINUTES_PER_HOUR)}`;
+  return `${dayPhrase(day === 0 ? 0 : -day)} à ${time}`;
+}
+
+type Deadline = Pick<OrderCutoffView, 'daysBefore' | 'time' | 'graceMinutes'>;
+
+function graceEndMinutes(rule: Deadline): number {
+  return minutesOf(rule.time) - rule.daysBefore * MINUTES_PER_DAY + rule.graceMinutes;
+}
+
+/** La fin du rattrapage, jour compris : il peut passer minuit. */
+export function graceEndSentence(rule: Deadline): string {
+  return momentPhrase(graceEndMinutes(rule));
+}
+
+/**
+ * Quand le plan du fournil se fige : à la plus tardive de l'heure générale,
+ * rattrapage compris, et de l'heure du réassort, la veille
+ * (`documentation/fournil/arret-du-plan.md`, § 5).
+ */
+export function planStopSentence(rule: Deadline, resupplyTime: string): string {
+  const resupply = minutesOf(resupplyTime) - EVE * MINUTES_PER_DAY;
+  return momentPhrase(Math.max(graceEndMinutes(rule), resupply));
+}
+
+/** La durée du rattrapage telle que la carte l'affiche. */
+export function graceLabel(graceMinutes: number): string {
+  if (graceMinutes === 0) {
+    return 'Aucun — la limite est ferme';
+  }
+  if (graceMinutes % MINUTES_PER_HOUR === 0) {
+    const hours = graceMinutes / MINUTES_PER_HOUR;
+    return hours === 1 ? '1 heure' : `${hours} heures`;
+  }
+  return `${graceMinutes} minutes`;
 }

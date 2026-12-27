@@ -1,55 +1,86 @@
-<fold-page-layout icon="clock" title="Heure limite de commande">
+<fold-page-layout icon="clock" title="Heure limite et rattrapage">
   <p description>
-    Jusqu'à quand tout le monde peut commander pour un retrait ou une livraison donnés. Cette heure
-    arrête aussi le plan de production du lendemain. Un article qui demande plus de temps porte sa
-    propre limite, réglée au référentiel : la plus stricte des deux gagne.
+    Jusqu'à quand on peut commander pour un jour donné. Un article qui demande plus de temps porte
+    sa propre limite, réglée au référentiel : la plus stricte des deux gagne.
   </p>
 
-  <div class="blocks">
-    <app-cutoffs-section (ruleLoaded)="general.set($event)" />
-
-    <section class="grace" data-grace-section>
-      <fold-element-title
-        variant="caps"
-        title="Rattrapage"
-        subtitle="Après l'heure, un temps où la commande est encore refusée mais où une dérogation peut la laisser passer — moyennant la surtaxe."
+  @if (seesLimits()) {
+    <fold-nav-layout>
+      <fold-tabs
+        tabNav
+        #bar="foldTabs"
+        size="compact"
+        activeStyle="fill"
+        background="surface"
+        aria-label="Sections de l'heure limite"
+        [tabs]="tabs"
+        [(activeKey)]="tab"
+        data-cutoff-tabs
       />
+      <fold-tab-panel [tabs]="bar" [key]="tab()">
+        <ng-container [ngTemplateOutlet]="sections" />
+      </fold-tab-panel>
+    </fold-nav-layout>
+  } @else {
+    <ng-container [ngTemplateOutlet]="sections" />
+  }
 
-      <fold-card data-grace-duration>
-        <fold-element-title
-          cardHeader
-          variant="title"
-          title="Durée du rattrapage"
-          subtitle="Se règle avec l'heure limite générale, ci-dessus."
-        />
-        @if (graceDuration(); as label) {
-          <p class="duration">{{ label }}</p>
+  <ng-template #sections>
+    @if (seesLimits()) {
+      <!-- Masqué et non démonté : une heure saisie et pas encore enregistrée survit
+           au changement d'onglet. -->
+      <div class="blocks" [hidden]="tab() !== 'limits'" data-limits-tab>
+        @if (planStop(); as when) {
+          <fold-callout variant="info" data-cutoff-consequence>
+            <strong>{{ when }}, le plan du fournil se fige</strong> : liste à coliser, tournées,
+            paiements en suspens annulés. L'équipe peut encore saisir une commande « hors plan ».
+          </fold-callout>
         }
-      </fold-card>
 
-      @if (seesWaivers()) {
-        <app-cutoff-waivers-card />
-      }
+        <div class="pair">
+          <app-cutoffs-section (ruleLoaded)="general.set($event)" />
+          <app-resupply-cutoff-card (timeLoaded)="resupplyTime.set($event)" />
+        </div>
 
-      <app-late-fee-summary-card />
-    </section>
+        @if (seesCatalogue()) {
+          <fold-card separators="header" data-pim-link>
+            <fold-element-title
+              cardHeader
+              variant="title"
+              title="Limite de fabrication par article"
+              subtitle="Pour les articles qui demandent plus de temps."
+            />
+            <app-setting-row label="Articles et familles" value="Réglée au référentiel">
+              <a
+                foldButton
+                emphasis="outline"
+                size="sm"
+                aria-label="Ouvrir les limites du référentiel"
+                routerLink="/pim/limites-de-commande"
+              >
+                Ouvrir
+              </a>
+            </app-setting-row>
+          </fold-card>
+        }
 
-    <app-resupply-cutoff-card />
-
-    <app-customer-nudge-delays-card />
-
-    @if (seesCatalogue()) {
-      <fold-card data-pim-link>
-        <fold-element-title
-          cardHeader
-          variant="title"
-          title="Limite de fabrication par article"
-          subtitle="Certains articles demandent plus de temps : leur limite se règle au référentiel."
-        />
-        <a foldButton emphasis="outline" size="sm" routerLink="/pim/limites-de-commande">
-          Ouvrir les limites du référentiel
-        </a>
-      </fold-card>
+        <app-customer-nudge-delays-card />
+      </div>
     }
-  </div>
+
+    @if (tab() === 'catch-up') {
+      <div class="blocks" data-catch-up-tab>
+        @if (waiversBlocked(); as reason) {
+          <fold-callout variant="warning" data-waivers-blocked>{{ reason }}</fold-callout>
+        }
+        @if (general() !== undefined) {
+          <app-grace-card [rule]="general() ?? null" (changed)="reloadRule()" />
+        }
+        @if (seesWaivers()) {
+          <app-cutoff-waivers-card />
+        }
+        <app-late-fee-summary-card />
+      </div>
+    }
+  </ng-template>
 </fold-page-layout>

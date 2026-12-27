@@ -1,4 +1,4 @@
-<fold-card data-late-fee-summary>
+<fold-card separators="header" data-late-fee-summary>
   <fold-element-title
     cardHeader
     variant="title"
@@ -22,36 +22,31 @@
       </fold-empty-state>
     }
     @default {
-      @if (amount(); as label) {
-        <dl class="facts" data-late-fee-value>
-          <div>
-            <dt>Montant</dt>
-            <dd>{{ label }}</dd>
-          </div>
-          <div>
-            <dt>Taux de TVA</dt>
-            <dd>{{ vatRate() ?? 'non choisi' }}</dd>
-          </div>
-        </dl>
-      } @else {
-        <p class="note" data-late-fee-none>
-          Aucune — une commande rattrapée ne coûte rien de plus.
-        </p>
-      }
+      <div data-late-fee-value>
+        <app-setting-row
+          label="Montant"
+          [value]="amount() ?? 'Aucun'"
+          [hint]="amount() === null ? 'Une commande rattrapée ne coûte rien de plus.' : null"
+          [attr.data-late-fee-none]="amount() === null ? '' : null"
+        >
+          @if (canEdit()) {
+            <button
+              foldButton
+              emphasis="outline"
+              size="sm"
+              icon="edit"
+              aria-label="Modifier la surtaxe de retard"
+              (click)="edit()"
+              data-late-fee-edit
+            >
+              Modifier
+            </button>
+          }
+        </app-setting-row>
+        @if (amount() !== null) {
+          <app-setting-row label="Taux de TVA" [value]="vatRate() ?? 'Non choisi'" />
+        }
+      </div>
     }
-  }
-
-  @if (canEdit()) {
-    <div cardFooter class="foot">
-      <a
-        foldButton
-        emphasis="outline"
-        size="sm"
-        routerLink="/reglages/commandes/surtaxe-de-retard"
-        data-late-fee-edit
-      >
-        Modifier
-      </a>
-    </div>
   }
 </fold-card>

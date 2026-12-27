@@ -1,9 +1,9 @@
-<fold-card data-customer-nudge-delays>
+<fold-card separators="header" data-customer-nudge-delays>
   <fold-element-title
     cardHeader
     variant="title"
     title="Retrait en retard"
-    subtitle="Quand une commande est dite en retard, puis quand la Supervision propose d’écrire au client, compté depuis la fin de la tolérance de retard."
+    subtitle="Quand une commande est dite en retard, puis quand la Supervision propose d’écrire au client."
   />
 
   @switch (state()) {
@@ -16,73 +16,27 @@
       </fold-empty-state>
     }
     @case ('ready') {
-      <div class="form">
-        <fold-number-input
-          label="Tolérance de retard : minutes après la fin du créneau"
-          hint="En deçà, ni la Supervision ni le comptoir ne disent la commande en retard."
-          [value]="tolerance()"
-          (valueChange)="tolerance.set($event)"
-          [min]="0"
-          integer
-          [readOnly]="!canWrite()"
-          [disabled]="pending()"
-          data-late-tolerance
-        />
-        <fold-number-input
-          label="Rappel au client : minutes après le retard"
-          hint="La commande est prête, le client n’est pas venu."
-          [value]="reminder()"
-          (valueChange)="reminder.set($event)"
-          [min]="0"
-          integer
-          [readOnly]="!canWrite()"
-          [disabled]="pending()"
-          data-pickup-reminder-delay
-        />
-        <fold-number-input
-          label="Avertir le client : minutes après le retard"
-          hint="La commande n’est pas prête : il reçoit « Votre commande prend du retard »."
-          [value]="warning()"
-          (valueChange)="warning.set($event)"
-          [min]="0"
-          integer
-          [readOnly]="!canWrite()"
-          [disabled]="pending()"
-          data-delay-warning-delay
-        />
-        <p class="help">
-          Tolérance à 0 : le retard compte dès la fin du créneau. Relance à 0 : le geste se propose
-          dès la fin de la tolérance. Chaque relance ne part qu’une fois par commande.
-        </p>
-
-        @if (failure(); as message) {
-          <fold-callout variant="alert" announce>{{ message }}</fold-callout>
-        }
-
-        @if (canWrite()) {
-          <div class="actions">
+      @for (row of rows(); track row.key) {
+        <app-setting-row
+          [label]="row.title"
+          [value]="row.value"
+          [hint]="row.hint"
+          [attr.data-delay]="row.key"
+        >
+          @if (canWrite()) {
             <button
               foldButton
+              size="sm"
               emphasis="outline"
-              size="sm"
-              [disabled]="patch() === null || pending()"
-              (click)="reset()"
+              icon="edit"
+              [attr.aria-label]="'Modifier : ' + row.title"
+              (click)="edit(row)"
             >
-              Annuler
+              Modifier
             </button>
-            <button
-              foldButton
-              size="sm"
-              [disabled]="!canSave()"
-              [loading]="pending()"
-              (click)="save()"
-              data-customer-nudge-delays-save
-            >
-              Enregistrer
-            </button>
-          </div>
-        }
-      </div>
+          }
+        </app-setting-row>
+      }
     }
   }
 </fold-card>

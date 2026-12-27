@@ -233,7 +233,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
     ],
   },
   'reglages/commandes/ouverture': 'lfc_order_opening:read',
-  'reglages/commandes/heure-limite': 'lfc_order_settings:read',
+  'reglages/commandes/heure-limite': { anyOf: ['lfc_order_settings:read', 'b2b_late_fee:read'] },
   'reglages/commandes/controle-qualite': 'lfc_order_settings:read',
   'reglages/commandes/annulation': 'lfc_order_settings:read',
   'reglages/commandes/applications-tierces': 'lfc_order_settings:read',
@@ -554,7 +554,6 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Réglages › Comptabilité : le droit de la comptabilité, comme la route d'API.
   'reglages/comptabilite/facturation-automatique': 'b2b_accounting:read',
   'reglages/comptabilite/documents': 'b2b_accounting:read',
-  'reglages/commandes/surtaxe-de-retard': 'b2b_late_fee:read',
   // Un QR de sa propre origine et un mode d'emploi : rien à garder.
   'app-mobile': OPEN,
   // 🔴 **L'outillage de développement**, et son absence de garde est le point.
@@ -755,7 +754,8 @@ describe("l'arbre de routes du back-office", () => {
       ['tarification/frise', '/promotions/frise'],
       ['tarification/simulateur', '/promotions/simulateur'],
       ['retraits-livraisons', '/reglages/sites'],
-      ['surtaxe-de-retard', '/reglages/commandes/surtaxe-de-retard'],
+      ['surtaxe-de-retard', '/reglages/commandes/heure-limite?onglet=rattrapage'],
+      ['commandes/surtaxe-de-retard', '/reglages/commandes/heure-limite?onglet=rattrapage'],
       // Les deux derniers écrans, partis le 2026-10-10.
       ['facturation', '/documentation/facturation'],
       // L'entrée de la section Réglages › Commandes : « Qui commande ».
@@ -1003,7 +1003,7 @@ describe("l'arbre de routes du back-office", () => {
     expect(moved).toEqual([
       ['', 'procedure-de-prelevement'],
       ['tableau-de-bord', '/comptabilite/procedure-de-prelevement'],
-      ['surtaxe-de-retard', '/reglages/commandes/surtaxe-de-retard'],
+      ['surtaxe-de-retard', '/reglages/commandes/heure-limite?onglet=rattrapage'],
       ['planche-des-documents', '/reglages/comptabilite/documents'],
     ]);
     const paths = (comptabilite?.children ?? []).map((child) => child.path);

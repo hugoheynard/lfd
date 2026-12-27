@@ -352,8 +352,10 @@ et `orderPlanner` (`packages/contracts/shared/src/feature-access.levels.ts`, vé
 **Back-office** : la carte des factures sur le détail d'une commande
 (`can('b2b_accounting:read')`), « Commandes à régler »
 (`can('b2b_accounting:write')`), « Blocages du prélèvement »
-(`can('b2b_deferred_payment_block:write')`), `/reglages/commandes/surtaxe-de-retard`
-(garde `b2b_late_fee:read`, bouton `can('b2b_late_fee:write')`).
+(`can('b2b_deferred_payment_block:write')`), la carte « Surtaxe de retard »
+de `/reglages/commandes/heure-limite`, onglet « Rattrapage » (garde
+`lfc_order_settings:read` ou `b2b_late_fee:read`, bouton
+`can('b2b_late_fee:write')`).
 
 **Le rappel de règlement n'est pas un droit** : `POST
 /admin/orders/settlement-reminders` est une porte machine (`RecomputeGuard`,

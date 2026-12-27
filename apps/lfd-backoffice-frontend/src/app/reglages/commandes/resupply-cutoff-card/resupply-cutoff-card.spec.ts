@@ -1,41 +1,28 @@
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   DEFAULT_ORDER_CUTOFF_SETTINGS,
-  type OrderCutoffSettingsPatch,
   type OrderCutoffSettingsView,
   type StaffPermission,
 } from '@lfd/backoffice-contracts';
-import { describe, expect, it } from 'vitest';
+import { FoldPanelHostService } from 'fold-ng';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { OrderCutoffSettingsService } from '../order-cutoff-settings.service';
 import { ResupplyCutoffCard } from './resupply-cutoff-card';
 
-/** L'heure limite du réassort (lot R3a, 2026-10-21) : « la veille, HH:MM », opposée à « Pour demain ». */
-async function mount(
-  permissions: readonly StaffPermission[],
-  initial: OrderCutoffSettingsView,
-): Promise<{ fixture: ComponentFixture<ResupplyCutoffCard>; patches: OrderCutoffSettingsPatch[] }> {
-  const patches: OrderCutoffSettingsPatch[] = [];
-  let current = initial;
-  TestBed.resetTestingModule();
+const WRITE: readonly StaffPermission[] = ['lfc_order_settings:read', 'lfc_order_settings:write'];
+
+async function mount(permissions: readonly StaffPermission[]) {
+  let served: OrderCutoffSettingsView = DEFAULT_ORDER_CUTOFF_SETTINGS;
+  const open = vi.fn((_dialog: unknown, _config: { readonly data: unknown }) => ({
+    closed: Promise.resolve(true),
+  }));
   TestBed.configureTestingModule({
     imports: [ResupplyCutoffCard],
     providers: [
-      {
-        provide: OrderCutoffSettingsService,
-        useValue: {
-          read: (): Promise<OrderCutoffSettingsView> => Promise.resolve(current),
-          update: (patch: OrderCutoffSettingsPatch): Promise<void> => {
-            patches.push(patch);
-            current = {
-              ...current,
-              resupplyCutoffTime: patch.resupplyCutoffTime ?? current.resupplyCutoffTime,
-            };
-            return Promise.resolve();
-          },
-        },
-      },
+      { provide: OrderCutoffSettingsService, useValue: { read: () => Promise.resolve(served) } },
+      { provide: FoldPanelHostService, useValue: { open } },
       {
         provide: PermissionsStore,
         useValue: { can: (p: StaffPermission): boolean => permissions.includes(p) },
@@ -43,63 +30,36 @@ async function mount(
     ],
   });
   const fixture = TestBed.createComponent(ResupplyCutoffCard);
-  fixture.detectChanges();
-  await fixture.whenStable();
-  fixture.detectChanges();
-  return { fixture, patches };
-}
-
-const VIEW: OrderCutoffSettingsView = DEFAULT_ORDER_CUTOFF_SETTINGS;
-
-const root = (fixture: ComponentFixture<ResupplyCutoffCard>): HTMLElement =>
-  fixture.nativeElement as HTMLElement;
-
-function typeTime(fixture: ComponentFixture<ResupplyCutoffCard>, value: string): void {
-  const input = root(fixture).querySelector<HTMLInputElement>('[data-resupply-cutoff-time]');
-  if (input === null) {
-    throw new Error('le champ de l’heure manque');
-  }
-  input.value = value;
-  input.dispatchEvent(new Event('change'));
-  fixture.detectChanges();
+  const settle = async (): Promise<void> => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  await settle();
+  const serve = (patch: Partial<OrderCutoffSettingsView>): void => {
+    served = { ...served, ...patch };
+  };
+  return { root: fixture.nativeElement as HTMLElement, open, serve, settle };
 }
 
 describe('ResupplyCutoffCard', () => {
-  it('dit l’heure, l’arrêt à la plus tardive, et qu’elle vise « Pour demain » seulement', async () => {
-    const { fixture } = await mount(['lfc_order_settings:read'], VIEW);
+  it('dit l’heure et qu’elle vise « Pour demain » seulement, sans geste en lecture', async () => {
+    const { root } = await mount(['lfc_order_settings:read']);
 
-    const text = root(fixture).textContent ?? '';
-    expect(text).toContain('La veille, 20:00');
-    expect(text).toContain('la plus tardive');
-    expect(text).toContain('« Pour demain »');
-    expect(text).toContain('« Au plus tôt » n');
-    expect(root(fixture).querySelector('[data-resupply-cutoff-time]')).toBeNull();
+    expect(root.textContent).toContain('La veille à 20:00');
+    expect(root.textContent).toContain('« Pour demain »');
+    expect(root.textContent).toContain('« Au plus tôt » n');
+    expect(root.querySelector('button')).toBeNull();
   });
 
-  it('enregistre une nouvelle heure sous le droit d’écriture, en n’envoyant que sa clé', async () => {
-    const { fixture, patches } = await mount(
-      ['lfc_order_settings:read', 'lfc_order_settings:write'],
-      VIEW,
-    );
-    typeTime(fixture, '21:30');
-    await fixture.componentInstance['save']();
-    fixture.detectChanges();
+  it('ouvre le dialogue sur l’heure en vigueur, puis relit', async () => {
+    const { root, open, serve, settle } = await mount(WRITE);
+    serve({ resupplyCutoffTime: '21:30' });
+    root.querySelector<HTMLButtonElement>('[data-resupply-cutoff-edit]')?.click();
+    await settle();
+    await settle();
 
-    expect(patches).toEqual([{ resupplyCutoffTime: '21:30' }]);
-    expect(root(fixture).textContent).toContain('La veille, 21:30');
-  });
-
-  it('n’envoie rien tant que l’heure est vide ou inchangée', async () => {
-    const { fixture, patches } = await mount(
-      ['lfc_order_settings:read', 'lfc_order_settings:write'],
-      VIEW,
-    );
-    await fixture.componentInstance['save']();
-    typeTime(fixture, '');
-    await fixture.componentInstance['save']();
-    fixture.detectChanges();
-
-    expect(patches).toEqual([]);
-    expect(root(fixture).textContent).toContain('format HH:MM');
+    expect(open.mock.calls[0]?.[1]).toEqual({ data: { time: '20:00' } });
+    expect(root.textContent).toContain('La veille à 21:30');
   });
 });

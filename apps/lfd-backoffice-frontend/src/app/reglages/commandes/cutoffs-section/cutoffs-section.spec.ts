@@ -51,7 +51,7 @@ const buttons = (fixture: ComponentFixture<CutoffsSection>): readonly string[] =
   Array.from(root(fixture).querySelectorAll('button')).map((b) => (b.textContent ?? '').trim());
 
 describe('CutoffsSection — la limite générale', () => {
-  it('avec `lfc_order_settings:write`, propose de modifier la ligne générale, et elle seule', async () => {
+  it('avec `lfc_order_settings:write`, propose de modifier l’heure', async () => {
     const fixture = await mount(['lfc_order_settings:read', 'lfc_order_settings:write'], GENERAL);
 
     expect(buttons(fixture)).toEqual(['Modifier']);
@@ -82,20 +82,13 @@ describe('CutoffsSection — la limite générale', () => {
   });
 });
 
-/**
- * Hugo, 2026-10-21 (`arret-du-plan.md` §5) : l'heure limite générale
- * déclenche l'arrêt du plan et vaut pour tout le monde ; l'écran le dit. Elle
- * ne dort plus — l'interrupteur est retiré.
- */
-describe('CutoffsSection — ce que l’heure limite déclenche', () => {
-  it('se titre par sa conséquence, et dit le plan figé', async () => {
-    const fixture = await mount(['lfc_order_settings:write'], GENERAL);
-    const text = root(fixture).textContent ?? '';
+describe('CutoffsSection — le rattrapage', () => {
+  it('lit la durée du rattrapage sous l’heure', async () => {
+    const fixture = await mount(['lfc_order_settings:read'], GENERAL);
 
-    expect(text).toContain('Heure limite générale — arrêt du plan de production pour le lendemain');
-    expect(text).toContain('tout le monde');
-    expect(text).toContain('liste à coliser, tournées, paiements en suspens annulés');
-    expect(text).not.toContain('Clientèle professionnelle');
+    expect(root(fixture).querySelector('[data-cutoff-general]')?.textContent).toContain(
+      '+ 30 min de rattrapage',
+    );
   });
 
   it('ne grise plus rien : l’interrupteur est retiré', async () => {
