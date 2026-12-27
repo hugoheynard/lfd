@@ -1,12 +1,12 @@
 # Plan — facturer une commande à part
 
-> 🟦 **Lots 0 et 1 bâtis sur `dev` le 2026-12-26**, pas en production. Les lots
-> 2 et 3 (espace client) sont à détailler. Contredit par `vitruve` avant d'être
-> bâti ; le § 8 dit ce que cela a changé, le § 9 ce que le bâti a tranché.
+> 🟦 **Lot 0 en production le 2026-12-27** (`f184027496`, vérifié en ligne).
+> **Lot 1 bâti sur `dev`**, pas en production. Les lots 2 et 3 (espace client)
+> sont à détailler. Contredit par `vitruve` avant d'être bâti ; le § 8 dit ce que
+> cela a changé, le § 9 ce que le bâti a tranché.
 >
-> 🔴 **Deux mises en production** : le lot 0 (`f184027496`) seul, vérifié en
-> ligne, puis le lot 1 et sa migration `20261230170000`. Jamais ensemble
-> (§ 4.1).
+> 🔴 **Le lot 1 et sa migration `20261230170000` se déploient hors d'une
+> émission** (23h55 la veille d'une clôture, et son rattrapage) : voir § 4.1.
 
 ## 1. En simple
 
