@@ -1,0 +1,57 @@
+<fold-data-table
+  caption="Les bons pas encore constatés"
+  narrowLayout="cards"
+  [columns]="columns"
+  [rows]="lines()"
+  [rowKey]="rowKey"
+  data-missing-handovers
+>
+  <fold-element-title
+    foldToolbar
+    variant="bar"
+    title="Pas encore constatés, dans aucune facture"
+    [subtitle]="sentence()"
+  >
+    <a titleAction foldButton size="sm" emphasis="outline" routerLink="/commandes/a-constater">
+      Ouvrir « À constater »
+    </a>
+  </fold-element-title>
+
+  <ng-template foldCell="day" let-row>{{ dayOf(row) }}</ng-template>
+  <ng-template foldCell="client" let-row>
+    <app-company-cell
+      [tradeName]="of(row).clientName"
+      [legalName]="of(row).order.companyName"
+      [companyId]="of(row).order.companyId"
+    >
+      @if (of(row).order.parentCompanyName; as parent) {
+        <fold-badge variant="neutral" [content]="'Sous-compte de ' + parent" />
+      }
+    </app-company-cell>
+  </ng-template>
+  <ng-template foldCell="order" let-row>
+    <fold-link (clicked)="openOrder(of(row).orderId)">{{ of(row).order.orderNumber }}</fold-link>
+  </ng-template>
+  <ng-template foldCell="total" let-row>{{ totalOf(row) }}</ng-template>
+  <ng-template foldCell="state" let-row>
+    @if (of(row).order.proposalPendingSince !== null) {
+      <fold-badge variant="warning" content="Annulation proposée, à valider" />
+    } @else if (of(row).late) {
+      <fold-badge variant="alert" content="En retard" data-missing-late />
+    } @else {
+      <fold-badge variant="info" content="Prévu aujourd’hui" />
+    }
+  </ng-template>
+  <ng-template foldCell="action" let-row>
+    <a
+      foldButton
+      size="sm"
+      emphasis="soft"
+      routerLink="/commandes/a-constater"
+      [queryParams]="{ q: of(row).clientName }"
+      [attr.data-go-confirm]="of(row).orderId"
+    >
+      Constater
+    </a>
+  </ng-template>
+</fold-data-table>

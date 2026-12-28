@@ -25,8 +25,8 @@ describe('les cycles à clore', () => {
     ]);
   });
 
-  it('sans aucune facture à venir, la prochaine clôture reste ; une passée sans retenue sort', () => {
-    const settled = { ...passed, retainedCount: 0 };
+  it('sans aucune facture à venir, la prochaine clôture reste ; une passée dont tout est repris sort', () => {
+    const settled = { ...passed, retainedCount: 0, groups: [groupOf({ verdict: 'resumed' })] };
     expect(closingCycles([settled, cycleOf({ groups: [] }), emptyWeek])).toEqual([emptyWeek]);
   });
 
