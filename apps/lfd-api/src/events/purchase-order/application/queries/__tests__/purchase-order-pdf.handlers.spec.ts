@@ -38,11 +38,27 @@ function handler(found: PurchaseOrderWithHistory | null) {
 describe("GetPurchaseOrderPdfHandler", () => {
   it("nomme l'auteur et le fichier, et dit les écarts de la version 2", async () => {
     const query = new GetPurchaseOrderPdfQuery("evt_1", second.id);
-    const pdf = await handler({ order: second, previous: first, latestVersion: 2 }).execute(query);
+    const pdf = await handler({
+      order: second,
+      previous: first,
+      latestVersion: 2,
+      supplierKind: "workshop",
+    }).execute(query);
     const text = pdfPages(pdf.bytes).join("\n");
     expect(pdf.fileName).toBe("BC-2026-9999-v2.pdf");
     expect(text).toContain("Paul Martin");
     expect(text).toContain("80 pièces au lieu de 4 pièces");
+  });
+
+  it("🔴 le logo ne va qu'au bon de l'atelier", async () => {
+    const query = new GetPurchaseOrderPdfQuery("evt_1", first.id);
+    const imagesOf = async (supplierKind: "workshop" | "external") => {
+      const found = { order: first, previous: null, latestVersion: 2, supplierKind };
+      const { bytes } = await handler(found).execute(query);
+      return bytes.toString("latin1").includes("/Subtype /Image");
+    };
+    expect(await imagesOf("workshop")).toBe(true);
+    expect(await imagesOf("external")).toBe(false);
   });
 
   it("404 quand le bon n'est pas de cet événement", async () => {

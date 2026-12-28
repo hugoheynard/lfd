@@ -1,7 +1,9 @@
 import type { EventGesture } from "../../../event/domain/entities/event-order-book.js";
 import {
+  PurchaseOrderAddressErasedError,
   PurchaseOrderIncompleteLinesError,
   PurchaseOrderNotFoundError,
+  PurchaseOrderOrganizerMissingError,
   PurchaseOrderOutdatedError,
   PurchaseOrderReplacedError,
   PurchaseOrderTimeMissingError,
@@ -78,6 +80,8 @@ export class PurchaseOrderFile {
    * @throws {PurchaseOrderWithoutLinesError} ce fournisseur n'a aucune ligne.
    * @throws {PurchaseOrderIncompleteLinesError} une de ses lignes est à compléter.
    * @throws {PurchaseOrderTimeMissingError} l'heure de remise manque.
+   * @throws {PurchaseOrderAddressErasedError} l'adresse à livrer a été effacée.
+   * @throws {PurchaseOrderOrganizerMissingError} personne n'organise l'événement.
    * @throws {PurchaseOrderUnchangedError} le bon en vigueur dit déjà la même chose.
    */
   issue(request: PurchaseOrderIssue, gesture: EventGesture): void {
@@ -149,6 +153,12 @@ export class PurchaseOrderFile {
     }
     if (time === null) {
       throw new PurchaseOrderTimeMissingError(order.name);
+    }
+    if (order.fulfillment.method === "delivery" && order.fulfillment.address === null) {
+      throw new PurchaseOrderAddressErasedError(order.name);
+    }
+    if (source.organizerName === null) {
+      throw new PurchaseOrderOrganizerMissingError(source.eventName);
     }
     return time;
   }

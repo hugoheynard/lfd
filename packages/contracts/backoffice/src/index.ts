@@ -2317,6 +2317,7 @@ export type {
   EventOrderPayload,
   EventOrderTermsView,
   EventOrderView,
+  EventOrganizerView,
   EventQuoteView,
   EventSettlement,
   EventSummaryView,

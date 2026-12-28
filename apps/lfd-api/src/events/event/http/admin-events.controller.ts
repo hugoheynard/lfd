@@ -95,7 +95,7 @@ export class AdminEventsController {
 
   @Patch(":id")
   @Idempotent(
-    "par nature : la requête pose un nom, un type et des dates absolus ; rejouée, elle réécrit les mêmes valeurs",
+    "par nature : la requête pose un nom, un type, un organisateur et des dates absolus ; rejouée, elle réécrit les mêmes valeurs",
   )
   @HttpCode(HttpStatus.NO_CONTENT)
   async revise(
@@ -109,6 +109,7 @@ export class AdminEventsController {
         payload.date ?? null,
         payload.endDate ?? null,
         payload.kind ?? null,
+        payload.organizerId,
       ),
     );
   }

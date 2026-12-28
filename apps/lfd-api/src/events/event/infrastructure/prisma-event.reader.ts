@@ -76,6 +76,7 @@ export class PrismaEventReader extends EventReader {
       include: {
         functionSheets: { where: IN_FORCE, orderBy: { position: "asc" } },
         orderTerms: true,
+        organizer: { select: { id: true, name: true } },
         contact: { select: { name: true, phone: true, email: true } },
         orders: {
           where: IN_FORCE,
@@ -106,6 +107,7 @@ export class PrismaEventReader extends EventReader {
       eventName: row.name,
       contact: row.contact,
       companyName: row.orderTerms?.companyName ?? null,
+      organizerName: row.organizer?.name ?? null,
     };
     return {
       id: row.id,
@@ -123,6 +125,7 @@ export class PrismaEventReader extends EventReader {
         uploadedAt: sheet.uploadedAt.toISOString(),
       })),
       kind: eventKindFrom(row.kind),
+      organizer: row.organizer,
       quoteId: row.quoteId,
       orderTerms: row.orderTerms === null ? null : orderTermsStateFromRow(row.orderTerms),
       contact: row.contact,

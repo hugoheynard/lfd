@@ -14,7 +14,8 @@
 // l'acheminement et de la période (`20261230150000_les_commandes_d_un_evenement`),
 // des lignes, du client sans compte et des fournisseurs
 // (`20270104100000_les_lignes_d_un_evenement`), et le figement des bons
-// (`20270104110000_les_bons_d_un_evenement`).
+// (`20270104110000_les_bons_d_un_evenement`) ;
+// l'adresse effacée (`20270104120000_l_organisateur_d_un_evenement`).
 
 /// **Un événement** : un ou plusieurs jours d'event, qui dit quelles applications il
 /// concerne. Ne se supprime pas : il s'archive.
@@ -29,6 +30,9 @@ model Event {
   kind         String?
   /// Le devis libre rattaché — OPAQUE (comptabilité) ; aucun pour un interne (CHECK).
   quoteId      String?   @unique @map("quote_id")
+  /// L'entité qui organise et commande, prise dans la liste des fournisseurs.
+  organizerId  String?   @map("organizer_id")
+  organizer    EventSupplier? @relation(fields: [organizerId], references: [id], onDelete: Restrict)
   /// Les applications concernées — non vide, valeurs connues (CHECK en base).
   applications String[]
   archivedAt   DateTime? @map("archived_at") @db.Timestamptz(6)
@@ -42,6 +46,7 @@ model Event {
   contact        EventContact?
 
   @@index([eventDate])
+  @@index([organizerId])
   @@map("event")
   @@schema("events")
 }
@@ -117,8 +122,9 @@ model EventOrder {
   /// Le point et son nom : présents pour un retrait, nuls sinon (CHECK en base).
   pickupAddressId String?   @map("pickup_address_id")
   pickupName      String?   @map("pickup_name")
-  /// L'adresse : présente pour une livraison, nulle sinon (CHECK en base).
+  /// L'adresse d'une livraison ; nulle pour un retrait, ou une fois effacée (CHECK en base).
   deliveryAddress Json?     @map("delivery_address")
+  addressErasedAt DateTime? @map("address_erased_at") @db.Timestamptz(6)
   createdBy       String    @map("created_by")
   createdAt       DateTime  @map("created_at") @db.Timestamptz(6)
   updatedBy       String    @map("updated_by")
@@ -171,6 +177,7 @@ model EventSupplier {
 
   lines          EventLine[]
   purchaseOrders EventPurchaseOrder[]
+  organized      Event[]
 
   @@map("supplier")
   @@schema("events")

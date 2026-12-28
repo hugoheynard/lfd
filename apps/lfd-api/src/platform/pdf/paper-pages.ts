@@ -71,8 +71,8 @@ export function contentBottomOf(layout: PageLayout): number {
 
 /** Ce que le cadre écrit sur chaque page, hormis le titre de la section. */
 export interface PaperFrame {
-  /** Le logo, en octets PNG ou JPEG. */
-  readonly logo: Buffer;
+  /** Le logo, en octets PNG ou JPEG ; `null` : aucun, et le titre part du bord gauche. */
+  readonly logo: Buffer | null;
   /** Cadré à droite de l'en-tête — le jour du lot. */
   readonly headerRight: string;
   /** L'en-tête de droite en gras : il se lit sur la pile, avant le titre. */
@@ -273,8 +273,10 @@ function ruleAcross(doc: Doc, y: number, thickness: number, right: number, color
 
 /** Le logo à gauche, le titre de la page à sa droite, le jour cadré à droite. */
 function drawHeader(doc: Doc, frame: PaperFrame, title: string, right: number): void {
-  doc.image(frame.logo, LEFT, LOGO_TOP, { fit: [LOGO_SIZE, LOGO_SIZE] });
-  const x = LEFT + LOGO_SIZE + 4 * MM;
+  if (frame.logo !== null) {
+    doc.image(frame.logo, LEFT, LOGO_TOP, { fit: [LOGO_SIZE, LOGO_SIZE] });
+  }
+  const x = frame.logo === null ? LEFT : LEFT + LOGO_SIZE + 4 * MM;
   const bold = frame.headerRightBold === true;
   const dayWidth = doc
     .font(bold ? BOLD : REGULAR)

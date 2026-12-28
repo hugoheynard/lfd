@@ -6,9 +6,22 @@ export type EventFulfillment =
   | { readonly method: "pickup"; readonly pickupAddressId: string; readonly pickupName: string }
   | { readonly method: "delivery"; readonly address: EventDeliveryAddressFields };
 
+/** Une livraison dont l'adresse a été effacée avec la personne : à ressaisir pour livrer. */
+export interface ErasedDelivery {
+  readonly method: "delivery";
+  readonly address: null;
+  readonly erasedAt: Date;
+}
+
+/** L'acheminement gardé : une adresse saisie, ou l'instant où elle a été effacée. */
+export type HeldFulfillment = EventFulfillment | ErasedDelivery;
+
 /** @throws {InvalidEventOrderError} le point, son nom ou un champ de l'adresse manque. */
-export function checkedFulfillment(fulfillment: EventFulfillment): EventFulfillment {
+export function checkedFulfillment(fulfillment: HeldFulfillment): HeldFulfillment {
   if (fulfillment.method === "delivery") {
+    if (fulfillment.address === null) {
+      return fulfillment;
+    }
     return { method: "delivery", address: EventDeliveryAddress.of(fulfillment.address) };
   }
   return {

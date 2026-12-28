@@ -40,6 +40,7 @@ describe("GetEventHandler", () => {
     contact: { name: "Mme Roy", phone: null, email: null },
     orders: [],
     kind: "customer",
+    organizer: { id: "hotel", name: "Hôtel" },
     quoteId: "q_1",
   };
 

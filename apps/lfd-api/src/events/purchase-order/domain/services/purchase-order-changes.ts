@@ -20,7 +20,7 @@ export function purchaseOrderChanges(
 ): readonly EventPurchaseOrderChange[] {
   return [
     ...headChanges(before.content, after.content),
-    ...recipientChanges(before.recipient, after.recipient),
+    ...recipientChanges(before.recipient, after),
     ...lineChanges(before.content.lines, after.content.lines),
   ];
 }
@@ -32,6 +32,7 @@ function headChanges(
   return [
     ...changed("Événement", before.eventName, after.eventName),
     ...changed("Commande", before.orderName, after.orderName),
+    ...changed("Commandé par", before.organizerName, after.organizerName),
     ...changed("Fournisseur", before.supplierName, after.supplierName),
     ...changed("Jour", weekdayLongDate(before.day), weekdayLongDate(after.day)),
     ...changed("Heure de remise", before.time, after.time),
@@ -45,18 +46,23 @@ function placeText(handover: PurchaseOrderHandover): string {
 
 /**
  * Dit qu'elle a changé, jamais ce qu'elle était : un écart se lit à l'écran et
- * survivrait à l'effacement. Une personne effacée n'est pas un écart ; une autre
- * nommée depuis en est un, le livreur n'aurait personne à joindre.
+ * survivrait à l'effacement. Une personne ou une adresse effacée n'est pas un écart ;
+ * une autre donnée depuis en est un, le livreur irait au mauvais endroit.
  */
 function recipientChanges(
   before: PurchaseOrderRecipient,
-  after: PurchaseOrderRecipient,
+  { recipient: after, addressSavedAt }: PurchaseOrderDraft,
 ): readonly EventPurchaseOrderChange[] {
   if (after.kind !== "known" || before.kind === "none") {
     return [];
   }
   if (before.kind === "erased") {
-    return after.name === null ? [] : [said("Destinataire modifié")];
+    // L'ancienne ne se compare plus : seule une adresse qu'on sait gardée telle quelle se tait.
+    const isAddressKept = addressSavedAt !== undefined && addressSavedAt <= before.at;
+    return [
+      ...(after.name === null ? [] : [said("Destinataire modifié")]),
+      ...(isAddressKept ? [] : [said("Adresse modifiée")]),
+    ];
   }
   const addressParts = (recipient: typeof after) => {
     const { label, ligne1, ligne2, codePostal, ville, pays } = recipient.address;

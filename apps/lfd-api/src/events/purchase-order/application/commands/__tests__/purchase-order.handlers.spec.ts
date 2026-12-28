@@ -21,11 +21,14 @@ import {
   ADDRESS,
   agreedTerms,
 } from "../../../../event/domain/value-objects/__tests__/order-terms-fixtures.js";
+import { KnownSuppliers } from "../../../../supplier/application/__tests__/known-suppliers.js";
+import { EventContact } from "../../../../event/domain/value-objects/event-contact.js";
 import type { EventSupplierState } from "../../../../supplier/domain/entities/event-supplier.js";
 import { EventSupplierNotFoundError } from "../../../../supplier/domain/errors/event-supplier-errors.js";
-import { EventSupplierListing } from "../../../../supplier/domain/ports/event-supplier-listing.js";
 import {
+  PurchaseOrderAddressErasedError,
   PurchaseOrderNotFoundError,
+  PurchaseOrderOrganizerMissingError,
   PurchaseOrderUnchangedError,
 } from "../../../domain/errors/purchase-order-errors.js";
 import { CancelPurchaseOrderCommand } from "../cancel-purchase-order.command.js";
@@ -47,11 +50,7 @@ const KITCHEN: EventSupplierState = {
   archivedAt: AT,
 };
 
-class OnlyKitchen extends EventSupplierListing {
-  listed(): Promise<readonly EventSupplierState[]> {
-    return Promise.resolve([KITCHEN]);
-  }
-}
+const HOTEL: EventSupplierState = { ...KITCHEN, id: "hotel", name: "Hôtel", archivedAt: null };
 
 function setup(now = AT) {
   const events = new InMemoryEventRepository();
@@ -60,6 +59,7 @@ function setup(now = AT) {
   const gesture = { by: "staff_1", at: AT };
   const fulfillment = { method: "delivery", address: ADDRESS } as const;
   const details = { name: "Buffet", day: day("2026-12-05"), time: "17:30", fulfillment };
+  event.setOrganizer({ id: "hotel", name: "Hôtel", isArchived: false }, AT);
   event.addOrder("o1", details, gesture);
   const lines = [lineRequest({ supplierId: "cuisine" })];
   event.setOrderLines("o1", { expectedRevision: 0, lines, sources: lineSources() }, gesture);
@@ -75,7 +75,7 @@ function setup(now = AT) {
     numbering,
     issue: new IssuePurchaseOrderHandler(
       events,
-      new OnlyKitchen(),
+      new KnownSuppliers([KITCHEN, HOTEL]),
       files,
       numbering,
       ids,
@@ -107,7 +107,7 @@ describe("IssuePurchaseOrderHandler", () => {
       number: "BC-2026-0001",
       issuedBy: "staff_2",
       issuedAt: AT,
-      content: { supplierName: "Cuisine" },
+      content: { supplierName: "Cuisine", organizerName: "Hôtel" },
       recipient: { kind: "known", name: "Office du tourisme", phone: null },
     });
   });
@@ -138,6 +138,22 @@ describe("IssuePurchaseOrderHandler", () => {
     event.archive(AT);
     await expect(issue.execute(issuing())).rejects.toThrow(EventArchivedError);
     expect(files.rows.size).toBe(0);
+  });
+});
+
+describe("ce qui manque à l'événement pour émettre", () => {
+  it("🔴 sans organisateur, ou l'adresse effacée, rien ne part", async () => {
+    const unorganized = setup();
+    unorganized.event.setOrganizer(null, AT);
+    await expect(unorganized.issue.execute(issuing())).rejects.toThrow(
+      PurchaseOrderOrganizerMissingError,
+    );
+    const erased = setup();
+    const roy = EventContact.of({ name: "Mme Roy", phone: null, email: null });
+    erased.event.setContact(roy, "staff_1", AT);
+    erased.event.removeContact(AT);
+    await expect(erased.issue.execute(issuing())).rejects.toThrow(PurchaseOrderAddressErasedError);
+    expect([unorganized.files.rows.size, erased.files.rows.size]).toEqual([0, 0]);
   });
 });
 

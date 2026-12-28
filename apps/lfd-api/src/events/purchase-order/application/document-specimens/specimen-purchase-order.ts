@@ -23,7 +23,8 @@ const FIRST_LINES: readonly PurchaseOrderLine[] = [
 ];
 
 /**
- * Un bon d'exemple et sa version 2, livrés chez une personne fictive : une ligne
+ * Un bon d'exemple à notre atelier et sa version 2, commandés par une autre entité et
+ * livrés chez une personne fictive : une ligne
  * passe de 4 à 80, une autre se retire, une s'ajoute, l'heure avance. Jamais écrits.
  */
 export function specimenPurchaseOrders(now: Date): {
@@ -32,6 +33,7 @@ export function specimenPurchaseOrders(now: Date): {
 } {
   const first: PurchaseOrderContent = {
     eventName: "EXEMPLE — Réveillon",
+    organizerName: "Restaurant d'exemple",
     orderName: "Buffet du soir",
     day: instantToLocal(new Date(now.getTime() + 3 * DAY_MS)).day,
     time: "18:00",

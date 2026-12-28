@@ -46,4 +46,6 @@ export interface EventState {
   readonly contact: EventContactRecord | null;
   readonly orders: readonly EventOrderRecord[];
   readonly purpose: EventPurpose;
+  /** L'entité qui organise, dans la liste des fournisseurs. */
+  readonly organizerId: string | null;
 }

@@ -22,6 +22,8 @@ export type PurchaseOrderHandover =
  */
 export interface PurchaseOrderContent {
   readonly eventName: string;
+  /** Qui commande ; `null` sur un bon figé sans organisateur. */
+  readonly organizerName: string | null;
   readonly orderName: string;
   /** `AAAA-MM-JJ`. */
   readonly day: string;

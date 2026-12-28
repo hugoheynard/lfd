@@ -112,6 +112,7 @@ describe("l'événement", () => {
       contact: null,
       orders: [],
       kind: null,
+      organizer: null,
       quote: null,
     });
   });

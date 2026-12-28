@@ -52,6 +52,28 @@ export class PurchaseOrderTimeMissingError extends BusinessError {
   }
 }
 
+/** Un bon dit au fournisseur qui lui commande. */
+export class PurchaseOrderOrganizerMissingError extends BusinessError {
+  constructor(readonly eventName: string) {
+    super(
+      "events.purchase_order.organizer_missing",
+      `Bon non émis : personne n'organise « ${eventName} ». Choisissez l'organisateur à l'étape 1 ` +
+        "« Événement », puis émettez le bon.",
+    );
+  }
+}
+
+/** L'adresse est partie avec la personne : le fournisseur ne saurait pas où livrer. */
+export class PurchaseOrderAddressErasedError extends BusinessError {
+  constructor(readonly orderName: string) {
+    super(
+      "events.purchase_order.address_erased",
+      `Bon non émis : l'adresse de livraison de « ${orderName} » a été effacée avec le client. ` +
+        "Modifiez la commande pour la ressaisir, puis émettez le bon.",
+    );
+  }
+}
+
 export class PurchaseOrderUnchangedError extends BusinessError {
   constructor(
     readonly number: string,

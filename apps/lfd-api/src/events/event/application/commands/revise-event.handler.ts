@@ -2,6 +2,9 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { EventSupplierNotFoundError } from "../../../supplier/domain/errors/event-supplier-errors.js";
+import { EventSupplierListing } from "../../../supplier/domain/ports/event-supplier-listing.js";
+import type { OrganizingEntity } from "../../domain/entities/event-organizer.js";
 import { EventNotFoundError } from "../../domain/errors/event-errors.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { EventDate } from "../../domain/value-objects/event-date.js";
@@ -10,8 +13,8 @@ import { EventPeriod } from "../../domain/value-objects/event-period.js";
 import { ReviseEventCommand } from "./revise-event.command.js";
 
 /**
- * **Renommer, typer ou déplacer un événement.** Tout est validé avant toute écriture :
- * un nom refusé ne laisse pas passer les jours seuls.
+ * **Renommer, typer ou déplacer un événement, dire qui l'organise.** Tout est validé
+ * avant toute écriture : un nom refusé ne laisse pas passer les jours seuls.
  *
  * @sans-journal le bloc des événements n'a pas de journal : un événement ne
  * porte ni argent ni accès, et sa date se relit sur la ligne.
@@ -20,6 +23,7 @@ import { ReviseEventCommand } from "./revise-event.command.js";
 export class ReviseEventHandler implements ICommandHandler<ReviseEventCommand, void> {
   constructor(
     private readonly events: EventRepository,
+    private readonly suppliers: EventSupplierListing,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
   ) {}
@@ -40,9 +44,24 @@ export class ReviseEventHandler implements ICommandHandler<ReviseEventCommand, v
       if (command.kind !== null) {
         event.setKind(command.kind, at);
       }
+      if (command.organizerId !== undefined) {
+        event.setOrganizer(await this.entity(command.organizerId), at);
+      }
       event.reschedule(revisedPeriod(event.period, start, end), at);
       await this.events.save(event);
     });
+  }
+
+  /** @throws {EventSupplierNotFoundError} elle n'est pas dans la liste. */
+  private async entity(id: string | null): Promise<OrganizingEntity | null> {
+    if (id === null) {
+      return null;
+    }
+    const found = (await this.suppliers.listed()).find((supplier) => supplier.id === id);
+    if (found === undefined) {
+      throw new EventSupplierNotFoundError(id);
+    }
+    return { id, name: found.name, isArchived: found.archivedAt !== null };
   }
 }
 

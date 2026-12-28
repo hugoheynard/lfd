@@ -7,10 +7,13 @@ export function sourceFromEvent(
   event: Event,
   order: EventOrder,
   supplier: PurchaseOrderSource["supplier"],
+  organizerName: string | null,
 ): PurchaseOrderSource {
   return {
     eventName: event.name.value,
+    organizerName,
     order: order.snapshot,
+    orderSavedAt: order.snapshot.updatedAt,
     lines: order.lines.active.map(({ snapshot }) => snapshot),
     contact: event.contact?.contact ?? null,
     companyName: event.orderTerms?.terms.companyName ?? null,

@@ -24,6 +24,19 @@ export async function createEvent(
   return jsonBody<EventCreated>(response).id;
 }
 
+/** Dit par la route quelle entité organise l'événement. */
+export async function setOrganizer(
+  ctx: E2eContext,
+  eventId: string,
+  organizerId: string | null,
+): Promise<void> {
+  await ctx
+    .asSub(E2E_STAFF_SUB)
+    .patch(`/admin/events/${eventId}`)
+    .send({ organizerId })
+    .expect(204);
+}
+
 /** Un client actif et son acheteur ; `onAccount` : un crédit accordé. */
 export async function seedCustomer(
   ctx: E2eContext,

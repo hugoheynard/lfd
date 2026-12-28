@@ -152,6 +152,7 @@ describe("Event.rehydrate", () => {
       contact: null,
       orders: [],
       purpose: EventPurpose.unknown,
+      organizerId: null,
     });
     expect(event.sheets.map((s) => s.id)).toEqual(["a", "b"]);
   });

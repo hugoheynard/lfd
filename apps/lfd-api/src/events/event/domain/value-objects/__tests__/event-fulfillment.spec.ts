@@ -14,6 +14,11 @@ describe("checkedFulfillment", () => {
     }
   });
 
+  it("livraison : une adresse effacée se relit telle quelle", () => {
+    const erased = { method: "delivery", address: null, erasedAt: new Date(0) } as const;
+    expect(checkedFulfillment(erased)).toEqual(erased);
+  });
+
   it("retrait : refuse un point sans nom", () => {
     expect(() =>
       checkedFulfillment({ method: "pickup", pickupAddressId: "pk_1", pickupName: " " }),

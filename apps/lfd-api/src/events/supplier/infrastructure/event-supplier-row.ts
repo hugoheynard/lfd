@@ -12,7 +12,7 @@ export function eventSupplierStateFromRow(row: EventSupplierRow): EventSupplierS
   return {
     id: row.id,
     name: row.name,
-    kind: kindFrom(row.kind),
+    kind: eventSupplierKindFrom(row.kind),
     account: accountFromRow(row),
     createdBy: row.createdBy,
     createdAt: row.createdAt,
@@ -48,7 +48,7 @@ function accountFromRow(row: EventSupplierRow): EventSupplierAccountState | null
   return { companyId, companyName, buyerUserId, buyerName };
 }
 
-function kindFrom(value: string): EventSupplierKind {
+export function eventSupplierKindFrom(value: string): EventSupplierKind {
   const known = EVENT_SUPPLIER_KINDS.find((kind) => kind === value);
   if (known === undefined) {
     throw new CorruptedRecordError("supplier.kind");

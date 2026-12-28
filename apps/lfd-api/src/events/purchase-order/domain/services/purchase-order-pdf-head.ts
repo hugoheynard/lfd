@@ -24,6 +24,12 @@ interface Paragraph extends SheetText {
   readonly text: string;
 }
 
+/** Un nom en tête du bon, sous son titre. */
+interface Party {
+  readonly title: string;
+  readonly paragraphs: readonly Paragraph[];
+}
+
 /** Ce qu'un bon qui ne vaut plus dit de lui ; `null` pour un bon en vigueur. */
 export function purchaseOrderStandingText(
   order: PurchaseOrderState,
@@ -48,23 +54,42 @@ export function drawPurchaseOrderStanding(sheet: PurchaseOrderSheet, text: strin
   sheet.y += height + 6 * MM;
 }
 
-/** Le fournisseur à gauche, l'événement et sa commande à droite. */
+/**
+ * Qui commande, à qui, et pour quel événement : deux blocs par rangée. Un bon figé
+ * sans organisateur n'en montre pas.
+ */
 export function drawPurchaseOrderParties(
   sheet: PurchaseOrderSheet,
   content: PurchaseOrderContent,
 ): void {
-  const right = LEFT + HALF + GUTTER;
-  putCaps(sheet.doc, "FOURNISSEUR", LEFT, sheet.y);
-  putCaps(sheet.doc, "ÉVÉNEMENT", right, sheet.y);
+  const { organizerName, supplierName, eventName, orderName } = content;
+  const supplier = party("FOURNISSEUR", { text: supplierName, size: 15, bold: true });
+  const event = party(
+    "ÉVÉNEMENT",
+    { text: eventName, size: 13, bold: true },
+    { text: orderName, size: 11 },
+  );
+  if (organizerName === null) {
+    drawPartyRow(sheet, [supplier, event]);
+    return;
+  }
+  const organizer = party("COMMANDÉ PAR", { text: organizerName, size: 15, bold: true });
+  drawPartyRow(sheet, [organizer, supplier]);
+  drawPartyRow(sheet, [event]);
+}
+
+function party(title: string, ...paragraphs: readonly Paragraph[]): Party {
+  return { title, paragraphs };
+}
+
+function drawPartyRow(sheet: PurchaseOrderSheet, parties: readonly Party[]): void {
   const top = sheet.y + CAPS_DROP;
-  const supplier = column(sheet, LEFT, top, HALF, [
-    { text: content.supplierName, size: 15, bold: true },
-  ]);
-  const event = column(sheet, right, top, HALF, [
-    { text: content.eventName, size: 13, bold: true },
-    { text: content.orderName, size: 11 },
-  ]);
-  sheet.y = top + Math.max(supplier, event) + 5 * MM;
+  const heights = parties.map(({ title, paragraphs }, index) => {
+    const x = LEFT + index * (HALF + GUTTER);
+    putCaps(sheet.doc, title, x, sheet.y);
+    return column(sheet, x, top, HALF, paragraphs);
+  });
+  sheet.y = top + Math.max(...heights) + 5 * MM;
 }
 
 /** Le jour et l'heure en gros, puis le lieu, dans un même cadre. */

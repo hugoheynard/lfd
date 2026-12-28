@@ -8,12 +8,13 @@ import { EventRepository } from "../../domain/ports/event.repository.js";
 import { RemoveEventContactCommand } from "./remove-event-contact.command.js";
 
 /**
- * **Effacer le client sans compte** : sa ligne disparaît de la base, et les bons
- * de l'événement perdent la personne et l'adresse à livrer. Les commandes restent.
- * Rejoué, le geste ne change rien.
+ * **Effacer le client sans compte** : sa ligne disparaît de la base, les
+ * livraisons de l'événement perdent leur adresse, et ses bons la personne et
+ * l'adresse à livrer. Les commandes restent ; si un client enregistré est aussi là,
+ * celles en vigueur gardent leur adresse. Rejoué, le geste ne change rien.
  *
- * Les bons se vident même sans contact à retirer : une version émise après un premier
- * effacement porte encore l'adresse.
+ * Adresses et bons se vident même sans contact à retirer : une adresse ressaisie
+ * après un premier effacement s'efface à son tour.
  *
  * @sans-journal l'effacement d'une donnée personnelle n'en laisse pas de copie.
  */

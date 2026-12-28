@@ -39,6 +39,7 @@ export class PrismaEventRepository extends EventRepository {
     const { start, end, isSingleDay } = event.period;
     const days = { eventDate: start.toUtcDate(), endDate: isSingleDay ? null : end.toUtcDate() };
     const purpose = { kind: event.purpose.kind, quoteId: event.purpose.quoteId };
+    const organizer = { organizerId: event.organizer.id };
     const columns = {
       name: event.name.value,
       applications: [...event.applications.values],
@@ -53,12 +54,14 @@ export class PrismaEventRepository extends EventRepository {
         createdAt: event.createdAt,
         ...days,
         ...purpose,
+        ...organizer,
         ...columns,
       },
       update: {
         ...columns,
         ...(event.isRescheduled ? days : {}),
         ...(event.isPurposeChanged ? purpose : {}),
+        ...(event.organizer.isChanged ? organizer : {}),
       },
     });
     // Les retirées d'abord : une version neuve prend le rang de celle qu'elle

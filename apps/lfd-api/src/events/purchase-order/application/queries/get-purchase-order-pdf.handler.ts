@@ -19,6 +19,7 @@ export interface PurchaseOrderFilePdf {
 /**
  * **Tire le papier d'un bon** de son contenu figé, à chaque demande : rien n'est
  * rangé, et une personne effacée n'y revient pas. 404 s'il n'est pas de cet événement.
+ * Le logo est celui de notre atelier : le papier d'une autre entité n'en a pas.
  */
 @QueryHandler(GetPurchaseOrderPdfQuery)
 export class GetPurchaseOrderPdfHandler implements IQueryHandler<
@@ -36,10 +37,10 @@ export class GetPurchaseOrderPdfHandler implements IQueryHandler<
     if (found === null) {
       throw new PurchaseOrderNotFoundError(query.purchaseOrderId);
     }
-    const { order, previous, latestVersion } = found;
+    const { order, previous, latestVersion, supplierKind } = found;
     const [authors, logo] = await Promise.all([
       this.staff.identify([order.issuedBy]),
-      this.logo.load(),
+      supplierKind === "workshop" ? this.logo.load() : null,
     ]);
     const bytes = await renderPurchaseOrderPdf({
       order,

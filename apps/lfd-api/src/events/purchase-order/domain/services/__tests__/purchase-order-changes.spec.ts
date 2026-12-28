@@ -1,4 +1,4 @@
-import { AT, day } from "../../../../event/domain/entities/__tests__/event-fixtures.js";
+import { AT, day, LATER } from "../../../../event/domain/entities/__tests__/event-fixtures.js";
 import { ADDRESS } from "../../../../event/domain/value-objects/__tests__/order-terms-fixtures.js";
 import { heldLine, source } from "../../entities/__tests__/purchase-order-fixtures.js";
 import { purchaseOrderChanges } from "../purchase-order-changes.js";
@@ -104,6 +104,45 @@ describe("les écarts entre deux bons", () => {
     expect(purchaseOrderChanges(before, before)).toEqual([]);
     expect(purchaseOrderChanges(before, company)).toMatchObject([
       { label: "Destinataire modifié" },
+    ]);
+  });
+});
+
+describe("l'organisateur et l'adresse effacée", () => {
+  const erased = { kind: "erased", at: AT } as const;
+  const formerly = { ...purchaseOrderDraft(source()), recipient: erased };
+  const again = { orderSavedAt: LATER };
+
+  it("changer ou renommer l'organisateur est un écart, comme en nommer un", () => {
+    expect(between(source(), source({ organizerName: "Hôtel" }))).toEqual([
+      { kind: "changed", label: "Commandé par", from: "Restaurant", to: "Hôtel" },
+    ]);
+    expect(between(source({ organizerName: null }), source())).toEqual([
+      { kind: "changed", label: "Commandé par", from: null, to: "Restaurant" },
+    ]);
+  });
+
+  it("une adresse effacée n'est pas un écart", () => {
+    const fulfillment = { method: "delivery", address: null, erasedAt: AT } as const;
+    expect(between(source(), order({ fulfillment }))).toEqual([]);
+    expect(purchaseOrderChanges(formerly, purchaseOrderDraft(order({ fulfillment })))).toEqual([]);
+  });
+
+  /** Régression : une adresse ressaisie après l'effacement laissait le bon à jour. */
+  it("🔴 une adresse ressaisie après l'effacement en est un, avec ou sans personne", () => {
+    const said = (label: string) => ({ kind: "changed", label, from: null, to: null });
+    const nobody = purchaseOrderDraft(source({ ...again, contact: null }));
+    expect(purchaseOrderChanges(formerly, nobody)).toEqual([said("Adresse modifiée")]);
+    expect(purchaseOrderChanges(formerly, purchaseOrderDraft(source(again)))).toEqual([
+      said("Destinataire modifié"),
+      said("Adresse modifiée"),
+    ]);
+  });
+
+  it("face à un bon émis, qui ne date pas son adresse, l'écart se dit", () => {
+    const { content, recipient } = purchaseOrderDraft(source({ contact: null }));
+    expect(purchaseOrderChanges(formerly, { content, recipient })).toMatchObject([
+      { label: "Adresse modifiée" },
     ]);
   });
 });

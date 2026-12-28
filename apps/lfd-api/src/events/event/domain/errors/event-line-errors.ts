@@ -44,7 +44,7 @@ export class EventLineSupplierArchivedError extends BusinessError {
     super(
       "events.line.supplier_archived",
       `Lignes non enregistrées, ${line} choisit « ${supplierName} », un fournisseur archivé : ` +
-        "choisissez-en un autre, ou rétablissez-le d'abord dans la liste des fournisseurs.",
+        "choisissez-en un autre, ou rétablissez-le d'abord dans « Entités du groupe ».",
     );
   }
 }

@@ -1,5 +1,5 @@
 import type { EventLineState } from "../../../event/domain/entities/event-line.js";
-import type { EventOrderDetails } from "../../../event/domain/entities/event-order.js";
+import type { HeldOrderDetails } from "../../../event/domain/entities/event-order.js";
 import type {
   PurchaseOrderContent,
   PurchaseOrderHandover,
@@ -10,7 +10,11 @@ import type { PurchaseOrderRecipient } from "../value-objects/purchase-order-rec
 /** L'événement tel qu'il est maintenant, vu depuis un fournisseur d'une commande. */
 export interface PurchaseOrderSource {
   readonly eventName: string;
-  readonly order: EventOrderDetails;
+  /** L'entité qui commande, sous son nom d'aujourd'hui. */
+  readonly organizerName: string | null;
+  readonly order: HeldOrderDetails;
+  /** Le dernier enregistrement de la commande, donc de son adresse. */
+  readonly orderSavedAt: Date;
   /** Toutes les lignes en vigueur de la commande, dans l'ordre. */
   readonly lines: readonly EventLineState[];
   /** Le client sans compte, s'il y en a un. */
@@ -29,6 +33,8 @@ export interface PreparedContent extends Omit<PurchaseOrderContent, "time"> {
 export interface PurchaseOrderDraft {
   readonly content: PreparedContent;
   readonly recipient: PurchaseOrderRecipient;
+  /** Absent d'un bon émis : il ne dit pas de quand date son adresse. */
+  readonly addressSavedAt?: Date;
 }
 
 /**
@@ -41,6 +47,7 @@ export function purchaseOrderDraft(source: PurchaseOrderSource): PurchaseOrderDr
   return {
     content: {
       eventName: source.eventName,
+      organizerName: source.organizerName,
       orderName: order.name,
       day: order.day.value,
       time: order.time,
@@ -49,10 +56,11 @@ export function purchaseOrderDraft(source: PurchaseOrderSource): PurchaseOrderDr
       lines: source.lines.filter((line) => line.supplierId === supplier.id).map(lineOf),
     },
     recipient: recipientOf(source),
+    addressSavedAt: source.orderSavedAt,
   };
 }
 
-function handoverOf({ fulfillment }: EventOrderDetails): PurchaseOrderHandover {
+function handoverOf({ fulfillment }: HeldOrderDetails): PurchaseOrderHandover {
   return fulfillment.method === "pickup"
     ? { method: "pickup", pickupName: fulfillment.pickupName }
     : { method: "delivery" };
@@ -67,6 +75,9 @@ function recipientOf(source: PurchaseOrderSource): PurchaseOrderRecipient {
   const { fulfillment } = source.order;
   if (fulfillment.method === "pickup") {
     return { kind: "none" };
+  }
+  if (fulfillment.address === null) {
+    return { kind: "erased", at: fulfillment.erasedAt };
   }
   return {
     kind: "known",

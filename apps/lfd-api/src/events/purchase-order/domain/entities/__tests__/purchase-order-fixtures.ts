@@ -30,12 +30,14 @@ export function heldLine(over: Partial<EventLineState> = {}): EventLineState {
 export function source(over: Partial<PurchaseOrderSource> = {}): PurchaseOrderSource {
   return {
     eventName: "Réveillon",
+    organizerName: "Restaurant",
     order: {
       name: "Buffet",
       day: day("2026-12-31"),
       time: "17:30",
       fulfillment: { method: "delivery", address: ADDRESS },
     },
+    orderSavedAt: AT,
     lines: [heldLine()],
     contact: CONTACT,
     companyName: null,

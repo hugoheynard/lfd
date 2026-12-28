@@ -21,9 +21,8 @@ function issued(from: PurchaseOrderSource = source()): PurchaseOrderState {
   return file.issued.snapshot;
 }
 
-/** Les pages, les retours à la ligne ramenés à une espace. */
-async function pagesOf(over: Partial<PurchaseOrderPdfInput> = {}): Promise<readonly string[]> {
-  const pdf = await renderPurchaseOrderPdf({
+async function bytesOf(over: Partial<PurchaseOrderPdfInput> = {}): Promise<Buffer> {
+  return renderPurchaseOrderPdf({
     order: issued(),
     latestVersion: 1,
     changes: null,
@@ -31,7 +30,10 @@ async function pagesOf(over: Partial<PurchaseOrderPdfInput> = {}): Promise<reado
     logo: await new FixedBrandLogo().load(),
     ...over,
   });
-  return pdfPages(pdf).map((page) => page.replace(/\s+/gu, " "));
+}
+
+async function pagesOf(over: Partial<PurchaseOrderPdfInput> = {}): Promise<readonly string[]> {
+  return pdfPages(await bytesOf(over)).map((page) => page.replace(/\s+/gu, " "));
 }
 
 const textOf = async (over: Partial<PurchaseOrderPdfInput> = {}) => (await pagesOf(over)).join(" ");
@@ -73,6 +75,29 @@ describe("le papier du bon", () => {
     const text = await textOf({ order });
     expect(text).toContain("Point de retrait : Labo");
     expect(text).not.toContain("Roy");
+  });
+
+  it("nomme qui commande, à côté du fournisseur ; rien sur un bon figé sans organisateur", async () => {
+    const text = await textOf();
+    expect(text).toMatch(/COMMANDÉ PAR.*Restaurant.*FOURNISSEUR.*Cuisine.*ÉVÉNEMENT.*Réveillon/u);
+    const order = issued();
+    const former = { ...order, content: { ...order.content, organizerName: null } };
+    const without = await textOf({ order: former });
+    expect(without).not.toContain("COMMANDÉ PAR");
+    expect(without).toMatch(/FOURNISSEUR.*ÉVÉNEMENT/u);
+  });
+
+  it("🔴 sans logo, aucune page n'en porte, et toutes gardent leur titre", async () => {
+    const lines = Array.from({ length: 80 }, (_, index) => heldLine({ id: `l${String(index)}` }));
+    const order = issued(source({ lines }));
+    const image = "/Subtype /Image";
+    expect((await bytesOf({ order })).toString("latin1")).toContain(image);
+    expect((await bytesOf({ order, logo: null })).toString("latin1")).not.toContain(image);
+    const pages = await pagesOf({ order, logo: null });
+    expect(pages.length).toBeGreaterThan(1);
+    for (const page of pages) {
+      expect(page).toContain("BON DE COMMANDE BC-2026-0001 v1");
+    }
   });
 
   it("une personne effacée le dit", async () => {

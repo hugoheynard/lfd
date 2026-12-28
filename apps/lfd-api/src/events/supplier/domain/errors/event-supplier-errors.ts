@@ -19,9 +19,9 @@ export class EventSupplierNameTakenError extends BusinessError {
     super(
       "events.supplier.name_taken",
       isArchived
-        ? `« ${supplierName} » est déjà dans la liste des fournisseurs, archivé : rétablissez-le ` +
+        ? `« ${supplierName} » est déjà dans « Entités du groupe », archivé : rétablissez-le ` +
             "plutôt que d'en créer un autre."
-        : `« ${supplierName} » est déjà dans la liste des fournisseurs : deux fournisseurs ne ` +
+        : `« ${supplierName} » est déjà dans « Entités du groupe » : deux entités ne ` +
             "portent pas le même nom, sans compter majuscules ni espaces.",
     );
   }
@@ -43,7 +43,7 @@ export class EventSupplierArchivedError extends BusinessError {
   constructor(readonly supplierName: string) {
     super(
       "events.supplier.archived",
-      `« ${supplierName} » est archivé : rétablissez-le avant de le modifier.`,
+      `« ${supplierName} » est archivé : rétablissez-le dans « Entités du groupe » avant de le modifier.`,
     );
   }
 }
@@ -102,7 +102,7 @@ export class EventSupplierNotFoundError extends ResourceNotFoundError {
   constructor(readonly supplierId: string) {
     super(
       "events.supplier.not_found",
-      `Aucun fournisseur « ${supplierId} » : la liste a peut-être changé, rechargez-la.`,
+      `Aucune entité « ${supplierId} » dans « Entités du groupe » : la liste a peut-être changé, rechargez-la.`,
     );
   }
 }

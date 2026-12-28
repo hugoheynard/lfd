@@ -1,5 +1,5 @@
 import { jsonBody, serviceDay, type E2eContext } from "../e2e-harness.js";
-import { createSupplier, seedCustomer } from "../events-scene.js";
+import { createSupplier, seedCustomer, setOrganizer } from "../events-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ReplayFile, type ScenarioSet } from "./scenario.js";
 import { PDF } from "./seeds.js";
@@ -69,6 +69,7 @@ export const EVENTS_SCENARIOS: ScenarioSet = {
       kind: "external",
       account: null,
     });
+    await setOrganizer(ctx, eventId, supplierId);
     const added = await ctx
       .asSub(STAFF)
       .post(`/admin/events/${eventId}/orders`)

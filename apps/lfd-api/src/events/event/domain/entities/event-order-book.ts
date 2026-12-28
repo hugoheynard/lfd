@@ -101,6 +101,21 @@ export class EventOrderBook {
     }
   }
 
+  /**
+   * Efface l'adresse des livraisons, de toutes ou des seules retirées ; `false` : il
+   * n'y en avait pas. Une commande en vigueur peut se livrer encore, c'est à
+   * l'événement de le dire.
+   */
+  eraseAddresses(scope: "all" | "retired", at: Date): boolean {
+    const erased = this.orders
+      .filter((order) => scope === "all" || !order.isActive)
+      .filter((order) => order.eraseAddress(at));
+    for (const order of erased) {
+      this.touched.add(order);
+    }
+    return erased.length > 0;
+  }
+
   shift(days: number): void {
     for (const order of this.active) {
       order.shift(days);

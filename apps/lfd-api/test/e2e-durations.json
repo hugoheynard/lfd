@@ -340,6 +340,7 @@
   "test/events-lines.e2e-spec.ts": 23400,
   "test/events-order-terms.e2e-spec.ts": 20515,
   "test/events-orders.e2e-spec.ts": 24614,
+  "test/events-organizer.e2e-spec.ts": 22800,
   "test/events-purchase-orders.e2e-spec.ts": 17869,
   "test/events-quote.e2e-spec.ts": 18518,
   "test/events-sheet-replacement.e2e-spec.ts": 5000,

@@ -59,6 +59,7 @@ export function eventFromRow(
     contact: row.contact === null ? null : contactRecordFromRow(row.contact),
     orders: row.orders.map(eventOrderRecordFromRow),
     purpose: EventPurpose.rehydrate(eventKindFrom(row.kind), row.quoteId),
+    organizerId: row.organizerId,
   });
 }
 

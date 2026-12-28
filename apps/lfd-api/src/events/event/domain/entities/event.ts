@@ -1,4 +1,4 @@
-import { EventArchivedError, EventPeriodLeavesOutError } from "../errors/event-errors.js";
+import { EventArchivedError } from "../errors/event-errors.js";
 import { EventCustomerMissingError } from "../errors/event-order-errors.js";
 import { EventApplications, type EventApplication } from "../value-objects/event-applications.js";
 import type { EventContact } from "../value-objects/event-contact.js";
@@ -11,10 +11,12 @@ import {
   EventPurpose,
   type EventQuoteStanding,
 } from "../value-objects/event-purpose.js";
+import { moveEventContents } from "./event-contents-days.js";
 import { EventCustomerFile } from "./event-customer-file.js";
 import type { EventLinesEdit } from "./event-line-book.js";
 import { EventOrderBook, type EventGesture, type LivePurchaseOrder } from "./event-order-book.js";
 import type { EventOrder, EventOrderDetails } from "./event-order.js";
+import { EventOrganizer, type OrganizingEntity } from "./event-organizer.js";
 import type {
   EventContactRecord,
   EventDeclaration,
@@ -32,7 +34,8 @@ import type { FunctionSheet } from "./function-sheet.js";
  * et le retrait d'une fiche sont ses règles, et la
  * première — « pas de dépôt sur un événement archivé » — s'écrit ici. Un
  * événement archivé ne reçoit plus aucun geste, sauf l'effacement du client
- * sans compte. Rien d'autre ne se supprime : un événement et une fiche s'archivent.
+ * sans compte et des adresses où le livrer. Rien d'autre ne se supprime : un
+ * événement et une fiche s'archivent.
  */
 export class Event {
   private moved = false;
@@ -49,6 +52,8 @@ export class Event {
     private readonly sheetBook: FunctionSheetBook,
     private readonly orderBook: EventOrderBook,
     private readonly customer: EventCustomerFile,
+    /** L'entité qui organise ; elle change par {@link setOrganizer}. */
+    readonly organizer: EventOrganizer,
   ) {}
 
   /** Déclare un événement neuf, en vigueur et sans fiche. */
@@ -65,6 +70,7 @@ export class Event {
       FunctionSheetBook.of(declaration.id, []),
       EventOrderBook.of([]),
       new EventCustomerFile(EventPurpose.unknown, null, null),
+      new EventOrganizer(null),
     );
   }
 
@@ -81,6 +87,7 @@ export class Event {
       FunctionSheetBook.of(state.id, state.sheets),
       EventOrderBook.of(state.orders),
       new EventCustomerFile(state.purpose, state.orderTerms, state.contact),
+      new EventOrganizer(state.organizerId),
     );
   }
 
@@ -187,23 +194,16 @@ export class Event {
   }
 
   /**
-   * Change les jours. **La durée ne change pas** : l'événement se déplace, ses
-   * commandes et ses fiches se décalent d'autant. **La durée change** : chacune
-   * garde son jour, et des dates qui en laisseraient une dehors se refusent.
+   * Change les jours ; ses commandes et ses fiches suivent {@link moveEventContents}.
    *
    * @throws {EventArchivedError} l'événement est archivé.
-   * @throws {EventPeriodLeavesOutError} une commande ou une fiche resterait dehors.
    */
   reschedule(period: EventPeriod, at: Date): void {
     this.assertLive();
     if (period.equals(this.currentPeriod)) {
       return;
     }
-    if (period.hasSameLengthAs(this.currentPeriod)) {
-      this.shift(period.start.daysSince(this.currentPeriod.start));
-    } else {
-      this.assertNothingLeftOut(period);
-    }
+    moveEventContents(this.currentPeriod, period, this.orderBook, this.sheetBook);
     this.currentPeriod = period;
     this.moved = true;
     this.touched = at;
@@ -267,6 +267,14 @@ export class Event {
     this.touched = at;
   }
 
+  /** Les autres refus sont ceux de {@link EventOrganizer.choose}. */
+  setOrganizer(entity: OrganizingEntity | null, at: Date): void {
+    this.assertLive();
+    if (this.organizer.choose(entity)) {
+      this.touched = at;
+    }
+  }
+
   /** Les refus sont ceux de {@link EventCustomerFile.linkQuote}. */
   linkQuote(quote: EventQuoteStanding, at: Date): void {
     this.assertLive();
@@ -283,13 +291,17 @@ export class Event {
   /**
    * Pose le client et le règlement, d'un bloc : l'ensemble
    * remplace le précédent, client sans compte compris. Les autres refus sont ceux de
-   * {@link EventPurpose.assertAccepts}.
+   * {@link EventPurpose.assertAccepts}. L'adresse d'une commande en vigueur reste
+   * alors, elle se livre encore ; celle d'une commande retirée s'efface avec lui.
    *
    * @throws {EventArchivedError} l'événement est archivé.
    */
   setOrderTerms(terms: EventOrderTerms, by: string, at: Date): void {
     this.assertLive();
     this.customer.setTerms(terms, by, at);
+    if (this.hasDroppedContact) {
+      this.orderBook.eraseAddresses("retired", at);
+    }
     this.touched = at;
   }
 
@@ -307,11 +319,14 @@ export class Event {
 
   /**
    * Efface le client sans compte ; les commandes restent. Admis sur un événement
-   * archivé, seul geste à l'être : une donnée personnelle doit pouvoir s'effacer,
-   * et un événement archivé ne se rouvre pas.
+   * archivé, seul geste à l'être : une donnée personnelle doit pouvoir s'effacer.
+   * L'adresse de toutes les livraisons part avec lui, même au rejeu. Avec un client
+   * enregistré à côté, c'est lui qu'on garde : la règle est celle de {@link setOrderTerms}.
    */
   removeContact(at: Date): void {
-    if (this.customer.removeContact()) {
+    const removed = this.customer.removeContact();
+    const scope = this.customer.terms === null ? "all" : "retired";
+    if (this.orderBook.eraseAddresses(scope, at) || removed) {
       this.touched = at;
     }
   }
@@ -380,23 +395,6 @@ export class Event {
     this.assertLive();
     if (this.sheetBook.archive(sheetId, at)) {
       this.touched = at;
-    }
-  }
-
-  private shift(days: number): void {
-    this.sheetBook.shift(days);
-    this.orderBook.shift(days);
-  }
-
-  private assertNothingLeftOut(period: EventPeriod): void {
-    const leftOut = [
-      ...this.activeOrders.filter((order) => !period.includes(order.day)).map(({ name }) => name),
-      ...this.activeSheets
-        .filter((sheet) => !period.includes(sheet.day))
-        .map(({ fileName }) => fileName),
-    ];
-    if (leftOut.length > 0) {
-      throw new EventPeriodLeavesOutError(leftOut.map((name) => `« ${name} »`));
     }
   }
 

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { eventSupplierKindFrom } from "../../supplier/infrastructure/event-supplier-row.js";
 import {
   PurchaseOrderReader,
   type PurchaseOrderWithHistory,
@@ -17,6 +18,7 @@ export class PrismaPurchaseOrderReader extends PurchaseOrderReader {
   async find(eventId: string, purchaseOrderId: string): Promise<PurchaseOrderWithHistory | null> {
     const row = await this.prisma.eventPurchaseOrder.findFirst({
       where: { id: purchaseOrderId, order: { eventId } },
+      include: { supplier: { select: { kind: true } } },
     });
     if (row === null) {
       return null;
@@ -37,6 +39,7 @@ export class PrismaPurchaseOrderReader extends PurchaseOrderReader {
       order: purchaseOrderStateFromRow(row),
       previous: previous === null ? null : purchaseOrderStateFromRow(previous),
       latestVersion: latest._max.version ?? row.version,
+      supplierKind: eventSupplierKindFrom(row.supplier.kind),
     };
   }
 }

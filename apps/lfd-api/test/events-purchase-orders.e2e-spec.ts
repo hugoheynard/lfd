@@ -32,7 +32,7 @@ import {
   serviceDay,
   type E2eContext,
 } from "./e2e-harness.js";
-import { createEvent, createSupplier, seedCustomer } from "./events-scene.js";
+import { createEvent, createSupplier, seedCustomer, setOrganizer } from "./events-scene.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
 
 const ROUTE = "/admin/events";
@@ -65,6 +65,7 @@ interface Scene {
 
 let ctx: E2eContext;
 let kitchen: string;
+let restaurant: string;
 let scene: Scene;
 
 beforeAll(async () => {
@@ -78,6 +79,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await ctx.reset();
   kitchen = await createSupplier(ctx, { name: "Cuisine", kind: "external", account: null });
+  restaurant = await createSupplier(ctx, { name: "Restaurant", kind: "external", account: null });
   scene = await preparedEvent();
 });
 
@@ -102,6 +104,7 @@ function pizzas(over: Partial<EventLinePayload> = {}): EventLinePayload {
 
 async function preparedEvent(): Promise<Scene> {
   const eventId = await createEvent(ctx);
+  await setOrganizer(ctx, eventId, restaurant);
   await admin().put(`${ROUTE}/${eventId}/contact`).send(ROY).expect(204);
   const added = await admin()
     .post(`${ROUTE}/${eventId}/orders`)
@@ -361,6 +364,7 @@ describe("la personne livrée", () => {
   it("🔴 l'adresse d'une version émise après l'effacement s'efface à son tour, archivé compris", async () => {
     await issued();
     await admin().delete(`${ROUTE}/${scene.eventId}/contact`).expect(204);
+    await reviseOrder({});
     await eightyPizzas();
     const second = await issued(2);
     const where = { id: second };

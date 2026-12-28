@@ -1,6 +1,10 @@
 import { InvalidEventOrderError } from "../errors/event-order-errors.js";
 import type { EventDate } from "../value-objects/event-date.js";
-import { checkedFulfillment, type EventFulfillment } from "../value-objects/event-fulfillment.js";
+import {
+  checkedFulfillment,
+  type EventFulfillment,
+  type HeldFulfillment,
+} from "../value-objects/event-fulfillment.js";
 import { EventLineBook, type EventLinesEdit } from "./event-line-book.js";
 import type { EventLineState } from "./event-line.js";
 
@@ -9,17 +13,22 @@ export const EVENT_ORDER_NAME_MAX_LENGTH = 120;
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/u;
 
-/** Ce qui se saisit d'une commande, d'un bloc. */
-export interface EventOrderDetails {
+/** Ce qu'une commande dit d'elle-même ; son adresse a pu être effacée. */
+export interface HeldOrderDetails {
   readonly name: string;
   readonly day: EventDate;
   /** `HH:MM`, l'heure de Paris souhaitée ; `null` tant qu'elle n'est pas connue. */
   readonly time: string | null;
+  readonly fulfillment: HeldFulfillment;
+}
+
+/** Ce qui se saisit d'une commande, d'un bloc : une livraison y a toujours son adresse. */
+export interface EventOrderDetails extends HeldOrderDetails {
   readonly fulfillment: EventFulfillment;
 }
 
 /** L'état d'une commande, tel que la base le garde. */
-export interface EventOrderState extends EventOrderDetails {
+export interface EventOrderState extends HeldOrderDetails {
   readonly id: string;
   readonly createdBy: string;
   readonly createdAt: Date;
@@ -86,6 +95,22 @@ export class EventOrder {
     this.lines.replace(edit, this.state.name, by, at);
   }
 
+  /**
+   * Efface l'adresse d'une livraison ; `false` s'il n'y en a pas, ou plus. Ce n'est
+   * pas un geste sur la commande : son auteur et son instant restent.
+   */
+  eraseAddress(at: Date): boolean {
+    const { fulfillment } = this.state;
+    if (fulfillment.method !== "delivery" || fulfillment.address === null) {
+      return false;
+    }
+    this.state = {
+      ...this.state,
+      fulfillment: { method: "delivery", address: null, erasedAt: at },
+    };
+    return true;
+  }
+
   /** Suit un événement déplacé ; ce n'est pas un geste sur la commande, l'auteur reste. */
   shift(days: number): void {
     this.state = { ...this.state, day: this.state.day.plusDays(days) };
@@ -96,7 +121,7 @@ export class EventOrder {
   }
 }
 
-function checkedDetails(details: EventOrderDetails): EventOrderDetails {
+function checkedDetails(details: HeldOrderDetails): HeldOrderDetails {
   const name = details.name.trim();
   if (name === "") {
     throw new InvalidEventOrderError("elle n'a pas de nom — par exemple « Cocktail du soir »");

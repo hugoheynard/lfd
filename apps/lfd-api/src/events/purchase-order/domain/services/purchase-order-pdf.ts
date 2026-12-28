@@ -31,8 +31,8 @@ export interface PurchaseOrderPdfInput {
   readonly changes: readonly EventPurchaseOrderChange[] | null;
   /** `null` : l'annuaire ne connaît pas l'auteur, le papier ne dit alors que la date. */
   readonly issuedByName: string | null;
-  /** En octets PNG ou JPEG. */
-  readonly logo: Buffer;
+  /** En octets PNG ou JPEG ; `null` : le fournisseur n'est pas notre atelier. */
+  readonly logo: Buffer | null;
 }
 
 /**

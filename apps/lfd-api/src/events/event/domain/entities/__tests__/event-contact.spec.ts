@@ -38,6 +38,7 @@ function reloadedWithBoth(): Event {
     contact: { contact: CONTACT, updatedBy: "staff_1", updatedAt: AT },
     orders: [],
     purpose: EventPurpose.unknown,
+    organizerId: null,
   });
 }
 

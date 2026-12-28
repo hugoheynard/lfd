@@ -157,7 +157,8 @@ n'appartiennent à personne.
   annexe (`Sarrasin (BWD)`), à revoir, aucun allergène, non renseignée.
 
 - **Bon de commande d'un événement** (`events/purchase-order/…/specimen-purchase-order.ts`) :
-  une version 2, livrée chez une personne fictive. Ses écarts sortent du calcul des
+  une version 2, commandée à notre atelier par une autre entité du groupe et livrée chez
+  une personne fictive. Seul le bon de l'atelier porte le logo. Ses écarts sortent du calcul des
   vrais bons (`purchaseOrderChanges`) contre une version 1 d'exemple. Aucun compteur
   ne donne son numéro (rang `9999`), et le document ne porte jamais de prix.
 

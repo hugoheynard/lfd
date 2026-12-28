@@ -70,10 +70,12 @@ export class IssuePurchaseOrderHandler implements ICommandHandler<
       throw new EventNotFoundError(eventId);
     }
     const order = event.orderToSupply(orderId);
-    const supplier = (await this.suppliers.listed()).find(({ id }) => id === supplierId);
+    const entities = await this.suppliers.listed();
+    const supplier = entities.find(({ id }) => id === supplierId);
     if (supplier === undefined) {
       throw new EventSupplierNotFoundError(supplierId);
     }
+    const organizer = entities.find(({ id }) => id === event.organizer.id);
     const file = await this.files.load(orderId, supplierId);
     const id = this.ids.next();
     const at = this.clock.now();
@@ -81,7 +83,7 @@ export class IssuePurchaseOrderHandler implements ICommandHandler<
       {
         id,
         newNumber: file.number ?? (await this.newNumber(at)),
-        source: sourceFromEvent(event, order, supplier),
+        source: sourceFromEvent(event, order, supplier, organizer?.name ?? null),
         linesRevision: order.lines.revision,
         expectedLinesRevision,
       },

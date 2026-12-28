@@ -33,6 +33,8 @@ const itemSchema = z.discriminatedUnion("kind", [
 const contentSchema = z.strictObject({
   schema: z.literal(CONTENT_SCHEMA_VERSION),
   eventName: z.string(),
+  // Absent des bons figés avant que l'événement ait un organisateur.
+  organizerName: z.string().nullable().default(null),
   orderName: z.string(),
   day: z.string(),
   time: z.string(),

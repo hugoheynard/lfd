@@ -59,9 +59,11 @@ export const reviseEventPayloadSchema = z
     date: isoDay().optional(),
     endDate: isoDay().optional(),
     kind: eventKindSchema.optional(),
+    /** L'entité qui organise, prise dans la liste des fournisseurs ; `null` la retire. */
+    organizerId: z.string().min(1).nullable().optional(),
   })
   .refine((payload) => Object.values(payload).some((value) => value !== undefined), {
-    message: "indiquer le nom, le type, la date de début ou la date de fin",
+    message: "indiquer le nom, le type, l'organisateur, la date de début ou la date de fin",
   });
 export type ReviseEventPayload = z.infer<typeof reviseEventPayloadSchema>;
 
@@ -147,7 +149,8 @@ export type SetFunctionSheetDayPayload = z.infer<typeof setFunctionSheetDayPaylo
 /** L'acheminement relu, avec le nom du point au moment du geste. */
 export type EventFulfillmentView =
   | { readonly method: "pickup"; readonly pickupAddressId: string; readonly pickupName: string }
-  | { readonly method: "delivery"; readonly address: BillingAddressPayload };
+  /** `address` vaut `null` une fois effacée avec le client sans compte : elle est à ressaisir. */
+  | { readonly method: "delivery"; readonly address: BillingAddressPayload | null };
 
 /** Le client et le règlement relus ; les noms sont ceux du dernier enregistrement. */
 export interface EventOrderTermsView {
@@ -213,6 +216,12 @@ export interface FunctionSheetView {
   readonly uploadedAt: string;
 }
 
+/** L'entité qui organise, avec son nom d'aujourd'hui, archivée comprise. */
+export interface EventOrganizerView {
+  readonly id: string;
+  readonly name: string;
+}
+
 /** Le détail d'un événement et ses fiches, dans l'ordre de dépôt. */
 export interface EventDetailView {
   readonly id: string;
@@ -226,6 +235,8 @@ export interface EventDetailView {
   readonly archivedAt: string | null;
   readonly functionSheets: readonly FunctionSheetView[];
   readonly kind: EventKind | null;
+  /** Qui commande aux fournisseurs ; `null` tant que personne ne l'a dit. */
+  readonly organizer: EventOrganizerView | null;
   /** `null` tant qu'aucun devis n'est rattaché. */
   readonly quote: EventQuoteView | null;
   /** `null` tant que personne n'a rempli le client. */

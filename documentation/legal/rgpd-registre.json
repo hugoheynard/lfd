@@ -1063,7 +1063,7 @@
       "colonne": "events.event_order.delivery_address",
       "personne": "client",
       "categorie": "coordonnees",
-      "finalite": "L'adresse où livrer une commande de l'événement, qui peut être celle d'une personne : préparer sa livraison (`evenements/les-evenements.md`, § 8).",
+      "finalite": "L'adresse où livrer une commande de l'événement, qui peut être celle d'une personne : préparer sa livraison (`evenements/les-evenements.md`, § 8). S'efface pour de bon de toutes les commandes de l'événement quand le client sans compte est retiré, et des seules commandes retirées quand un client enregistré le remplace ou reste à sa place ; sans ce geste, aucune limite n'est encore décidée (`evenements/plan-bons-de-commande.md`, § 4).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false

@@ -22,6 +22,7 @@ function reloaded(): Event {
     contact: null,
     orders: [],
     purpose: EventPurpose.unknown,
+    organizerId: null,
   });
 }
 

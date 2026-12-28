@@ -13,7 +13,7 @@ import { SetEventOrderTermsCommand } from "./set-event-order-terms.command.js";
 /**
  * **Poser le client et le règlement** d'un événement. Le
  * commerce est lu avant la transaction : elle ne tient que l'écriture. Un client
- * sans compte remplacé s'efface aussi des bons.
+ * sans compte remplacé s'efface aussi des bons et des commandes retirées.
  *
  * @sans-journal le bloc des événements n'a pas de journal : l'auteur du
  * dernier geste est gardé sur la ligne (`updated_by`).

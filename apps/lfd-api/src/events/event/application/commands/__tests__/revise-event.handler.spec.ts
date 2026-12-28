@@ -1,20 +1,44 @@
+import { KnownSuppliers } from "../../../../supplier/application/__tests__/known-suppliers.js";
+import type { EventSupplierState } from "../../../../supplier/domain/entities/event-supplier.js";
+import { EventSupplierNotFoundError } from "../../../../supplier/domain/errors/event-supplier-errors.js";
+import { EventOrganizerArchivedError } from "../../../domain/errors/event-organizer-errors.js";
 import {
   EventArchivedError,
   EventNotFoundError,
   EventPeriodReversedError,
   InvalidEventNameError,
 } from "../../../domain/errors/event-errors.js";
-import { declaredEvent } from "../../../domain/entities/__tests__/event-fixtures.js";
+import { AT, declaredEvent } from "../../../domain/entities/__tests__/event-fixtures.js";
 import { ReviseEventCommand } from "../revise-event.command.js";
 import { ReviseEventHandler } from "../revise-event.handler.js";
 import { ambient, InMemoryEventRepository } from "./event-doubles.js";
+
+const HOTEL: EventSupplierState = {
+  id: "hotel",
+  name: "Hôtel",
+  kind: "external",
+  account: null,
+  createdBy: "staff_1",
+  createdAt: AT,
+  updatedBy: "staff_1",
+  updatedAt: AT,
+  archivedAt: null,
+};
+const FORMER = { ...HOTEL, id: "ancien", name: "Ancien", archivedAt: AT };
+
+const organizedBy = (organizerId: string | null, eventId = "evt_1") =>
+  new ReviseEventCommand(eventId, null, null, null, null, organizerId);
 
 function setup(start?: string, end?: string) {
   const events = new InMemoryEventRepository();
   const event = declaredEvent(undefined, start, end);
   events.saved.set(event.id, event);
   const { clock, uow } = ambient();
-  return { events, event, handler: new ReviseEventHandler(events, clock, uow) };
+  return {
+    events,
+    event,
+    handler: new ReviseEventHandler(events, new KnownSuppliers([HOTEL, FORMER]), clock, uow),
+  };
 }
 
 describe("ReviseEventHandler", () => {
@@ -76,6 +100,31 @@ describe("ReviseEventHandler", () => {
       handler.execute(new ReviseEventCommand(event.id, "Mariage", null, "2026-12-01")),
     ).rejects.toThrow(EventPeriodReversedError);
     expect(events.saves).toBe(0);
+  });
+
+  it("choisit l'organisateur, le retire, et ne le touche pas quand il n'est pas donné", async () => {
+    const { event, handler } = setup();
+    await handler.execute(new ReviseEventCommand(event.id, "Mariage", null, null));
+    expect(event.organizer.isChanged).toBe(false);
+    await handler.execute(organizedBy("hotel"));
+    expect(event.organizer).toMatchObject({ id: "hotel", isChanged: true });
+    await handler.execute(new ReviseEventCommand(event.id, "Gala", null, null));
+    expect(event.organizer.id).toBe("hotel");
+    await handler.execute(organizedBy(null));
+    expect(event.organizer.id).toBeNull();
+  });
+
+  it("refuse un organisateur inconnu ou archivé, et un événement archivé", async () => {
+    const { events, event, handler } = setup();
+    await expect(handler.execute(organizedBy("absent"))).rejects.toThrow(
+      EventSupplierNotFoundError,
+    );
+    await expect(handler.execute(organizedBy("ancien"))).rejects.toThrow(
+      EventOrganizerArchivedError,
+    );
+    event.archive(AT);
+    await expect(handler.execute(organizedBy("hotel"))).rejects.toThrow(EventArchivedError);
+    expect([events.saves, event.organizer.id]).toEqual([0, null]);
   });
 
   it("pose le type sans toucher au nom ni aux jours", async () => {

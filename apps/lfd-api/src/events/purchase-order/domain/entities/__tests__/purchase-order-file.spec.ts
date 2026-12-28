@@ -1,7 +1,9 @@
 import { LATER } from "../../../../event/domain/entities/__tests__/event-fixtures.js";
 import {
+  PurchaseOrderAddressErasedError,
   PurchaseOrderIncompleteLinesError,
   PurchaseOrderNotFoundError,
+  PurchaseOrderOrganizerMissingError,
   PurchaseOrderOutdatedError,
   PurchaseOrderReplacedError,
   PurchaseOrderTimeMissingError,
@@ -13,6 +15,8 @@ import { GESTURE, heldLine, issuing, source } from "./purchase-order-fixtures.js
 
 const NEXT = { by: "staff_2", at: LATER };
 const MORE = source({ lines: [heldLine({ quantity: 80 })] });
+
+const ERASED = { method: "delivery", address: null, erasedAt: LATER } as const;
 
 const emptyFile = () => PurchaseOrderFile.rehydrate("o1", "cuisine", []);
 
@@ -80,6 +84,16 @@ describe("émettre", () => {
       { source: source({ order: { ...source().order, time: null } }) },
       PurchaseOrderTimeMissingError,
     ],
+    [
+      "aucun organisateur",
+      { source: source({ organizerName: null }) },
+      PurchaseOrderOrganizerMissingError,
+    ],
+    [
+      "une adresse effacée",
+      { source: source({ order: { ...source().order, fulfillment: ERASED } }) },
+      PurchaseOrderAddressErasedError,
+    ],
   ])("refuse %s", (_case, over, refusal) => {
     const file = emptyFile();
     expect(() => {
@@ -96,6 +110,29 @@ describe("émettre", () => {
     expect(issue).toThrow(PurchaseOrderIncompleteLinesError);
     expect(issue).toThrow(/« Mini pizzas »/u);
     expect(issue).not.toThrow(/Boules/u);
+  });
+
+  it("🔴 un bon d'avant l'organisateur demande une version de plus dès qu'il y en a un", () => {
+    const state = issuedFile().issued?.snapshot;
+    if (state === undefined) {
+      throw new Error("un bon attendu");
+    }
+    const former = { ...state, content: { ...state.content, organizerName: null } };
+    const file = PurchaseOrderFile.rehydrate("o1", "cuisine", [former]);
+    file.issue(issuing({ id: "bon_2" }), NEXT);
+    expect(file.issued?.snapshot).toMatchObject({
+      version: 2,
+      content: { organizerName: "Restaurant" },
+    });
+  });
+
+  it("l'organisateur peut être le fournisseur du bon", () => {
+    const file = emptyFile();
+    file.issue(issuing({ source: source({ organizerName: "Cuisine" }) }), GESTURE);
+    expect(file.issued?.snapshot.content).toMatchObject({
+      organizerName: "Cuisine",
+      supplierName: "Cuisine",
+    });
   });
 
   it("refuse une version identique, sans refermer celle en vigueur", () => {

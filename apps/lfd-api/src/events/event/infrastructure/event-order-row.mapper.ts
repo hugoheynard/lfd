@@ -8,7 +8,7 @@ import {
 import { CorruptedRecordError } from "../../../platform/database/json-columns.js";
 import type { EventOrderRecord, EventOrderState } from "../domain/entities/event-order.js";
 import { EventDate } from "../domain/value-objects/event-date.js";
-import type { EventFulfillment } from "../domain/value-objects/event-fulfillment.js";
+import type { HeldFulfillment } from "../domain/value-objects/event-fulfillment.js";
 import {
   type PurchaseOrderViewRow,
   purchaseOrderViews,
@@ -45,6 +45,7 @@ export interface EventOrderSetting {
   readonly eventName: string;
   readonly contact: { readonly name: string; readonly phone: string | null } | null;
   readonly companyName: string | null;
+  readonly organizerName: string | null;
 }
 
 /** Ligne → ce que la lecture sert, sans rejouer de règle. */
@@ -63,12 +64,16 @@ export function eventOrderViewFromRow(
     name: row.name,
     day: day.value,
     time: row.serviceTime,
-    fulfillment,
+    fulfillment:
+      fulfillment.method === "pickup"
+        ? fulfillment
+        : { method: "delivery", address: fulfillment.address },
     lines: row.lines.map(eventLineViewFromRow),
     linesRevision: row.linesRevision,
     purchaseOrders: purchaseOrderViews(row.purchaseOrders, {
       ...setting,
       order,
+      orderSavedAt: row.updatedAt,
       lines: row.lines.map(eventLineStateFromRow),
     }),
   };
@@ -90,7 +95,7 @@ export function eventOrderColumns(state: EventOrderState) {
   };
 }
 
-function fulfillmentColumns(fulfillment: EventFulfillment) {
+function fulfillmentColumns(fulfillment: HeldFulfillment) {
   return fulfillment.method === "pickup"
     ? {
         method: fulfillment.method,
@@ -98,16 +103,19 @@ function fulfillmentColumns(fulfillment: EventFulfillment) {
         pickupName: fulfillment.pickupName,
         // `DbNull` est l'ABSENCE d'adresse, pas un `null` JSON (CHECK en base).
         deliveryAddress: Prisma.DbNull,
+        addressErasedAt: null,
       }
     : {
         method: fulfillment.method,
         pickupAddressId: null,
         pickupName: null,
-        deliveryAddress: { ...fulfillment.address },
+        ...(fulfillment.address === null
+          ? { deliveryAddress: Prisma.DbNull, addressErasedAt: fulfillment.erasedAt }
+          : { deliveryAddress: { ...fulfillment.address }, addressErasedAt: null }),
       };
 }
 
-function fulfillmentFromRow(row: EventOrderRow): EventFulfillment {
+function fulfillmentFromRow(row: EventOrderRow): HeldFulfillment {
   if (row.method === "pickup" && row.pickupAddressId !== null && row.pickupName !== null) {
     return {
       method: "pickup",
@@ -120,6 +128,9 @@ function fulfillmentFromRow(row: EventOrderRow): EventFulfillment {
       method: "delivery",
       address: billingAddressPayloadSchema.parse(row.deliveryAddress),
     };
+  }
+  if (row.method === "delivery" && row.addressErasedAt !== null) {
+    return { method: "delivery", address: null, erasedAt: row.addressErasedAt };
   }
   throw new CorruptedRecordError("event_order.method");
 }
