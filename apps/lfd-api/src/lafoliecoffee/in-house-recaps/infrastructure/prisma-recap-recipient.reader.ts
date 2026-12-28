@@ -8,7 +8,7 @@ import {
 } from "../domain/ports/recap-recipient.reader.js";
 
 /**
- * Le destinataire du récapitulatif, par la règle de la facture
+ * Le destinataire du récapitulatif, UN seul, par la règle de l'avis de prélèvement
  * (`payerNoticeRecipientOf`) : contacts au rôle `billing` du plus ancien au
  * plus récent, puis le détenteur (`memberships.role = owner`). Tables du
  * compte client, dans le même bloc : une lecture, jamais une écriture.

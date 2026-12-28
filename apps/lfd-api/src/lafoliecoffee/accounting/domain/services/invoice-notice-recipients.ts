@@ -1,5 +1,5 @@
 import type { NoticeAddress, PayerNoticeContacts } from "./collection-notice-recipient.js";
-import { payerNoticeRecipientOf } from "./collection-notice-recipient.js";
+import { payerNoticeRecipientsOf } from "./collection-notice-recipient.js";
 
 /** D'où vient une adresse — jamais l'adresse elle-même dans le journal. */
 export type InvoiceRecipientSource = "billing_contact" | "owner" | "site_billing" | "one_off_buyer";
@@ -18,8 +18,9 @@ export interface InvoiceRecipient {
 /**
  * **À qui part « Votre facture FA-… »** (Q3, Hugo, 2026-10-08) :
  *
- * - au payeur légal, comme l'avis de prélèvement (PA2) : son contact de
- *   facturation le plus ancien, à défaut son détenteur ;
+ * - au payeur légal : TOUS ses contacts de facturation, à défaut son
+ *   détenteur (décidé par Hugo le 2026-12-28) — l'avis de prélèvement, lui,
+ *   n'écrit qu'au plus ancien ;
  * - **et** aux rôles facturation des sous-comptes dont des bons figurent sur
  *   la facture (`siteBillingEmails`, déjà restreints par le port).
  *
@@ -43,9 +44,8 @@ export function invoiceNoticeRecipients(
     seen.add(key);
     recipients.push({ id: address.id, email: trimmed, source });
   };
-  const head = payerNoticeRecipientOf(payer);
-  if (head !== null) {
-    add(head, head.source);
+  for (const recipient of payerNoticeRecipientsOf(payer)) {
+    add(recipient, recipient.source);
   }
   for (const contact of siteBillingContacts) {
     add(contact, "site_billing");

@@ -545,8 +545,9 @@ sa présence.
   `SendInvoiceNotice` → `InvoiceNoticeSender`, gabarit `customer.invoice-issued`
   (`mail/templates/invoice-issued-mail.ts`, dictionnaire `invoiceIssued`). Le
   PDF est rendu d'abord puis joint ; un rendu en échec laisse partir l'e-mail
-  sans pièce. Destinataires (`invoiceNoticeRecipients`) : le contact `billing`
-  le plus ancien du payeur (sinon son détenteur), et les contacts et membres
+  sans pièce. Destinataires (`invoiceNoticeRecipients`) : **tous** les
+  contacts `billing` du payeur, sinon son détenteur (décidé par Hugo le
+  2026-12-28 ; l'avis de prélèvement, lui, n'écrit qu'au plus ancien), et les contacts et membres
   `billing` de chaque société qui a un bon sur la facture. Clé d'idempotence par
   facture et par adresse. Journal : `invoice.notice_sent` (nombre, jamais les
   adresses) ou `invoice.notice_failed`. Pas d'e-mail pour un avoir.

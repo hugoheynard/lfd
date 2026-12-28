@@ -122,9 +122,9 @@ Contexte `src/lafoliecoffee/in-house-recaps/`, tables
   récapitulatif remplacé ne se renvoie pas (409).
 - **Remise** : le PDF (`in-house-recap-pdf.ts`, sans montant) est rangé au
   stockage et joint par référence (`pdfStored`) à l'e-mail
-  `customer.in-house-recap`, parti par `mail.send`. Destinataire : la règle
-  de la facture — le plus ancien contact de facturation, sinon le détenteur
-  du compte ; personne à prévenir est un refus nommé, jamais une adresse
+  `customer.in-house-recap`, parti par `mail.send`. Destinataire : un seul,
+  le plus ancien contact de facturation, sinon le détenteur du compte (la
+  règle de l'avis de prélèvement, pas celle de la facture) ; personne à prévenir est un refus nommé, jamais une adresse
   devinée. Exemple sur la planche : `in-house-recap.pdf`.
 - **Écran** : carte `fiche-client/in-house-recaps-card/` de l'onglet
   facturation — liste, PDF, renvoyer, réémettre.

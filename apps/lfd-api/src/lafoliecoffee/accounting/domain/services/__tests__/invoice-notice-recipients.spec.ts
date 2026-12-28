@@ -20,6 +20,26 @@ describe("à qui part « Votre facture » (Q3)", () => {
     ]);
   });
 
+  /** Régression : le second contact de facturation du payeur ne recevait jamais la facture. */
+  it("tous les contacts de facturation du payeur, du plus ancien au plus récent, sans son détenteur", () => {
+    expect(
+      invoiceNoticeRecipients(
+        {
+          billingContacts: [
+            contact(1, "compta@chalet.test"),
+            contact(2, "responsable@chalet.test"),
+            contact(3, "COMPTA@chalet.test"),
+          ],
+          owner: { id: "user:owner", email: "patron@chalet.test" },
+        },
+        [],
+      ),
+    ).toEqual([
+      { id: "contact:1", email: "compta@chalet.test", source: "billing_contact" },
+      { id: "contact:2", email: "responsable@chalet.test", source: "billing_contact" },
+    ]);
+  });
+
   it("sans contact de facturation, le détenteur du payeur — comme l'avis de prélèvement", () => {
     expect(
       invoiceNoticeRecipients(

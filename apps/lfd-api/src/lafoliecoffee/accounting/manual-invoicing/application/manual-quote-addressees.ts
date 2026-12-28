@@ -11,7 +11,7 @@ import { OneOffBuyersReader } from "../domain/ports/one-off-buyer.repository.js"
 
 /**
  * **À qui part « Votre devis »** (`plan-facture-libre.md`, § 2.12 decies), par
- * la règle de « Votre facture » : un client → son contact de facturation (à
+ * la règle de « Votre facture » : un client → ses contacts de facturation (à
  * défaut, son détenteur) ; un acheteur ponctuel → l'adresse saisie avec lui,
  * s'il en a une. Partagé par l'envoi et le détail du devis.
  */

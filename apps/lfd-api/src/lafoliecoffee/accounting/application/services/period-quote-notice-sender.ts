@@ -17,8 +17,8 @@ import type { PeriodQuoteDocument } from "./period-quote-document-renderer.js";
 const TEMPLATE = "customer.period-quote";
 
 /**
- * **Demande l'e-mail « Devis D-… »** (QD4) : au destinataire de la facture
- * du payeur (`payerNoticeRecipientOf` — son contact de facturation le plus
+ * **Demande l'e-mail « Devis D-… »** (QD4) : à UNE adresse du payeur, comme
+ * l'avis de prélèvement (`payerNoticeRecipientOf` — son contact de facturation le plus
  * ancien, sinon son détenteur), le PDF rangé joint PAR RÉFÉRENCE.
  *
  * `mail.send` : la demande s'écrit dans la transaction de l'appelant (ou la

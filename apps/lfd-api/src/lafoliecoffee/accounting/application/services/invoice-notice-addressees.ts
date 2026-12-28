@@ -13,7 +13,7 @@ import {
 /**
  * **À qui part « Votre facture »**, selon la sorte d'acheteur de la pièce :
  *
- * - une société de l'annuaire : son contact de facturation (à défaut, son
+ * - une société de l'annuaire : ses contacts de facturation (à défaut, son
  *   détenteur) et les rôles facturation des sous-comptes de ses bons (Q3) ;
  * - un acheteur ponctuel : l'adresse saisie avec lui, s'il en a une
  *   (`plan-facture-libre.md`, § 2.12 nonies).

@@ -763,7 +763,7 @@ L'e-mail « Votre facture » et le PDF de la facture libre (décidé par Hugo le
   `invoice.notice_sent`. En automatique, l'abonné de `invoice.issued` envoie
   comme pour toute facture. Aucun nouveau fait au journal.
 - **À qui** (`InvoiceNoticeAddressees`, partagé par l'envoi et le détail) :
-  un client → ses destinataires habituels (contact de facturation, à défaut
+  un client → ses destinataires habituels (tous ses contacts de facturation, à défaut
   le détenteur) ; un ponctuel → son adresse, sous la clé
   `one_off_buyer:<id>`. Un ponctuel sans adresse : rien ne part et **rien
   n'est journalisé** (ce n'est pas un échec) ; son e-mail ne porte ni le lien
@@ -849,7 +849,7 @@ tables `manual_quote` et `manual_quote_counter` (migration
 - **L'e-mail « Votre devis »** (`customer.quote-sent`, fr/en/it) : sans
   bouton (un devis n'est pas dans l'espace client) ; pied client « Pour
   accepter ce devis, répondez à ce message… », pied d'un ponctuel
-  `accountlessFooter`. Destinataires : le contact de facturation du client
+  `accountlessFooter`. Destinataires : les contacts de facturation du client
   (à défaut son détenteur), ou l'adresse du ponctuel. En automatique, l'envoi
   du devis pose `notice_requested_at` et le fait durable
   `manual_quote.notice_requested` ; l'abonné `SendManualQuoteNotice` range le

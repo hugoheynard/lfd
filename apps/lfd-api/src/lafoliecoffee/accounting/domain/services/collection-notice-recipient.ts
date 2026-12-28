@@ -40,22 +40,33 @@ export function noticeRecipientOf(
   return recipient === null ? null : { email: recipient.email, source: recipient.source };
 }
 
-/** La même règle, en gardant l'identifiant de qui est retenu (la facture le met dans sa clé). */
+/** La même règle, en gardant l'identifiant de qui est retenu (sa clé d'e-mail le porte). */
 export function payerNoticeRecipientOf(
   contacts: PayerNoticeContacts | undefined,
 ): PayerNoticeRecipient | null {
+  return payerNoticeRecipientsOf(contacts)[0] ?? null;
+}
+
+/**
+ * Toutes les adresses joignables du payeur : ses contacts de facturation, du
+ * plus ancien au plus récent ; à défaut, son détenteur seul. L'avis de
+ * prélèvement n'en garde que la première, « Votre facture » écrit à toutes.
+ */
+export function payerNoticeRecipientsOf(
+  contacts: PayerNoticeContacts | undefined,
+): readonly PayerNoticeRecipient[] {
   if (contacts === undefined) {
-    return null;
+    return [];
   }
   const billing = contacts.billingContacts
     .map((contact) => ({ id: contact.id, email: contact.email.trim() }))
-    .find((contact) => isAddress(contact.email));
-  if (billing !== undefined) {
-    return { ...billing, source: "billing_contact" };
+    .filter((contact) => isAddress(contact.email));
+  if (billing.length > 0) {
+    return billing.map((contact) => ({ ...contact, source: "billing_contact" }));
   }
   const owner = contacts.owner;
   const email = owner?.email.trim() ?? "";
-  return owner !== null && isAddress(email) ? { id: owner.id, email, source: "owner" } : null;
+  return owner !== null && isAddress(email) ? [{ id: owner.id, email, source: "owner" }] : [];
 }
 
 /** Une adresse vide ou sans arobase n'est pas joignable — rien de plus fin ici. */
