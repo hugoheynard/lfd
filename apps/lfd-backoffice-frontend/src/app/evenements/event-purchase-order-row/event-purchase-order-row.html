@@ -1,0 +1,124 @@
+<div
+  #group
+  class="supplier"
+  role="group"
+  tabindex="-1"
+  [attr.aria-label]="'Bon de commande de ' + row().supplierName"
+>
+  <div class="heading">
+    <span class="name">{{ row().supplierName }}</span>
+    <fold-badge [content]="state()" [variant]="badge()" data-bon-state />
+  </div>
+  <p class="detail" data-bon-detail>{{ detail() }}</p>
+
+  @if (latest(); as bon) {
+    @if (bon.pendingChanges.length > 0) {
+      <p class="text">Depuis l’émission de la version {{ bon.version }} :</p>
+      <app-event-purchase-order-changes
+        [changes]="bon.pendingChanges"
+        [label]="'Changements depuis la version ' + bon.version"
+        data-pending-changes
+      />
+    }
+  }
+  @if (blocker(); as reason) {
+    <p class="text" data-bon-blocker>{{ reason }}</p>
+  }
+
+  <div class="actions">
+    @if (issuable()) {
+      <button
+        foldButton
+        size="sm"
+        type="button"
+        [disabled]="held() || blocker() !== null || (busy() && !issuing())"
+        [loading]="issuing()"
+        [attr.aria-label]="issueLabel() + ' de ' + row().supplierName"
+        (click)="issueAsked.emit()"
+        data-bon-issue
+      >
+        {{ issueLabel() }}
+      </button>
+    }
+    @if (latest(); as bon) {
+      <button
+        foldButton
+        size="sm"
+        emphasis="outline"
+        icon="download"
+        type="button"
+        [disabled]="busy()"
+        [attr.aria-label]="'Télécharger le bon ' + bon.number + ', version ' + bon.version"
+        (click)="downloadAsked.emit(bon)"
+        data-bon-download
+      >
+        Télécharger
+      </button>
+      @if (canWrite() && bon.status === 'issued') {
+        <fold-inline-confirm
+          intent="danger"
+          [message]="
+            'Annuler ce bon ? Prévenez ' +
+            row().supplierName +
+            ' vous-même : l’application n’envoie rien.'
+          "
+          [labels]="{ confirm: 'Annuler le bon', cancel: 'Garder le bon' }"
+          (confirmed)="cancelAsked.emit(bon)"
+          data-bon-cancel
+        >
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="danger"
+            type="button"
+            [disabled]="busy()"
+            [attr.aria-label]="'Annuler le bon ' + bon.number + ' de ' + row().supplierName"
+          >
+            Annuler
+          </button>
+        </fold-inline-confirm>
+      }
+    }
+  </div>
+
+  @if (row().versions.length > 1) {
+    <fold-disclosure data-bon-history>
+      <span summary>Historique : {{ row().versions.length }} versions</span>
+      <ol class="versions">
+        @for (bon of row().versions; track bon.id) {
+          <li class="version">
+            <p class="text">{{ versionLabel(bon) }}</p>
+            @if (bon.changes.length > 0) {
+              <app-event-purchase-order-changes
+                [changes]="bon.changes"
+                [label]="'Ce que la version ' + bon.version + ' a changé'"
+              />
+            } @else if (bon.version === 1) {
+              <p class="detail">Première version.</p>
+            } @else {
+              <p class="detail">Aucun changement avec la version précédente.</p>
+            }
+            <div class="actions">
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                icon="download"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="
+                  'Télécharger la version ' + bon.version + ' du bon ' + bon.number
+                "
+                (click)="downloadAsked.emit(bon)"
+                data-version-download
+              >
+                Télécharger
+              </button>
+            </div>
+          </li>
+        }
+      </ol>
+    </fold-disclosure>
+  }
+</div>

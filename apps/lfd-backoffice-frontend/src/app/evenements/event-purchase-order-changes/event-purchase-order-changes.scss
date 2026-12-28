@@ -1,0 +1,9 @@
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding-inline-start: var(--fold-space-lg);
+  font-size: var(--fold-text-sm);
+  overflow-wrap: anywhere;
+}

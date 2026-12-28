@@ -14,3 +14,10 @@
 .actions {
   justify-content: flex-end;
 }
+
+.kept {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import type {
   EventDetailView,
   EventLineView,
+  EventOrderView,
   EventSupplierView,
   SetEventOrderLinesPayload,
   StaffPermission,
@@ -21,6 +22,7 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { EventSuppliersService } from '../event-suppliers.service';
 import { EventsService } from '../events.service';
+import { EventPurchaseOrdersCard } from '../event-purchase-orders-card/event-purchase-orders-card';
 import { EventLinesPage } from './event-lines-page';
 
 const LFC: EventSupplierView = {
@@ -79,6 +81,8 @@ async function render(
     archivedAt?: string;
     orderId?: string;
     catalogueDown?: boolean;
+    /** Ce qu'une autre personne a enregistré entre les deux lectures. */
+    reread?: Partial<EventOrderView>;
   } = {},
 ) {
   const granted = options.granted ?? ['events:read', 'events:write'];
@@ -103,6 +107,7 @@ async function render(
         fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
         lines: options.lines ?? LINES,
         linesRevision: 4,
+        purchaseOrders: [],
       },
     ],
   };
@@ -117,7 +122,9 @@ async function render(
         useValue: {
           detail: async () => {
             reads += 1;
-            return event;
+            return reads === 1
+              ? event
+              : { ...event, orders: event.orders.map((o) => ({ ...o, ...options.reread })) };
           },
           setOrderLines: async (
             _eventId: string,
@@ -350,5 +357,32 @@ describe('EventLinesPage', () => {
   it('dit qu’une commande retirée n’est plus là', async () => {
     const view = await render({ orderId: 'gone' });
     expect(view.root.querySelector('[data-missing-order]')).not.toBeNull();
+  });
+
+  describe('relire après un geste sur un bon', () => {
+    const REREAD = { lines: [line('z')], linesRevision: 5 };
+    const reread = async (typed: boolean) => {
+      const view = await render({ reread: REREAD });
+      if (typed) await view.type('Gratin');
+      const card = view.fixture.debugElement.query(By.directive(EventPurchaseOrdersCard))
+        .componentInstance as EventPurchaseOrdersCard;
+      await card.refresh()();
+      await view.settle();
+      return { view, card };
+    };
+
+    it('sans saisie en cours, montre ce que l’autre a enregistré', async () => {
+      const { view, card } = await reread(false);
+      expect(view.root.querySelectorAll('app-event-line-row')).toHaveLength(1);
+      expect(card.order().linesRevision).toBe(5);
+    });
+
+    it('garde la saisie et sa révision : l’enregistrer reste refusable', async () => {
+      const { view } = await reread(true);
+      expect(view.root.querySelectorAll('app-event-line-row')).toHaveLength(3);
+      await view.click('[data-lines-save]');
+      expect(sent[0]?.payload.expectedRevision).toBe(4);
+      expect(sent[0]?.payload.lines[0]?.label).toBe('Gratin');
+    });
   });
 });

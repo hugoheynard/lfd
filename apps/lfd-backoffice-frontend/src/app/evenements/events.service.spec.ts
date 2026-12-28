@@ -140,4 +140,31 @@ describe('EventsService', () => {
     await revised;
     http.verify();
   });
+
+  it('émet un bon sous la clé de l’émission, l’annule et lit son PDF en blob', async () => {
+    const payload = { supplierId: 'lfc', expectedLinesRevision: 4 };
+    const issued = service.issuePurchaseOrder('evt 1', 'ord_1', payload, 'k-9');
+    const request = http.expectOne(`${BASE}/evt%201/orders/ord_1/purchase-orders`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.headers.get(INTENT_KEY_HEADER)).toBe('k-9');
+    expect(request.request.body).toEqual(payload);
+    request.flush({ id: 'bon_1' });
+    expect(await issued).toEqual({ id: 'bon_1' });
+
+    const cancelled = service.cancelPurchaseOrder('evt 1', 'bon_1');
+    http
+      .expectOne({ method: 'POST', url: `${BASE}/evt%201/purchase-orders/bon_1/cancel` })
+      .flush(null);
+    await cancelled;
+
+    const file = service.purchaseOrderFile('evt 1', 'bon_1');
+    const pdf = http.expectOne({
+      method: 'GET',
+      url: `${BASE}/evt%201/purchase-orders/bon_1/pdf`,
+    });
+    expect(pdf.request.responseType).toBe('blob');
+    pdf.flush(new Blob(['%PDF']));
+    expect(await file).toBeInstanceOf(Blob);
+    http.verify();
+  });
 });

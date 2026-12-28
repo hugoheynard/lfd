@@ -1,0 +1,5 @@
+<ul class="changes" [attr.aria-label]="label()" data-changes>
+  @for (sentence of sentences(); track $index) {
+    <li>{{ sentence }}</li>
+  }
+</ul>

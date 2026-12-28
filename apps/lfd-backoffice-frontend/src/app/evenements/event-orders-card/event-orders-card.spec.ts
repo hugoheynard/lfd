@@ -20,6 +20,7 @@ const COCKTAIL: EventOrderView = {
   fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
   lines: [],
   linesRevision: 0,
+  purchaseOrders: [],
 };
 
 async function render(
@@ -153,5 +154,30 @@ describe('EventOrdersCard', () => {
     const writer = await render({ granted: [] });
     expect(writer.root.querySelector('[data-order-add], [data-order-revise]')).toBeNull();
     expect(writer.root.querySelector('[data-order-archive]')).not.toBeNull();
+  });
+
+  it('un bon en vigueur se repère, et retient le retrait avant le clic', async () => {
+    const bon = {
+      id: 'bon_1',
+      number: 'BC-2026-0001',
+      version: 1,
+      supplierId: 'lfc',
+      supplierName: 'LFC',
+      status: 'issued',
+      lineCount: 1,
+      issuedAt: '2026-12-28T13:05:00.000Z',
+      changes: [],
+      pendingChanges: [],
+    } as const;
+    const { root } = await render({
+      orders: [
+        { ...COCKTAIL, purchaseOrders: [bon] },
+        { ...COCKTAIL, id: 'b', purchaseOrders: [{ ...bon, status: 'cancelled' }] },
+      ],
+    });
+    expect(root.textContent).toContain('1 bon émis');
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-order-archive] button')];
+    expect(buttons.map(({ disabled }) => disabled)).toEqual([true, false]);
+    expect(root.querySelectorAll('[data-order-kept]')).toHaveLength(1);
   });
 });

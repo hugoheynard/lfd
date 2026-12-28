@@ -8,8 +8,10 @@ import {
   type EventDetailView,
   type EventOrderCreated,
   type EventOrderPayload,
+  type EventPurchaseOrderIssued,
   type EventSummaryView,
   type FunctionSheetUploaded,
+  type IssueEventPurchaseOrderPayload,
   type ReviseEventPayload,
   type SetEventContactPayload,
   type SetEventOrderLinesPayload,
@@ -34,6 +36,10 @@ function sheetPath(eventId: string, sheetId: string): string {
 
 function orderPath(eventId: string, orderId: string): string {
   return `${eventPath(eventId)}/orders/${encodeURIComponent(orderId)}`;
+}
+
+function purchaseOrderPath(eventId: string, purchaseOrderId: string): string {
+  return `${eventPath(eventId)}/purchase-orders/${encodeURIComponent(purchaseOrderId)}`;
 }
 
 /**
@@ -126,6 +132,39 @@ export class EventsService {
         payload,
         intentOptions(intentKey),
       ),
+    );
+  }
+
+  /**
+   * Émettre le bon d'un fournisseur, ou sa version suivante — sous la clé de
+   * cette émission. Un 409 dit que les lignes ont changé depuis la révision lue.
+   */
+  async issuePurchaseOrder(
+    eventId: string,
+    orderId: string,
+    payload: IssueEventPurchaseOrderPayload,
+    intentKey: string,
+  ): Promise<EventPurchaseOrderIssued> {
+    return firstValueFrom(
+      this.http.post<EventPurchaseOrderIssued>(
+        `${orderPath(eventId, orderId)}/purchase-orders`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** Annule un bon en vigueur ; le fournisseur se prévient à la main. */
+  async cancelPurchaseOrder(eventId: string, purchaseOrderId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${purchaseOrderPath(eventId, purchaseOrderId)}/cancel`, {}),
+    );
+  }
+
+  /** Le PDF d'une version : lu en blob, le jeton part avec la requête. */
+  async purchaseOrderFile(eventId: string, purchaseOrderId: string): Promise<Blob> {
+    return firstValueFrom(
+      this.http.get(`${purchaseOrderPath(eventId, purchaseOrderId)}/pdf`, { responseType: 'blob' }),
     );
   }
 

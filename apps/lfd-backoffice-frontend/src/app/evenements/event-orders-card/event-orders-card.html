@@ -76,11 +76,17 @@
                   emphasis="outline"
                   intent="danger"
                   type="button"
+                  [disabled]="kept(row)"
                   [attr.aria-label]="'Retirer ' + row.name"
                 >
                   Retirer
                 </button>
               </fold-inline-confirm>
+              @if (kept(row)) {
+                <p class="kept" data-order-kept>
+                  Pour la retirer, annulez d’abord ses bons de commande, sous « Produits ».
+                </p>
+              }
             }
           </div>
         </ng-template>

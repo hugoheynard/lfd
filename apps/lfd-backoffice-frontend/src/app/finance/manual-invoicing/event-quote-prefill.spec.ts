@@ -14,6 +14,7 @@ const HALL = {
 const COCKTAIL: EventOrderView = {
   lines: [],
   linesRevision: 0,
+  purchaseOrders: [],
   id: 'o1',
   name: 'Cocktail',
   day: '2027-01-12',
@@ -23,6 +24,7 @@ const COCKTAIL: EventOrderView = {
 const BRUNCH: EventOrderView = {
   lines: [],
   linesRevision: 0,
+  purchaseOrders: [],
   id: 'o2',
   name: 'Brunch',
   day: '2027-01-14',

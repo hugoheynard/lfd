@@ -188,6 +188,15 @@
         </div>
         <p class="spoken" role="status" data-announcement>{{ editor.announcement() }}</p>
       }
+      @if (order(); as recordedOrder) {
+        <app-event-purchase-orders-card
+          [eventId]="id()"
+          [order]="recordedOrder"
+          [canWrite]="canWrite()"
+          [unsaved]="canWrite() && editor.dirty()"
+          [refresh]="refresh"
+        />
+      }
     }
   }
 </fold-page-layout>

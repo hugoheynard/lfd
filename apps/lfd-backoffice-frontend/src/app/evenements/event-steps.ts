@@ -121,9 +121,14 @@ export function stepLabel(step: EventStep): string {
   return LABELS[step];
 }
 
-function withLines(order: EventOrderView): EventOrderView {
+function withEveryField(order: EventOrderView): EventOrderView {
   const older: Partial<EventOrderView> = order;
-  return { ...order, lines: older.lines ?? [], linesRevision: older.linesRevision ?? 0 };
+  return {
+    ...order,
+    lines: older.lines ?? [],
+    linesRevision: older.linesRevision ?? 0,
+    purchaseOrders: older.purchaseOrders ?? [],
+  };
 }
 
 /** Un serveur d'avant n'envoie pas tous les champs : lus comme « rien d'enregistré ». */
@@ -133,7 +138,7 @@ export function factsOf(event: EventDetailView): EventFacts {
     kind: older.kind ?? null,
     orderTerms: older.orderTerms ?? null,
     contact: older.contact ?? null,
-    orders: (older.orders ?? []).map(withLines),
+    orders: (older.orders ?? []).map(withEveryField),
     functionSheets: event.functionSheets,
     quote: older.quote ?? null,
   };

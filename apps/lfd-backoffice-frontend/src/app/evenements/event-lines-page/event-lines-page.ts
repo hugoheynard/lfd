@@ -39,6 +39,7 @@ import { EventLinesBulkBar } from '../event-lines-bulk-bar/event-lines-bulk-bar'
 import { EventLinesEditor } from '../event-lines-editor';
 import { EventLinesSummary } from '../event-lines-summary/event-lines-summary';
 import { EventLinesTable } from '../event-lines-table/event-lines-table';
+import { EventPurchaseOrdersCard } from '../event-purchase-orders-card/event-purchase-orders-card';
 import { factsOf } from '../event-steps';
 import { EventSuppliersService } from '../event-suppliers.service';
 import { EventsService } from '../events.service';
@@ -67,6 +68,7 @@ const OUTDATED_CODE = 'events.line.outdated';
     EventLinesBulkBar,
     EventLinesSummary,
     EventLinesTable,
+    EventPurchaseOrdersCard,
     FoldBackLinkComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -203,6 +205,35 @@ export class EventLinesPage implements HasPendingChanges {
       this.state.set('error');
     }
   }
+
+  /**
+   * Relit la commande après un geste sur ses bons, sans repasser par le
+   * chargement. Une saisie en cours reste, avec la révision qu'elle a lue :
+   * l'enregistrer par-dessus celle d'un autre doit encore être refusé.
+   */
+  protected readonly refresh = async (): Promise<void> => {
+    try {
+      const event = await this.api.detail(this.id());
+      const order = factsOf(event).orders.find(({ id }) => id === this.orderId());
+      const known = this.order();
+      if (order === undefined || known === null) {
+        this.state.set('missing');
+        return;
+      }
+      this.event.set(event);
+      if (this.editor.dirty()) {
+        const { lines, linesRevision } = known;
+        this.order.set({ ...order, lines, linesRevision });
+        return;
+      }
+      this.order.set(order);
+      if (order.linesRevision !== known.linesRevision) {
+        this.editor.reset(order.lines);
+      }
+    } catch (error) {
+      this.notify.error(error, 'La commande n’a pas pu être relue. Rechargez la page.');
+    }
+  };
 
   protected async save(): Promise<void> {
     const order = this.order();

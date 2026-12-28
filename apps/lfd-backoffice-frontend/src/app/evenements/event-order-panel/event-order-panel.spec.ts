@@ -37,6 +37,7 @@ const DINNER: EventOrderView = {
   fulfillment: { method: 'delivery', address: HALL },
   lines: [],
   linesRevision: 0,
+  purchaseOrders: [],
 };
 const NEW: EventOrderPanelData = {
   eventId: 'evt_1',
@@ -173,7 +174,13 @@ describe('EventOrderPanel', () => {
     const view = await render({ ...NEW, orderId: 'ord_1', source: DINNER });
     await view.choose('[data-order-day]', '2026-12-12');
     await view.save();
-    const { id: _id, lines: _lines, linesRevision: _revision, ...dinner } = DINNER;
+    const {
+      id: _id,
+      lines: _lines,
+      linesRevision: _revision,
+      purchaseOrders: _bons,
+      ...dinner
+    } = DINNER;
     expect(revised).toEqual([{ orderId: 'ord_1', payload: { ...dinner, day: '2026-12-12' } }]);
     expect(added).toEqual([]);
   });

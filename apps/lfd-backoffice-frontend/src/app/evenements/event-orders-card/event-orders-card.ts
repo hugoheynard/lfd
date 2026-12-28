@@ -21,6 +21,7 @@ import { NotifyService } from '../../notify.service';
 import { eventDayLabel } from '../event-format';
 import { linesCountLabel } from '../event-line-draft';
 import { EventOrderPanel, type EventOrderPanelData } from '../event-order-panel/event-order-panel';
+import { hasLivePurchaseOrder, purchaseOrdersLabel } from '../event-purchase-orders';
 import { EventsService } from '../events.service';
 
 const COLUMNS: readonly FoldTableColumn<EventOrderView>[] = [
@@ -34,6 +35,7 @@ const COLUMNS: readonly FoldTableColumn<EventOrderView>[] = [
     value: ({ lines }) =>
       linesCountLabel(lines.length, lines.filter(({ incomplete }) => incomplete).length),
   },
+  { key: 'bons', label: 'Bons de commande', value: purchaseOrdersLabel },
   { key: 'actions', label: 'Actions' },
 ];
 
@@ -97,6 +99,8 @@ export class EventOrdersCard {
       (this.companyId() === null || this.permissions.can('b2b_counter:read')),
   );
   protected readonly columns = COLUMNS;
+  /** L'API refuse de retirer une commande dont un bon est en vigueur : dit avant le clic. */
+  protected readonly kept = hasLivePurchaseOrder;
 
   protected add(): Promise<void> {
     return this.edit({ orderId: null, source: null });

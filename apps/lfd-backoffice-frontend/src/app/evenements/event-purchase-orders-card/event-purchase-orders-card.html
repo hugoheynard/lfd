@@ -1,0 +1,76 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Bons de commande"
+      subtitle="Sans prix. À transmettre vous-même au fournisseur."
+    />
+
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-bon-refusal>{{ message }}</fold-callout>
+    }
+    @if (saveFirst()) {
+      <fold-callout variant="warning" data-save-first>
+        Enregistrez d’abord vos changements : un bon part de ce qui est enregistré.
+      </fold-callout>
+    }
+    @if (timeMissing()) {
+      <fold-callout variant="warning" data-time-missing>
+        L’heure de remise manque : aucun bon ne peut partir sans elle.
+        <a
+          foldButton
+          actions
+          size="sm"
+          [routerLink]="['/evenements', eventId()]"
+          [queryParams]="{ onglet: 'commandes' }"
+        >
+          Modifier la commande
+        </a>
+      </fold-callout>
+    }
+
+    @if (rows().length === 0) {
+      <fold-empty-state
+        title="Aucun bon à émettre"
+        subtitle="Aucun produit enregistré n’est confié à un fournisseur."
+        data-no-bon
+      >
+        <fold-icon empty-icon name="receipt" />
+      </fold-empty-state>
+    } @else {
+      <ul class="rows">
+        @for (row of rows(); track row.supplierId) {
+          <li class="entry">
+            <app-event-purchase-order-row
+              [row]="row"
+              [canWrite]="canWrite()"
+              [held]="held()"
+              [busy]="gesture() !== null"
+              [issuing]="gesture()?.issuing === row.supplierId"
+              (issueAsked)="issue(row)"
+              (cancelAsked)="cancel(row, $event)"
+              (downloadAsked)="download($event)"
+            />
+          </li>
+        }
+      </ul>
+    }
+    @if (unassigned(); as sentence) {
+      <p class="muted" data-unassigned>{{ sentence }}</p>
+    }
+    @if (together().length > 0) {
+      <div class="end">
+        <button
+          foldButton
+          type="button"
+          [disabled]="held() || (gesture() !== null && !gesture()?.all)"
+          [loading]="gesture()?.all === true"
+          (click)="issueAll()"
+          data-bon-issue-all
+        >
+          Émettre tous les bons
+        </button>
+      </div>
+    }
+  </div>
+</fold-card>

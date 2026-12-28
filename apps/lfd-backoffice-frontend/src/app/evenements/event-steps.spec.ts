@@ -1,4 +1,8 @@
-import type { EventDetailView, EventOrderTermsView } from '@lfd/backoffice-contracts';
+import type {
+  EventDetailView,
+  EventOrderTermsView,
+  EventOrderView,
+} from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -42,6 +46,7 @@ const ORDER = {
   fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
   lines: [],
   linesRevision: 0,
+  purchaseOrders: [],
 } as const;
 
 describe('les étapes d’un événement', () => {
@@ -123,5 +128,11 @@ describe('les étapes d’un événement', () => {
       functionSheets: [],
       quote: null,
     });
+  });
+
+  it('une commande d’un serveur d’avant se lit sans ligne ni bon', () => {
+    const { lines: _l, linesRevision: _r, purchaseOrders: _p, ...older } = ORDER;
+    const [order] = factsOf({ ...NEW, orders: [older as EventOrderView] }).orders;
+    expect(order).toMatchObject({ lines: [], linesRevision: 0, purchaseOrders: [] });
   });
 });
