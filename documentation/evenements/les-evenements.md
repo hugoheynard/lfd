@@ -1,10 +1,10 @@
 # Les événements et leurs fiches de fonction
 
-> ✅ **Doc d'état. En production depuis le 2026-11-25.** Mise en service :
-> accorder la ressource `events` à l'écran `/admin/staff-roles`. Les
-> événements de plusieurs jours, le client (§ 7), les commandes (§ 8), le devis
-> et la procédure (§ 9) sont
-> 🟨 **en chantier** depuis le 2026-12-26, non déployés.
+> ✅ **Doc d'état. En production depuis le 2026-11-25** ; les événements de
+> plusieurs jours, le client (§ 7), les commandes (§ 8), le devis et la procédure
+> (§ 9) y sont aussi (constaté le 2026-12-28). Le client sans compte, les
+> fournisseurs et les lignes (§ 10) sont sur `dev`. Mise en service : accorder la
+> ressource `events` à l'écran `/admin/staff-roles`.
 
 # Partie 1 — En simple
 
@@ -57,6 +57,7 @@ Un bloc de premier niveau, sans clé étrangère qui sort
 src/events/
 ├── event/            l'agrégat Event (fiches comprises), ses routes /admin/events
 ├── function-sheet/   dépôt, remplacement, retrait, téléchargement d'une fiche
+├── supplier/         la liste des fournisseurs, ses routes /admin/event-suppliers
 ├── channels/
 │   └── production/   l'implémentation du port que le fournil déclare
 └── events.module.ts  EventsBlockModule
@@ -74,6 +75,9 @@ Tables (`apps/lfd-api/prisma/schema/events.prisma`) :
 | `events.event`             | `id`, `name`, `event_date` (`date`, le premier jour), `end_date` (`date`, le dernier ; nul pour un seul jour), `kind` (`internal`, `customer`, ou nul), `quote_id` (le devis rattaché, unique), `applications` (`text[]`, `CHECK` sur les valeurs connues, non vide), `archived_at`, `created_by`, `created_at`, `updated_at` |
 | `events.function_sheet`    | `id`, `event_id` (FK interne au schéma), `file_name`, `storage_key`, `content_type`, `size_bytes`, `position`, `service_day` (nul : le premier jour), `replaces_sheet_id`, `uploaded_by`, `uploaded_at`, `archived_at`                                                                                                        |
 | `events.event_order_terms` | le client et le règlement, une ligne au plus par événement (§ 7)                                                                                                                                                                                                                                                              |
+| `events.event_contact`     | le client sans compte, une ligne au plus par événement (§ 10)                                                                                                                                                                                                                                                                 |
+| `events.supplier`          | les fournisseurs (§ 10)                                                                                                                                                                                                                                                                                                       |
+| `events.event_line`        | les lignes d'une commande (§ 10)                                                                                                                                                                                                                                                                                              |
 | `events.event_order`       | les commandes (§ 8)                                                                                                                                                                                                                                                                                                           |
 
 - **`end_date` et `service_day` nuls** veulent dire « un seul jour » et « le
@@ -82,7 +86,8 @@ Tables (`apps/lfd-api/prisma/schema/events.prisma`) :
 - **`applications`** : un `text[]` plutôt qu'une table, il n'y a rien à dire
   d'une application ici que son nom. L'écran ne les choisit pas : la création
   pose toutes celles connues, soit `lafoliecoffee`.
-- **Pas de DELETE** : un événement et une fiche s'archivent. La fiche
+- **Pas de DELETE** : un événement et une fiche s'archivent. Seule exception, le
+  client sans compte, une donnée personnelle qui s'efface (§ 10). La fiche
   remplacée reste en base et au stockage.
 - Le rang n'est unique que parmi les fiches en vigueur : index unique partiel
   `function_sheet_active_position_key` sur `(event_id, position) WHERE
@@ -193,7 +198,7 @@ Contrat : `packages/contracts/backoffice/src/admin-events.ts`.
 
 ## 7. Le client et le règlement
 
-> 🟨 **En chantier depuis le 2026-12-26**, non déployé. Demandé par Hugo le
+> ✅ **En production** (constaté le 2026-12-28). Demandé par Hugo le
 > 2026-12-26 : partir de l'événement pour intégrer ses commandes au plan.
 
 L'événement dit **pour qui** il est et **comment** il se règle, une fois pour
@@ -236,7 +241,7 @@ flowchart LR
 
 ## 8. Les commandes
 
-> 🟨 **En chantier depuis le 2026-12-26**, non déployé. Rien ne part encore au
+> ✅ **En production** (constaté le 2026-12-28). Rien ne part encore au
 > fournil : chaque commande prépare une vraie commande liée.
 
 Une commande de l'événement dit **ce qu'on remet, un jour, à un endroit**. Il y
@@ -263,7 +268,7 @@ une livraison à une adresse.
 
 ## 9. La procédure, le type et le devis
 
-> 🟨 **En chantier depuis le 2026-12-26**, non déployé.
+> ✅ **En production** (constaté le 2026-12-28).
 
 ```mermaid
 flowchart LR
@@ -302,10 +307,56 @@ flowchart LR
 - **Le lien de paiement** n'existe pas sur un devis libre : un événement réglé par
   lien y est annoncé en virement.
 
+## 10. Le client sans compte, les fournisseurs et les lignes
+
+> 🟦 **Sur `dev` depuis le 2026-12-28**, non déployé : le lot E1 de
+> [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
+
+L'événement dit **quoi, combien et qui le fournit**. Aucun prix, et rien ne part
+encore au fournil.
+
+- **Le client sans compte** (`EventContact`) : un nom, un téléphone et un e-mail
+  facultatifs. Il est facturé hors de l'application. `EventCustomerFile` tient la
+  règle : un client enregistré **ou** un client sans compte, poser l'un efface
+  l'autre. Refusé sur un événement interne ou avec un devis rattaché. Si une API
+  d'avant a laissé les deux, l'écran demande lequel garder.
+- **L'effacer** (`DELETE …/contact`) retire la ligne pour de bon et garde les
+  commandes. C'est le seul geste admis sur un événement archivé. Aucune durée de
+  conservation n'est décidée : elle l'est avant la mise en production.
+- **Les fournisseurs** (`EventSupplierList`) : un atelier (`workshop`) au plus en
+  vigueur, et d'autres entités (`external`). Nom unique, archivés compris ; nature
+  figée. L'atelier peut porter le compte maison qui commandera : validé, maison, et
+  son acheteur en est membre.
+- **Les lignes** (`EventLineBook`, portées par la commande) s'enregistrent d'un
+  bloc, dans l'ordre, avec la révision lue. Une révision périmée est refusée (409)
+  et la saisie reste à l'écran. Une ligne retirée s'archive.
+- **Un produit du catalogue** se confie à l'atelier seul, et prend son unité de
+  vente (`EventArticles`, déclaré par `events`, implémenté par le catalogue). Retiré
+  du catalogue depuis, il ne bloque pas les autres lignes.
+
+| Route                                         | Ce qu'elle fait                                    |
+| --------------------------------------------- | -------------------------------------------------- |
+| `PUT` et `DELETE /admin/events/:id/contact`   | noter, effacer le client sans compte               |
+| `PUT /admin/events/:id/orders/:orderId/lines` | enregistrer les lignes (`@IntentKey`)              |
+| `GET` et `POST /admin/event-suppliers`        | lire, ajouter                                      |
+| `PUT` et `DELETE /admin/event-suppliers/:id`  | modifier, archiver                                 |
+| `POST /admin/event-suppliers/:id/restore`     | rétablir                                           |
+| `GET /admin/event-articles`                   | les produits du catalogue qu'une ligne peut nommer |
+
+Toutes sous `events`. Ce droit lit aussi les points de retrait
+(`GET /admin/pickup-addresses`), pour remettre une commande sans client enregistré.
+
+**À l'écran** : l'étape 2 propose un client avec ou sans compte ; le bouton
+« Produits » d'une commande ouvre `/evenements/:id/commandes/:orderId/produits` ; les
+fournisseurs sont à `/evenements/fournisseurs`, depuis la table des événements.
+
 ## Reste à faire
 
-- **Les produits et l'envoi en production** : saisir les produits de chaque
-  commande, puis en faire une vraie commande liée, qui suit le plan, le colisage
+Le plan des lignes, des bons de commande par entité et de l'envoi au fournil :
+[`plan-bons-de-commande.md`](plan-bons-de-commande.md).
+
+- **Les bons et l'envoi en production** : émettre un bon par fournisseur (E2), puis
+  faire de la part de l'atelier (E3) une vraie commande liée, qui suit le plan, le colisage
   et la livraison comme les autres. Chaque commande s'envoie séparément. L'heure
   souhaitée y devient un créneau de retrait ou de livraison.
 - **Ne pas facturer deux fois** : le jour où une commande de l'événement devient une
@@ -316,5 +367,4 @@ flowchart LR
   sur le total de toutes les commandes.
 - **La commande réglée par virement** : la passation de l'équipe ne connaît
   que `account`, `link` et `offered` ; le virement s'y ajoute au lot des produits.
-- **Un particulier comme client** de l'événement : seuls les comptes pro se
-  choisissent.
+- **Le devis d'un client sans compte** : il se facture hors de l'application (§ 10).
