@@ -1087,6 +1087,87 @@
       "information": false
     },
     {
+      "colonne": "events.event_contact.name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom d'un client sans compte, facturé hors de l'application : dire pour qui est l'événement. S'efface pour de bon par le geste qui retire le client, ou quand un client enregistré le remplace ; sans ce geste, aucune limite n'est encore décidée (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_contact.phone",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "Le téléphone d'un client sans compte, facultatif : le joindre pour préparer l'événement. S'efface pour de bon par le geste qui retire le client, ou quand un client enregistré le remplace ; sans ce geste, aucune limite n'est encore décidée (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_contact.email",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "L'e-mail d'un client sans compte, facultatif : le joindre pour préparer l'événement. Aucun e-mail n'y part. S'efface pour de bon par le geste qui retire le client, ou quand un client enregistré le remplace ; sans ce geste, aucune limite n'est encore décidée (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_contact.updated_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a noté en dernier le client sans compte d'un événement. S'efface avec lui (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.supplier.buyer_user_id",
+      "personne": "client",
+      "categorie": "pseudonyme",
+      "finalite": "L'identifiant opaque de l'acheteur du compte maison : au nom de qui l'atelier sera commandé (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.supplier.buyer_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de cet acheteur, figé à l'enregistrement (son e-mail quand il n'a pas de nom) (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.supplier.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a ajouté un fournisseur des événements. Le fournisseur ne s'efface pas, il s'archive (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.supplier.updated_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a modifié, archivé ou rétabli en dernier un fournisseur des événements (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.event_line.updated_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a écrit ou retiré en dernier une ligne d'une commande d'événement. La ligne ne s'efface pas, elle s'archive (`evenements/plan-bons-de-commande.md`, § 3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "events.function_sheet.uploaded_by",
       "personne": "staff",
       "categorie": "auteur-geste",

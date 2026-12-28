@@ -19,6 +19,7 @@ function reloaded(): Event {
     updatedAt: AT,
     sheets: [],
     orderTerms: { terms: agreedTerms(), updatedBy: "staff_1", updatedAt: AT },
+    contact: null,
     orders: [],
     purpose: EventPurpose.unknown,
   });

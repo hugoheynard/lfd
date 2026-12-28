@@ -1,6 +1,8 @@
 import { InvalidEventOrderError } from "../errors/event-order-errors.js";
 import type { EventDate } from "../value-objects/event-date.js";
 import { checkedFulfillment, type EventFulfillment } from "../value-objects/event-fulfillment.js";
+import { EventLineBook, type EventLinesEdit } from "./event-line-book.js";
+import type { EventLineState } from "./event-line.js";
 
 /** Au-delà, un nom ne tient plus dans une ligne de liste. */
 export const EVENT_ORDER_NAME_MAX_LENGTH = 120;
@@ -26,17 +28,32 @@ export interface EventOrderState extends EventOrderDetails {
   readonly archivedAt: Date | null;
 }
 
+/** Une commande telle qu'elle se relit : son état, et ses lignes en vigueur. */
+export interface EventOrderRecord extends EventOrderState {
+  readonly linesRevision: number;
+  readonly lines: readonly EventLineState[];
+}
+
 /**
  * **Une commande de l'événement** : ce qu'on remet, un jour, à un endroit. Une
  * entité de l'agrégat `Event`, pas un agrégat de plus : son jour est borné par
  * ceux de l'événement. Elle ne se supprime pas, elle s'archive.
+ *
+ * Ses lignes ont leur propre carnet : modifier le nom ou le lieu n'y touche pas.
  */
 export class EventOrder {
-  private constructor(private state: EventOrderState) {}
+  private constructor(
+    private state: EventOrderState,
+    readonly lines: EventLineBook,
+  ) {}
 
   /** @throws {InvalidEventOrderError} le nom, l'heure ou l'acheminement ne tient pas. */
-  static rehydrate(state: EventOrderState): EventOrder {
-    return new EventOrder({ ...state, ...checkedDetails(state) });
+  static rehydrate(record: EventOrderRecord): EventOrder {
+    const { linesRevision, lines, ...state } = record;
+    return new EventOrder(
+      { ...state, ...checkedDetails(state) },
+      EventLineBook.of(linesRevision, lines),
+    );
   }
 
   get id(): string {
@@ -55,13 +72,18 @@ export class EventOrder {
     return this.state.archivedAt === null;
   }
 
-  /** Tout ce qui se garde. */
+  /** Tout ce qui se garde de la commande ; ses lignes sont dans {@link lines}. */
   get snapshot(): EventOrderState {
     return this.state;
   }
 
   revise(details: EventOrderDetails, by: string, at: Date): void {
     this.state = { ...this.state, ...checkedDetails(details), updatedBy: by, updatedAt: at };
+  }
+
+  /** Les refus sont ceux de {@link EventLineBook.replace}. */
+  setLines(edit: EventLinesEdit, by: string, at: Date): void {
+    this.lines.replace(edit, this.state.name, by, at);
   }
 
   /** Suit un événement déplacé ; ce n'est pas un geste sur la commande, l'auteur reste. */

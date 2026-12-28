@@ -6,6 +6,7 @@ import { PDF } from "./seeds.js";
 
 const EVENT_HTTP = "events/event/http";
 const SHEET_HTTP = "events/function-sheet/http";
+const SUPPLIER_HTTP = "events/supplier/http";
 
 const SHEET: ReplayFile = {
   field: "file",
@@ -24,34 +25,46 @@ export const EVENTS_SCENARIOS: ScenarioSet = {
     }),
 
   [routeKey(`${EVENT_HTTP}/admin-event-orders.controller.ts`, "add")]: async ({ ctx }) => {
-    const eventId = await createEvent(ctx);
-    const customer = await seedCustomer(ctx);
-    await ctx
+    const eventId = await eventWithCustomer(ctx);
+    return { sub: STAFF, path: `/admin/events/${eventId}/orders`, body: cocktail() };
+  },
+
+  [routeKey(`${EVENT_HTTP}/admin-event-orders.controller.ts`, "setLines")]: async ({ ctx }) => {
+    const eventId = await eventWithCustomer(ctx);
+    const added = await ctx
       .asSub(STAFF)
-      .put(`/admin/events/${eventId}/order-terms`)
-      .send({ ...customer, settlement: "transfer", deposit: null })
-      .expect(204);
+      .post(`/admin/events/${eventId}/orders`)
+      .set(INTENT_KEY, freshIntent())
+      .send(cocktail())
+      .expect(201);
     return {
       sub: STAFF,
-      path: `/admin/events/${eventId}/orders`,
+      path: `/admin/events/${eventId}/orders/${jsonBody<{ id: string }>(added).id}/lines`,
       body: {
-        name: "Cocktail",
-        day: serviceDay(10),
-        time: "18:00",
-        fulfillment: {
-          method: "delivery",
-          address: {
-            label: "",
-            ligne1: "12 rue des Pistes",
-            ligne2: "",
-            codePostal: "73150",
-            ville: "Val d'Isère",
-            pays: "France",
+        expectedRevision: 0,
+        lines: [
+          {
+            id: null,
+            section: null,
+            label: "Plateau du rejeu",
+            sku: null,
+            quantity: 2,
+            unit: null,
+            note: null,
+            incomplete: false,
+            supplierId: null,
           },
-        },
+        ],
       },
     };
   },
+
+  [routeKey(`${SUPPLIER_HTTP}/admin-event-suppliers.controller.ts`, "create")]: () =>
+    Promise.resolve({
+      sub: STAFF,
+      path: "/admin/event-suppliers",
+      body: { name: "Cuisine du rejeu", kind: "external", account: null },
+    }),
 
   [routeKey(`${SHEET_HTTP}/admin-event-function-sheets.controller.ts`, "deposit")]: async ({
     ctx,
@@ -78,6 +91,36 @@ export const EVENTS_SCENARIOS: ScenarioSet = {
     };
   },
 };
+
+function cocktail() {
+  return {
+    name: "Cocktail",
+    day: serviceDay(10),
+    time: "18:00",
+    fulfillment: {
+      method: "delivery",
+      address: {
+        label: "",
+        ligne1: "12 rue des Pistes",
+        ligne2: "",
+        codePostal: "73150",
+        ville: "Val d'Isère",
+        pays: "France",
+      },
+    },
+  };
+}
+
+async function eventWithCustomer(ctx: E2eContext): Promise<string> {
+  const eventId = await createEvent(ctx);
+  const customer = await seedCustomer(ctx);
+  await ctx
+    .asSub(STAFF)
+    .put(`/admin/events/${eventId}/order-terms`)
+    .send({ ...customer, settlement: "transfer", deposit: null })
+    .expect(204);
+  return eventId;
+}
 
 async function createEvent(ctx: E2eContext): Promise<string> {
   const created = await ctx

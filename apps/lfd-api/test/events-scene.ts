@@ -1,4 +1,8 @@
-import type { EventCreated } from "@lfd/backoffice-contracts";
+import type {
+  CreateEventSupplierPayload,
+  EventCreated,
+  EventSupplierCreated,
+} from "@lfd/backoffice-contracts";
 
 import { CompanyStatus, DeferredTerm } from "../src/platform/database/client/client.js";
 import { E2E_STAFF_SUB, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
@@ -40,4 +44,32 @@ export async function seedCustomer(
   const buyer = await createUser(ctx.prisma, { auth0Sub: `auth0|${company.id}` });
   await attachTo(ctx.prisma, buyer.id, company.id);
   return { companyId: company.id, buyerUserId: buyer.id };
+}
+
+/** Un compte que son payeur dit « maison », actif, et son acheteur. */
+export async function seedHouse(
+  ctx: E2eContext,
+): Promise<{ readonly companyId: string; readonly buyerUserId: string }> {
+  const who = await seedCustomer(ctx);
+  await ctx
+    .asSub(E2E_STAFF_SUB)
+    .put(`/admin/companies/${who.companyId}/in-house`)
+    .set(INTENT_KEY, freshIntent())
+    .send({ inHouse: true })
+    .expect(204);
+  return who;
+}
+
+/** Un fournisseur créé par la route ; rend son identifiant. */
+export async function createSupplier(
+  ctx: E2eContext,
+  payload: CreateEventSupplierPayload,
+): Promise<string> {
+  const response = await ctx
+    .asSub(E2E_STAFF_SUB)
+    .post("/admin/event-suppliers")
+    .set(INTENT_KEY, freshIntent())
+    .send(payload)
+    .expect(201);
+  return jsonBody<EventSupplierCreated>(response).id;
 }

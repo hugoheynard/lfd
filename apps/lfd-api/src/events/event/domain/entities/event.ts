@@ -1,6 +1,7 @@
 import { EventArchivedError, EventPeriodLeavesOutError } from "../errors/event-errors.js";
 import { EventCustomerMissingError } from "../errors/event-order-errors.js";
 import { EventApplications, type EventApplication } from "../value-objects/event-applications.js";
+import type { EventContact } from "../value-objects/event-contact.js";
 import type { EventDate } from "../value-objects/event-date.js";
 import type { EventName } from "../value-objects/event-name.js";
 import type { EventOrderTerms } from "../value-objects/event-order-terms.js";
@@ -10,9 +11,16 @@ import {
   EventPurpose,
   type EventQuoteStanding,
 } from "../value-objects/event-purpose.js";
+import { EventCustomerFile } from "./event-customer-file.js";
+import type { EventLinesEdit } from "./event-line-book.js";
 import { EventOrderBook, type EventGesture } from "./event-order-book.js";
 import type { EventOrder, EventOrderDetails } from "./event-order.js";
-import type { EventDeclaration, EventOrderTermsRecord, EventState } from "./event-state.js";
+import type {
+  EventContactRecord,
+  EventDeclaration,
+  EventOrderTermsRecord,
+  EventState,
+} from "./event-state.js";
 import { FunctionSheetBook, type SheetDeposit } from "./function-sheet-book.js";
 import type { FunctionSheet } from "./function-sheet.js";
 
@@ -23,13 +31,11 @@ import type { FunctionSheet } from "./function-sheet.js";
  * Il porte ses fiches et ses commandes : chacune tombe un de ses jours. Le rang
  * et le retrait d'une fiche sont ses règles, et la
  * première — « pas de dépôt sur un événement archivé » — s'écrit ici. Un
- * événement archivé ne reçoit plus aucun geste. Rien ne se supprime : un
- * événement et une fiche s'archivent.
+ * événement archivé ne reçoit plus aucun geste, sauf l'effacement du client
+ * sans compte. Rien d'autre ne se supprime : un événement et une fiche s'archivent.
  */
 export class Event {
-  private termsReplaced = false;
   private moved = false;
-  private purposeChanged = false;
 
   private constructor(
     readonly id: string,
@@ -41,9 +47,8 @@ export class Event {
     readonly createdAt: Date,
     private touched: Date,
     private readonly sheetBook: FunctionSheetBook,
-    private currentTerms: EventOrderTermsRecord | null,
     private readonly orderBook: EventOrderBook,
-    private currentPurpose: EventPurpose,
+    private readonly customer: EventCustomerFile,
   ) {}
 
   /** Déclare un événement neuf, en vigueur et sans fiche. */
@@ -58,9 +63,8 @@ export class Event {
       declaration.at,
       declaration.at,
       FunctionSheetBook.of(declaration.id, []),
-      null,
       EventOrderBook.of([]),
-      EventPurpose.unknown,
+      new EventCustomerFile(EventPurpose.unknown, null, null),
     );
   }
 
@@ -75,9 +79,8 @@ export class Event {
       state.createdAt,
       state.updatedAt,
       FunctionSheetBook.of(state.id, state.sheets),
-      state.orderTerms,
       EventOrderBook.of(state.orders),
-      state.purpose,
+      new EventCustomerFile(state.purpose, state.orderTerms, state.contact),
     );
   }
 
@@ -100,12 +103,12 @@ export class Event {
 
   /** Interne ou pour un client, et le devis rattaché. */
   get purpose(): EventPurpose {
-    return this.currentPurpose;
+    return this.customer.purpose;
   }
 
   /** Le type ou le devis ont changé depuis le chargement : seulement alors, ils s'écrivent. */
   get isPurposeChanged(): boolean {
-    return this.purposeChanged;
+    return this.customer.isPurposeChanged;
   }
 
   get archivedAt(): Date | null {
@@ -116,9 +119,9 @@ export class Event {
     return this.touched;
   }
 
-  /** Le client et le règlement ; `null` tant que personne ne les a posés. */
+  /** Le client enregistré et le règlement ; `null` tant que personne ne les a posés. */
   get orderTerms(): EventOrderTermsRecord | null {
-    return this.currentTerms;
+    return this.customer.terms;
   }
 
   /**
@@ -126,7 +129,27 @@ export class Event {
    * dépôt de fiche ne réécrit pas ceux qu'un autre geste vient de remplacer.
    */
   get newOrderTerms(): EventOrderTermsRecord | null {
-    return this.termsReplaced ? this.currentTerms : null;
+    return this.customer.isTermsChanged ? this.customer.terms : null;
+  }
+
+  /** Les termes ont laissé la place à un client sans compte : leur ligne s'efface. */
+  get hasDroppedOrderTerms(): boolean {
+    return this.customer.isTermsChanged && this.customer.terms === null;
+  }
+
+  /** Le client sans compte ; `null` s'il n'y en a pas. */
+  get contact(): EventContactRecord | null {
+    return this.customer.contact;
+  }
+
+  /** Le contact posé depuis le chargement, seul à écrire. */
+  get newContact(): EventContactRecord | null {
+    return this.customer.isContactChanged ? this.customer.contact : null;
+  }
+
+  /** Le contact a été retiré : sa ligne s'efface pour de bon, c'est une donnée personnelle. */
+  get hasDroppedContact(): boolean {
+    return this.customer.isContactChanged && this.customer.contact === null;
   }
 
   get activeOrders(): readonly EventOrder[] {
@@ -136,6 +159,11 @@ export class Event {
   /** Les commandes à écrire : celles qu'un geste a touchées depuis le chargement. */
   get changedOrders(): readonly EventOrder[] {
     return this.orderBook.changed;
+  }
+
+  /** Les commandes dont les lignes s'écrivent, sans réécrire la commande elle-même. */
+  get relinedOrders(): readonly EventOrder[] {
+    return this.orderBook.relined;
   }
 
   /** Toutes les fiches, retirées comprises, par rang (une version remplacée partage le sien). */
@@ -183,12 +211,12 @@ export class Event {
 
   /**
    * @throws {EventArchivedError} l'événement est archivé.
-   * @throws {EventCustomerMissingError} son client n'est pas encore enregistré.
+   * @throws {EventCustomerMissingError} il n'a ni client enregistré, ni client sans compte.
    * @throws {EventOrderDayOutsideError} le jour n'est pas un des siens.
    */
   addOrder(id: string, details: EventOrderDetails, gesture: EventGesture): void {
     this.assertLive();
-    if (this.currentTerms === null) {
+    if (!this.customer.isKnown) {
       throw new EventCustomerMissingError(this.currentName.value);
     }
     this.orderBook.add(id, details, gesture, this.currentPeriod);
@@ -201,40 +229,79 @@ export class Event {
     this.touched = gesture.at;
   }
 
+  /**
+   * Enregistre les lignes d'une commande, d'un bloc. Les autres refus sont ceux
+   * de {@link EventLineBook.replace}.
+   *
+   * @throws {EventArchivedError} l'événement est archivé.
+   * @throws {EventOrderNotFoundError} la commande n'est pas d'ici, ou est retirée.
+   */
+  setOrderLines(id: string, edit: EventLinesEdit, gesture: EventGesture): void {
+    this.assertLive();
+    this.orderBook.setLines(id, edit, gesture);
+    this.touched = gesture.at;
+  }
+
   archiveOrder(id: string, gesture: EventGesture): void {
     this.assertLive();
     this.orderBook.archive(id, gesture);
     this.touched = gesture.at;
   }
 
-  /** @throws {EventQuoteLinkedError} un devis est rattaché, et il deviendrait interne. */
+  /** Les refus sont ceux de {@link EventCustomerFile.setKind}. */
   setKind(kind: EventKind, at: Date): void {
-    this.changePurpose(() => this.currentPurpose.withKind(kind), at);
+    this.assertLive();
+    this.customer.setKind(kind);
+    this.touched = at;
   }
 
-  /** Les refus sont ceux de {@link EventPurpose.withQuote}. */
+  /** Les refus sont ceux de {@link EventCustomerFile.linkQuote}. */
   linkQuote(quote: EventQuoteStanding, at: Date): void {
-    const terms = this.currentTerms?.terms ?? null;
-    this.changePurpose(() => this.currentPurpose.withQuote(quote, terms), at);
+    this.assertLive();
+    this.customer.linkQuote(quote);
+    this.touched = at;
   }
 
   unlinkQuote(at: Date): void {
-    this.changePurpose(() => this.currentPurpose.withoutQuote(), at);
+    this.assertLive();
+    this.customer.unlinkQuote();
+    this.touched = at;
   }
 
   /**
    * Pose le client et le règlement, d'un bloc : l'ensemble
-   * remplace le précédent. Les autres refus sont ceux de
+   * remplace le précédent, client sans compte compris. Les autres refus sont ceux de
    * {@link EventPurpose.assertAccepts}.
    *
    * @throws {EventArchivedError} l'événement est archivé.
    */
   setOrderTerms(terms: EventOrderTerms, by: string, at: Date): void {
     this.assertLive();
-    this.currentPurpose.assertAccepts(terms, this.currentTerms?.terms ?? null);
-    this.currentTerms = { terms, updatedBy: by, updatedAt: at };
-    this.termsReplaced = true;
+    this.customer.setTerms(terms, by, at);
     this.touched = at;
+  }
+
+  /**
+   * Note un client sans compte, à la place du client enregistré et de son
+   * règlement. Les autres refus sont ceux de {@link EventCustomerFile.setContact}.
+   *
+   * @throws {EventArchivedError} l'événement est archivé.
+   */
+  setContact(contact: EventContact, by: string, at: Date): void {
+    this.assertLive();
+    this.customer.setContact(contact, by, at);
+    this.touched = at;
+  }
+
+  /**
+   * Efface le client sans compte ; les commandes restent. Admis sur un événement
+   * archivé, seul geste à l'être : une donnée personnelle doit pouvoir s'effacer,
+   * et un événement archivé ne se rouvre pas.
+   */
+  removeContact(at: Date): void {
+    if (this.customer.removeContact()) {
+      this.touched = at;
+    }
   }
 
   /** Archiver un événement archivé ne change rien. */
@@ -302,13 +369,6 @@ export class Event {
     if (this.sheetBook.archive(sheetId, at)) {
       this.touched = at;
     }
-  }
-
-  private changePurpose(next: () => EventPurpose, at: Date): void {
-    this.assertLive();
-    this.currentPurpose = next();
-    this.purposeChanged = true;
-    this.touched = at;
   }
 
   private shift(days: number): void {

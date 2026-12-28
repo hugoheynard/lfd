@@ -8,7 +8,7 @@ import { eventOrderViewFromRow } from "./event-order-row.mapper.js";
 import { eventKindFrom } from "./event-row.mapper.js";
 import { orderTermsStateFromRow } from "./event-order-terms-row.mapper.js";
 
-/** Une fiche ou une commande retirée ne se montre ni ne se compte. */
+/** Une fiche, une commande ou une ligne retirée ne se montre ni ne se compte. */
 const IN_FORCE = { archivedAt: null } as const;
 
 /** Une ligne de la table, telle que la base la rend. */
@@ -76,8 +76,16 @@ export class PrismaEventReader extends EventReader {
       include: {
         functionSheets: { where: IN_FORCE, orderBy: { position: "asc" } },
         orderTerms: true,
+        contact: { select: { name: true, phone: true, email: true } },
         orders: {
           where: IN_FORCE,
+          include: {
+            lines: {
+              where: IN_FORCE,
+              orderBy: { position: "asc" },
+              include: { supplier: { select: { name: true } } },
+            },
+          },
           orderBy: [
             { serviceDay: "asc" },
             { serviceTime: { sort: "asc", nulls: "last" } },
@@ -108,6 +116,7 @@ export class PrismaEventReader extends EventReader {
       kind: eventKindFrom(row.kind),
       quoteId: row.quoteId,
       orderTerms: row.orderTerms === null ? null : orderTermsStateFromRow(row.orderTerms),
+      contact: row.contact,
       orders: row.orders.map(eventOrderViewFromRow),
     };
   }

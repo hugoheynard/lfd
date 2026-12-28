@@ -6,12 +6,20 @@ import {
   type EventOrder as EventOrderRow,
 } from "../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../platform/database/json-columns.js";
-import type { EventOrderState } from "../domain/entities/event-order.js";
+import type { EventOrderRecord, EventOrderState } from "../domain/entities/event-order.js";
 import { EventDate } from "../domain/value-objects/event-date.js";
 import type { EventFulfillment } from "../domain/value-objects/event-fulfillment.js";
+import {
+  type EventLineRow,
+  type EventLineViewRow,
+  eventLineStateFromRow,
+  eventLineViewFromRow,
+} from "./event-line-row.mapper.js";
 
-/** Ligne → état ; l'entité revalide. */
-export function eventOrderStateFromRow(row: EventOrderRow): EventOrderState {
+/** Ligne → état, ses lignes comprises ; l'entité revalide. */
+export function eventOrderRecordFromRow(
+  row: EventOrderRow & { readonly lines: readonly EventLineRow[] },
+): EventOrderRecord {
   return {
     id: row.id,
     name: row.name,
@@ -23,21 +31,30 @@ export function eventOrderStateFromRow(row: EventOrderRow): EventOrderState {
     updatedBy: row.updatedBy,
     updatedAt: row.updatedAt,
     archivedAt: row.archivedAt,
+    linesRevision: row.linesRevision,
+    lines: row.lines.map(eventLineStateFromRow),
   };
 }
 
 /** Ligne → ce que la lecture sert, sans rejouer de règle. */
-export function eventOrderViewFromRow(row: EventOrderRow): EventOrderView {
+export function eventOrderViewFromRow(
+  row: EventOrderRow & { readonly lines: readonly EventLineViewRow[] },
+): EventOrderView {
   return {
     id: row.id,
     name: row.name,
     day: EventDate.fromUtcDate(row.serviceDay).value,
     time: row.serviceTime,
     fulfillment: fulfillmentFromRow(row),
+    lines: row.lines.map(eventLineViewFromRow),
+    linesRevision: row.linesRevision,
   };
 }
 
-/** État → colonnes ; celles de l'autre acheminement se vident. */
+/**
+ * État → colonnes ; celles de l'autre acheminement se vident. `lines_revision` n'y
+ * est pas : modifier une commande ne touche pas à ses lignes.
+ */
 export function eventOrderColumns(state: EventOrderState) {
   return {
     name: state.name,

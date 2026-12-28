@@ -10,13 +10,13 @@ export class InvalidEventOrderError extends DomainError {
   }
 }
 
-/** Les points et les adresses proposés sont ceux du client : il se choisit d'abord. */
+/** Une commande se prépare pour quelqu'un : un client enregistré, ou un client sans compte. */
 export class EventCustomerMissingError extends BusinessError {
   constructor(readonly eventName: string) {
     super(
       "events.order.customer_missing",
-      `L'événement « ${eventName} » n'a pas encore de client : enregistrez le client et le ` +
-        "règlement, puis ajoutez ses commandes.",
+      `L'événement « ${eventName} » n'a pas encore de client : enregistrez un client et son ` +
+        "règlement, ou notez un client sans compte, puis ajoutez ses commandes.",
     );
   }
 }

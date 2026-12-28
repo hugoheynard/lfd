@@ -1,9 +1,10 @@
 import type { EventApplications } from "../value-objects/event-applications.js";
+import type { EventContact } from "../value-objects/event-contact.js";
 import type { EventName } from "../value-objects/event-name.js";
 import type { EventOrderTerms } from "../value-objects/event-order-terms.js";
 import type { EventPeriod } from "../value-objects/event-period.js";
 import type { EventPurpose } from "../value-objects/event-purpose.js";
-import type { EventOrderState } from "./event-order.js";
+import type { EventOrderRecord } from "./event-order.js";
 import type { FunctionSheetState } from "./function-sheet.js";
 
 /** Ce que la déclaration demande. */
@@ -23,6 +24,13 @@ export interface EventOrderTermsRecord {
   readonly updatedAt: Date;
 }
 
+/** Le client sans compte, et qui l'a noté. */
+export interface EventContactRecord {
+  readonly contact: EventContact;
+  readonly updatedBy: string;
+  readonly updatedAt: Date;
+}
+
 /** L'état d'un événement, tel que la base le garde. */
 export interface EventState {
   readonly id: string;
@@ -35,6 +43,7 @@ export interface EventState {
   readonly updatedAt: Date;
   readonly sheets: readonly FunctionSheetState[];
   readonly orderTerms: EventOrderTermsRecord | null;
-  readonly orders: readonly EventOrderState[];
+  readonly contact: EventContactRecord | null;
+  readonly orders: readonly EventOrderRecord[];
   readonly purpose: EventPurpose;
 }

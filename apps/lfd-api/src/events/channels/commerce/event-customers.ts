@@ -13,6 +13,11 @@ export interface EventCustomerBuyer {
 export interface EventCustomer {
   /** L'enseigne, à défaut la raison sociale. */
   readonly name: string;
+  /**
+   * Le compte n'est pas encore validé. Admis pour le client d'un événement, refusé
+   * pour le compte maison d'un atelier, qui doit pouvoir commander.
+   */
+  readonly isPending: boolean;
   /** Les membres non désactivés : un détenteur sans e-mail n'est encore qu'invité. */
   readonly buyers: readonly EventCustomerBuyer[];
   /** Le payeur règle au compte : crédit accordé, prélèvement non bloqué. Jamais pour un client en attente. */

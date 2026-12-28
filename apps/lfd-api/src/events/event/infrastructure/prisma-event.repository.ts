@@ -2,17 +2,18 @@ import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { Event } from "../domain/entities/event.js";
-import type { EventOrderTermsRecord } from "../domain/entities/event-state.js";
+import type { EventContactRecord, EventOrderTermsRecord } from "../domain/entities/event-state.js";
 import type { EventOrder } from "../domain/entities/event-order.js";
 import type { FunctionSheet } from "../domain/entities/function-sheet.js";
 import { EventRepository } from "../domain/ports/event.repository.js";
+import { upsertEventLines } from "./event-line-upsert.js";
 import { eventOrderColumns } from "./event-order-row.mapper.js";
 import { orderTermsColumns } from "./event-order-terms-row.mapper.js";
 import { EVENT_INCLUDE, eventFromRow } from "./event-row.mapper.js";
 
 /**
  * Adaptateur Prisma d'écriture des événements : l'agrégat ↔ `events.event`
- * et ses fiches, ses termes et ses commandes. Rejoint l'unité de travail ambiante.
+ * et ses fiches, son client, ses commandes et leurs lignes. Rejoint l'unité de travail ambiante.
  */
 @Injectable()
 export class PrismaEventRepository extends EventRepository {
@@ -66,12 +67,55 @@ export class PrismaEventRepository extends EventRepository {
     for (const sheet of retiredFirst) {
       await this.saveSheet(event, sheet);
     }
-    if (event.newOrderTerms !== null) {
-      await this.saveOrderTerms(event.id, event.newOrderTerms);
-    }
+    await this.saveCustomer(event);
     for (const order of event.changedOrders) {
       await this.saveOrder(event.id, order);
     }
+    for (const order of event.relinedOrders) {
+      await this.saveLines(order);
+    }
+  }
+
+  /**
+   * Le client enregistré ou le client sans compte, celui qu'un geste a changé.
+   * L'autre s'efface dans la même transaction, pour de bon : ce sont des données
+   * personnelles, et les noms gardés à côté diraient un client qui n'est plus.
+   */
+  private async saveCustomer(event: Event): Promise<void> {
+    if (event.newOrderTerms !== null) {
+      await this.saveOrderTerms(event.id, event.newOrderTerms);
+    } else if (event.hasDroppedOrderTerms) {
+      await this.prisma.eventOrderTerms.deleteMany({ where: { eventId: event.id } });
+    }
+    if (event.newContact !== null) {
+      await this.saveContact(event.id, event.newContact);
+    } else if (event.hasDroppedContact) {
+      await this.prisma.eventContact.deleteMany({ where: { eventId: event.id } });
+    }
+  }
+
+  private async saveContact(eventId: string, record: EventContactRecord): Promise<void> {
+    const { contact, updatedBy, updatedAt } = record;
+    const { name, phone, email } = contact;
+    const columns = { name, phone, email, updatedBy, updatedAt };
+    await this.prisma.eventContact.upsert({
+      where: { eventId },
+      create: { eventId, ...columns },
+      update: columns,
+    });
+  }
+
+  /** La révision et les seules lignes changées ; la commande ne se réécrit pas. */
+  private async saveLines(order: EventOrder): Promise<void> {
+    await this.prisma.eventOrder.update({
+      where: { id: order.id },
+      data: { linesRevision: order.lines.revision },
+    });
+    await upsertEventLines(
+      this.prisma,
+      order.id,
+      order.lines.changed.map((line) => line.snapshot),
+    );
   }
 
   private async saveOrder(eventId: string, order: EventOrder): Promise<void> {

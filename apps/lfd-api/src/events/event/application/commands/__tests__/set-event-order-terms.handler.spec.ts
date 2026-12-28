@@ -4,12 +4,11 @@ import {
   EventCustomerNotFoundError,
   EventPayerNotInHouseError,
 } from "../../../domain/errors/event-order-terms-errors.js";
-import { customer } from "../../../domain/value-objects/__tests__/order-terms-fixtures.js";
 import type { EventDepositValue } from "../../../domain/value-objects/event-deposit.js";
 import type { EventSettlement } from "../../../domain/value-objects/event-order-terms.js";
 import { SetEventOrderTermsCommand } from "../set-event-order-terms.command.js";
 import { SetEventOrderTermsHandler } from "../set-event-order-terms.handler.js";
-import { KnownCustomers } from "./commerce-doubles.js";
+import { KnownCustomers, servedCustomer } from "./commerce-doubles.js";
 import { ambient, InMemoryEventRepository } from "./event-doubles.js";
 
 function setup() {
@@ -17,7 +16,7 @@ function setup() {
   const event = declaredEvent();
   events.saved.set(event.id, event);
   const { clock, uow } = ambient();
-  const customers = new KnownCustomers(new Map([["c_1", customer()]]));
+  const customers = new KnownCustomers(new Map([["c_1", servedCustomer()]]));
   return { events, event, handler: new SetEventOrderTermsHandler(events, customers, clock, uow) };
 }
 

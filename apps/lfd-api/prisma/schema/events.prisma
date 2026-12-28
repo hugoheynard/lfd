@@ -11,7 +11,9 @@
 // (`20261125100000_le_bloc_des_evenements`) : les `CHECK` de forme ; et
 // l'unicité partielle du rang (`20261125110000_la_version_plus_recente_d_une_fiche`) ;
 // la forme de l'acompte (`20261230140000_le_client_d_un_evenement`), de
-// l'acheminement et de la période (`20261230150000_les_commandes_d_un_evenement`).
+// l'acheminement et de la période (`20261230150000_les_commandes_d_un_evenement`),
+// des lignes, du client sans compte et des fournisseurs
+// (`20270104100000_les_lignes_d_un_evenement`).
 
 /// **Un événement** : un ou plusieurs jours d'event, qui dit quelles applications il
 /// concerne. Ne se supprime pas : il s'archive.
@@ -36,6 +38,7 @@ model Event {
   functionSheets FunctionSheet[]
   orderTerms     EventOrderTerms?
   orders         EventOrder[]
+  contact        EventContact?
 
   @@index([eventDate])
   @@map("event")
@@ -120,8 +123,81 @@ model EventOrder {
   updatedBy       String    @map("updated_by")
   updatedAt       DateTime  @map("updated_at") @db.Timestamptz(6)
   archivedAt      DateTime? @map("archived_at") @db.Timestamptz(6)
+  /// Avance à chaque enregistrement des lignes : deux saisies simultanées ne s'effacent pas.
+  linesRevision   Int       @default(0) @map("lines_revision")
+
+  lines EventLine[]
 
   @@index([eventId])
   @@map("event_order")
+  @@schema("events")
+}
+
+/// **Le client sans compte** d'un événement, facturé hors de l'application : une
+/// ligne au plus. Une donnée personnelle, qui s'efface pour de bon.
+model EventContact {
+  eventId   String   @id @map("event_id")
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  name      String
+  phone     String?
+  email     String?
+  updatedBy String   @map("updated_by")
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(6)
+
+  @@map("event_contact")
+  @@schema("events")
+}
+
+/// **Un fournisseur des événements** : notre atelier, ou une autre entité. Ne se
+/// supprime pas : il s'archive. Le nom est unique sans casse ni espaces, et
+/// l'atelier en vigueur aussi (index posés en SQL).
+model EventSupplier {
+  id          String    @id
+  name        String
+  /// `workshop` ou `external` (CHECK en base).
+  kind        String
+  /// Le compte maison de l'atelier — OPAQUE, noms figés ; les quatre ou aucun (CHECK).
+  companyId   String?   @map("company_id")
+  companyName String?   @map("company_name")
+  buyerUserId String?   @map("buyer_user_id")
+  buyerName   String?   @map("buyer_name")
+  createdBy   String    @map("created_by")
+  createdAt   DateTime  @map("created_at") @db.Timestamptz(6)
+  updatedBy   String    @map("updated_by")
+  updatedAt   DateTime  @map("updated_at") @db.Timestamptz(6)
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(6)
+
+  lines EventLine[]
+
+  @@map("supplier")
+  @@schema("events")
+}
+
+/// **Une ligne d'une commande d'événement** : quoi, combien, et qui le fournit.
+/// Sans prix. Ne se supprime pas : elle s'archive.
+model EventLine {
+  id         String         @id
+  orderId    String         @map("order_id")
+  order      EventOrder     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  position   Int
+  section    String?
+  label      String
+  /// Le produit du catalogue — OPAQUE ; `sale_unit` est là avec lui, `unit` sans lui (CHECK).
+  sku        String?
+  /// `piece` ou `weight` (CHECK) : l'unité du catalogue, figée à la saisie.
+  saleUnit   String?        @map("sale_unit")
+  quantity   Int
+  unit       String?
+  note       String?
+  incomplete Boolean
+  supplierId String?        @map("supplier_id")
+  supplier   EventSupplier? @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  updatedBy  String         @map("updated_by")
+  updatedAt  DateTime       @map("updated_at") @db.Timestamptz(6)
+  archivedAt DateTime?      @map("archived_at") @db.Timestamptz(6)
+
+  @@index([orderId])
+  @@index([supplierId])
+  @@map("event_line")
   @@schema("events")
 }

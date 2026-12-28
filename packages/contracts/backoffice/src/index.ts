@@ -2254,6 +2254,29 @@ export type {
   ProductionDossierCopies,
 } from "./production-print-options.js";
 export {
+  EVENT_LINES_MAX,
+  createEventSupplierPayloadSchema,
+  eventLinePayloadSchema,
+  eventSupplierAccountSchema,
+  eventSupplierKindSchema,
+  reviseEventSupplierPayloadSchema,
+  setEventContactPayloadSchema,
+  setEventOrderLinesPayloadSchema,
+} from "./admin-event-lines.js";
+export type {
+  CreateEventSupplierPayload,
+  EventArticleView,
+  EventContactView,
+  EventLinePayload,
+  EventLineView,
+  EventSupplierCreated,
+  EventSupplierKind,
+  EventSupplierView,
+  ReviseEventSupplierPayload,
+  SetEventContactPayload,
+  SetEventOrderLinesPayload,
+} from "./admin-event-lines.js";
+export {
   EVENT_FUNCTION_SHEET_DAY_FIELD,
   EVENT_FUNCTION_SHEET_FIELD,
   EVENT_FUNCTION_SHEET_MAX_BYTES,

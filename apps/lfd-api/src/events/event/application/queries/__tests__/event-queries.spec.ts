@@ -3,10 +3,11 @@ import { instantToLocal } from "@lfd/contracts";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { EventNotFoundError } from "../../../domain/errors/event-errors.js";
 import type { EventRecord } from "../../../domain/ports/event.reader.js";
-import { KnownQuotes } from "../../commands/__tests__/commerce-doubles.js";
+import { KnownArticles, KnownQuotes } from "../../commands/__tests__/commerce-doubles.js";
 import { RecordingEventReader } from "../../commands/__tests__/event-doubles.js";
 import { GetEventHandler } from "../get-event.handler.js";
 import { GetEventQuery } from "../get-event.query.js";
+import { ListEventArticlesHandler } from "../list-event-articles.handler.js";
 import { ListEventsHandler } from "../list-events.handler.js";
 import { ListEventsQuery } from "../list-events.query.js";
 
@@ -36,6 +37,7 @@ describe("GetEventHandler", () => {
     archivedAt: null,
     functionSheets: [],
     orderTerms: null,
+    contact: { name: "Mme Roy", phone: null, email: null },
     orders: [],
     kind: "customer",
     quoteId: "q_1",
@@ -57,5 +59,14 @@ describe("GetEventHandler", () => {
         new GetEventQuery("absent"),
       ),
     ).rejects.toThrow(EventNotFoundError);
+  });
+});
+
+describe("ListEventArticlesHandler", () => {
+  it("rend le produit, son nom et son unité de vente, rien d'autre", async () => {
+    const croissant = { sku: "VIE-001", name: "Croissant", saleUnit: "piece" } as const;
+    await expect(
+      new ListEventArticlesHandler(new KnownArticles([croissant])).execute(),
+    ).resolves.toEqual([croissant]);
   });
 });

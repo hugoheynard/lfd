@@ -66,6 +66,7 @@ export class AccountEventCustomers extends EventCustomers {
     ]);
     return {
       name: company.displayName(),
+      isPending: company.status === "pending",
       buyers,
       ...payer,
       // En attente, jamais au compte — même rattaché à un principal qui l'est.

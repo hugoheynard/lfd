@@ -1,10 +1,37 @@
 import {
+  type EventArticle,
+  EventArticles,
   type EventCustomer,
   EventCustomers,
   EventPickupPoints,
   type EventQuote,
   EventQuotes,
 } from "../../../../channels/commerce/index.js";
+import { customer } from "../../../domain/value-objects/__tests__/order-terms-fixtures.js";
+
+/** Un client servi : celui du domaine, et ce que le commerce dit en plus. */
+export function servedCustomer(overrides: Partial<EventCustomer> = {}): EventCustomer {
+  return { ...customer(), isPending: false, ...overrides };
+}
+
+/** Le catalogue de l'équipe ; il note chaque lecture. */
+export class KnownArticles extends EventArticles {
+  readonly resolved: (readonly string[])[] = [];
+
+  constructor(private readonly known: readonly EventArticle[] = []) {
+    super();
+  }
+
+  list(): Promise<readonly EventArticle[]> {
+    return Promise.resolve(this.known);
+  }
+
+  resolve(skus: readonly string[]): Promise<ReadonlyMap<string, EventArticle>> {
+    this.resolved.push(skus);
+    const found = this.known.filter(({ sku }) => skus.includes(sku));
+    return Promise.resolve(new Map(found.map((article) => [article.sku, article])));
+  }
+}
 
 /** Les clients que le commerce sert ; tout autre est inconnu. */
 export class KnownCustomers extends EventCustomers {

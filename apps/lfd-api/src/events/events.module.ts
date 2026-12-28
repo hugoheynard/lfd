@@ -4,14 +4,20 @@ import { AddEventOrderHandler } from "./event/application/commands/add-event-ord
 import { ArchiveEventOrderHandler } from "./event/application/commands/archive-event-order.handler.js";
 import { ArchiveEventHandler } from "./event/application/commands/archive-event.handler.js";
 import { DeclareEventHandler } from "./event/application/commands/declare-event.handler.js";
+import { RemoveEventContactHandler } from "./event/application/commands/remove-event-contact.handler.js";
 import { ReviseEventOrderHandler } from "./event/application/commands/revise-event-order.handler.js";
 import { ReviseEventHandler } from "./event/application/commands/revise-event.handler.js";
+import { SetEventContactHandler } from "./event/application/commands/set-event-contact.handler.js";
+import { SetEventOrderLinesHandler } from "./event/application/commands/set-event-order-lines.handler.js";
 import { SetEventOrderTermsHandler } from "./event/application/commands/set-event-order-terms.handler.js";
 import { SetEventQuoteHandler } from "./event/application/commands/set-event-quote.handler.js";
 import { GetEventHandler } from "./event/application/queries/get-event.handler.js";
+import { ListEventArticlesHandler } from "./event/application/queries/list-event-articles.handler.js";
 import { ListEventsHandler } from "./event/application/queries/list-events.handler.js";
 import { EventReader } from "./event/domain/ports/event.reader.js";
 import { EventRepository } from "./event/domain/ports/event.repository.js";
+import { AdminEventArticlesController } from "./event/http/admin-event-articles.controller.js";
+import { AdminEventContactController } from "./event/http/admin-event-contact.controller.js";
 import { AdminEventOrdersController } from "./event/http/admin-event-orders.controller.js";
 import { AdminEventsController } from "./event/http/admin-events.controller.js";
 import { PrismaEventReader } from "./event/infrastructure/prisma-event.reader.js";
@@ -24,16 +30,29 @@ import { GetFunctionSheetFileHandler } from "./function-sheet/application/querie
 import { FunctionSheetReader } from "./function-sheet/domain/ports/function-sheet.reader.js";
 import { AdminEventFunctionSheetsController } from "./function-sheet/http/admin-event-function-sheets.controller.js";
 import { PrismaFunctionSheetReader } from "./function-sheet/infrastructure/prisma-function-sheet.reader.js";
+import { ArchiveEventSupplierHandler } from "./supplier/application/commands/archive-event-supplier.handler.js";
+import { CreateEventSupplierHandler } from "./supplier/application/commands/create-event-supplier.handler.js";
+import { RestoreEventSupplierHandler } from "./supplier/application/commands/restore-event-supplier.handler.js";
+import { ReviseEventSupplierHandler } from "./supplier/application/commands/revise-event-supplier.handler.js";
+import { ListEventSuppliersHandler } from "./supplier/application/queries/list-event-suppliers.handler.js";
+import { EventSupplierListRepository } from "./supplier/domain/ports/event-supplier-list.repository.js";
+import { EventSupplierListing } from "./supplier/domain/ports/event-supplier-listing.js";
+import { AdminEventSuppliersController } from "./supplier/http/admin-event-suppliers.controller.js";
+import { PrismaEventSupplierListRepository } from "./supplier/infrastructure/prisma-event-supplier-list.repository.js";
+import { PrismaEventSupplierListing } from "./supplier/infrastructure/prisma-event-supplier-listing.js";
 
 /**
- * **Le bloc des événements** : l'événement, ses commandes et ses fiches de fonction, dans le
- * schéma `events` (`documentation/evenements/les-evenements.md`). Il
+ * **Le bloc des événements** : l'événement, son client, ses commandes et leurs
+ * lignes, ses fournisseurs et ses fiches de fonction, dans le schéma `events` (`documentation/evenements/les-evenements.md`). Il
  * n'importe que le socle et la plateforme ; seule la racine l'importe.
  */
 @Module({
   controllers: [
     AdminEventsController,
     AdminEventOrdersController,
+    AdminEventContactController,
+    AdminEventArticlesController,
+    AdminEventSuppliersController,
     AdminEventFunctionSheetsController,
   ],
   providers: [
@@ -45,6 +64,15 @@ import { PrismaFunctionSheetReader } from "./function-sheet/infrastructure/prism
     AddEventOrderHandler,
     ReviseEventOrderHandler,
     ArchiveEventOrderHandler,
+    SetEventOrderLinesHandler,
+    SetEventContactHandler,
+    RemoveEventContactHandler,
+    ListEventArticlesHandler,
+    CreateEventSupplierHandler,
+    ReviseEventSupplierHandler,
+    ArchiveEventSupplierHandler,
+    RestoreEventSupplierHandler,
+    ListEventSuppliersHandler,
     ListEventsHandler,
     GetEventHandler,
     DepositFunctionSheetHandler,
@@ -54,6 +82,8 @@ import { PrismaFunctionSheetReader } from "./function-sheet/infrastructure/prism
     GetFunctionSheetFileHandler,
     { provide: EventRepository, useClass: PrismaEventRepository },
     { provide: EventReader, useClass: PrismaEventReader },
+    { provide: EventSupplierListRepository, useClass: PrismaEventSupplierListRepository },
+    { provide: EventSupplierListing, useClass: PrismaEventSupplierListing },
     { provide: FunctionSheetReader, useClass: PrismaFunctionSheetReader },
   ],
 })

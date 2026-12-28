@@ -1,6 +1,7 @@
 import { billingAddressPayloadSchema, type BillingAddressPayload } from "@lfd/contracts";
 import { z } from "zod";
 
+import type { EventContactView, EventLineView } from "./admin-event-lines.js";
 import type { ManualQuoteState } from "./manual-quotes.js";
 
 /**
@@ -166,6 +167,10 @@ export interface EventOrderView {
   /** `HH:MM`, ou `null` tant qu'elle n'est pas connue. */
   readonly time: string | null;
   readonly fulfillment: EventFulfillmentView;
+  /** Ses lignes en vigueur, dans l'ordre de saisie. */
+  readonly lines: readonly EventLineView[];
+  /** À renvoyer en enregistrant les lignes. */
+  readonly linesRevision: number;
 }
 
 /**
@@ -222,6 +227,8 @@ export interface EventDetailView {
   readonly quote: EventQuoteView | null;
   /** `null` tant que personne n'a rempli le client. */
   readonly orderTerms: EventOrderTermsView | null;
+  /** Le client sans compte, facturé hors de l'application ; `null` sinon. */
+  readonly contact: EventContactView | null;
   /** Les commandes en vigueur, par jour puis par heure ; sans heure en dernier. */
   readonly orders: readonly EventOrderView[];
 }

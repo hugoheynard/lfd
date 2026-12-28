@@ -109,6 +109,7 @@ describe("l'événement", () => {
       archivedAt: null,
       functionSheets: [],
       orderTerms: null,
+      contact: null,
       orders: [],
       kind: null,
       quote: null,

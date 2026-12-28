@@ -47,6 +47,8 @@ export class AdminOfferedPickupsController {
     "production_resupply:read",
     // La bibliothèque des modèles de réassort se tient par point.
     "resupply_templates:read",
+    // Une commande d'un événement se remet à un point, même sans client avec compte.
+    "events:read",
   )
   list(
     @Query(new ZodQuery(pickupFilters)) { companyId }: z.infer<typeof pickupFilters>,

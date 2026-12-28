@@ -149,6 +149,7 @@ describe("Event.rehydrate", () => {
       updatedAt: AT,
       sheets: [sheet("b", 1), sheet("a", 0)],
       orderTerms: null,
+      contact: null,
       orders: [],
       purpose: EventPurpose.unknown,
     });

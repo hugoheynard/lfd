@@ -4,7 +4,8 @@ import {
 } from "../errors/event-order-errors.js";
 import type { EventDate } from "../value-objects/event-date.js";
 import type { EventPeriod } from "../value-objects/event-period.js";
-import { EventOrder, type EventOrderDetails, type EventOrderState } from "./event-order.js";
+import type { EventLinesEdit } from "./event-line-book.js";
+import { EventOrder, type EventOrderDetails, type EventOrderRecord } from "./event-order.js";
 
 /** Qui fait le geste, et quand. */
 export interface EventGesture {
@@ -22,8 +23,8 @@ export class EventOrderBook {
 
   private constructor(private readonly orders: EventOrder[]) {}
 
-  static of(states: readonly EventOrderState[]): EventOrderBook {
-    return new EventOrderBook(states.map((state) => EventOrder.rehydrate(state)));
+  static of(records: readonly EventOrderRecord[]): EventOrderBook {
+    return new EventOrderBook(records.map((record) => EventOrder.rehydrate(record)));
   }
 
   get active(): readonly EventOrder[] {
@@ -32,6 +33,11 @@ export class EventOrderBook {
 
   get changed(): readonly EventOrder[] {
     return [...this.touched];
+  }
+
+  /** Les commandes dont les lignes ont été enregistrées depuis le chargement. */
+  get relined(): readonly EventOrder[] {
+    return this.orders.filter((order) => order.lines.isReplaced);
   }
 
   /** @throws {EventOrderDayOutsideError} le jour n'est pas de l'événement. */
@@ -45,6 +51,8 @@ export class EventOrderBook {
       updatedBy: gesture.by,
       updatedAt: gesture.at,
       archivedAt: null,
+      linesRevision: 0,
+      lines: [],
     });
     this.orders.push(order);
     this.touched.add(order);
@@ -55,13 +63,15 @@ export class EventOrderBook {
    * @throws {EventOrderDayOutsideError} le jour n'est pas de l'événement.
    */
   revise(id: string, details: EventOrderDetails, gesture: EventGesture, period: EventPeriod): void {
-    const order = this.find(id);
-    if (order?.isActive !== true) {
-      throw new EventOrderNotFoundError(id);
-    }
+    const order = this.findActive(id);
     assertInside(details.day, period);
     order.revise(details, gesture.by, gesture.at);
     this.touched.add(order);
+  }
+
+  /** @throws {EventOrderNotFoundError} inconnue ici, ou retirée. */
+  setLines(id: string, edit: EventLinesEdit, gesture: EventGesture): void {
+    this.findActive(id).setLines(edit, gesture.by, gesture.at);
   }
 
   /**
@@ -85,6 +95,14 @@ export class EventOrderBook {
       order.shift(days);
       this.touched.add(order);
     }
+  }
+
+  private findActive(id: string): EventOrder {
+    const order = this.find(id);
+    if (order?.isActive !== true) {
+      throw new EventOrderNotFoundError(id);
+    }
+    return order;
   }
 
   private find(id: string): EventOrder | undefined {
