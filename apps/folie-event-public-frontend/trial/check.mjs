@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from '@playwright/test';
 
 import { buy, stubStripe } from './stripe-stub.mjs';
-import { askPersonalPages, seatAndAnswer } from './table-check.mjs';
+import { askPersonalPages, passThrough, seatAndAnswer } from './table-check.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STATE = fileURLToPath(new URL('../.wrangler/trial-check', import.meta.url));
@@ -214,7 +214,7 @@ async function invited(page, name) {
   await page.locator('[data-sent]').waitFor({ timeout: 5_000 });
   check(`${name} : une invitation se prend par son lien`, true);
   // La même adresse sans son fragment ne rechargerait rien : on en sort d'abord.
-  await page.goto(`${ORIGIN}/achat`);
+  await passThrough(page, `${ORIGIN}/achat`);
   await page.goto(link);
   await page.locator('[data-over]').waitFor({ timeout: 8_000 });
   check(`${name} : plus de place, le lien le dit`, (await page.locator('form').count()) === 0);
@@ -243,7 +243,7 @@ async function receive(page, name) {
   await page.getByText('Au nom de Paul Essai').waitFor({ timeout: 5_000 });
   await page.getByRole('img', { name: /QR code du billet/u }).waitFor({ timeout: 5_000 });
   check(`${name} : accepter un billet ouvre le sien`, page.url().includes('/billets#'));
-  await page.goto(`${ORIGIN}/achat`);
+  await passThrough(page, `${ORIGIN}/achat`);
   await page.goto(`${ORIGIN}/billets#jeton-d-essai`);
   await page.locator('[data-given]').waitFor({ timeout: 8_000 });
   check(

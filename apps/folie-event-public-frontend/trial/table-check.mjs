@@ -9,6 +9,16 @@ const CODE = 'ABCD2345';
 const PERSONAL = [BUYER, CODE, 'ABCD-2345', 'convive-', 'Ana Essai', 'Léo', 'x-folie-event'];
 const TOUCH_TARGET_PX = 44;
 
+/**
+ * Passer par une autre page, pour que la suivante se recharge en entier. On
+ * attend la fin de ses chargements : quittée au milieu d'un script, WebKit
+ * écrit « Importing a module script failed », qui n'est pas une faute du site.
+ */
+export async function passThrough(page, url) {
+  await page.goto(url);
+  await page.waitForLoadState('networkidle');
+}
+
 /** Le HTML du serveur, le jeton posé partout où un visiteur pourrait le mettre. */
 export async function askPersonalPages(origin, check) {
   for (const path of ['/billets', '/convive', '/invitation']) {
@@ -171,7 +181,7 @@ async function guest(context, origin, name, check) {
     `${name} : la surprise n'est pas chez le convive`,
     !/anniversaire|bougies|surprise|tablée|QR/iu.test(await page.locator('main').innerText()),
   );
-  await page.goto(`${origin}/`);
+  await passThrough(page, `${origin}/`);
   await page.goto(`${origin}/convive#convive-effacer`);
   await page.getByRole('button', { name: 'Effacer ma réponse' }).waitFor({ timeout: 8_000 });
   check(
