@@ -8,10 +8,12 @@ import {
   type SetMandateSchemePayload,
   setPreNotificationPayloadSchema,
   setAutoCollectionPayloadSchema,
+  setCollectionProcedurePayloadSchema,
   setCollectionSchedulePayloadSchema,
   setBankCollectionLimitsPayloadSchema,
   type SetBankCollectionLimitsPayload,
   type SetAutoCollectionPayload,
+  type SetCollectionProcedurePayload,
   type SetCollectionSchedulePayload,
   type SetPreNotificationPayload,
 } from "@lfd/contracts";
@@ -21,6 +23,7 @@ import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
 import {
   SetMandateDefaultsCommand,
   SetAutoCollectionCommand,
+  SetCollectionProcedureCommand,
   SetCollectionScheduleCommand,
   SetBankCollectionLimitsCommand,
   SetPreNotificationCommand,
@@ -182,5 +185,21 @@ export class AdminLegalEntityBankingController {
     @Body(new ZodBody(setAutoCollectionPayloadSchema)) payload: SetAutoCollectionPayload,
   ): Promise<void> {
     await this.commands.execute(new SetAutoCollectionCommand(id, payload.enabled));
+  }
+
+  /**
+   * La procédure de prélèvement, complète ou simplifiée. 409 tant qu'un fichier
+   * téléchargé attend qu'on dise s'il est parti ; la phrase le nomme.
+   */
+  @Put(":id/collection-procedure")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Idempotent(
+    "pose un état : rejoué, la même procédure est trouvée égale et rien n'est écrit ni journalisé",
+  )
+  async setCollectionProcedure(
+    @Param("id") id: string,
+    @Body(new ZodBody(setCollectionProcedurePayloadSchema)) payload: SetCollectionProcedurePayload,
+  ): Promise<void> {
+    await this.commands.execute(new SetCollectionProcedureCommand(id, payload.mode));
   }
 }

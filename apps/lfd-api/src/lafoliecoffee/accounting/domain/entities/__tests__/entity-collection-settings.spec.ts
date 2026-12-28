@@ -29,6 +29,7 @@ describe("EntityCollectionSettings — à l'ouverture", () => {
       mandateScheme: "B2B",
       preNotificationDays: PRE_NOTIFICATION_DEFAULT_DAYS,
       autoCollectionEnabled: false,
+      procedureMode: "complete",
       autoCollectionDelayHours: 1,
       collectionDaysAfterClosure: null,
       depositCutoffBusinessDays: null,
@@ -153,5 +154,30 @@ describe("EntityCollectionSettings — les mandats", () => {
     const settings = opened();
     settings.persistedAsNextVersion();
     expect(settings.version).toBe(1);
+  });
+});
+
+describe("la procédure de prélèvement", () => {
+  it("naît complète, se choisit, et ne dit rien quand elle ne change pas", () => {
+    const settings = EntityCollectionSettings.openFor("le1");
+    expect(settings.procedureMode).toBe("complete");
+    expect(settings.chooseProcedure("complete", [])).toBe(false);
+    expect(settings.chooseProcedure("simplified", [])).toBe(true);
+    expect(settings.toPersistence().procedureMode).toBe("simplified");
+  });
+
+  it("refuse de changer tant qu'un fichier téléchargé attend, et le nomme", () => {
+    const settings = EntityCollectionSettings.openFor("le1");
+    expect(() => settings.chooseProcedure("simplified", ["B2B de novembre"])).toThrow(
+      /B2B de novembre/u,
+    );
+    expect(settings.procedureMode).toBe("complete");
+  });
+
+  it("une valeur inconnue en base ne se relit pas", () => {
+    const snapshot = EntityCollectionSettings.openFor("le1").toPersistence();
+    expect(() =>
+      EntityCollectionSettings.reconstitute({ ...snapshot, procedureMode: "autre" }),
+    ).toThrow(/Procédure de prélèvement/u);
   });
 });

@@ -1,0 +1,42 @@
+@if (data(); as asked) {
+  <fold-panel-header [title]="asked.title" [subtitle]="asked.subtitle" />
+
+  <div class="body">
+    @if (asked.lines.length > 0) {
+      <ul class="lines" data-confirm-lines>
+        @for (line of asked.lines; track line) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    }
+    @if (asked.warning; as warning) {
+      <fold-callout appearance="inset" variant="warning" data-confirm-warning>{{
+        warning
+      }}</fold-callout>
+    }
+    @if (asked.attestation; as attestation) {
+      <fold-checkbox
+        [label]="attestation"
+        [checked]="attested()"
+        (checkedChange)="attested.set($event)"
+        data-attested
+      />
+    }
+  </div>
+
+  <footer class="foot">
+    <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+      Annuler
+    </button>
+    <button
+      foldButton
+      type="button"
+      [intent]="asked.danger ? 'danger' : 'primary'"
+      [disabled]="!canConfirm()"
+      (click)="confirm()"
+      data-confirm
+    >
+      {{ asked.confirmLabel }}
+    </button>
+  </footer>
+}

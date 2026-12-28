@@ -1,3 +1,4 @@
+import type { ProcedureMode } from "../../domain/value-objects/collection-procedure-mode.js";
 import type { SetMandateDefaultsPayload } from "@lfd/contracts";
 import type {
   DeclareLegalEntityPayload,
@@ -62,6 +63,14 @@ export class SetBankCollectionLimitsCommand {
   constructor(
     readonly legalEntityId: string,
     readonly payload: SetBankCollectionLimitsPayload,
+  ) {}
+}
+
+/** Choisir la procédure de prélèvement, complète ou simplifiée — un geste à part. */
+export class SetCollectionProcedureCommand {
+  constructor(
+    readonly legalEntityId: string,
+    readonly mode: ProcedureMode,
   ) {}
 }
 

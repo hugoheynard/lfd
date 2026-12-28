@@ -680,6 +680,18 @@ export const ACCOUNTING_PHRASES = {
     nothing,
     [],
   ),
+  'legal_entity.simplified_collection_enabled': onEntity(
+    'a choisi la procédure de prélèvement simplifiée',
+    'de',
+    nothing,
+    [],
+  ),
+  'legal_entity.simplified_collection_disabled': onEntity(
+    'a repris la procédure de prélèvement complète',
+    'de',
+    nothing,
+    [],
+  ),
   'legal_entity.auto_invoicing_enabled': onEntity(
     'a allumé l’émission automatique des factures',
     'de',

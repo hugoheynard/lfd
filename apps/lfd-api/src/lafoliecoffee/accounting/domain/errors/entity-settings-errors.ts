@@ -51,3 +51,15 @@ export class LegalEntityChangedConcurrentlyError extends BusinessError {
     );
   }
 }
+
+/** Un fichier téléchargé attend qu'on dise s'il est parti : on ne change pas de procédure. */
+export class ProcedureModeBlockedError extends BusinessError {
+  constructor(readonly batches: readonly string[]) {
+    super(
+      "accounting.entity_collection_settings.procedure_mode_blocked",
+      `Un fichier de prélèvement a été téléchargé et n'est ni marqué envoyé ni annulé : ${batches.join(", ")}. ` +
+        "Ouvrir sa procédure : s'il est à la banque, « J'ai déposé le fichier dans CENET » ; sinon, annuler le lot. " +
+        "Changer de procédure ensuite.",
+    );
+  }
+}

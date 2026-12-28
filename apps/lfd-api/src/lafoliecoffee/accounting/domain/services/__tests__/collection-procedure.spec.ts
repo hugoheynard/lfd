@@ -315,3 +315,27 @@ describe("l'onglet ouvert à l'arrivée", () => {
     ).toBe("invoices");
   });
 });
+
+describe("la procédure simplifiée ne demande aucune attestation", () => {
+  const waived = batch("w", {
+    status: "deposited",
+    remittanceSigned: false,
+    attestationsWaived: true,
+    checkedDays: new Set(),
+  });
+
+  it("envoyé suffit : la signature n'est pas réclamée", () => {
+    expect(fileStatus(waived, false)).toEqual({ state: "done", reason: "deposited" });
+  });
+
+  it("aucun jour sans contrôle n'est réclamé, et la fenêtre passée se ferme", () => {
+    const end = returnsStatus(waived, "2999-01-01");
+    expect(end).toMatchObject({ state: "done", reason: "watch_over", missingCheckDays: [] });
+  });
+
+  it("un retour en suspens attend toujours son geste", () => {
+    expect(returnsStatus({ ...waived, pendingReturnCount: 1 }, "2999-01-01").reason).toBe(
+      "pending_returns",
+    );
+  });
+});

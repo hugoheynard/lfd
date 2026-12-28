@@ -144,3 +144,27 @@ export class AutoCollectionChangedEvent implements JournaledEvent {
     };
   }
 }
+
+/**
+ * La procédure de prélèvement change : la simplifiée est choisie, ou la complète
+ * reprise. Un fait à part, parce qu'il dit depuis quand télécharger vaut envoi.
+ */
+export class CollectionProcedureChangedEvent implements JournaledEvent {
+  constructor(
+    readonly entity: LegalEntitySubject,
+    readonly at: Date,
+    readonly simplified: boolean,
+  ) {}
+
+  journalFact(): JournalFact {
+    return {
+      type: this.simplified
+        ? ACCOUNTING_FACTS.simplifiedCollectionEnabled
+        : ACCOUNTING_FACTS.simplifiedCollectionDisabled,
+      subjectType: SUBJECT,
+      subjectId: this.entity.id,
+      occurredAt: this.at,
+      payload: { subjectLabel: this.entity.name },
+    };
+  }
+}

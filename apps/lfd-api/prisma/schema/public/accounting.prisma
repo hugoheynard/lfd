@@ -132,6 +132,9 @@ model EntityCollectionSettings {
   /// Le cut-off du portail bancaire ; les deux NULL = « à renseigner » (CHECK).
   depositCutoffBusinessDays  Int?               @map("deposit_cutoff_business_days")
   depositCutoffTime          String?            @map("deposit_cutoff_time")
+  /// `complete` | `simplified` (CHECK) : ce que l'écran propose, et si le fichier
+  /// peut sortir avant d'être marqué envoyé.
+  procedureMode              String             @default("complete") @map("procedure_mode")
 
   /// Le verrou optimiste des gestes du prélèvement.
   version Int @default(0)

@@ -115,7 +115,10 @@ export function procedureRowView(
     collectionDay: row.collectionDay,
     depositDeadline: row.depositDeadline,
     deposited: row.followed?.status === "deposited",
-    signatureToAttest: row.followed?.status === "deposited" && !row.followed.remittanceSigned,
+    signatureToAttest:
+      row.followed?.status === "deposited" &&
+      !row.followed.remittanceSigned &&
+      row.followed.attestationsWaived !== true,
     warnings: row.warnings,
     orderCount: row.orderCount,
     invoicesToIssue: row.invoicesToIssue,

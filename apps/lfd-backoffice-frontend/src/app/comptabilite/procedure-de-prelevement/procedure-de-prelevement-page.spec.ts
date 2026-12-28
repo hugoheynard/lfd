@@ -12,6 +12,7 @@ import type {
   MandateBankExportsView,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
+import { FoldPanelHostService } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
@@ -120,6 +121,8 @@ class FakeInvoices {
   }
 }
 
+let canWrite: boolean;
+let entity: Partial<LegalEntityView>;
 let procedure: FakeProcedure;
 let invoices: FakeInvoices;
 
@@ -151,14 +154,14 @@ async function render(
       {
         provide: LegalEntitiesService,
         useValue: {
-          list: (): Promise<readonly Partial<LegalEntityView>[]> => Promise.resolve([ENTITY]),
+          list: (): Promise<readonly Partial<LegalEntityView>[]> => Promise.resolve([entity]),
         },
       },
       { provide: AccountBankExportsService, useValue: { of: () => Promise.resolve(ACCOUNTS) } },
       { provide: MandateBankExportsService, useValue: { of: () => Promise.resolve(MANDATES) } },
       {
         provide: PermissionsStore,
-        useValue: { can: (p: StaffPermission): boolean => p === 'b2b_accounting:read' },
+        useValue: { can: (p: StaffPermission): boolean => canWrite || p === 'b2b_accounting:read' },
       },
       { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
     ],
@@ -185,11 +188,51 @@ function click(fixture: ComponentFixture<ProcedureDePrelevementPage>, selector: 
 }
 
 beforeEach(() => {
+  entity = ENTITY;
+  canWrite = false;
   procedure = new FakeProcedure();
   invoices = new FakeInvoices();
 });
 
 describe('la page « Procédure de prélèvement »', () => {
+  it('société en simplifiée : une page, sans onglets', async () => {
+    entity = { ...ENTITY, collectionProcedureMode: 'simplified' };
+    const fixture = await render();
+    expect(query(fixture, 'app-simplified-procedure')).not.toBeNull();
+    expect(query(fixture, 'fold-tabs')).toBeNull();
+  });
+
+  /** Régression : « Annuler » laissait le sélecteur sur le choix abandonné. */
+  it('choix annulé : le sélecteur revient sur la procédure de la société', async () => {
+    canWrite = true;
+    const fixture = await render();
+    let cancel: () => void = () => undefined;
+    const closed = new Promise<undefined>((resolve) => {
+      cancel = () => resolve(undefined);
+    });
+    const open = vi
+      .spyOn(TestBed.inject(FoldPanelHostService), 'open')
+      .mockReturnValue({ closed } as never);
+    const radios = (): readonly HTMLElement[] => [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+        '[data-procedure-mode] [role=radio]',
+      ),
+    ];
+    radios()[1]?.click();
+    fixture.detectChanges();
+    cancel();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(open).toHaveBeenCalledOnce();
+    expect(radios().map((radio) => radio.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+  });
+
+  it('sans réglage servi, la procédure complète reste', async () => {
+    const fixture = await render();
+    expect(query(fixture, 'app-simplified-procedure')).toBeNull();
+    expect(query(fixture, 'fold-tabs')).not.toBeNull();
+  });
+
   it('le titre dit le code de la procédure, le rythme et la période ; l’en-tête, le prélèvement et la limite', async () => {
     const fixture = await render();
     expect(text(fixture)).toContain(

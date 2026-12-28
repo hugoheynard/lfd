@@ -27,6 +27,7 @@ export function collectionSettingsColumns(
     collectionDaysAfterClosure: snapshot.collectionDaysAfterClosure,
     depositCutoffBusinessDays: snapshot.depositCutoffBusinessDays,
     depositCutoffTime: snapshot.depositCutoffTime,
+    procedureMode: snapshot.procedureMode,
   };
 }
 

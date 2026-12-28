@@ -140,7 +140,13 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
       stored.map((batch) => batch.id),
     );
     const [batches, modes, missed] = await Promise.all([
-      procedureBatchesOf(this.returns, stored, checkedDaysOf(checks), attested.lines),
+      procedureBatchesOf(
+        this.returns,
+        stored,
+        checkedDaysOf(checks),
+        attested.lines,
+        entity.collectionProcedureMode === "simplified",
+      ),
       readLotPayerModes(
         this.periods,
         calendar,

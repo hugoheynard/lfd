@@ -8,6 +8,8 @@ import {
   CollectionSchedule,
   type CollectionScheduleInput,
 } from "../value-objects/collection-schedule.js";
+import { procedureModeOf, type ProcedureMode } from "../value-objects/collection-procedure-mode.js";
+import { ProcedureModeBlockedError } from "../errors/entity-settings-errors.js";
 import { MandateDefaults, type MandatePaymentType } from "../value-objects/mandate-defaults.js";
 import type { SepaScheme } from "../value-objects/sepa-scheme.js";
 
@@ -40,6 +42,8 @@ export interface EntityCollectionSettingsSnapshot {
   /** Le cut-off du portail bancaire ; les deux nuls = « à renseigner ». */
   readonly depositCutoffBusinessDays: number | null;
   readonly depositCutoffTime: string | null;
+  /** `complete` ou `simplified` — tenu par un CHECK, relu par l'agrégat. */
+  readonly procedureMode: string;
   /** La version lue — le verrou optimiste, propre au prélèvement. */
   readonly version: number;
 }
@@ -70,6 +74,7 @@ export class EntityCollectionSettings {
     private autoCollectionEnabledValue: boolean,
     private collectionScheduleValue: CollectionSchedule,
     private readonly bankLimitsValue: Map<SepaScheme, BankCollectionLimits>,
+    private procedureModeValue: ProcedureMode,
     private versionValue: number,
   ) {}
 
@@ -89,6 +94,7 @@ export class EntityCollectionSettings {
       false,
       CollectionSchedule.initial(),
       new Map(),
+      "complete",
       0,
     );
   }
@@ -116,6 +122,7 @@ export class EntityCollectionSettings {
               },
       }),
       new Map(bankLimits.map((row) => [row.scheme, BankCollectionLimits.create(row)])),
+      procedureModeOf(snapshot.procedureMode),
       snapshot.version,
     );
   }
@@ -134,6 +141,10 @@ export class EntityCollectionSettings {
 
   get autoCollectionEnabled(): boolean {
     return this.autoCollectionEnabledValue;
+  }
+
+  get procedureMode(): ProcedureMode {
+    return this.procedureModeValue;
   }
 
   get collectionSchedule(): CollectionSchedule {
@@ -209,6 +220,28 @@ export class EntityCollectionSettings {
     return true;
   }
 
+  /**
+   * Choisit la procédure, complète ou simplifiée.
+   *
+   * Un fichier téléchargé et pas marqué envoyé a pu partir : le changement de
+   * page ferait perdre de vue qu'il attend une réponse, et refaire son lot
+   * prélèverait deux fois. On le termine d'abord.
+   *
+   * @param downloadedNotSent les lots téléchargés et pas marqués envoyés, nommés.
+   * @returns vrai si la procédure a changé.
+   * @throws {ProcedureModeBlockedError} l'un d'eux attend encore.
+   */
+  chooseProcedure(mode: ProcedureMode, downloadedNotSent: readonly string[]): boolean {
+    if (mode === this.procedureModeValue) {
+      return false;
+    }
+    if (downloadedNotSent.length > 0) {
+      throw new ProcedureModeBlockedError(downloadedNotSent);
+    }
+    this.procedureModeValue = mode;
+    return true;
+  }
+
   /** Les plafonds de la banque pour ce schéma — vides tant que rien n'est saisi. */
   bankCollectionLimits(scheme: SepaScheme): BankCollectionLimits {
     return this.bankLimitsValue.get(scheme) ?? BankCollectionLimits.empty();
@@ -270,6 +303,7 @@ export class EntityCollectionSettings {
       collectionDaysAfterClosure: schedule.daysAfterClosure,
       depositCutoffBusinessDays: schedule.depositCutoff?.businessDaysBefore ?? null,
       depositCutoffTime: schedule.depositCutoff?.time ?? null,
+      procedureMode: this.procedureModeValue,
       version: this.versionValue,
     };
   }

@@ -1,0 +1,195 @@
+<div class="sp-stack">
+  @if (gestures.actionError(); as message) {
+    <fold-callout variant="alert" announce data-simplified-error>{{ message }}</fold-callout>
+  }
+
+  @if (stoppedOn().length > 0) {
+    <fold-callout variant="warning" announce data-stopped>
+      Des factures n’ont pas pu être émises, et le fichier n’est pas préparé&nbsp;: elles
+      attendraient le cycle suivant. Régler ce qui les bloque, puis cliquer de nouveau sur
+      «&nbsp;Émettre&nbsp;»&nbsp;; ou émettre sans elles.
+      <ul class="sp-reasons">
+        @for (reason of stoppedOn(); track reason) {
+          <li>{{ reason }}</li>
+        }
+      </ul>
+    </fold-callout>
+  }
+
+  <fold-card [attr.data-stage]="stage()">
+    <fold-element-title
+      cardHeader
+      variant="title"
+      [title]="heading().title"
+      [subtitle]="heading().subtitle"
+    />
+    @switch (stage()) {
+      @case ('to_emit') {
+        @if (canWrite()) {
+          <div class="sp-actions">
+            <button
+              foldButton
+              type="button"
+              [loading]="gestures.pending() === 'emit'"
+              [disabled]="busy()"
+              (click)="emit()"
+              data-emit
+            >
+              Émettre
+            </button>
+          </div>
+        }
+      }
+      @case ('to_send') {
+        @if (canWrite()) {
+          <div class="sp-actions">
+            <button
+              foldButton
+              icon="download"
+              type="button"
+              [loading]="gestures.pending() === 'send'"
+              [disabled]="busy()"
+              (click)="send()"
+              data-send
+            >
+              Télécharger et marquer envoyé
+            </button>
+            <button
+              foldButton
+              emphasis="outline"
+              type="button"
+              [loading]="gestures.pending() === 'redo'"
+              [disabled]="busy()"
+              (click)="redo()"
+              data-redo
+            >
+              Refaire le fichier
+            </button>
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              type="button"
+              [disabled]="busy()"
+              (click)="reread()"
+            >
+              Actualiser
+            </button>
+          </div>
+          @if (todo() !== '') {
+            <p class="sp-muted" data-late-invoices>
+              Il reste {{ todo() }}. Pour les prendre dans ce fichier : émettre, puis refaire le
+              fichier.
+              <button
+                foldButton
+                size="sm"
+                emphasis="outline"
+                type="button"
+                [disabled]="busy()"
+                (click)="emit()"
+              >
+                Émettre
+              </button>
+            </p>
+          }
+        }
+      }
+      @case ('sent') {
+        <div class="sp-next">
+          @for (batch of sent(); track batch.id) {
+            <p data-sent-batch>
+              {{ batchSentence(batch) }}
+              @if (batch.depositedAt; as at) {
+                <span class="sp-muted">· envoyé le {{ instant(at) }}</span>
+              }
+            </p>
+            @if (canWrite()) {
+              <div class="sp-actions">
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  icon="download"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="downloadAgain(batch)"
+                  data-download-again
+                >
+                  Télécharger de nouveau
+                </button>
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  intent="neutral"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="neverSent(batch)"
+                  data-never-sent
+                >
+                  Je ne l’ai pas envoyé
+                </button>
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  intent="neutral"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="rejectedByBank(batch)"
+                >
+                  La banque a rejeté ce fichier
+                </button>
+              </div>
+            }
+          }
+        </div>
+      }
+    }
+  </fold-card>
+
+  @if (notConfirmed() > 0) {
+    <fold-callout variant="warning" data-not-confirmed>
+      {{ countNotConfirmed() }}&nbsp;: dans aucune facture tant que ce n’est pas fait.
+      <a actions foldButton size="sm" emphasis="outline" routerLink="/commandes/a-constater">
+        Ouvrir « À constater »
+      </a>
+    </fold-callout>
+  }
+  @if (retained() > 0) {
+    <fold-callout variant="warning" data-retained>
+      {{ countRetained() }}, le plus souvent par des bons à pointer.
+      <a actions foldButton size="sm" emphasis="outline" routerLink="/commandes/a-pointer">
+        Ouvrir « À pointer »
+      </a>
+    </fold-callout>
+  }
+
+  @for (batch of toSend(); track batch.id) {
+    <app-pending-batch [batch]="batch" [actions]="false" />
+  }
+
+  @if (closure(); as current) {
+    <app-closure-invoices
+      [legalEntityId]="view().legalEntityId"
+      [periodClosesAt]="current.periodClosesAt"
+      [stamp]="view().invoices"
+      [orders]="view().invoices.orders"
+      [issued]="current.invoices"
+    />
+  }
+
+  @if (exclusions().length > 0) {
+    <app-excluded-orders
+      [exclusions]="exclusions()"
+      [canWrite]="canWrite()"
+      (settle)="settle.emit($event)"
+    />
+  }
+
+  <app-card-invoice-signals [canWrite]="canWrite()" />
+
+  @if (sent().length > 0) {
+    <app-bank-returns [batches]="sent()" [canWrite]="canWrite()" (changed)="reread()" />
+  }
+</div>

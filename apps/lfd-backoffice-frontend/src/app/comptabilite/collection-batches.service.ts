@@ -4,6 +4,9 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   ConstituteBatchesPayload,
+  DeclareNeverSentPayload,
+  RedoClosureBatchesPayload,
+  SendClosureBatchesPayload,
   RejectBatchByBankPayload,
   SettleOrderOtherwisePayload,
   CollectionCycleView,
@@ -41,14 +44,59 @@ export class CollectionBatchesService {
     );
   }
 
-  /** Une fois par intention : la même clé rend les mêmes lots. */
-  async constitute(legalEntityId: string, intentKey: string): Promise<ConstitutedBatchesView> {
+  /**
+   * Une fois par intention : la même clé rend les mêmes lots. `periodClosesAt` :
+   * la clôture que l'écran montre, refusée (409) si ce n'est pas la dernière.
+   */
+  async constitute(
+    legalEntityId: string,
+    intentKey: string,
+    periodClosesAt?: string,
+  ): Promise<ConstitutedBatchesView> {
     return firstValueFrom(
       this.http.post<ConstitutedBatchesView>(
         `${this.base}/batches`,
-        { legalEntityId } satisfies ConstituteBatchesPayload,
+        {
+          legalEntityId,
+          ...(periodClosesAt === undefined ? {} : { periodClosesAt }),
+        } satisfies ConstituteBatchesPayload,
         intentOptions(intentKey),
       ),
+    );
+  }
+
+  /** Télécharger vaut envoi : tous les fichiers de la clôture passent envoyés, ou aucun. */
+  async sendClosure(legalEntityId: string, periodClosesAt: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${this.base}/closures/send`, {
+        legalEntityId,
+        periodClosesAt,
+      } satisfies SendClosureBatchesPayload),
+    );
+  }
+
+  /** « Refaire le fichier », une fois par intention. */
+  async redoClosure(
+    legalEntityId: string,
+    periodClosesAt: string,
+    notSentAttested: boolean,
+    intentKey: string,
+  ): Promise<ConstitutedBatchesView> {
+    return firstValueFrom(
+      this.http.post<ConstitutedBatchesView>(
+        `${this.base}/closures/redo`,
+        { legalEntityId, periodClosesAt, notSentAttested } satisfies RedoClosureBatchesPayload,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /** « Je ne l'ai pas envoyé » : l'attestation est cochée à l'écran. */
+  async neverSent(batchId: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${this.base}/batches/${batchId}/never-sent`, {
+        attested: true,
+      } satisfies DeclareNeverSentPayload),
     );
   }
 

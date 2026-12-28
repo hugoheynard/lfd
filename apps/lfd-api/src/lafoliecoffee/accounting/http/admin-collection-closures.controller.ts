@@ -24,7 +24,7 @@ import { parsePeriodClosure } from "../domain/services/invoicing-closures.js";
  * **Les fichiers d'une clôture, d'un seul geste** (plan
  * `documentation/comptabilite/prelevement/plan-procedure-simplifiee.md`, § 2.4) :
  * les envoyer, les refaire, dire qu'un fichier n'est jamais parti. Tout écrit,
- * donc tout demande `b2b_accounting:write`. Aucun écran ne les appelle encore.
+ * donc tout demande `b2b_accounting:write`.
  */
 @Controller("admin/accounting/collection")
 @AdminSurface("b2b_accounting")

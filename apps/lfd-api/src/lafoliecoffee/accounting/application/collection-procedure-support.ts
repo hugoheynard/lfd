@@ -162,6 +162,7 @@ export async function procedureBatchesOf(
   stored: readonly StoredBatchView[],
   checkedDays: ReadonlySet<string>,
   attestations: readonly BatchAttestationLine[],
+  attestationsWaived = false,
 ): Promise<readonly ProcedureBatch[]> {
   return Promise.all(
     stored.map(async (batch): Promise<ProcedureBatch> => {
@@ -175,6 +176,7 @@ export async function procedureBatchesOf(
         depositDeadline: batch.depositDeadline,
         pendingReturnCount: rows.filter((row) => row.resolution === "pending").length,
         checkedDays,
+        attestationsWaived,
         remittanceSigned:
           standingAttestationOf(
             attestations.filter((line) => line.batchId === batch.id),

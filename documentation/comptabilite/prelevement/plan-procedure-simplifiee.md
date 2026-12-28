@@ -1,6 +1,7 @@
 # Plan — la procédure de prélèvement simplifiée
 
-📐 Plan du 2026-12-15 ; S1 en production, S2 bâti côté serveur. Demandé par Hugo le même jour.
+📐 Plan du 2026-12-15 ; S1 en production, S2 et S3 sur `dev`. Demandé par Hugo le même
+jour. Ce qui est bâti se lit dans [`procedure-simplifiee.md`](procedure-simplifiee.md).
 
 ## Partie 1 — l'explication simple
 
@@ -55,8 +56,8 @@ nommée dans `MANQUANTS.txt`, et le dossier se retélécharge.
 ### 2.1 Le réglage
 
 `entity_collection_settings.procedure_mode`, texte, `'complete'` par défaut,
-`CHECK` sur `complete | simplified`. Migration additive. Il se règle sur la fiche
-de prélèvement de l'entité (`legal-entity-collection-page`), sous
+`CHECK` sur `complete | simplified`. Migration additive. Il se règle en
+tête de la page Procédure de prélèvement, sous
 `b2b_accounting:write`, et s'inscrit au journal.
 
 Il **ne change que l'affichage et les gestes proposés** : mêmes lots, mêmes
@@ -113,6 +114,7 @@ e-mails, le fichier.
 - Offert après minuit : avant la clôture, aucun lot ne se prépare.
 - **Une confirmation avant** : factures, total, clients prévenus, et ceux que
   l'avis ne peut pas atteindre (ni contact de facturation, ni détenteur du compte).
+  ⚠️ Ces derniers ne se disent aujourd'hui qu'une fois le fichier préparé : **à faire**.
 
 ### 2.4 Télécharger vaut envoi
 
@@ -147,7 +149,7 @@ changé. Un avis **en file** s'attend ; un avis **en échec** se dit tout de sui
 Deux gardes de plus que prévu : « jamais envoyé » est refusé tant que la remise est
 attestée signée, et « refaire » un fichier déjà téléchargé demande d'avoir vérifié sur
 CENET. « Refaire » tient dans une transaction : si la préparation refuse, rien n'est
-annulé. **Reste pour S3**, avec le réglage : `file.xml` qui refuse un lot pas envoyé.
+annulé. `file.xml` refuse un lot pas envoyé depuis S3.
 
 « Remise signée » et les contrôles quotidiens des retours ne sont pas demandés en
 simplifié, et **rien n'est attesté à la place de quelqu'un**.
@@ -200,7 +202,7 @@ de l'équipe ou externes, réglés par société, et une trace par envoi.
 | --- | ------------------------------------------------------------------------------------------------------- |
 | S1  | ✅ la prévision et le bilan, dans la page d'aujourd'hui ([§ 16](plan-page-procedure-de-prelevement.md)) |
 | S2  | ✅ la clôture attendue, télécharger vaut envoi, « pas envoyé », « refaire » (serveur, aucun écran)      |
-| S3  | le réglage et la page simplifiée, avec le retour de la banque                                           |
+| S3  | ✅ le réglage et la page simplifiée, avec le retour de la banque (2026-12-28)                           |
 | S4  | le zip : fichier, factures, écritures                                                                   |
 | S5  | les codes clients créés tout seuls, éteints                                                             |
 | S6  | l'envoi par e-mail                                                                                      |

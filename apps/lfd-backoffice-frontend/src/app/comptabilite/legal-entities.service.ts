@@ -12,7 +12,9 @@ import type {
   InvoiceIssuerView,
   LegalEntityView,
   MandateSchemeUsageView,
+  CollectionProcedureMode,
   SetAutoCollectionPayload,
+  SetCollectionProcedurePayload,
   SetBillingModeDatesPayload,
   SetBankCollectionLimitsPayload,
   SetCollectionSchedulePayload,
@@ -232,6 +234,15 @@ export class LegalEntitiesService {
     payload: SetBankCollectionLimitsPayload,
   ): Promise<void> {
     await firstValueFrom(this.http.put<void>(`${this.base}/${id}/bank-collection-limits`, payload));
+  }
+
+  /** La procédure de prélèvement de la société ; 409 tant qu'un fichier téléchargé attend. */
+  async setCollectionProcedure(id: string, mode: CollectionProcedureMode): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(`${this.base}/${id}/collection-procedure`, {
+        mode,
+      } satisfies SetCollectionProcedurePayload),
+    );
   }
 
   /** Activer ou désactiver la constitution automatique — un geste à part, journalisé. */

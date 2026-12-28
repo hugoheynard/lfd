@@ -275,6 +275,11 @@ export interface LegalEntityView {
   readonly transferDueDaysAfterIssue: number;
   /** La constitution automatique — désactivée par défaut. */
   readonly autoCollectionEnabled: boolean;
+  /**
+   * La procédure de prélèvement que l'écran propose ; absente d'une API plus
+   * ancienne, et se lit alors `complete`.
+   */
+  readonly collectionProcedureMode?: CollectionProcedureMode;
   /** Heures entre la clôture et la constitution automatique. */
   readonly autoCollectionDelayHours: number;
   /** N — l'échéance en jours après la clôture ; `null` = le délai de pré-notification. */
@@ -714,6 +719,19 @@ export interface InitialPayerBillingModeView {
 /** Activer ou désactiver la constitution automatique — un geste à part. */
 export const setAutoCollectionPayloadSchema = z.strictObject({ enabled: z.boolean() });
 export type SetAutoCollectionPayload = z.infer<typeof setAutoCollectionPayloadSchema>;
+
+/**
+ * La procédure de prélèvement d'une société : `complete`, les cinq onglets ;
+ * `simplified`, une page où télécharger le fichier vaut envoi. Des VALEURS : stables.
+ */
+export const COLLECTION_PROCEDURE_MODES = ["complete", "simplified"] as const;
+export type CollectionProcedureMode = (typeof COLLECTION_PROCEDURE_MODES)[number];
+
+/** `PUT …/legal-entities/:id/collection-procedure`. */
+export const setCollectionProcedurePayloadSchema = z.strictObject({
+  mode: z.enum(COLLECTION_PROCEDURE_MODES),
+});
+export type SetCollectionProcedurePayload = z.infer<typeof setCollectionProcedurePayloadSchema>;
 
 /**
  * Les bornes des **mentions de paiement de la facture**, recopiées du domaine

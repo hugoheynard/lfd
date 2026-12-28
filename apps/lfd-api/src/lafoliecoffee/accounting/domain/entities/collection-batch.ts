@@ -22,6 +22,8 @@ import {
   InvalidBankRejectionReasonError,
   RejectedBatchHasReturnsError,
 } from "../errors/batch-bank-rejection-errors.js";
+import { BatchFileNotSentError } from "../errors/batch-file-not-sent.error.js";
+import type { ProcedureMode } from "../value-objects/collection-procedure-mode.js";
 import {
   CollectionDayReachedError,
   NeverSentButSignedError,
@@ -323,8 +325,18 @@ export class CollectionBatch {
    * Le fichier vient d'être servi. Tout état l'accepte : le fichier d'un lot
    * déposé, annulé ou rejeté se retélécharge (préfixe `ANNULE-` ou `REJETE-`), seul « déposé »
    * lit l'instant.
+   *
+   * En procédure **simplifiée**, le fichier ne sort qu'après l'envoi : servi
+   * avant, il pourrait partir, puis être refait sous d'autres identifiants, et
+   * la banque ne reconnaîtrait pas le doublon.
+   *
+   * @throws {BatchFileNotSentError} simplifiée, et le lot n'a jamais été envoyé.
    */
-  recordDownload(at: Date): void {
+  recordDownload(at: Date, procedure: ProcedureMode = "complete"): void {
+    const { id, status } = this.state;
+    if (procedure === "simplified" && (status === "constituted" || status === "cancelled")) {
+      throw new BatchFileNotSentError(id, status);
+    }
     this.state = { ...this.state, lastDownloadedAt: at };
   }
 

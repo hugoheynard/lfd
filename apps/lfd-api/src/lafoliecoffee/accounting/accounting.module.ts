@@ -189,6 +189,7 @@ import { SetMandateSchemeHandler } from "./application/commands/set-mandate-sche
 import { SetPreNotificationHandler } from "./application/commands/set-pre-notification.handler.js";
 import { SetCollectionScheduleHandler } from "./application/commands/set-collection-schedule.handler.js";
 import { SetBankCollectionLimitsHandler } from "./application/commands/set-bank-collection-limits.handler.js";
+import { SetCollectionProcedureHandler } from "./application/commands/set-collection-procedure.handler.js";
 import { SetAutoCollectionHandler } from "./application/commands/set-auto-collection.handler.js";
 import { ExportCycleAuditHandler } from "./application/queries/export-cycle-audit.handler.js";
 import { ExportCycleDraftHandler } from "./application/queries/export-cycle-draft.handler.js";
@@ -449,6 +450,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     SetCollectionScheduleHandler,
     SetBankCollectionLimitsHandler,
     SetAutoCollectionHandler,
+    SetCollectionProcedureHandler,
     ListLegalEntitiesHandler,
     GetLegalEntityHandler,
     GetMandateSchemeUsageHandler,

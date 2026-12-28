@@ -184,3 +184,45 @@ describe("« je ne l'ai pas envoyé »", () => {
     expect(await statuses()).toEqual(["deposited"]);
   });
 });
+
+describe("la procédure simplifiée", () => {
+  const choose = (entityId: string, mode: string) =>
+    staff().put(`/admin/accounting/legal-entities/${entityId}/collection-procedure`).send({ mode });
+  const file = (batchId: string) => staff().post(`${COLLECTION}/batches/${batchId}/file.xml`);
+
+  it("aucun fichier ne sort avant d'être envoyé ; envoyé, il se retélécharge", async () => {
+    const { entityId, batchId } = await prepared();
+    await choose(entityId, "simplified").expect(204);
+
+    await file(batchId).expect(409);
+    const waiting = await ctx.prisma.collectionBatch.findUniqueOrThrow({ where: { id: batchId } });
+    expect(waiting.lastDownloadedAt).toBeNull();
+
+    await send(entityId).expect(204);
+    await file(batchId).expect(200);
+    await file(batchId).expect(200);
+  });
+
+  it("un fichier annulé sans être parti ne sort plus", async () => {
+    const { entityId, batchId } = await prepared();
+    await choose(entityId, "simplified").expect(204);
+    await redo(entityId, false).expect(201);
+    await file(batchId).expect(409);
+  });
+
+  it("ne se choisit pas tant qu'un fichier téléchargé attend ; le choix se journalise une fois", async () => {
+    const { entityId, batchId } = await prepared();
+    await file(batchId).expect(200);
+    await choose(entityId, "simplified").expect(409);
+
+    await staff().post(`${COLLECTION}/batches/${batchId}/deposit`).expect(204);
+    await choose(entityId, "simplified").expect(204);
+    await choose(entityId, "simplified").expect(204);
+
+    const facts = await ctx.prisma.activityEvent.findMany({
+      where: { type: "legal_entity.simplified_collection_enabled" },
+    });
+    expect(facts).toHaveLength(1);
+    await choose(entityId, "autre").expect(400);
+  });
+});

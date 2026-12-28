@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import type { LegalEntityView } from '@lfd/contracts';
+import type { CollectionProcedureMode, LegalEntityView } from '@lfd/contracts';
 import type {
   CollectionBatchView,
   CollectionExclusionView,
@@ -20,6 +27,8 @@ import {
   FoldPanelHostService,
   FoldTabPanelComponent,
   FoldTabsComponent,
+  FoldViewToggleComponent,
+  type FoldViewToggleOption,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
@@ -39,6 +48,11 @@ import { ExcludedOrders } from './excluded-orders/excluded-orders';
 import { MonthPreview } from './month-preview/month-preview';
 import type { PendingBatchGesture } from './pending-batch/pending-batch';
 import { ProcedureInvoicesStep } from './procedure-invoices-step/procedure-invoices-step';
+import {
+  ProcedureConfirmPanel,
+  type ProcedureConfirmData,
+} from './procedure-confirm-panel/procedure-confirm-panel';
+import { SimplifiedProcedure } from './simplified-procedure/simplified-procedure';
 import { SettlePanel } from './settle-panel/settle-panel';
 import {
   ProcedureFileStep,
@@ -56,6 +70,37 @@ import {
   pooledSentence,
   procedureTabs,
 } from './procedure-wording';
+
+const MODE_OPTIONS: readonly FoldViewToggleOption[] = [
+  { value: 'complete', label: 'Complète' },
+  { value: 'simplified', label: 'Simplifiée' },
+];
+
+/** Ce que le choix change pour toute l'équipe, dit avant de l'enregistrer. */
+const MODE_CONFIRMATIONS: Readonly<Record<CollectionProcedureMode, ProcedureConfirmData>> = {
+  simplified: {
+    title: 'Passer à la procédure simplifiée',
+    subtitle: 'Pour toute l’équipe',
+    lines: [
+      'Un cycle tient sur une page : émettre, télécharger, déposer le retour de la banque.',
+      'Télécharger le fichier le marque envoyé.',
+      'Les imports de comptes et de mandats, la signature et les contrôles quotidiens ne sont plus demandés.',
+    ],
+    warning: null,
+    attestation: null,
+    confirmLabel: 'Passer en simplifiée',
+    danger: false,
+  },
+  complete: {
+    title: 'Reprendre la procédure complète',
+    subtitle: 'Pour toute l’équipe',
+    lines: ['Les cinq onglets reviennent, avec leurs contrôles. Aucun lot ne change.'],
+    warning: null,
+    attestation: null,
+    confirmLabel: 'Reprendre la complète',
+    danger: false,
+  },
+};
 
 /**
  * **Comptabilité › Procédure de prélèvement** (plan
@@ -81,6 +126,11 @@ import {
  * (`changed`) ou d'un lot, l'état est relu ; l'onglet ouvert ne change qu'à
  * l'arrivée.
  *
+ * ## Complète ou simplifiée
+ *
+ * Le choix se fait ici et vaut pour la société (`procedure-simplifiee.md`) : la
+ * simplifiée remplace les onglets par une page. L'état lu est le même.
+ *
  * Un onglet verrouillé reste sélectionnable et dit pourquoi (Q6, option A).
  */
 @Component({
@@ -98,11 +148,13 @@ import {
     FoldPageLayoutComponent,
     FoldTabPanelComponent,
     FoldTabsComponent,
+    FoldViewToggleComponent,
     MandateBankExportCard,
     MonthPreview,
     ProcedureFileStep,
     ProcedureInvoicesStep,
     ProcedureReturnsStep,
+    SimplifiedProcedure,
   ],
   providers: [CollectionBatchGestures],
   templateUrl: './procedure-de-prelevement-page.html',
@@ -129,7 +181,7 @@ export class ProcedureDePrelevementPage {
   /** Le lot de l'adresse ; `null` = celui que le serveur choisit (§ 4.3). */
   private readonly lot = signal<string | null>(this.route.snapshot.queryParamMap.get('lot'));
   protected readonly view = signal<CollectionProcedureView | null>(null);
-  private readonly batches = signal<readonly CollectionBatchView[]>([]);
+  protected readonly batches = signal<readonly CollectionBatchView[]>([]);
   /** Les bons écartés à la dernière préparation — l'onglet « Factures » les montre. */
   protected readonly exclusions = signal<readonly CollectionExclusionView[]>([]);
   /** L'aperçu du lot à venir, lu seulement sans lot suivi ; son échec ne coûte que sa carte. */
@@ -144,6 +196,19 @@ export class ProcedureDePrelevementPage {
   protected readonly entity = computed(
     () => this.entities().find((entity) => entity.id === this.entityId()) ?? null,
   );
+  protected readonly modeOptions = MODE_OPTIONS;
+  protected readonly mode = computed<CollectionProcedureMode>(
+    () => this.entity()?.collectionProcedureMode ?? 'complete',
+  );
+  /** Ce que le sélecteur montre : il bascule au clic, et revient si le choix n'est pas enregistré. */
+  protected readonly shownMode = linkedSignal<string>(() => this.mode());
+  /** Relit, et rend l'état frais à la page simplifiée. */
+  protected readonly refreshed = async (): Promise<CollectionProcedureView> => {
+    await this.refresh();
+    const view = this.view();
+    if (view === null) throw new Error('La procédure de prélèvement est illisible.');
+    return view;
+  };
   protected readonly title = computed(() => pageTitle(this.view()));
   protected readonly tabs = computed(() => {
     const view = this.view();
@@ -219,6 +284,26 @@ export class ProcedureDePrelevementPage {
       this.preview.set(null);
       this.previewError.set(httpErrorMessage(caught, 'L’aperçu du lot est illisible.'));
     }
+  }
+
+  /** Le choix de la procédure, confirmé, puis tout relu. Le refus s'affiche au même endroit. */
+  protected async chooseMode(value: string): Promise<void> {
+    const entityId = this.entityId();
+    const mode: CollectionProcedureMode = value === 'simplified' ? 'simplified' : 'complete';
+    this.shownMode.set(mode);
+    if (entityId === null || mode === this.mode()) return;
+    const answer = await this.panels.open<ProcedureConfirmData, boolean>(ProcedureConfirmPanel, {
+      data: MODE_CONFIRMATIONS[mode],
+      width: 'md',
+    }).closed;
+    if (answer === true) {
+      await this.gestures.run(
+        'mode',
+        () => this.entitiesApi.setCollectionProcedure(entityId, mode),
+        () => this.load(),
+      );
+    }
+    this.shownMode.set(this.mode());
   }
 
   /** « Émettre les factures de … » — rejouable ; le compte rendu dit ce qui est parti. */

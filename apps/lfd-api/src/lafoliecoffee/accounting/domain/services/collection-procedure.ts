@@ -53,6 +53,11 @@ export interface ProcedureBatch {
    * de la sorte, `standingAttestationOf`). Ne gouverne que l'onglet 3.
    */
   readonly remittanceSigned: boolean;
+  /**
+   * Procédure simplifiée : ni la signature ni le contrôle quotidien ne sont
+   * demandés, et rien n'est attesté à la place de quelqu'un. Absent : demandés.
+   */
+  readonly attestationsWaived?: boolean;
 }
 
 /** Onglet 1 (§ 3.1) : à exporter, sinon en vol, sinon fait. */
@@ -113,7 +118,7 @@ export function fileStatus(
   if (followed.status === "constituted") {
     return { state: "to_do", reason: "to_deposit" };
   }
-  return followed.remittanceSigned
+  return followed.remittanceSigned || followed.attestationsWaived === true
     ? { state: "done", reason: "deposited" }
     : { state: "waiting", reason: "signature_to_attest" };
 }
@@ -153,7 +158,7 @@ export function returnsStatus(followed: ProcedureBatch | null, today: string): R
   const watchUntilDay =
     collectionDay === null ? null : businessDaysAfter(collectionDay, RETURNS_WATCH_BUSINESS_DAYS);
   const missing =
-    collectionDay === null || watchUntilDay === null
+    collectionDay === null || watchUntilDay === null || followed.attestationsWaived === true
       ? []
       : missingCheckDays(collectionDay, watchUntilDay, today, followed.checkedDays);
   const base = { watchUntilDay, missingCheckDays: missing };

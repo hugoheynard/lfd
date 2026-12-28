@@ -62,6 +62,15 @@ import { lotModesByClosureDay, procedureRhythmsOf } from "../procedure-rhythms-s
 import { exportEntityOrFail } from "../mandate-bank-export-support.js";
 import { ListCollectionProceduresQuery } from "./collection-procedure-queries.js";
 
+/** En procédure simplifiée, les imports de comptes et de mandats ne sont pas demandés. */
+const BANK_IMPORTS_WAIVED: {
+  readonly accounts: CollectionProcedureAccountsView;
+  readonly mandates: CollectionProcedureMandatesView;
+} = {
+  accounts: { state: "done", toExportCount: 0, inFlightCount: 0, excludedCount: 0 },
+  mandates: { state: "done", toExportCount: 0, awaitingImport: false, excludedCount: 0 },
+};
+
 /** « Afficher les closes » : les trois derniers mois. */
 export const CLOSED_PROCEDURES_LOOKBACK_DAYS = 92;
 
@@ -106,9 +115,10 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
   async execute(query: ListCollectionProceduresQuery): Promise<CollectionProcedureListView> {
     const entity = await exportEntityOrFail(this.entities, query.legalEntityId);
     const now = this.clock.now();
+    const simplified = entity.collectionProcedureMode === "simplified";
     const local = instantToLocal(now);
     const [steps, stored, dates, payerIds] = await Promise.all([
-      this.readSteps(entity.id),
+      simplified ? BANK_IMPORTS_WAIVED : this.readSteps(entity.id),
       this.batches.list(entity.id),
       readBillingDates({ modeDates: this.modeDates, payerModes: this.payerModes }, entity.id),
       countedPayerIdsOf(
@@ -125,7 +135,7 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     const calendar = InvoicingCalendar.of(dates.modes, dates.payers);
     const settings = collectionSettingsOf(entity);
     const [{ batches, modes }, missed] = await Promise.all([
-      this.readBatches(entity.id, stored, calendar),
+      this.readBatches(entity.id, stored, calendar, simplified),
       missedClosuresToCome(this.coverage, entity.id, calendar, settings, now),
     ]);
     const counts = payerCountsAt(dates.modes, dates.payers, payerIds, now);
@@ -187,6 +197,7 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     legalEntityId: string,
     stored: readonly StoredBatchView[],
     calendar: InvoicingCalendar,
+    simplified: boolean,
   ): Promise<{
     readonly batches: readonly ListedBatch[];
     readonly modes: readonly (readonly BillingMode[])[];
@@ -196,7 +207,7 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
       this.attestations.ofBatches(stored.map((batch) => batch.id)),
     ]);
     const [batches, modes] = await Promise.all([
-      procedureBatchesOf(this.returns, stored, checkedDaysOf(checks), attested),
+      procedureBatchesOf(this.returns, stored, checkedDaysOf(checks), attested, simplified),
       readLotPayerModes(
         this.periods,
         calendar,

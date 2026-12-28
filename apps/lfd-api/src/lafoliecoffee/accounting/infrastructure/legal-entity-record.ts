@@ -49,6 +49,7 @@ export function toLegalEntityRecord(
     preNotificationDays: collection.preNotificationDays,
     transferDueDaysAfterIssue: billing.transferDueDaysAfterIssue,
     autoCollectionEnabled: collection.autoCollectionEnabled,
+    collectionProcedureMode: settings.procedureMode,
     autoCollectionDelayHours: collection.autoCollectionDelayHours,
     collectionDaysAfterClosure: collection.collectionDaysAfterClosure,
     depositCutoff: settings.collectionSchedule.depositCutoff,

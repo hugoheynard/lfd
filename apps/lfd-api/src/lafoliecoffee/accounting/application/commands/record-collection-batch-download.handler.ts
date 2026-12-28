@@ -39,7 +39,8 @@ export class RecordCollectionBatchDownloadHandler implements ICommandHandler<
     await this.uow.run(async () => {
       await this.lock.lock(command.batchId);
       const batch = await loadBatchOrFail(this.batches, command.batchId);
-      batch.recordDownload(at);
+      const view = await this.entities.byId(batch.toPersistence().legalEntityId);
+      batch.recordDownload(at, view?.collectionProcedureMode ?? "complete");
       await this.batches.save(batch);
       const entity = await batchEntity(this.entities, batch);
       await this.events.publishTraced(new CollectionBatchDownloadedEvent(batch, entity, at));

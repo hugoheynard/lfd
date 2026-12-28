@@ -310,6 +310,9 @@ export const ACCOUNTING_FACTS = {
   /** La constitution automatique — un fait distinct du calendrier. */
   "legal_entity.auto_collection_enabled": labelled({}),
   "legal_entity.auto_collection_disabled": labelled({}),
+  /** La procédure de prélèvement simplifiée est choisie, ou la complète reprise. */
+  "legal_entity.simplified_collection_enabled": labelled({}),
+  "legal_entity.simplified_collection_disabled": labelled({}),
   /**
    * L'émission automatique des factures, allumée ou éteinte. `since` :
    * l'instant d'allumage — seules les clôtures dont l'émission tombe après

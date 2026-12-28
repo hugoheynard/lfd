@@ -57,106 +57,127 @@
           }
         }
 
-        <fold-tabs
-          #bar="foldTabs"
-          direction="horizontal"
-          size="comfortable"
-          activeStyle="fill"
-          background="surface"
-          [tabs]="tabs()"
-          [(activeKey)]="tab"
-        />
+        @if (canWrite()) {
+          <fold-view-toggle
+            ariaLabel="Procédure de prélèvement de la société"
+            [options]="modeOptions"
+            [value]="shownMode()"
+            (valueChange)="chooseMode($event)"
+            data-procedure-mode
+          />
+        }
 
-        <fold-tab-panel [tabs]="bar" [key]="tab()">
-          <div class="pp-stack">
-            @if (stepState() === 'locked') {
-              @if (lockReason(); as lock) {
-                <fold-callout variant="neutral" icon="lock" data-locked>
-                  {{ lock.text }}
-                  @if (lock.go; as go) {
-                    <button actions foldButton emphasis="outline" (click)="goTo(go)">
-                      Aller à l’onglet
-                    </button>
+        @if (mode() === 'simplified') {
+          <app-simplified-procedure
+            [view]="state"
+            [batches]="batches()"
+            [exclusions]="exclusions()"
+            [canWrite]="canWrite()"
+            [refresh]="refreshed"
+            (settle)="settle($event)"
+          />
+        } @else {
+          <fold-tabs
+            #bar="foldTabs"
+            direction="horizontal"
+            size="comfortable"
+            activeStyle="fill"
+            background="surface"
+            [tabs]="tabs()"
+            [(activeKey)]="tab"
+          />
+
+          <fold-tab-panel [tabs]="bar" [key]="tab()">
+            <div class="pp-stack">
+              @if (stepState() === 'locked') {
+                @if (lockReason(); as lock) {
+                  <fold-callout variant="neutral" icon="lock" data-locked>
+                    {{ lock.text }}
+                    @if (lock.go; as go) {
+                      <button actions foldButton emphasis="outline" (click)="goTo(go)">
+                        Aller à l’onglet
+                      </button>
+                    }
+                  </fold-callout>
+                }
+              } @else if (stepState() === 'done') {
+                <fold-callout variant="success" data-nothing-to-do>
+                  Aucune action à mener.
+                  @if (hasNext()) {
+                    <button actions foldButton (click)="next()" data-next>Suivant</button>
                   }
                 </fold-callout>
               }
-            } @else if (stepState() === 'done') {
-              <fold-callout variant="success" data-nothing-to-do>
-                Aucune action à mener.
-                @if (hasNext()) {
-                  <button actions foldButton (click)="next()" data-next>Suivant</button>
-                }
-              </fold-callout>
-            }
 
-            @if (gestures.actionError(); as message) {
-              <fold-callout variant="alert" announce>{{ message }}</fold-callout>
-            }
+              @if (gestures.actionError(); as message) {
+                <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+              }
 
-            @switch (tab()) {
-              @case ('accounts') {
-                <app-account-bank-export-card [entity]="current" (changed)="onCardChanged()" />
-              }
-              @case ('mandates') {
-                @if (stepState() !== 'locked') {
-                  <app-mandate-bank-export-card [entity]="current" (changed)="onCardChanged()" />
+              @switch (tab()) {
+                @case ('accounts') {
+                  <app-account-bank-export-card [entity]="current" (changed)="onCardChanged()" />
                 }
-              }
-              @case ('invoices') {
-                <!-- Même verrouillé : les réceptions se confirment avant la clôture. -->
-                <app-procedure-invoices-step
-                  [view]="state.invoices"
-                  [legalEntityId]="state.legalEntityId"
-                  [canWrite]="canWrite()"
-                  [pending]="gestures.pending() === 'invoices'"
-                  (issue)="issueInvoices($event)"
-                  (send)="sendInvoiceNotices($event)"
-                />
-              }
-              @case ('file') {
-                <app-procedure-file-step
-                  [view]="state"
-                  [batch]="followedBatch()"
-                  [others]="otherBatches()"
-                  [canWrite]="canWrite()"
-                  [pending]="gestures.pending()"
-                  (gesture)="onGesture($event)"
-                  (otherGesture)="onOtherGesture($event)"
-                  (prepare)="prepare()"
-                  (openStep)="tab.set($event)"
-                  (changed)="onCardChanged()"
-                />
-                @if (exclusions().length > 0) {
-                  <!-- Les commandes écartées du lot (Hugo, 2026-10-24 : quittent l'onglet Factures). -->
-                  <app-excluded-orders
-                    [exclusions]="exclusions()"
-                    [canWrite]="canWrite()"
-                    (settle)="settle($event)"
-                  />
+                @case ('mandates') {
+                  @if (stepState() !== 'locked') {
+                    <app-mandate-bank-export-card [entity]="current" (changed)="onCardChanged()" />
+                  }
                 }
-                @if (state.followed === null) {
-                  <!-- Avant préparation : ce que le prochain lot prélèverait (repris du mois). -->
-                  <app-month-preview
-                    [entity]="current"
-                    [preview]="preview()"
-                    [error]="previewError()"
-                  />
-                }
-              }
-              @case ('returns') {
-                @if (stepState() !== 'locked') {
-                  <app-procedure-returns-step
-                    [returns]="state.returns"
+                @case ('invoices') {
+                  <!-- Même verrouillé : les réceptions se confirment avant la clôture. -->
+                  <app-procedure-invoices-step
+                    [view]="state.invoices"
                     [legalEntityId]="state.legalEntityId"
-                    [batch]="followedBatch()"
                     [canWrite]="canWrite()"
+                    [pending]="gestures.pending() === 'invoices'"
+                    (issue)="issueInvoices($event)"
+                    (send)="sendInvoiceNotices($event)"
+                  />
+                }
+                @case ('file') {
+                  <app-procedure-file-step
+                    [view]="state"
+                    [batch]="followedBatch()"
+                    [others]="otherBatches()"
+                    [canWrite]="canWrite()"
+                    [pending]="gestures.pending()"
+                    (gesture)="onGesture($event)"
+                    (otherGesture)="onOtherGesture($event)"
+                    (prepare)="prepare()"
+                    (openStep)="tab.set($event)"
                     (changed)="onCardChanged()"
                   />
+                  @if (exclusions().length > 0) {
+                    <!-- Les commandes écartées du lot (Hugo, 2026-10-24 : quittent l'onglet Factures). -->
+                    <app-excluded-orders
+                      [exclusions]="exclusions()"
+                      [canWrite]="canWrite()"
+                      (settle)="settle($event)"
+                    />
+                  }
+                  @if (state.followed === null) {
+                    <!-- Avant préparation : ce que le prochain lot prélèverait (repris du mois). -->
+                    <app-month-preview
+                      [entity]="current"
+                      [preview]="preview()"
+                      [error]="previewError()"
+                    />
+                  }
+                }
+                @case ('returns') {
+                  @if (stepState() !== 'locked') {
+                    <app-procedure-returns-step
+                      [returns]="state.returns"
+                      [legalEntityId]="state.legalEntityId"
+                      [batch]="followedBatch()"
+                      [canWrite]="canWrite()"
+                      (changed)="onCardChanged()"
+                    />
+                  }
                 }
               }
-            }
-          </div>
-        </fold-tab-panel>
+            </div>
+          </fold-tab-panel>
+        }
       }
     </div>
   } @else {

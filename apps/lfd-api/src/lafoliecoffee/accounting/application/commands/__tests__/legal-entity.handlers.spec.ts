@@ -120,6 +120,7 @@ describe("DeclareLegalEntityHandler", () => {
       mandateScheme: "B2B",
       preNotificationDays: 14,
       autoCollectionEnabled: false,
+      procedureMode: "complete",
       autoCollectionDelayHours: 1,
       collectionDaysAfterClosure: null,
       depositCutoffBusinessDays: null,
