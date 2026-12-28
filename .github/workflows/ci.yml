@@ -938,6 +938,8 @@ jobs:
         gateway,
         route-planner,
         facturx-mustang,
+        front-folie-event,
+        front-folie-event-door,
       ]
     if: always()
     steps:
@@ -954,6 +956,8 @@ jobs:
           GATEWAY: ${{ needs.gateway.result }}
           ROUTE_PLANNER: ${{ needs.route-planner.result }}
           FACTURX: ${{ needs.facturx-mustang.result }}
+          FRONT_FOLIE_EVENT: ${{ needs.front-folie-event.result }}
+          FRONT_FOLIE_EVENT_DOOR: ${{ needs.front-folie-event-door.result }}
         run: |
           echo "Domaines que la base par domaine aurait sautés : ${WOULD_SKIP:-aucun}"
           for area in ${WOULD_SKIP//,/ }; do
@@ -989,6 +993,8 @@ jobs:
           echo "gateway       : ${{ needs.gateway.result }}"
           echo "route-planner : ${{ needs.route-planner.result }}"
           echo "facturx-mustang     : ${{ needs.facturx-mustang.result }}"
+          echo "front-folie-event   : ${{ needs.front-folie-event.result }}"
+          echo "front-folie-event-door: ${{ needs.front-folie-event-door.result }}"
 
           echo "gates         : ${{ needs.gates.result }}"
 
@@ -1018,7 +1024,9 @@ jobs:
             "${{ needs.front-admin-visual.result }}" \
             "${{ needs.gateway.result }}" \
             "${{ needs.route-planner.result }}" \
-            "${{ needs.facturx-mustang.result }}"; do
+            "${{ needs.facturx-mustang.result }}" \
+            "${{ needs.front-folie-event.result }}" \
+            "${{ needs.front-folie-event-door.result }}"; do
             case "$etat" in
               success | skipped) ;;
               *) rouge=1 ;;
