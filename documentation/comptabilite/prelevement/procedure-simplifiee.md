@@ -1,6 +1,6 @@
 # La procédure de prélèvement simplifiée
 
-> 🟦 Sur `dev` depuis le 2026-12-28. Demandée par Hugo le 2026-12-15 ; le choix se
+> ✅ En production depuis le 2026-12-28. Demandée par Hugo le 2026-12-15 ; le choix se
 > fait dans la page Procédure de prélèvement (décidé en bâtissant). Ce qui reste (le
 > dossier zip, les codes clients, l'envoi par e-mail) est dans
 > [`plan-procedure-simplifiee.md`](plan-procedure-simplifiee.md).

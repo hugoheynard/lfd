@@ -2,7 +2,7 @@
 
 > ✅ **G1→G4 bâtis le 2026-11-27, en production** (vérifié le 2026-12-16 :
 > les quatre commits sont dans `main`, déploiement vert). **G5 bâti le
-> 2026-12-16, sur `dev`** : les options aux écrans des postes, et celles des
+> 2026-12-16, en production** : les options aux écrans des postes, et celles des
 > pièces manquantes dites par le coliseur (§ 3.5). Demandé
 > par Hugo le 2026-11-19 : « ajouter des options du produit, par exemple
 > tranché pour le pain ». Hugo a décidé le 2026-11-19 : **les options
@@ -179,7 +179,7 @@ flowchart LR
   déjà, même retirées du catalogue. Une ligne qui avait des options les redit
   toujours au serveur, liste vide comprise : l'absence y veut dire « garder ».
   Pour un particulier, sans table de prix, seules celles de la commande
-  s'affichent. 🟦 Sur `dev`.
+  s'affichent. ✅ En production depuis le 2026-12-28.
 - **Demandé par Hugo le 2026-12-16** : la **fiche produit** de la boutique les
   propose aussi, sous « Options disponibles », avec le même sélecteur. Elles
   sont du même brouillon que la quantité : le bouton du pied pose les deux.
@@ -201,7 +201,7 @@ flowchart LR
 | G2  | Commerce : miroir par audience ; options sur la ligne, `order_line_option`, empreinte, révision.                      | ✅ `ccf716ff0`          |
 | G3  | Fournil, colisage, bon de livraison : la mention ; le reliquat recopie les options.                                   | ✅ `94d211b74`          |
 | G4  | Écrans : boutique et saisie par l'équipe (sur la ligne), panier enregistré, détail de commande.                       | ✅ `f65cd66d5`          |
-| G5  | Écrans du fournil et du colisage : la mention ; les options des pièces manquantes, du colisage au bon et au reliquat. | 🟦 sur `dev`            |
+| G5  | Écrans du fournil et du colisage : la mention ; les options des pièces manquantes, du colisage au bon et au reliquat. | ✅ en production        |
 
 Trois migrations additives (`20261127100000`, `20261127120000`,
 `20261127150000`) ; G5 n'en a pas.
