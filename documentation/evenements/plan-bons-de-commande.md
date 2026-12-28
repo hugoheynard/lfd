@@ -1,7 +1,7 @@
 # Plan — les lignes d'un événement et ses bons de commande par entité
 
 > 🟦 **E1, E2 et l'organisateur sont bâtis, sur `dev`** (2026-12-28, demandés par Hugo) : leur état
-> est dans [`les-evenements.md`](les-evenements.md), § 10 et § 11. **Reste E3**, à trancher d'abord (Q1). Relu par
+> est dans [`les-evenements.md`](les-evenements.md), § 10 et § 11. **Reste E3** (§ 5). Relu par
 > `vitruve` le même jour : deux objections bloquantes et six sérieuses, traitées
 > dans le texte (§ 9). Il
 > complète la doc d'état [`les-evenements.md`](les-evenements.md) et précise son
@@ -207,101 +207,150 @@ groupe » à l'écran.
 
 - **`event.organizer_id`** désigne une entité de la liste ; nul tant que personne ne
   l'a dit. Une entité archivée y reste, et ne se choisit plus.
-- **Le compte** d'une entité est celui au nom duquel **elle commande** à LFC. Il
-  s'ouvre à toutes, plus seulement à l'atelier : le `CHECK supplier_account_shape`
-  s'assouplit.
 - **Le bon le nomme** : « Commandé par <organisateur> ». Émettre sans organisateur se
   refuse. Son nom est figé avec le bon ; en changer met les bons en retard.
 - **Le logo La Folie Coffee** ne figure que sur le bon de l'atelier ; celui d'une autre
   entité porte son nom seul (Hugo, 2026-12-28).
-- **La commande à LFC** (E3) part du compte de l'organisateur, et affiche le nom de
-  l'événement.
-
-🔴 **Interne ne veut pas dire « même société ».** Pour l'instant aucune commande
-d'événement ne se facture ici (Hugo, 2026-12-28) : le compte de l'organisateur est
-marqué « maison », et la commande garde ce qu'elle aurait valu. Quand une autre
-société que celle de LFC organise, ce que LFC doit lui facturer reste à faire hors de
-l'application, et la règle est à demander au cabinet.
+  Quand une autre société que celle de LFC organise, ce que LFC doit lui facturer se
+  règle hors de l'application ; la règle est à demander au cabinet (Q7).
 
 **Le cas de référence** (Hugo, 2026-12-28, pour lui seul) : la commande à La Folie
 Coffee se saisit à la main, en **commande particulier** au nom du client, réglée
 « application tierce › Autre : Facturation externe ». Aucun compte maison.
 
-🔴 **À retrancher avant E3** : au nom de qui la commande arrive au fournil. Hugo a
-trouvé « bizarre » (2026-12-28) que l'organisateur commande par un compte maison. La
-proposition est une commande **au nom du client de l'événement**, « facturée hors de
-l'application » ; l'organisateur ne serait qu'une mention. Le compte décrit ci-dessus
-et tout le § 5 attendent cette décision. **E3 ne se bâtit pas d'ici là.**
+**Tranché par Hugo le 2026-12-28 : « les deux ».** La commande est **au nom du client**
+de l'événement et **dit qui l'a commandée**. Aucun compte maison : celui que porte
+l'atelier depuis E1 ne sert plus et quitte l'écran.
 
 ## 5. E3 — L'envoi au fournil
+
+Depuis le bon de l'atelier, « Commander » ouvre la **commande particulier** qui existe,
+préremplie. Elle suit alors le plan, le colisage, puis le retrait ou la livraison.
 
 ```mermaid
 sequenceDiagram
   participant S as Équipe
   participant E as Événement
-  participant C as Saisie de l'équipe
+  participant P as Commande particulier
   participant L as Commerce
-  S->>E: « Commander à LFC » depuis le bon
-  E->>C: compte de l'organisateur, jour, lieu, lignes avec SKU
-  S->>C: vérifie, choisit le créneau, valide
-  C->>L: commande et identifiant du bon
-  L->>L: écrit la commande interne
+  S->>E: « Commander » depuis le bon de l'atelier
+  E->>P: jour, lieu, articles, note, numéro du bon
+  S->>P: choisit ou crée la fiche du client, le créneau, valide
+  P->>L: commande « facturée hors de l'application »
+  L->>L: écrit la commande
   L->>E: rattache la commande au bon, même transaction
 ```
 
-- **Le canal** : `events/channels/commerce/` déclare `EventPurchaseOrders`,
-  **implémenté par `events`** et appelé par le commerce. L'arête
-  `lafoliecoffee → events : port uniquement` existe déjà.
-- **La charge** : `adminPlaceOrderPayloadSchema` gagne `eventPurchaseOrderId`,
-  facultatif, exclusif de `plannedColumnId`.
-- 🔴 **Sans brouillon.** Ouverte depuis un bon, la saisie ne lit, n'enregistre et
-  n'efface aucun brouillon : un brouillon repris perdrait le lien, et avec lui la
-  garde contre la facture et le double envoi.
-- **Le rattachement** se fait dans la transaction de la commande, sous le verrou
-  de l'événement. S'il refuse, la commande n'est pas écrite. Il reçoit la société,
-  le jour, l'acheminement, les SKU et les quantités, et refuse :
-  - une commande qui n'est pas **maison**, jugée sur la commande composée : elle
-    ferait naître une vraie facture, en plus de celle émise hors de l'application ;
-  - un bon annulé ou remplacé entre-temps ;
-  - un autre compte ou un autre jour que ceux du bon.
-  - Un lieu, un produit ou une quantité différents passent, et l'écart s'affiche.
-- 🔴 **Une seule commande vivante par commande d'événement et par fournisseur**,
-  toutes versions du bon confondues : la version 2 ne fait pas produire deux fois.
-  La table `events.supply_order` porte ce lien, avec une unicité partielle sur le
-  lien en vigueur. Il n'est libéré que si la commande précédente est annulée,
-  vérifié sous le même verrou.
-- **La livraison chez un particulier** : l'événement préremplit l'adresse, jamais
-  la première du compte de l'organisateur, et envoie `deliveryContact`. Sans lui, la fiche se
-  replie sur le détenteur du compte, et le livreur appellerait LFC. Le bon de
-  livraison nomme l'organisateur : le nom de l'événement s'y ajoute. Une adresse
-  hors zone se refuse comme aujourd'hui.
-- **Une ligne sans SKU n'entre pas au plan.** Elle reste sur le bon, et l'écran la
-  liste avant l'envoi : « à transmettre au fournil à la main ».
+### 5.1 Un quatrième lieu de règlement
 
-### Après l'envoi
+`SettlementVenue` gagne `billed_outside` : « facturée hors de l'application ». Les trois
+lieux d'aujourd'hui disent « déjà réglé » ou « à encaisser » ; celui-ci ne dit **rien du
+paiement**. Il hérite de la famille `isSettledOutsideUs` : aucune facture, aucun
+prélèvement, hors du chiffre d'affaires web, de la fidélité et de l'export comptable,
+révisable après l'arrêt.
+
+| Question nommée              | Réponse pour `billed_outside`                                        |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `collectsAtHandover`         | non                                                                  |
+| `customerMailsAllowed`       | non : l'organisateur tient la relation avec le client                |
+| `allowsDelivery` (**neuve**) | oui, et elle seule ; les trois autres restent au retrait             |
+| `allowsNoShow` (**neuve**)   | non : une commande non remise s'annule, seul geste qui rouvre le bon |
+| en ligne, par le client      | ni annulation ni modification : « adressez-vous à l'organisateur »   |
+| libellé partout              | « Facturée hors de l'application »                                   |
+
+- **Le bon de livraison ne dit aucun prix** : quantités seules, comme une commande
+  interne, avec sa mention. La cliente lirait sinon nos montants à côté de la facture de
+  l'organisateur.
+- **Le reliquat** d'une telle commande ne devient jamais « à régler en boutique » : elle
+  serait encaissée. Il se transforme offert, ou s'abandonne.
+- **Les lecteurs que le compilateur ne voit pas**, à traiter dans le lot : le `CASE` SQL
+  de `prisma-flow-rate.reader.ts` (une seule commande y ferait échouer tout le taux) et
+  son contrat ; le rapport « réglées hors système », dont elle est exclue ;
+  `order-no-show.ts`, `outside-settlement-gap.ts` et le `default` d'`order-format.ts`
+  côté écran ; le message du déclencheur, qui dit « déjà réglée ».
+- **Il n'existe qu'avec un bon** : la passation le refuse sans `eventPurchaseOrderId`, et
+  refuse un bon avec un autre lieu. L'écran ordinaire ne le propose pas.
+- **La livraison** se compose déjà pour un particulier (la commande offerte le fait) :
+  zone, créneau et **réglage « Livraison B2C »** sont jugés pareil : fermé, il refuse, pour
+  l'équipe aussi (« même règle pour tous », Hugo, 2026-09-15). `ensureShopTillPickup` et
+  `ensureShopTillStaysPickup` interrogent `allowsDelivery`. Les frais de livraison
+  comptent dans la valeur de la commande, que personne ne réclame ici.
+- **En base** : la valeur d'enum seule dans sa migration, puis le déclencheur.
+  `orders_shop_till_shape` ne change pas : ces commandes sont saisies au comptoir, par un
+  particulier. Une valeur d'enum ne se retire pas.
+- 🔴 **Deux déploiements.** Un code qui ne connaît pas la valeur échoue sur toute requête
+  qui la rencontre : la liste du jour, le fournil, les tournées. Le premier déploiement
+  apporte la valeur et tous ses lecteurs ; le bouton « Commander » vient au suivant. Un
+  retour arrière ne descend alors jamais sous le premier.
+
+### 5.2 Les deux noms
+
+- **Le client** est l'acheteur de la commande : une fiche particulier, cherchée puis
+  choisie ou créée par l'équipe comme au comptoir, préremplie du nom et du téléphone de
+  l'événement. Jamais rattachée d'office : deux homonymes ne se confondent pas.
+- **L'organisateur** se lit sur le bon, déjà figé : rien ne s'ajoute à la commande. Sa
+  fiche montre le bon, l'événement et l'organisateur, lus par `EventPurchaseOrders`.
+- **Au fournil et chez le livreur**, la **note de commande** les porte : « Réveillon —
+  commandé par <organisateur> ». L'écran la préremplit, l'équipe peut la compléter. La
+  cliente la lit aussi, sur le bon de livraison.
+- **Au colisage**, la note n'arrive pas : le poste lit le nom du client.
+- **Livraison** : l'adresse de l'événement et `deliveryContact`.
+
+### 5.3 Le rattachement au bon
+
+- **Le canal** : `events/channels/commerce/` déclare `EventPurchaseOrders`,
+  implémenté par `events`, appelé par `orders` dans la transaction de la commande
+  (`StaffPlacementBinding.afterPlace`). Un refus annule la commande.
+- **`events.supply_order`** : bon, commande de l'événement, fournisseur, commande
+  passée, auteur, instants. Unicité partielle d'**un seul lien en vigueur par commande
+  d'événement et par fournisseur**, toutes versions du bon confondues : la version 2 ne
+  fait pas produire deux fois.
+- **Refusé**, sous le verrou de l'événement : un bon qui n'est pas celui de l'atelier, ou
+  plus en vigueur ; un autre jour ; un lien dont la commande vit. Jugé une première fois
+  avant de composer, puis dans la transaction.
+- **Repasser** n'est possible que si la commande liée est **annulée**, lu par
+  `EventLinkedOrders` (déclaré par `events`, implémenté par `orders`). La repasse ferme
+  l'ancien lien et pose le neuf, sous le même verrou.
+- **La clé d'intention** porte le bon : la même clé sur un autre bon est un autre geste.
+- **Les droits** : « Commander » demande `events:write` **et** `b2b_place_order:write`.
+- **Un événement dont le client a un compte** ne passe pas par là : son devis se facture
+  dans l'application, et cette commande ne doit pas l'être en plus. Le bouton le dit ;
+  c'est un lot à part.
+
+### 5.4 Les articles
+
+- La commande particulier vend le **rayon public**. `EventArticles` lit aujourd'hui la
+  vue pro : il passe à la vue publique, sans quoi un produit choisi serait refusé au
+  moment de commander.
+- **Une ligne sans SKU, ou dont le produit n'est pas au rayon public, n'entre pas au
+  plan.** L'écran les liste avant l'envoi : « à transmettre au fournil à la main ».
+- Les options (tranchage) se choisissent dans la saisie.
+
+### 5.5 Après l'envoi
 
 | Ce qui change                            | Ce qui se passe                                                                 |
 | ---------------------------------------- | ------------------------------------------------------------------------------- |
-| une ligne LFC                            | bon version 2 ; la commande se modifie par l'écran existant, l'événement y mène |
+| une ligne de l'atelier                   | bon version 2 ; la commande se modifie par l'écran existant, l'événement y mène |
 | le jour de l'événement ou de sa commande | refusé tant qu'une commande liée est vivante, en la nommant                     |
 | l'événement ou sa commande se retire     | refusé de même : annuler la commande d'abord                                    |
-| l'heure ou le lieu                       | admis ; l'écart avec la commande liée s'affiche                                 |
+| l'heure ou le lieu                       | admis ; à reporter sur la commande, que l'événement montre                      |
 | la commande liée est annulée             | l'événement le dit, et on peut commander de nouveau                             |
+| le client sans compte s'efface           | la commande et sa fiche restent : elles suivent les règles des commandes        |
 
-Rien ne se corrige tout seul au fournil : après l'arrêt du plan, une
-modification silencieuse serait une erreur de production.
+L'événement montre le numéro, l'état et le **jour** de la commande liée, avec un lien : si
+ce jour a changé de l'autre côté, il le signale. Les quantités ne se comparent pas ligne à
+ligne, on ouvre la commande.
 
-L'état de la commande se lit par un second port, `EventLinkedOrders`, déclaré par
-`events` et implémenté par `orders` : numéro, état, jour, lieu et quantités.
-`events` en déduit l'écart.
+Rien ne se corrige tout seul au fournil : après l'arrêt du plan, une modification
+silencieuse serait une erreur de production.
 
 ## 6. Les lots et leurs tests
 
-| Lot    | Contenu                               | Preuves principales                                                                                                                                                                                        |
-| ------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **E1** | contact, fournisseurs, lignes, écrans | contact et termes exclusifs ; compte non maison refusé ; deux saisies simultanées ; ligne d'un autre jour                                                                                                  |
-| **E2** | bon, versions, PDF                    | contenu figé malgré une ligne modifiée ; écarts de version ; aucune ligne d'une autre entité dans le PDF ; effacement de la personne                                                                       |
-| **E3** | envoi au fournil, suivi               | commande au plan du bon jour ; **hors facture et prélèvement** ; double envoi ; version 2 sans seconde commande ; déplacement simultané ; deux événements préparés ensemble ; compte démarqué, refus total |
+| Lot    | Contenu                                        | Preuves principales                                                                                                                                                                    |
+| ------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **E1** | contact, fournisseurs, lignes, écrans          | contact et termes exclusifs ; compte non maison refusé ; deux saisies simultanées ; ligne d'un autre jour                                                                              |
+| **E2** | bon, versions, PDF                             | contenu figé malgré une ligne modifiée ; écarts de version ; aucune ligne d'une autre entité dans le PDF ; effacement de la personne                                                   |
+| **E3** | lieu `billed_outside`, envoi au fournil, suivi | commande au plan du bon jour ; livraison et retrait ; **hors facture, CA et export** ; aucun e-mail au client ; double envoi ; version 2 sans seconde commande ; déplacement simultané |
 
 Chaque lot se déploie seul. **E1 et E2 suffisent** à préparer le cas de référence,
 la commande LFC restant alors saisie à la main.
@@ -319,15 +368,15 @@ la commande LFC restant alors saisie à la main.
 
 ## 8. À trancher par Hugo
 
-| N°  | Question                                                                    | Proposition                                                                   |
-| --- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Q1  | Au nom de qui la commande arrive-t-elle à LFC ?                             | **à trancher avant E3** (§ 4 bis) ; proposé : au nom du client de l'événement |
-| Q2  | Quelles entités mettre dans la liste au départ ?                            | LFC et la cuisine qui fait les plats                                          |
-| Q3  | Le nom du client sur un bon sans livraison ?                                | non, le nom de l'événement suffit                                             |
-| Q4  | LFC livre-t-il chez un particulier avec une commande maison ?               | oui ; à trancher avant E1, car l'adresse se saisit là                         |
-| Q5  | Combien de temps garder le nom, le téléphone et l'adresse ?                 | à fixer avec le registre RGPD                                                 |
-| Q6  | Un événement d'un de nos restaurants commande-t-il avec son propre compte ? | **oui, par Q1** : le restaurant en est l'organisateur                         |
-| Q7  | LFC facture-t-il l'organisateur quand il est d'une autre société ?          | à demander au cabinet ; hors de l'application d'ici là                        |
+| N°  | Question                                                                    | Proposition                                                                |
+| --- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Q1  | Au nom de qui la commande arrive-t-elle à LFC ?                             | **tranché le 2026-12-28** : du client, en disant qui l'a commandée (§ 5.2) |
+| Q2  | Quelles entités mettre dans la liste au départ ?                            | LFC et la cuisine qui fait les plats                                       |
+| Q3  | Le nom du client sur un bon sans livraison ?                                | non, le nom de l'événement suffit                                          |
+| Q4  | LFC livre-t-il chez un particulier avec une commande maison ?               | oui ; à trancher avant E1, car l'adresse se saisit là                      |
+| Q5  | Combien de temps garder le nom, le téléphone et l'adresse ?                 | à fixer avec le registre RGPD                                              |
+| Q6  | Un événement d'un de nos restaurants commande-t-il avec son propre compte ? | **oui, par Q1** : le restaurant en est l'organisateur                      |
+| Q7  | LFC facture-t-il l'organisateur quand il est d'une autre société ?          | à demander au cabinet ; hors de l'application d'ici là                     |
 
 ## 9. Ce que la contradiction a changé
 
@@ -336,5 +385,8 @@ la commande LFC restant alors saisie à la main.
 - **Sérieux** : contrôle du jour et de l'état du bon, verrou de l'événement,
   commande d'événement déplacée ou retirée seule, contact de livraison (§ 5) ;
   données personnelles effaçables (§ 4) ; unités et options du catalogue (§ 3.3).
-- **À vérifier avant E3** : les destinataires des e-mails d'une commande maison,
-  l'accès de ce compte aux produits voulus, et le refus hors zone côté serveur.
+- **E3, le 2026-12-28** : trois bloquants (le taux des rattrapages, les prix sur le bon de
+  livraison, la note promise au colisage) et douze sérieux, traités au § 5. Retirés
+  comme superflus : les noms figés sur la commande, l'écart des quantités, le no-show.
+- **À vérifier avant la mise en production d'E3** : le réglage « Livraison B2C » et les
+  zones desservies.
