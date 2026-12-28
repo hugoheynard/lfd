@@ -130,7 +130,7 @@ describe("Publier un payant : la société doit pouvoir facturer (plan-e5, § 12
 });
 
 describe("Vendre demande des CGV publiées", () => {
-  const TERMS = expect.stringContaining("publiez les conditions générales de vente");
+  const TERMS: unknown = expect.stringContaining("publiez les conditions générales de vente");
   const ready = conditions(["lfc-stripe"]);
   const unwritten = { ...sellingWith("lfc-stripe"), salesTermsPublished: false };
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { renderFact } from '../render-fact';
+import { factWhen } from '../units';
 
 function sentence(gesture: 'rotated' | 'withdrawn', payload: Record<string, unknown>): string {
   return renderFact({
@@ -15,10 +16,11 @@ function sentence(gesture: 'rotated' | 'withdrawn', payload: Record<string, unkn
 
 describe('les clés des billets au journal', () => {
   it('dit la clé neuve, ce qu’elle signe, et quand elle sert', () => {
-    expect(
-      sentence('rotated', { purpose: 'ticket_qr', signsFrom: '2030-01-04T09:00:00.000Z' }),
-    ).toBe(
-      'Marie Blanc a changé la clé du QR des billets : la clé « 01JGABCD » sert à partir du 4 janvier 2030 à 10:00',
+    // Le journal dit l'heure du lecteur : l'attente la suit, quel que soit le fuseau du poste.
+    const signsFrom = '2030-01-04T09:00:00.000Z';
+    const when = factWhen(signsFrom).replace(/\s/gu, ' ');
+    expect(sentence('rotated', { purpose: 'ticket_qr', signsFrom })).toBe(
+      `Marie Blanc a changé la clé du QR des billets : la clé « 01JGABCD » sert à partir du ${when}`,
     );
   });
 
