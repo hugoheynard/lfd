@@ -1,7 +1,8 @@
 # Plan — les lignes d'un événement et ses bons de commande par entité
 
-> 🟦 **E1 est bâti, sur `dev`** (2026-12-28, demandé par Hugo) : son état est dans
-> [`les-evenements.md`](les-evenements.md), § 10. **E2 et E3 restent à bâtir.** Relu par
+> 🟦 **E1 et E2 sont bâtis, sur `dev`** (2026-12-28, demandés par Hugo) : leur état
+> est dans [`les-evenements.md`](les-evenements.md), § 10 et § 11. **Restent
+> l'organisateur (§ 4 bis) et E3.** Relu par
 > `vitruve` le même jour : deux objections bloquantes et six sérieuses, traitées
 > dans le texte (§ 9). Il
 > complète la doc d'état [`les-evenements.md`](les-evenements.md) et précise son
@@ -71,10 +72,11 @@ télécharge).
 
 ## 2. Les décisions de conception
 
-1. **Le client de l'événement n'est pas celui qui commande à LFC.** Le premier
-   reçoit le buffet, le second est notre compte maison. Le compte est porté par
-   le **fournisseur**. Seule exception, un événement interne : le restaurant commande
-   avec son propre compte (Q6).
+1. **Trois rôles, jamais confondus** (Hugo, 2026-12-28 : « nous en tant que groupe
+   on organise un truc pour un tiers », et l'organisateur « peut être n'importe
+   quelle entité ») : le **tiers** pour qui est l'événement, l'**organisateur** qui
+   commande aux fournisseurs, les **fournisseurs** qui préparent. L'organisateur se
+   choisit sur chaque événement (§ 4 bis).
 2. **Le PDF ne nourrit jamais le plan.** Seule une vraie commande y entre.
 3. **La commande LFC passe par la saisie existante de l'équipe**, préremplie. Elle
    garde ses créneaux, ses heures limites et ses limites de produit. L'événement
@@ -198,6 +200,40 @@ stateDiagram-v2
 
 Toutes sous la ressource `events` existante : aucun droit neuf.
 
+## 4 bis. L'organisateur — avant de livrer E2
+
+Une entité du groupe peut organiser un événement, en fournir une part, ou les deux.
+C'est donc **une seule liste**, celle des fournisseurs d'E1, qui devient « Entités du
+groupe » à l'écran.
+
+- **`event.organizer_id`** désigne une entité de la liste ; nul tant que personne ne
+  l'a dit. Une entité archivée y reste, et ne se choisit plus.
+- **Le compte** d'une entité est celui au nom duquel **elle commande** à LFC. Il
+  s'ouvre à toutes, plus seulement à l'atelier : le `CHECK supplier_account_shape`
+  s'assouplit.
+- **Le bon le nomme** : « Commandé par <organisateur> ». Émettre sans organisateur se
+  refuse. Son nom est figé avec le bon ; en changer met les bons en retard.
+- **Le logo La Folie Coffee** ne figure que sur le bon de l'atelier ; celui d'une autre
+  entité porte son nom seul (Hugo, 2026-12-28).
+- **La commande à LFC** (E3) part du compte de l'organisateur, et affiche le nom de
+  l'événement.
+
+🔴 **Interne ne veut pas dire « même société ».** Pour l'instant aucune commande
+d'événement ne se facture ici (Hugo, 2026-12-28) : le compte de l'organisateur est
+marqué « maison », et la commande garde ce qu'elle aurait valu. Quand une autre
+société que celle de LFC organise, ce que LFC doit lui facturer reste à faire hors de
+l'application, et la règle est à demander au cabinet.
+
+**Le cas de référence** (Hugo, 2026-12-28, pour lui seul) : la commande à La Folie
+Coffee se saisit à la main, en **commande particulier** au nom du client, réglée
+« application tierce › Autre : Facturation externe ». Aucun compte maison.
+
+🔴 **À retrancher avant E3** : au nom de qui la commande arrive au fournil. Hugo a
+trouvé « bizarre » (2026-12-28) que l'organisateur commande par un compte maison. La
+proposition est une commande **au nom du client de l'événement**, « facturée hors de
+l'application » ; l'organisateur ne serait qu'une mention. Le compte décrit ci-dessus
+et tout le § 5 attendent cette décision. **E3 ne se bâtit pas d'ici là.**
+
 ## 5. E3 — L'envoi au fournil
 
 ```mermaid
@@ -207,7 +243,7 @@ sequenceDiagram
   participant C as Saisie de l'équipe
   participant L as Commerce
   S->>E: « Commander à LFC » depuis le bon
-  E->>C: compte maison, jour, lieu, lignes avec SKU
+  E->>C: compte de l'organisateur, jour, lieu, lignes avec SKU
   S->>C: vérifie, choisit le créneau, valide
   C->>L: commande et identifiant du bon
   L->>L: écrit la commande interne
@@ -236,9 +272,9 @@ sequenceDiagram
   lien en vigueur. Il n'est libéré que si la commande précédente est annulée,
   vérifié sous le même verrou.
 - **La livraison chez un particulier** : l'événement préremplit l'adresse, jamais
-  la première du compte maison, et envoie `deliveryContact`. Sans lui, la fiche se
+  la première du compte de l'organisateur, et envoie `deliveryContact`. Sans lui, la fiche se
   replie sur le détenteur du compte, et le livreur appellerait LFC. Le bon de
-  livraison nomme le compte maison : le nom de l'événement s'y ajoute. Une adresse
+  livraison nomme l'organisateur : le nom de l'événement s'y ajoute. Une adresse
   hors zone se refuse comme aujourd'hui.
 - **Une ligne sans SKU n'entre pas au plan.** Elle reste sur le bon, et l'écran la
   liste avant l'envoi : « à transmettre au fournil à la main ».
@@ -284,14 +320,15 @@ la commande LFC restant alors saisie à la main.
 
 ## 8. À trancher par Hugo
 
-| N°  | Question                                                                    | Proposition                                           |
-| --- | --------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Q1  | Quel compte maison commande à LFC pour les événements ?                     | un compte dédié, pour suivre ses volumes              |
-| Q2  | Quelles entités mettre dans la liste au départ ?                            | LFC et la cuisine qui fait les plats                  |
-| Q3  | Le nom du client sur un bon sans livraison ?                                | non, le nom de l'événement suffit                     |
-| Q4  | LFC livre-t-il chez un particulier avec une commande maison ?               | oui ; à trancher avant E1, car l'adresse se saisit là |
-| Q5  | Combien de temps garder le nom, le téléphone et l'adresse ?                 | à fixer avec le registre RGPD                         |
-| Q6  | Un événement d'un de nos restaurants commande-t-il avec son propre compte ? | oui : ses quantités vont à son récapitulatif          |
+| N°  | Question                                                                    | Proposition                                                                   |
+| --- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Q1  | Au nom de qui la commande arrive-t-elle à LFC ?                             | **à trancher avant E3** (§ 4 bis) ; proposé : au nom du client de l'événement |
+| Q2  | Quelles entités mettre dans la liste au départ ?                            | LFC et la cuisine qui fait les plats                                          |
+| Q3  | Le nom du client sur un bon sans livraison ?                                | non, le nom de l'événement suffit                                             |
+| Q4  | LFC livre-t-il chez un particulier avec une commande maison ?               | oui ; à trancher avant E1, car l'adresse se saisit là                         |
+| Q5  | Combien de temps garder le nom, le téléphone et l'adresse ?                 | à fixer avec le registre RGPD                                                 |
+| Q6  | Un événement d'un de nos restaurants commande-t-il avec son propre compte ? | **oui, par Q1** : le restaurant en est l'organisateur                         |
+| Q7  | LFC facture-t-il l'organisateur quand il est d'une autre société ?          | à demander au cabinet ; hors de l'application d'ici là                        |
 
 ## 9. Ce que la contradiction a changé
 

@@ -3,7 +3,7 @@
 > ✅ **Doc d'état. En production depuis le 2026-11-25** ; les événements de
 > plusieurs jours, le client (§ 7), les commandes (§ 8), le devis et la procédure
 > (§ 9) y sont aussi (constaté le 2026-12-28). Le client sans compte, les
-> fournisseurs et les lignes (§ 10) sont sur `dev`. Mise en service : accorder la
+> fournisseurs, les lignes (§ 10) et les bons (§ 11) sont sur `dev`. Mise en service : accorder la
 > ressource `events` à l'écran `/admin/staff-roles`.
 
 # Partie 1 — En simple
@@ -78,6 +78,7 @@ Tables (`apps/lfd-api/prisma/schema/events.prisma`) :
 | `events.event_contact`     | le client sans compte, une ligne au plus par événement (§ 10)                                                                                                                                                                                                                                                                 |
 | `events.supplier`          | les fournisseurs (§ 10)                                                                                                                                                                                                                                                                                                       |
 | `events.event_line`        | les lignes d'une commande (§ 10)                                                                                                                                                                                                                                                                                              |
+| `events.purchase_order`    | les versions des bons, et `purchase_order_counter` leur dernier rang (§ 11)                                                                                                                                                                                                                                                   |
 | `events.event_order`       | les commandes (§ 8)                                                                                                                                                                                                                                                                                                           |
 
 - **`end_date` et `service_day` nuls** veulent dire « un seul jour » et « le
@@ -350,13 +351,50 @@ Toutes sous `events`. Ce droit lit aussi les points de retrait
 « Produits » d'une commande ouvre `/evenements/:id/commandes/:orderId/produits` ; les
 fournisseurs sont à `/evenements/fournisseurs`, depuis la table des événements.
 
+## 11. Les bons de commande
+
+> 🟦 **Sur `dev` depuis le 2026-12-28**, non déployé : le lot E2 de
+> [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
+
+Un **bon** dit à un fournisseur ce qu'il prépare pour une commande de l'événement.
+Sans prix, il « ne vaut pas facture ». L'application ne l'envoie pas : on le
+télécharge et on le transmet.
+
+- **Un bon par commande et par fournisseur** (`PurchaseOrderFile`,
+  `events/purchase-order/`), numéroté `BC-<année>-<rang>`. Le rang vient d'un
+  compteur verrouillé (`purchase_order_counter`).
+- **Figé à l'émission** : un déclencheur refuse de le modifier, de l'effacer ou de le
+  rouvrir. Un changement fait une **version** de plus, même numéro ; l'ancienne
+  devient `replaced`. Émettre à l'identique se refuse.
+- **Refusé** : aucune ligne, une ligne à compléter, pas d'heure de remise, des lignes
+  enregistrées entre-temps.
+- **Les écarts** se calculent : contre la version précédente (`changes`, repris sur le
+  PDF) et contre l'événement d'aujourd'hui (`pendingChanges`, « À réémettre »).
+  Réordonner les lignes n'est pas un écart.
+- **Annuler** laisse le bon lisible, barré « ANNULÉ ». Une commande qui a un bon en
+  vigueur ne se retire pas.
+- **La personne livrée** vit hors du contenu figé, dans des colonnes qui ne peuvent
+  que se vider. Effacer le client sans compte la retire de tous les bons ; l'adresse
+  de la commande, elle, reste.
+- **Tout geste sur un bon verrouille d'abord l'événement**, par `EventRepository.load`.
+
+| Route                                                    | Ce qu'elle fait                                |
+| -------------------------------------------------------- | ---------------------------------------------- |
+| `POST /admin/events/:id/orders/:orderId/purchase-orders` | émettre, ou la version suivante (`@IntentKey`) |
+| `POST /admin/events/:id/purchase-orders/:bonId/cancel`   | annuler                                        |
+| `GET /admin/events/:id/purchase-orders/:bonId/pdf`       | le PDF, tiré du contenu figé                   |
+
+**À l'écran**, la carte « Bons de commande » est sous les produits de la commande.
+
 ## Reste à faire
 
 Le plan des lignes, des bons de commande par entité et de l'envoi au fournil :
 [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
 
-- **Les bons et l'envoi en production** : émettre un bon par fournisseur (E2), puis
-  faire de la part de l'atelier (E3) une vraie commande liée, qui suit le plan, le colisage
+- **L'organisateur**, choisi par événement et nommé sur le bon ; le logo La Folie
+  Coffee sur le bon de l'atelier seulement.
+- **Effacer l'adresse d'une commande** en même temps que le client sans compte.
+- **L'envoi en production** (E3) : faire de la part de l'atelier une vraie commande liée, qui suit le plan, le colisage
   et la livraison comme les autres. Chaque commande s'envoie séparément. L'heure
   souhaitée y devient un créneau de retrait ou de livraison.
 - **Ne pas facturer deux fois** : le jour où une commande de l'événement devient une
