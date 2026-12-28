@@ -1,0 +1,71 @@
+<main class="door-page">
+  <h1>Ouvrir la porte</h1>
+  @switch (ended()) {
+    @case ('all_received') {
+      <fold-callout variant="success" announce data-all-received>
+        La soirée est finie : tous les passages sont reçus, et la liste est effacée de ce téléphone.
+      </fold-callout>
+    }
+    @case ('given_back') {
+      <fold-callout variant="success" announce data-given-back>
+        Ce téléphone ne garde plus rien de la soirée.
+      </fold-callout>
+    }
+  }
+  @if (version.updateReady()) {
+    <fold-callout variant="info">
+      Une nouvelle version est prête.
+      <button foldButton actions emphasis="outline" (click)="version.update()" data-update>
+        Mettre à jour
+      </button>
+    </fold-callout>
+  }
+  @if (!installed) {
+    <fold-callout variant="warning" data-install>
+      Installez d’abord l’application : menu de partage du navigateur, « Sur l’écran d’accueil »,
+      puis ouvrez-la depuis cette icône. Sur iPhone, un accès ouvert ici ne la suivrait pas.
+    </fold-callout>
+  }
+  <p>Le responsable ouvre un accès dans la gestion de l’événement : un QR s’affiche.</p>
+  @if (refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+  @if (reading()) {
+    <app-qr-camera (scanned)="open($event)" />
+    <button foldButton block size="lg" emphasis="outline" (click)="reading.set(false)">
+      Fermer la caméra
+    </button>
+  } @else {
+    <button
+      foldButton
+      block
+      size="lg"
+      intent="primary"
+      icon="qr-code"
+      [loading]="busy()"
+      (click)="reading.set(true)"
+      data-read-code
+    >
+      Lire le QR du responsable
+    </button>
+  }
+  <form class="door-form" (submit)="$event.preventDefault(); open(code())">
+    <fold-input
+      label="Ou taper le code"
+      autocomplete="off"
+      hint="Le texte écrit sous le QR."
+      [(value)]="code"
+    />
+    <button
+      foldButton
+      type="submit"
+      emphasis="outline"
+      block
+      [disabled]="code().trim() === ''"
+      [loading]="busy()"
+      data-open
+    >
+      Ouvrir avec ce code
+    </button>
+  </form>
+</main>

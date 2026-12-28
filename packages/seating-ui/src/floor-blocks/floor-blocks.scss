@@ -1,0 +1,110 @@
+.block {
+  outline: none;
+}
+
+.body {
+  fill: var(--fold-color-surface-sunken);
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 4;
+}
+
+/* Le bar se reconnaît d'un coup d'œil ; son nom le dit sans la couleur. */
+.bar .body {
+  fill: var(--fold-color-info-surface);
+  stroke: var(--fold-color-info);
+}
+
+/* Une zone non concernée s'efface : grise, sous son maillage. */
+.closed {
+  .body {
+    fill: var(--fold-color-border-subtle);
+    stroke: var(--fold-color-text-muted);
+  }
+
+  text {
+    fill: var(--fold-color-text-muted);
+  }
+}
+
+/* Une zone n'est pas un objet : le sol se voit, hachuré. */
+.zone {
+  .body {
+    fill: transparent;
+    stroke: var(--fold-color-warning);
+    stroke-dasharray: 16 10;
+  }
+
+  text {
+    fill: var(--fold-color-warning-text);
+  }
+}
+
+.texture {
+  pointer-events: none;
+}
+
+.ink {
+  fill: none;
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+
+.dot {
+  fill: var(--fold-color-text-muted);
+  stroke: none;
+}
+
+/* Le liseré garde le nom lisible sur toutes les textures. */
+text {
+  fill: var(--fold-color-text);
+  stroke: var(--fold-color-surface-card);
+  stroke-width: 6;
+  paint-order: stroke;
+  font-weight: var(--fold-weight-bold);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.selected .body {
+  stroke: var(--fold-color-primary);
+  stroke-width: 6;
+}
+
+.block:focus-visible .body {
+  stroke: var(--fold-color-primary-strong);
+  stroke-width: 10;
+}
+
+/* Le tireté dit qu'il n'est pas encore posé. */
+.ghost {
+  fill: var(--fold-color-primary-surface);
+  stroke: var(--fold-color-primary);
+  stroke-width: 6;
+  stroke-dasharray: 16 10;
+  pointer-events: none;
+}
+
+.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.stem {
+  stroke: var(--fold-color-primary);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.handle {
+  fill: var(--fold-color-surface-card);
+  stroke: var(--fold-color-primary);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.turn {
+  fill: var(--fold-color-primary);
+}

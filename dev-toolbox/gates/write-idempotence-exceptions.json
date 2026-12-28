@@ -2,6 +2,42 @@
   "$comment": "POST rangés « par nature » dont le handler crée, envoie un e-mail ou appelle le réseau, et dont la création ou l'envoi est gardé par une clé métier (index unique, clé d'e-mail dérivée du sujet). Chaque entrée : route (fichier#méthode), reason (la clé, où elle est), verified (date de la lecture du code). Plan : documentation/ops/l-idempotence-des-ecritures.md § 8, J4.",
   "exceptions": [
     {
+      "route": "apps/lfd-api/src/folie-event/programme/event/http/admin-session-reschedule.controller.ts#reschedule",
+      "effects": ["creates"],
+      "reason": "une séance est reportée une fois : session_rescheduled_from_key (index unique), et le report se juge sous le verrou exclusif de l'événement ; rejoué, la séance d'origine n'est plus dans la liste et une séance la désigne déjà — sessionRescheduled rend null, rien ne s'écrit ni ne se réémet (ticket_reissued_from_key, unique, tient aussi chaque billet)",
+      "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/programme/event/http/admin-paid-cancellation.controller.ts#cancel",
+      "effects": ["creates"],
+      "reason": "une décision par soirée : event_cancellation_once_per_event (index unique), écrite sous le verrou exclusif de l'événement ; rejouée au même motif, l'annulation ne change rien (Event.cancel rend null) et aucune décision ne s'écrit",
+      "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/transfer/http/public-transfers.controller.ts#offer",
+      "effects": ["creates"],
+      "reason": "une seule offre vivante par billet : ticket_transfer_one_offered_per_ticket (unicité partielle en SQL), relue avant d'en créer une ; rejouée au même destinataire, rien ne s'écrit ni ne part (folie-event-transfers.e2e-spec.ts)",
+      "verified": "2026-12-23"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/transfer/http/public-transfers.controller.ts#accept",
+      "effects": ["creates"],
+      "reason": "l'offre se relit FOR UPDATE : acceptée, elle rend la main avant d'émettre ; ticket_reissued_from_key (unique) tient aussi le billet neuf ; trois acceptations simultanées n'en émettent qu'un (folie-event-transfers.e2e-spec.ts)",
+      "verified": "2026-12-23"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/resale/http/public-resale.controller.ts#list",
+      "effects": ["creates"],
+      "reason": "une seule annonce vivante par billet : resale_listing_one_listed_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée au même prix, rien ne s'écrit (folie-event-resale.e2e-spec.ts)",
+      "verified": "2026-12-23"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/refunds/http/public-refund-wishes.controller.ts#ask",
+      "effects": ["creates"],
+      "reason": "une seule demande en attente par billet : refund_wish_one_pending_per_ticket (unicité partielle en SQL), relue sous le verrou de la commande avant d'en créer une ; rejouée, la demande en attente est trouvée et rien ne s'écrit",
+      "verified": "2026-12-19"
+    },
+    {
       "route": "apps/lfd-api/src/lafoliecoffee/in-house-recaps/http/in-house-recaps-autopilot.controller.ts#run",
       "effects": ["creates"],
       "reason": "une issue par (payeur, mois) : in_house_recap_run_payer_id_month_key, écrite par INSERT … ON CONFLICT DO NOTHING dans la transaction de l'émission ; rejoué, le passage se tait. Un BL dans un seul récapitulatif non remplacé (in_house_recap_note_covered_once)",
@@ -432,6 +468,48 @@
       "effects": ["creates"],
       "reason": "un code par emplacement : stock_bin_location_id_code_key (folie_shop.stock_bin), et StockLocation.addBin refuse un code présent même archivé ; rejouée, la requête bute sur son propre code (BinCodeTakenError, 409) sans rien écrire",
       "verified": "2026-12-15"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/programme/recurring/http/admin-recurring-events.controller.ts#prepare",
+      "effects": ["creates"],
+      "reason": "un événement par jour d'un créneau : event_origin_slot_id_origin_day_key (folie_event.event) ; sous le verrou du rendez-vous, PrepareDatesHandler lit les jours déjà pourvus et ne crée que les autres ; rejouée, la préparation n'en trouve plus et n'écrit rien, même en simultané (folie-event-recurring.e2e-spec.ts)",
+      "verified": "2026-12-17"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/programme/recurring/http/admin-recurring-events.controller.ts#resume",
+      "effects": ["creates"],
+      "reason": "ne crée aucun événement : il ranime celui du jour, et les identifiants tirés ne servent qu'aux lignes de séance et de tarif sans équivalent (withKeptIds) ; rejouée, RecurringEvent.resume trouve le jour déjà repris et rien ne s'écrit",
+      "verified": "2026-12-17"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#open",
+      "effects": ["creates"],
+      "reason": "route publique, sans acteur : une seule sélection non close par adresse et par événement (selection_one_unclosed_per_email, folie_event.selection) ; rejouée, la seconde se heurte à l'index et est refusée (409) avant tout secret montré",
+      "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#holdResale",
+      "effects": ["creates"],
+      "reason": "comme #hold : un rejeu garde d'autres billets en revente, borné par le plafond par adresse jugé sous verrou (heldElsewhereUnderLock) et par l'échéance unique de la sélection, qui rend tout ; un même billet n'est jamais tenu deux fois (seat_hold_one_per_listing, unicité partielle en SQL)",
+      "verified": "2026-12-23"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#hold",
+      "effects": ["creates"],
+      "reason": "route publique, sans acteur ni clé de requête : un rejeu garde de nouvelles places, mais le plafond par adresse est jugé sous verrou (heldElsewhereUnderLock) sur la sélection unique de l'adresse (selection_one_unclosed_per_email), et l'échéance unique de la sélection rend tout ; le rejeu est borné, pas annulé",
+      "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/promo/http/admin-promo-codes.controller.ts#declare",
+      "effects": ["creates"],
+      "reason": "par unicité : les lettres d'un code en service sont uniques par événement, sans égard à la casse (promo_code_unique_per_event, folie_event.promo_code, partielle sur archived_at IS NULL) ; rejouée, la création se heurte à l'index (INSERT … ON CONFLICT DO NOTHING) et est refusée (409 PromoCodeTakenError) avant tout fait au journal",
+      "verified": "2026-12-19"
+    },
+    {
+      "route": "apps/lfd-api/src/folie-event/ticketing/selection/http/public-selections.controller.ts#applyPromo",
+      "effects": ["creates"],
+      "reason": "route publique, sans acteur : une utilisation par sélection (promo_use_one_per_selection, folie_event.promo_use) ; rejouée, la sélection relue sous son verrou porte déjà le code et Selection.applyPromo ne change rien — l'identifiant tiré n'est pas écrit, used ne monte pas ; un autre code est refusé (409)",
+      "verified": "2026-12-19"
     }
   ]
 }

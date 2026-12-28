@@ -39,7 +39,12 @@ import { drawnKeysOf, writeCallsOf } from "./front-intent-keys-calls.mjs";
 import { FAIL, OK, flag } from "./lib/report.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const FRONTS = ["apps/lfd-backoffice-frontend/src", "apps/lfc-ecommerce-frontend/src"];
+const FRONTS = [
+  "apps/lfd-backoffice-frontend/src",
+  "apps/lfc-ecommerce-frontend/src",
+  "apps/folie-event-public-frontend/src",
+  "apps/folie-event-door/src",
+];
 export const ADMITTED_FILE = "dev-toolbox/gates/front-intent-keys-admitted.json";
 
 /** Les briques qui fabriquent la clé d'une intention : seules à tirer au hasard. */
@@ -47,6 +52,7 @@ export const BRICKS = new Set([
   "apps/lfd-backoffice-frontend/src/app/shared/gesture-intents.ts",
   "apps/lfd-backoffice-frontend/src/app/fiche-client/tarifs/sending-intent.ts",
   "apps/lfc-ecommerce-frontend/src/app/client/gesture-intents.ts",
+  "apps/folie-event-public-frontend/src/app/shared/request-ids.ts",
 ]);
 
 /**

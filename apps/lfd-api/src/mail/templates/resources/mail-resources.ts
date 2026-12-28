@@ -11,6 +11,7 @@ import { MAIL_COPY_VARIABLES } from "../copy/mail-copy.variables.js";
 import type { B2bMails } from "../mail-templates.js";
 import { MAIL_LAYOUTS } from "../sections/mail-layouts.js";
 import { BILLING_VALUE_CARDS } from "./billing-value-cards.js";
+import { FOLIE_EVENT_VALUE_CARDS } from "./folie-event-value-cards.js";
 import { MAIL_DATA_BLOCK_CARDS } from "./mail-data-block-cards.js";
 import { MAIL_LINK_CARDS } from "./mail-link-cards.js";
 import { SAME_SENSE, type MailValueCard, type MailValueCards } from "./mail-value-card.types.js";
@@ -27,6 +28,7 @@ export const MAIL_VALUE_CARDS: MailValueCards = {
   ...ORDER_VALUE_CARDS,
   ...BILLING_VALUE_CARDS,
   ...PEOPLE_VALUE_CARDS,
+  ...FOLIE_EVENT_VALUE_CARDS,
 };
 
 /** Une fiche lue sans son type exact : le sens par e-mail, indexé par clé. */

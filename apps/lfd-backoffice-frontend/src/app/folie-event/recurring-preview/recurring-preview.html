@@ -1,0 +1,17 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="Ce qui va changer" />
+    @for (group of groups(); track group.key) {
+      <fold-callout [variant]="group.variant" [attr.data-group]="group.key">
+        <strong>{{ group.title }} ({{ group.lines.length }})</strong>
+        <ul class="lines">
+          @for (line of group.lines; track line) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      </fold-callout>
+    } @empty {
+      <p class="none">Aucune date déjà créée n’est concernée.</p>
+    }
+  </div>
+</fold-card>

@@ -37,6 +37,7 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import { DeclarePanel } from '../declare-panel/declare-panel';
 import { LegalEntitiesService } from '../../legal-entities.service';
 import { LegalEntityRecordsService } from '../../legal-entity-records.service';
+import { CardAccountsCard } from './card-accounts-card/card-accounts-card';
 import { CreditorAccountCard } from './creditor-account-card/creditor-account-card';
 import { InvoicePrefixCard } from './invoice-prefix-card/invoice-prefix-card';
 import { InvoiceTermsCard } from './invoice-terms-card/invoice-terms-card';
@@ -106,6 +107,7 @@ import { PermissionsStore } from '../../../auth/permissions.store';
     FoldFieldListComponent,
     FoldInlineConfirmComponent,
     FoldInputComponent,
+    CardAccountsCard,
     CreditorAccountCard,
     InvoicePrefixCard,
     InvoiceTermsCard,
@@ -165,6 +167,15 @@ export class LegalEntityDetailPage {
   /** Les réglages de la facture libre s'écrivent sous `company_finance:write`. */
   protected readonly canWriteFinance = computed(() =>
     this.permissions.can('company_finance:write'),
+  );
+
+  /** Les comptes de carte ont leur propre droit : sans lui, ni carte ni appel. */
+  protected readonly canReadCardAccounts = computed(() =>
+    this.permissions.can('payment_accounts:read'),
+  );
+
+  protected readonly canWriteCardAccounts = computed(() =>
+    this.permissions.can('payment_accounts:write'),
   );
 
   /**

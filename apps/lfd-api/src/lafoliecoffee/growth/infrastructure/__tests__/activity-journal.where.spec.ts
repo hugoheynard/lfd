@@ -210,3 +210,23 @@ describe("activityWhereOf — une tranche bornée au serveur", () => {
     expect(where.sql).toBe("FALSE");
   });
 });
+
+describe("activityWhereOf — le mur entre sociétés", () => {
+  const KEY_FACTS = ["folie_event_ticketing_key.rotated", "folie_event_ticketing_key.withdrawn"];
+
+  it("sans société, aucun fait muré ne passe, sauf ceux des clés, communes à toutes ; le reste passe", () => {
+    const where = activityWhereOf({ limit: 50 }, null, null, { visibleCompanyIds: [] });
+    expect(where.sql).toBe("(NOT (starts_with(type, ?)) OR type IN (?,?))");
+    expect(where.values).toEqual(["folie_event_", ...KEY_FACTS]);
+  });
+
+  it("avec des sociétés, un fait muré ne passe que pour la sienne, au total comme aux pages", () => {
+    const bounds = { visibleCompanyIds: ["arcs", "isere"] };
+    const where = activityWhereOf({ limit: 50 }, null, null, bounds);
+    expect(where.sql).toBe(
+      "(NOT (starts_with(type, ?)) OR type IN (?,?) OR payload->>'legalEntityId' IN (?,?))",
+    );
+    expect(where.values).toEqual(["folie_event_", ...KEY_FACTS, "arcs", "isere"]);
+    expect(activitySnapshotWhereOf({ limit: 50 }, null, null, bounds).sql).toBe(where.sql);
+  });
+});

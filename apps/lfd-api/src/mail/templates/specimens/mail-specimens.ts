@@ -9,6 +9,7 @@ import {
   type MailLayoutScope,
 } from "../sections/mail-layout-scope.js";
 import { CUSTOMER_SPECIMENS } from "./customer-specimens.js";
+import { FOLIE_EVENT_SPECIMENS } from "./folie-event-specimens.js";
 import type { MailFamily, MailSpecimens } from "./mail-specimen.types.js";
 import { ORDER_CHANGE_SPECIMENS } from "./order-change-specimens.js";
 import { ORDER_SPECIMENS } from "./order-specimens.js";
@@ -31,6 +32,7 @@ export const MAIL_SPECIMENS: MailSpecimens = {
   ...TEAM_SPECIMENS,
   ...ORDER_CHANGE_SPECIMENS,
   ...ORDER_SHORTFALL_SPECIMENS,
+  ...FOLIE_EVENT_SPECIMENS,
 };
 
 /** Une clé du registre ? Une chaîne venue d'une route ne l'est pas d'office. */

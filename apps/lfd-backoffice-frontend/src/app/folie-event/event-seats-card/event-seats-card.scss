@@ -1,0 +1,27 @@
+.content,
+.group,
+.row {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  gap: var(--fold-space-md);
+}
+
+.group {
+  gap: var(--fold-space-sm);
+}
+
+.row {
+  gap: var(--fold-space-xs);
+}
+
+.none {
+  margin: 0;
+}
+
+.none,
+.summary {
+  color: var(--fold-color-text-muted);
+}

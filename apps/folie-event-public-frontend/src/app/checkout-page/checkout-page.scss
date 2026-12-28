@@ -1,0 +1,16 @@
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+  display: grid;
+  gap: var(--fold-space-lg);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+.deadline {
+  font-variant-numeric: tabular-nums;
+}

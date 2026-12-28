@@ -1,0 +1,105 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Demandes des acheteurs"
+      subtitle="Les remboursements demandés depuis « Mes billets », à valider ensemble."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des demandes…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les demandes n’ont pas pu être lues">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (rows().length === 0) {
+          <fold-empty-state
+            icon="receipt"
+            title="Aucune demande en attente"
+            subtitle="Les demandes de remboursement des acheteurs s’affichent ici."
+          />
+        } @else {
+          @if (canWrite()) {
+            <fold-checkbox
+              [label]="allLabel()"
+              [checked]="allChosen()"
+              [indeterminate]="chosen().length > 0 && !allChosen()"
+              [disabled]="gesture.busy()"
+              (checkedChange)="toggleAll($event)"
+              data-all
+            />
+          }
+          <ul class="list" aria-label="Demandes en attente">
+            @for (row of rows(); track row.id) {
+              <li class="wish" data-wish>
+                @if (canWrite()) {
+                  <fold-checkbox
+                    [label]="row.label"
+                    [hint]="row.hint"
+                    [checked]="isChosen(row.id)"
+                    [disabled]="gesture.busy()"
+                    (checkedChange)="toggle(row.id, $event)"
+                  />
+                } @else {
+                  <span>{{ row.label }}</span>
+                  <span class="hint">{{ row.hint }}</span>
+                }
+              </li>
+            }
+          </ul>
+          @if (canWrite()) {
+            @if (overflowing()) {
+              <fold-callout
+                [variant]="tooMany() ? 'warning' : 'info'"
+                [announce]="tooMany()"
+                data-limit
+              >
+                {{ max }} demandes au plus par validation : validez un premier lot, puis le suivant.
+              </fold-callout>
+            }
+            @if (total.failed()) {
+              <fold-callout variant="alert" announce data-total-failed>
+                Le total n’a pas pu être calculé : rien ne part sans lui.
+                <button actions foldButton type="button" size="sm" (click)="readTotal()">
+                  Recalculer
+                </button>
+              </fold-callout>
+            } @else {
+              <p class="text" aria-live="polite" data-total>{{ summary() }}</p>
+            }
+            <fold-inline-confirm
+              intent="danger"
+              [message]="
+                summary() + ' C’est définitif : l’argent revient sur la carte de chaque acheteur.'
+              "
+              [labels]="{ confirm: 'Valider', cancel: 'Annuler' }"
+              (confirmed)="validate()"
+            >
+              <button
+                foldButton
+                type="button"
+                intent="primary"
+                [disabled]="!canSubmit()"
+                [loading]="gesture.busy()"
+                data-validate
+              >
+                Valider les demandes cochées
+              </button>
+            </fold-inline-confirm>
+          }
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-refusal>
+            {{ message }}
+            <button actions foldButton type="button" size="sm" (click)="load()" data-reload>
+              Relire les demandes
+            </button>
+          </fold-callout>
+        }
+      }
+    }
+  </div>
+</fold-card>

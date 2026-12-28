@@ -1,0 +1,68 @@
+<section class="content" aria-labelledby="door-accesses">
+  <fold-element-title variant="caps" title="Les téléphones" [level]="3" headingId="door-accesses">
+    @if (canWrite() && openable()) {
+      <button titleAction foldButton emphasis="outline" icon="plus" (click)="open()" data-open>
+        Ouvrir un accès
+      </button>
+    }
+  </fold-element-title>
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des accès…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Les accès n’ont pas pu être lus">
+        <button foldButton (click)="load()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (revoking.refusal(); as message) {
+        <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+      }
+      <ul class="accesses" aria-label="Accès de la séance">
+        @for (row of rows(); track row.access.id) {
+          <li class="access" data-access>
+            <div class="name">
+              <span class="label">{{ row.access.label }}</span>
+              <fold-badge [content]="row.state" [variant]="row.badge" />
+            </div>
+            <span class="detail">{{ row.detail }}</span>
+            @if (row.revocable) {
+              <fold-inline-confirm
+                intent="danger"
+                [message]="
+                  'Couper « ' +
+                  row.access.label +
+                  ' » ? Le téléphone ne scanne plus et n’envoie plus rien.'
+                "
+                [labels]="{ confirm: 'Couper', cancel: 'Garder' }"
+                [loading]="pending() === row.access.id"
+                (confirmed)="revoke(row.access)"
+              >
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="soft"
+                  intent="danger"
+                  [attr.aria-label]="'Couper ' + row.access.label"
+                  data-revoke
+                >
+                  Couper
+                </button>
+              </fold-inline-confirm>
+            }
+          </li>
+        } @empty {
+          <li>
+            <fold-empty-state
+              title="Aucun téléphone"
+              subtitle="Un accès ouvert donne un code à faire lire au téléphone de la porte."
+            >
+              <fold-icon empty-icon name="phone" />
+            </fold-empty-state>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

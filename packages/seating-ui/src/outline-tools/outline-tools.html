@@ -1,0 +1,54 @@
+<button
+  foldButton
+  type="button"
+  [emphasis]="open() ? 'solid' : 'outline'"
+  (click)="opened.emit(!open())"
+  data-outline-toggle
+>
+  {{ open() ? "Terminer le contour" : "Modifier le contour" }}
+</button>
+@if (open()) { @if (node(); as held) {
+<p class="title">Point {{ held.index + 1 }}</p>
+<div class="actions">
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="soft"
+    (click)="soften(held.index, !held.smooth)"
+    data-soften
+  >
+    {{ held.smooth ? "Rendre anguleux" : "Adoucir" }}
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="soft"
+    icon="plus"
+    [disabled]="!canAdd()"
+    (click)="add(held.index)"
+    data-add-node
+  >
+    Point suivant
+  </button>
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="soft"
+    intent="neutral"
+    icon="bin"
+    [disabled]="!canRemove()"
+    (click)="remove(held.index)"
+    data-remove-node
+  >
+    Retirer le point
+  </button>
+</div>
+}
+<p class="hint">
+  Tirez un carré pour déplacer un point, un petit rond pour courber un côté, un double clic dessus
+  ajoute un point. Alt casse une courbe en angle.
+</p>
+}

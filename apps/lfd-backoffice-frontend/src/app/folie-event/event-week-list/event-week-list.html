@@ -1,0 +1,76 @@
+<h2 class="heading">
+  {{ week().title }}
+  @if (week().dates; as dates) {
+    <span class="dates">{{ dates }}</span>
+  }
+</h2>
+@if (cards(); as sessions) {
+  <ul class="cards">
+    @for (session of sessions; track session.eventId) {
+      <li>
+        <app-fe-week-session-card
+          compact
+          dated
+          [session]="session"
+          [today]="today()"
+          [now]="now()"
+        />
+      </li>
+    }
+  </ul>
+} @else {
+  <fold-data-table
+    [caption]="'Événements : ' + week().title"
+    narrowLayout="cards"
+    clickable
+    [selectable]="selectable()"
+    [selectionLabel]="rowName"
+    [(selected)]="selected"
+    [columns]="columns()"
+    [rows]="week().events"
+    [rowKey]="rowKey"
+    (rowClick)="opened.emit($event)"
+  >
+    <ng-template foldCell="title" let-row>
+      <span class="event" [attr.data-event]="row.id">
+        @if (row.posterUrl) {
+          <!-- Le titre est à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
+          <img class="poster" [src]="row.posterUrl" alt="" loading="lazy" />
+        } @else {
+          <span class="poster none"><fold-icon name="calendar" size="sm" /></span>
+        }
+        <span class="lines">
+          <span class="name">{{ row.title.fr }}</span>
+          <span class="minor">{{ row.number }}</span>
+        </span>
+      </span>
+    </ng-template>
+    <ng-template foldCell="when" let-row>
+      <span class="lines">
+        <span>{{ dateOf(row) }}</span>
+        <span class="minor">{{ hoursOf(row) }}</span>
+      </span>
+    </ng-template>
+    <ng-template foldCell="filling" let-row>
+      @let filling = fillingOf(row);
+      @if (filling.shown) {
+        <fold-meter
+          [label]="filling.label"
+          [value]="filling.taken"
+          [max]="filling.capacity"
+          [tone]="filling.full ? 'success' : 'accent'"
+          data-filling
+        />
+      } @else if (filling.capacity > 0) {
+        <span class="minor">{{ filling.capacity }} places</span>
+      }
+    </ng-template>
+    <ng-template foldCell="status" let-row>
+      <span class="badges">
+        @for (badge of badgesOf(row); track badge.label) {
+          <fold-badge [content]="badge.label" [variant]="badge.variant" />
+        }
+      </span>
+    </ng-template>
+  </fold-data-table>
+}

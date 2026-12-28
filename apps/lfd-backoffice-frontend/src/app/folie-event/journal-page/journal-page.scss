@@ -1,0 +1,9 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.company {
+  max-width: 24rem;
+}

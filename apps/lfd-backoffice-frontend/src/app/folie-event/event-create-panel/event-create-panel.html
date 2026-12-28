@@ -1,0 +1,60 @@
+<fold-panel-header
+  title="Nouvel événement"
+  subtitle="Un brouillon : rien n’est visible du public."
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="event-create" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-listbox
+      label="Société"
+      hint="Pour toujours. Pour l’emmener ailleurs, on le copie."
+      placeholder="Choisir une société"
+      required
+      [options]="companies()"
+      [value]="company()"
+      (selectionChange)="company.set($event)"
+    />
+    <fold-input label="Titre (français)" required [(value)]="title" />
+    @if (choicesFailed()) {
+      <fold-callout variant="alert">
+        Les lieux et les thèmes n’ont pas pu être chargés. Vous pourrez les choisir ensuite.
+      </fold-callout>
+    }
+    <fold-listbox
+      label="Lieu"
+      placeholder="À choisir plus tard"
+      optional
+      allowClear
+      [options]="venues()"
+      [(value)]="venue"
+    />
+    <fold-listbox
+      label="Thème"
+      hint="Son affiche et son texte sont recopiés."
+      placeholder="Sans thème"
+      optional
+      allowClear
+      [options]="themes()"
+      [(value)]="theme"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="event-create"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Créer
+  </button>
+</fold-panel-footer>

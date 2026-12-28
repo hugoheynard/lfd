@@ -11,8 +11,9 @@ import type {
  * l'émission la rejoint, et un échec de l'appelant annule la pièce, numéro
  * compris (§ 6).
  *
- * Côté application, une seule classe l'injecte (`OrderInvoiceRequests`) :
- * un test d'architecture le tient.
+ * Une seule classe **par application** l'injecte — `OrderInvoiceRequests`
+ * pour La Folie Coffee, `EventInvoiceRequests` pour Folie Event —, chacune
+ * tenue par le test d'architecture de son application.
  */
 export abstract class Invoices {
   /**
@@ -32,8 +33,10 @@ export abstract class Invoices {
   /**
    * Émet une facture (380) **sans bon** — ni référence de bon, ni bon de
    * livraison —, au corps v3, et pose `invoice.issued`, comme `issue`.
-   * Réservée à la facture libre (`plan-facture-libre.md`, § 2.12) : une
-   * application qui facture des bons passe par `issue`, qui garde les bons.
+   * Pour ce qui se vend sans bon : la facture libre de La Folie Coffee
+   * (`plan-facture-libre.md`, § 2.12) et la commande de billets de Folie Event
+   * (`folie-event/plan-e5.md`, § 12.5). Une application qui facture des bons
+   * passe par `issue`, qui garde les bons.
    *
    * @throws {InvoiceRequestRefusedError} les refus des parties — sans numéro consommé.
    */

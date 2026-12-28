@@ -1,0 +1,17 @@
+:host,
+.entries {
+  display: grid;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--fold-text-base);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+}

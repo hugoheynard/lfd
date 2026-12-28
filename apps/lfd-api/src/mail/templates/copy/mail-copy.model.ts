@@ -35,6 +35,7 @@ import type { ContentLocale } from "@lfd/contracts";
 
 import type { AccountMailsCopy } from "./model/account-mails.model.js";
 import type { BillingMailsCopy } from "./model/billing-mails.model.js";
+import type { FolieEventMailsCopy } from "./model/folie-event-mails.model.js";
 import type { OrderChangeMailsCopy } from "./model/order-change-mails.model.js";
 import type { OrderMailsCopy } from "./model/order-mails.model.js";
 import type { OrderShortfallMailsCopy } from "./model/order-shortfall-mails.model.js";
@@ -43,6 +44,7 @@ import type { TeamMailsCopy } from "./model/team-mails.model.js";
 
 export type * from "./model/account-mails.model.js";
 export type * from "./model/billing-mails.model.js";
+export type * from "./model/folie-event-mails.model.js";
 export type * from "./model/order-change-mails.model.js";
 export type * from "./model/order-mails.model.js";
 export type * from "./model/order-shortfall-mails.model.js";
@@ -71,7 +73,8 @@ export type MailCopy = OrderMailsCopy &
   AccountMailsCopy &
   TeamMailsCopy &
   OrderChangeMailsCopy &
-  OrderShortfallMailsCopy;
+  OrderShortfallMailsCopy &
+  FolieEventMailsCopy;
 
 /**
  * Les trois langues. `Record` **exhaustif par construction** : une langue

@@ -1,0 +1,65 @@
+<fold-panel-header
+  title="Célébration"
+  [subtitle]="booking()?.name ?? 'Anniversaire, mariage, autre occasion'"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="content">
+    @if (data().bookingRef === null) {
+      <fold-listbox
+        label="Quelle réservation ?"
+        placeholder="Choisir une réservation"
+        required
+        [options]="choices()"
+        [disabled]="gesture.busy()"
+        [value]="chosen()"
+        (selectionChange)="chosen.set($event)"
+        data-booking-choice
+      />
+    }
+    @if (booking(); as held) {
+      <lfd-celebration-form
+        formId="seating-celebration"
+        [booking]="held"
+        [disabled]="gesture.busy()"
+        (readyChanged)="ready.set($event)"
+        (submitted)="record($event)"
+      />
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  @if (booking()?.celebration) {
+    <fold-inline-confirm confirmIcon="bin" [loading]="gesture.busy()" (confirmed)="erase()">
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        [disabled]="gesture.busy()"
+        data-erase
+      >
+        Effacer
+      </button>
+    </fold-inline-confirm>
+  } @else {
+    <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+      Annuler
+    </button>
+  }
+  <button
+    foldButton
+    type="submit"
+    form="seating-celebration"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

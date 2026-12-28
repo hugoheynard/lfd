@@ -36,7 +36,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const API = "apps/lfd-api/";
-const FRONTS = ["apps/lfd-backoffice-frontend/", "apps/lfc-ecommerce-frontend/"];
+const FRONTS = [
+  "apps/lfd-backoffice-frontend/",
+  "apps/lfc-ecommerce-frontend/",
+  "apps/folie-event-public-frontend/",
+  "apps/folie-event-door/",
+];
 const SOURCE = /\.(ts|mts|html)$/u;
 const BUDGET_TRIGGERS = [
   /^apps\/lfd-api\/src\/lafoliecoffee\/pricing\//u,

@@ -1,0 +1,30 @@
+<fold-page-layout icon="lock" title="Clés des billets" separator>
+  <p description>
+    Elles prouvent qu’un billet ou un lien vient de nous, pour toutes les sociétés. Le serveur les
+    crée et les garde : rien ne change tout seul.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des clés…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les clés des billets">
+        <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (stale()) {
+        <fold-callout variant="alert" announce data-stale>
+          Les clés n’ont pas pu être relues : l’écran montre l’état d’avant.
+          <button actions foldButton type="button" emphasis="outline" (click)="load()" data-reload>
+            Relire les clés
+          </button>
+        </fold-callout>
+      }
+      @for (ring of rings(); track ring.purpose) {
+        <app-fe-ticketing-key-card [ring]="ring" [canWrite]="canWrite()" (changed)="load()" />
+      }
+    }
+  }
+</fold-page-layout>

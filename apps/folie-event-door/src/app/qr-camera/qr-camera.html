@@ -1,0 +1,51 @@
+<div class="frame" [class.off]="stage() !== 'starting' && stage() !== 'reading'">
+  <video
+    #preview
+    class="preview"
+    [muted]="true"
+    playsinline
+    aria-label="Image de la caméra"
+  ></video>
+  @if (stage() === 'starting') {
+    <fold-loading class="waiting" message="Ouverture de la caméra…" />
+  } @else if (stage() === 'reading') {
+    <span class="aim" aria-hidden="true" data-camera-reading></span>
+    @if (torch() !== null) {
+      <button
+        foldButton
+        class="torch"
+        emphasis="soft"
+        intent="neutral"
+        icon="lightning"
+        [attr.aria-pressed]="torch()"
+        (click)="switchTorch()"
+      >
+        Lampe
+      </button>
+    }
+  }
+</div>
+@switch (stage()) {
+  @case ('denied') {
+    <fold-callout variant="warning" announce data-camera-denied>
+      L’appareil photo est refusé à cette page. Autorisez-le dans les réglages du téléphone, puis
+      relancez la caméra. En attendant, cherchez les billets par nom.
+    </fold-callout>
+  }
+  @case ('unavailable') {
+    <fold-callout variant="warning" announce data-camera-unavailable>
+      L’appareil photo ne s’ouvre pas : une autre application s’en sert peut-être. Fermez-la, puis
+      relancez la caméra.
+    </fold-callout>
+  }
+  @case ('no_engine') {
+    <fold-callout variant="warning" announce data-camera-no-engine>
+      La lecture des codes ne s’est pas chargée. Vérifiez le réseau, puis relancez la caméra.
+    </fold-callout>
+  }
+}
+@if (stage() !== 'starting' && stage() !== 'reading') {
+  <button foldButton block size="lg" emphasis="outline" icon="reload" (click)="start()">
+    Relancer la caméra
+  </button>
+}

@@ -1,0 +1,21 @@
+:host,
+form {
+  display: grid;
+  gap: var(--fold-space-sm);
+  justify-items: start;
+}
+
+form,
+fold-input {
+  width: 100%;
+}
+
+p {
+  margin: 0;
+}
+
+.gestures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

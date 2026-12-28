@@ -315,6 +315,8 @@ function piece(overrides: Partial<LedgerPiece> = {}): LedgerPiece {
     issuedOn: "2026-03-02",
     payerCompanyId: "co_chirac",
     buyerName: "JACQUES CHIRAC SAS",
+    buyerKind: "company",
+    buyerSiren: "123456789",
     totalHtCents: 10_000,
     totalVatCents: 2_000,
     totalTtcCents: 12_000,

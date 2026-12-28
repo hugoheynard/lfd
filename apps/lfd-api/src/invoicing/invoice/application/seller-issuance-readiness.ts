@@ -26,6 +26,7 @@ export class SellerIssuanceReadiness extends IssuanceReadiness {
       settlementKindOf(query.paymentMeans, query.nothingDue ?? false, query.prepaid ?? false),
       { requirement: query.commitmentRequirement, commitment: query.budgetCommitment },
       query.references,
+      query.buyerKind,
     );
   }
 }

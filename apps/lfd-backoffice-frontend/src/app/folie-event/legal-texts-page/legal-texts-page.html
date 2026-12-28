@@ -1,0 +1,42 @@
+<fold-page-layout icon="shield" title="Textes légaux" separator>
+  <p description>
+    Ce que vos acheteurs acceptent, et ce que le site affiche. Un texte publié garde toutes ses
+    versions.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les textes légaux">
+        <button foldButton (click)="reload()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (rows().length === 0) {
+        <fold-empty-state
+          icon="company"
+          title="Vous ne gérez encore aucune société"
+          subtitle="Demandez à ce qu’on vous en ouvre une dans Folie Events › Sociétés gérées."
+        />
+      } @else {
+        <fold-data-table
+          caption="Textes légaux"
+          narrowLayout="cards"
+          zebra
+          clickable
+          [columns]="columns"
+          [rows]="rows()"
+          [rowKey]="rowKey"
+          (rowClick)="open($event)"
+        >
+          <ng-template foldCell="state" let-row>
+            @let state = stateOf(row);
+            <fold-badge [content]="state.label" [variant]="state.variant" />
+          </ng-template>
+        </fold-data-table>
+      }
+    }
+  }
+</fold-page-layout>

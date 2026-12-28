@@ -61,6 +61,14 @@ test("n'exige rien de ce que l'annuaire écarte", () => {
   assert.deepEqual(descriptions('@Controller("shop")\nclass C { @Get() m() {} }'), []);
 });
 
+test("une donnée de santé n'a pas de phrase, et n'en admet pas", () => {
+  assert.deepEqual(descriptions(staff("@Get() @HealthDataRead()")), []);
+  const both = describedReadsIn(
+    staff('@Get() @HealthDataRead() @AgentRead("Les allergies du soir")'),
+  );
+  assert.equal(descriptionFaults(both.map((read) => ({ file: "a.ts", ...read }))).length, 1);
+});
+
 test("refuse une phrase absente, trop courte ou déjà prise", () => {
   const read = (line, description) => ({ file: "a.ts", line, name: "m", description });
   const faults = descriptionFaults([

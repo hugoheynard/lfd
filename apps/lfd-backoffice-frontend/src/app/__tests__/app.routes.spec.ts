@@ -7,6 +7,7 @@ import { routes } from '../app.routes';
 import { legacyLegalMentionRedirect } from '../b2b/b2b.routes';
 import { LEGAL_MENTION_SLUGS } from '../reglages/legal-mention-slugs';
 import { comptoirLanding } from '../comptoir/comptoir-landing';
+import { folieEventRoutes } from '../folie-event/folie-event.routes';
 import { folieShopRoutes } from '../folie-shop/folie-shop.routes';
 import { toRoundsTab } from '../livraison/tour-manager/tour-manager-views';
 import { prodManagerLanding } from '../production/prod-manager/prod-manager-views';
@@ -249,6 +250,39 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // détail ; les gestes demandent l'écriture, que l'écran seul propose.
   evenements: 'events:read',
   'evenements/:id': 'events:read',
+
+  // **Folie Events** — la billetterie (folie-event/plan-e1.md). Les sociétés
+  // gérées et le journal des ventes ont leur droit à eux.
+  'folie-event': 'folie_event_programme:read',
+  'folie-event/evenements': 'folie_event_programme:read',
+  'folie-event/evenements/:id': 'folie_event_programme:read',
+  'folie-event/evenements/:id/bilan': 'folie_event_programme:read',
+  'folie-event/evenements/:id/vente': 'folie_event_programme:read',
+  'folie-event/evenements/:id/remboursements': 'folie_event_refunds:read',
+  'folie-event/rendez-vous': 'folie_event_programme:read',
+  'folie-event/rendez-vous/nouveau': 'folie_event_programme:write',
+  'folie-event/rendez-vous/:id': 'folie_event_programme:read',
+  'folie-event/rendez-vous/:id/modifier': 'folie_event_programme:write',
+  'folie-event/lieux': 'folie_event_programme:read',
+  'folie-event/lieux/nouveau': 'folie_event_programme:write',
+  'folie-event/lieux/:id': 'folie_event_programme:read',
+  // Le plan de table a son droit à lui : placer n'est pas tenir le programme.
+  'folie-event/lieux/:id/tables': 'seating_plans:read',
+  'folie-event/lieux/:id/salles': 'seating_plans:read',
+  'folie-event/lieux/:id/salles/nouvelle': 'seating_plans:write',
+  'folie-event/lieux/:id/salles/:roomId': 'seating_plans:read',
+  'folie-event/lieux/:id/salles/:roomId/mises-en-place/nouvelle': 'seating_plans:write',
+  'folie-event/lieux/:id/salles/:roomId/mises-en-place/:setupId': 'seating_plans:read',
+  'folie-event/evenements/:id/seances/:sessionId/plan-de-table': 'seating_plans:read',
+  // Sans `seating_allergies`, la fiche s'ouvre et dit « accès réservé ».
+  'folie-event/evenements/:id/seances/:sessionId/fiche-de-service': 'seating_plans:read',
+  'folie-event/themes': 'folie_event_programme:read',
+  'folie-event/societes': 'folie_event_settings:read',
+  'folie-event/legal': 'folie_event_legal:read',
+  'folie-event/legal/cgv/:companyId': 'folie_event_legal:read',
+  'folie-event/legal/site/:kind': 'folie_event_legal:read',
+  'folie-event/journal': 'folie_event_fiscal:read',
+  'folie-event/cles': 'folie_event_keys:read',
 
   // **Folie Shop** — l'espace de la seconde application (folie-shop/le-catalogue.md,
   // § 8.0) : lire ouvre chaque écran, les gestes demandent l'écriture.
@@ -638,6 +672,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
  */
 const LAZY_CHILDREN: Readonly<Record<string, readonly Route[]>> = {
   'folie-shop': folieShopRoutes,
+  'folie-event': folieEventRoutes,
 };
 
 /** Toutes les routes de l'arbre, avec leur chemin complet. */

@@ -1,0 +1,95 @@
+<fold-page-layout [title]="room()?.name ?? 'Nouvel espace'" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Espaces du lieu"
+    [routerLink]="back()"
+    [queryParams]="backTab"
+  />
+  @if (canWrite() && archived()) {
+    <div pageActions>
+      <button
+        foldButton
+        intent="primary"
+        icon="undo"
+        [loading]="busy()"
+        (click)="move('restore')"
+        data-restore
+      >
+        Remettre en service
+      </button>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de l’espace…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir cet espace"
+        subtitle="Il n’existe pas, ou son lieu appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        @if (archived()) {
+          <fold-callout variant="info">
+            Cet espace est archivé : il ne se choisit plus pour un événement.
+          </fold-callout>
+        }
+        @if (gesture.refusal(); as message) {
+          <fold-callout #refusal variant="alert" announce data-refusal>{{ message }}</fold-callout>
+        }
+        @if (leaveWarned()) {
+          <fold-callout #leaving variant="warning" announce data-leave-warned>
+            Des modifications ne sont pas enregistrées. Enregistrez l’espace, ou quittez à nouveau
+            pour les abandonner.
+          </fold-callout>
+        }
+        @if (room() !== null) {
+          <fold-tabs
+            direction="horizontal"
+            size="compact"
+            [tabs]="tabs"
+            [activeKey]="tab()"
+            (activeKeyChange)="showTab($event)"
+          />
+        }
+        <!-- Cachée plutôt que retirée : un dessin en cours survit au changement d'onglet. Elle ne
+             se modifie plus alors, sans quoi ⌘Z et Suppr y agiraient sans qu'on le voie. -->
+        <lfd-room-editor
+          [hidden]="tab() !== 'structure'"
+          [room]="room()"
+          [setups]="room()?.setups ?? []"
+          [editable]="editable() && tab() === 'structure'"
+          [busy]="busy()"
+          (saved)="save($event)"
+        />
+        @if (room(); as held) {
+          @if (tab() === 'mises-en-place') {
+            <app-fe-seating-setups
+              [venueId]="id()"
+              [roomId]="held.id"
+              [editable]="editable()"
+              (changed)="reread()"
+            />
+          }
+        }
+        @if (room() !== null && editable() && tab() === 'structure') {
+          <fold-danger-zone
+            appearance="section"
+            intent="warning"
+            title="Archiver"
+            actionLabel="Archiver"
+            message="Il ne se choisit plus pour un nouvel événement. Les plans déjà ouverts ne changent pas. On peut le remettre en service."
+            (confirmed)="move('archive')"
+          />
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

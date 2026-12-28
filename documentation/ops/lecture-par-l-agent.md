@@ -85,6 +85,9 @@ adresses, téléphones et montants des clients compris. C'est déjà vrai d'un �
 lu dans Chrome, mais l'outil en rend plus, plus vite.
 
 - **Les fichiers sont hors de l'annuaire**, exports bancaires compris.
+- **Les données de santé aussi** : une route marquée `@HealthDataRead` (la fiche de
+  service du plan de table, qui porte des allergies) n'y entre pas, et la porte
+  `agent-reads` lui refuse une phrase. Aucune autre raison n'écarte une lecture.
 - **Les IBAN** : les lectures de l'équipe n'en rendent que les quatre derniers
   chiffres. `read_get` masque en plus tout IBAN entier qu'une note porterait.
 - **Les jetons** : un champ dont le nom porte `token`, `secret` ou `password` est

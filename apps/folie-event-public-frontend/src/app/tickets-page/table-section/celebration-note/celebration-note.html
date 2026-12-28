@@ -1,0 +1,94 @@
+<h3 #heading tabindex="-1">On fête quelque chose ?</h3>
+@if (editing() && open()) {
+  <form autocomplete="off" (submit)="$event.preventDefault(); save()">
+    <app-choice-list label="Que fêtez-vous ?" [choices]="kinds" [(value)]="kind" />
+    <fold-textarea
+      label="Un détail"
+      size="lg"
+      [required]="kind() === 'other'"
+      [optional]="kind() !== 'other'"
+      hint="Par exemple : 40 ans, bougies au dessert. N’écrivez pas d’allergie ici."
+      [(value)]="note"
+    />
+    <fold-select label="Qui est fêté ?" size="lg" [(value)]="ticketId">
+      <option value="">Ne pas préciser</option>
+      @for (guest of guests(); track guest.ticketId) {
+        <option [value]="guest.ticketId">{{ guest.label }}</option>
+      }
+    </fold-select>
+    <fold-checkbox [(checked)]="surprise">
+      <span class="tick">C’est une surprise</span>
+    </fold-checkbox>
+    @if (surprise()) {
+      <p class="help" data-surprise-help>
+        Rien n’apparaît sur la page personnelle des convives. Cette page-ci le montre : ne partagez
+        pas le lien de vos billets.
+      </p>
+    }
+    <p class="help">C’est une information, pas une commande.</p>
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    <div class="actions">
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        [disabled]="!ready()"
+        [loading]="gesture.busy()"
+        data-save-celebration
+      >
+        Enregistrer
+      </button>
+      <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+        Annuler
+      </button>
+    </div>
+  </form>
+} @else {
+  @if (noted(); as it) {
+    <div class="noted" data-noted>
+      <p>{{ it.kind }}{{ it.person === null ? '' : ' · ' + it.person }}</p>
+      @if (it.note !== '') {
+        <p>{{ it.note }}</p>
+      }
+      @if (it.surprise) {
+        <p>C’est une surprise : les convives n’en voient rien.</p>
+      }
+    </div>
+  } @else if (!open()) {
+    <p>Rien n’est noté.</p>
+  }
+  <p class="help">C’est une information, pas une commande.</p>
+  @if (gesture.refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+  @if (open()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        (click)="edit()"
+        data-celebrate
+      >
+        {{ noted() === null ? 'Le dire à l’équipe' : 'Changer' }}
+      </button>
+      @if (noted() !== null) {
+        <fold-inline-confirm
+          message="L’équipe n’en saura plus rien."
+          intent="warning"
+          size="md"
+          [labels]="{ confirm: 'Retirer', cancel: 'Garder' }"
+          [loading]="gesture.busy()"
+          (confirmed)="erase()"
+        >
+          <button foldButton type="button" emphasis="outline" intent="neutral" data-uncelebrate>
+            Retirer
+          </button>
+        </fold-inline-confirm>
+      }
+    </div>
+  }
+}

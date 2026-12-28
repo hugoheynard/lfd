@@ -1,0 +1,17 @@
+<fold-fieldset [legend]="label()" legendVariant="heading">
+  <div class="choices">
+    @for (choice of choices(); track choice.key) {
+      <button
+        foldButton
+        type="button"
+        [emphasis]="value() === choice.key ? 'solid' : 'outline'"
+        [intent]="value() === choice.key ? 'primary' : 'neutral'"
+        [attr.aria-pressed]="value() === choice.key"
+        [attr.data-choice]="choice.key"
+        (click)="value.set(choice.key)"
+      >
+        {{ choice.label }}
+      </button>
+    }
+  </div>
+</fold-fieldset>

@@ -3,6 +3,7 @@ import { Global, Module } from "@nestjs/common";
 import { BlockCardPayments } from "./application/block-card-payments.js";
 import { CardAccountChoice } from "./application/card-account-choice.js";
 import { CardCustomerResolution } from "./application/card-customer-resolution.js";
+import { LinkCardAccountEntityHandler } from "./application/commands/link-card-account-entity.handler.js";
 import { IssueCardRefundHandler } from "./application/commands/issue-card-refund.handler.js";
 import { RecordProviderEventHandler } from "./application/commands/record-provider-event.handler.js";
 import { ReplayFirstPaymentsHandler } from "./application/commands/replay-first-payments.handler.js";
@@ -34,10 +35,14 @@ import { CardPaymentLabels } from "../channels/requests/card-payment-labels.js";
 import { CardRefunds } from "../channels/requests/card-refunds.js";
 import { CardSettlementReader } from "../channels/requests/card-settlement.reader.js";
 import { SucceededCardRefundsReader } from "../channels/requests/succeeded-card-refunds.reader.js";
+import { CardAccountEntitiesRepository } from "./domain/ports/card-account-entities.repository.js";
+import { ListCardAccountsHandler } from "./application/queries/list-card-accounts.handler.js";
+import { EntityCardAccountsReader } from "./domain/ports/entity-card-accounts.reader.js";
 import { CardCustomerReader } from "./domain/ports/card-customer.reader.js";
 import { CardCustomerRecorder } from "./domain/ports/card-customer.recorder.js";
 import { CardPaymentRepository } from "./domain/ports/card-payment.repository.js";
 import { CardProviders } from "./domain/ports/card-providers.js";
+import { SubjectCardAccountsReader } from "./domain/ports/subject-card-accounts.reader.js";
 import { CardRefundLedgerRepository } from "./domain/ports/card-refund-ledger.repository.js";
 import { CardRefundRequestLease } from "./domain/ports/card-refund-request.lease.js";
 import { CardRefundRequestRepository } from "./domain/ports/card-refund-request.repository.js";
@@ -46,6 +51,7 @@ import { IntentRelabelQueue } from "./domain/ports/intent-relabel-queue.reader.j
 import { IntentRelabelRepository } from "./domain/ports/intent-relabel.repository.js";
 import { PendingCardPaymentsReader } from "./domain/ports/pending-card-payments.reader.js";
 import { TakeoverReader } from "./domain/ports/takeover.reader.js";
+import { AdminCardAccountEntitiesController } from "./http/admin-card-account-entities.controller.js";
 import { AdminCardRefundsController } from "./http/admin-card-refunds.controller.js";
 import { CardPaymentsWebhookController } from "./http/card-payments-webhook.controller.js";
 import { CardRefundSweepController } from "./http/card-refund-sweep.controller.js";
@@ -56,6 +62,10 @@ import {
   PrismaCardCustomerDirectory,
   PrismaCardCustomerRecorder,
 } from "./infrastructure/prisma-card-customer.directory.js";
+import {
+  PrismaCardAccountEntitiesRepository,
+  PrismaEntityCardAccountsReader,
+} from "./infrastructure/prisma-card-account-entities.repository.js";
 import { PrismaCardPaymentRepository } from "./infrastructure/prisma-card-payment.repository.js";
 import { PrismaCardRefundLedgerRepository } from "./infrastructure/prisma-card-refund-ledger.repository.js";
 import { PrismaCardRefundRequestLease } from "./infrastructure/prisma-card-refund-request.lease.js";
@@ -70,6 +80,7 @@ import { PrismaSucceededCardRefundsReader } from "./infrastructure/prisma-succee
 import { PrismaPendingCardPaymentsReader } from "./infrastructure/prisma-pending-card-payments.reader.js";
 import { PrismaTakeoverReader } from "./infrastructure/prisma-takeover.reader.js";
 import { RegistryCardProviders } from "./infrastructure/registry-card-providers.js";
+import { PrismaSubjectCardAccountsReader } from "./infrastructure/prisma-subject-card-accounts.reader.js";
 
 /**
  * **Le bloc de l'encaissement par carte** (plan
@@ -97,6 +108,7 @@ import { RegistryCardProviders } from "./infrastructure/registry-card-providers.
     CardPaymentsWebhookController,
     ReplayFirstPaymentsController,
     AdminCardRefundsController,
+    AdminCardAccountEntitiesController,
     CardRefundSweepController,
     PendingCardPaymentsSweepController,
     IntentRelabelSweepController,
@@ -119,6 +131,7 @@ import { RegistryCardProviders } from "./infrastructure/registry-card-providers.
     IntentRelabelPoster,
     { provide: CardPaymentLabels, useClass: BlockCardPaymentLabels },
     SweepIntentRelabelsHandler,
+    ListCardAccountsHandler,
     { provide: CardSettlementReader, useClass: PrismaCardSettlementReader },
     // L'argent rendu, par lot, que l'export des ventes lit (plan
     // `documentation/commandes/export/plan-export-des-ventes.md`, § 5).
@@ -148,6 +161,11 @@ import { RegistryCardProviders } from "./infrastructure/registry-card-providers.
     SweepPendingCardPaymentsHandler,
     RetryCardRefundHandler,
     SettleCardRefundElsewhereHandler,
+    // Les sociétés d'un compte (folie-event/plan-e4.md, § 6).
+    { provide: CardAccountEntitiesRepository, useClass: PrismaCardAccountEntitiesRepository },
+    { provide: EntityCardAccountsReader, useClass: PrismaEntityCardAccountsReader },
+    { provide: SubjectCardAccountsReader, useClass: PrismaSubjectCardAccountsReader },
+    LinkCardAccountEntityHandler,
   ],
   exports: [
     CardPayments,
@@ -156,6 +174,7 @@ import { RegistryCardProviders } from "./infrastructure/registry-card-providers.
     SucceededCardRefundsReader,
     CardRefunds,
     CardProviders,
+    EntityCardAccountsReader,
   ],
 })
 export class CardPaymentModule {}

@@ -1,0 +1,60 @@
+<fold-page-layout [title]="setup()?.name ?? 'Nouvelle mise en place'" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    [label]="room()?.name ?? 'L’espace'"
+    [routerLink]="back()"
+    [queryParams]="backTab"
+  />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement de la mise en place…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir cette mise en place"
+        subtitle="Elle n’existe pas, ou son lieu appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (room(); as held) {
+        <div class="content">
+          @if (held.archived) {
+            <fold-callout variant="info" data-room-archived>
+              Son espace est archivé : remettez-le en service pour changer ses mises en place.
+            </fold-callout>
+          } @else if (setup()?.archived) {
+            <fold-callout variant="info" data-archived>
+              Cette mise en place est archivée : elle ne se choisit plus pour un événement. Elle se
+              corrige ici, et se remet en service depuis la liste de l’espace.
+            </fold-callout>
+          }
+          @if (gesture.refusal(); as message) {
+            <fold-callout #refusal variant="alert" announce data-refusal>{{
+              message
+            }}</fold-callout>
+          }
+          @if (leaveWarned()) {
+            <fold-callout #leaving variant="warning" announce data-leave-warned>
+              Des modifications ne sont pas enregistrées. Enregistrez la mise en place, ou quittez à
+              nouveau pour les abandonner.
+            </fold-callout>
+          }
+          <lfd-setup-editor
+            [room]="held"
+            [setup]="setup()"
+            [copied]="copied()"
+            [models]="models()"
+            [editable]="editable()"
+            [busy]="busy()"
+            (saved)="save($event)"
+          />
+        </div>
+      }
+    }
+  }
+</fold-page-layout>

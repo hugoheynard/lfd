@@ -16,6 +16,9 @@ import { SpacePublicOrigins } from "../domain/ports/space-public-origins.js";
  * (`lfd-backoffice.com`) est un CNAME vers Pages, hors de la passerelle — une
  * URL `/api/lfd/…` n'y mènerait nulle part (lu dans `gateway/wrangler.toml`
  * le 2026-11-08). `null` : aucun lien de désinscription ne se fabrique.
+ *
+ * `folie_event` n'en a pas non plus : il n'envoie que des billets et leurs
+ * suites, jamais de marketing (`documentation/folie-event/plan-e2.md`, § 6).
  */
 @Injectable()
 export class ConfigSpacePublicOrigins extends SpacePublicOrigins {
@@ -26,6 +29,7 @@ export class ConfigSpacePublicOrigins extends SpacePublicOrigins {
     this.origins = {
       lfc: () => config.clientBaseUrl(),
       lfd: () => null,
+      folie_event: () => null,
     };
   }
 

@@ -1,0 +1,56 @@
+/* Ses champs se rangent dans la grille de l'hôte. */
+:host {
+  display: contents;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.part {
+  display: flex;
+  align-items: end;
+  gap: var(--fold-space-xs);
+}
+
+/* La couleur de la partie sur le plan ; sa lettre la dit sans la couleur. */
+.mark {
+  display: grid;
+  place-items: center;
+  block-size: 2rem;
+  aspect-ratio: 1;
+  color: var(--fold-color-text);
+  font-weight: var(--fold-weight-bold);
+  border: 2px solid;
+  border-radius: var(--fold-radius-sm);
+}
+
+[data-part="1"] .mark {
+  background: var(--fold-color-primary-surface);
+  border-color: var(--fold-color-primary);
+}
+
+[data-part="2"] .mark {
+  background: var(--fold-color-success-surface);
+  border-color: var(--fold-color-success);
+}
+
+[data-part="3"] .mark {
+  background: var(--fold-color-warning-surface);
+  border-color: var(--fold-color-warning);
+}
+
+[data-part="4"] .mark {
+  background: var(--fold-color-info-surface);
+  border-color: var(--fold-color-info);
+}
+
+[data-part="5"] .mark {
+  background: var(--fold-color-alert-surface);
+  border-color: var(--fold-color-alert);
+}
+
+[data-part="6"] .mark {
+  background: var(--fold-color-surface-sunken);
+  border-color: var(--fold-color-text-muted);
+}

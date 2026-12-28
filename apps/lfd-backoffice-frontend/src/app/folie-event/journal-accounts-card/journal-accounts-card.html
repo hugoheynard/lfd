@@ -1,0 +1,43 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Comptes des sociétés clientes"
+      subtitle="Une société sans compte à elle part au compte commun."
+    />
+    @if (accounts().length === 0) {
+      <fold-empty-state
+        icon="company"
+        title="Aucune société cliente"
+        subtitle="Une société apparaît ici dès sa première facture."
+      />
+    } @else {
+      <fold-data-table
+        caption="Comptes des sociétés clientes"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns()"
+        [rows]="accounts()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="open" let-row>
+          @if (of(row).code === null) {
+            <button
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="outline"
+              [attr.aria-label]="'Ouvrir un compte à ' + of(row).name"
+              [attr.data-open-account]="of(row).siren"
+              (click)="openAccount.emit(of(row))"
+            >
+              Ouvrir un compte
+            </button>
+          } @else {
+            Ouvert
+          }
+        </ng-template>
+      </fold-data-table>
+    }
+  </div>
+</fold-card>

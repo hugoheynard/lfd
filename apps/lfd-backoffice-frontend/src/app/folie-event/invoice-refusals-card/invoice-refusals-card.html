@@ -1,0 +1,65 @@
+@if (refusals().length > 0 || unreadable() || outcome() !== null) {
+  <fold-card>
+    <div class="content">
+      <fold-element-title
+        variant="title"
+        title="Factures à reprendre"
+        subtitle="Ces commandes sont payées, mais leur facture n’a pas pu être émise. Corrigez ce qui manque, puis reprenez-la."
+      />
+      @if (outcome(); as message) {
+        <fold-callout variant="alert" announce data-outcome>{{ message }}</fold-callout>
+      }
+      @if (unreadable()) {
+        @if (refusals().length === 0) {
+          <fold-empty-state
+            tone="alert"
+            title="Les factures à reprendre n’ont pas pu être lues"
+            data-unreadable
+          >
+            <button foldButton type="button" (click)="load()" data-reload>Réessayer</button>
+          </fold-empty-state>
+        } @else {
+          <fold-callout variant="alert" announce data-unreadable>
+            La liste n’a pas pu être relue : elle montre l’état d’avant.
+            <button actions foldButton type="button" size="sm" (click)="load()" data-reload>
+              Relire la liste
+            </button>
+          </fold-callout>
+        }
+      }
+      @if (refusals().length > 0) {
+        <fold-data-table
+          caption="Commandes dont la facture est refusée"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns()"
+          [rows]="refusals()"
+          [rowKey]="rowKey"
+        >
+          <ng-template foldCell="reasons" let-row>
+            <ul class="reasons">
+              @for (reason of of(row).reasons; track $index) {
+                <li>{{ reason }}</li>
+              }
+            </ul>
+          </ng-template>
+          <ng-template foldCell="retry" let-row>
+            <button
+              foldButton
+              type="button"
+              size="sm"
+              emphasis="outline"
+              [attr.aria-label]="'Reprendre la facture de ' + of(row).buyerName"
+              [attr.data-retry-invoice]="of(row).purchaseId"
+              [disabled]="retrying() !== null"
+              [loading]="retrying() === of(row).purchaseId"
+              (click)="retry(of(row))"
+            >
+              Reprendre la facture
+            </button>
+          </ng-template>
+        </fold-data-table>
+      }
+    </div>
+  </fold-card>
+}

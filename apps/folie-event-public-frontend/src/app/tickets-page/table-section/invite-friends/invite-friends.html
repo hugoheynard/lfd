@@ -1,0 +1,24 @@
+<h3>Inviter des amis</h3>
+@if (spelled(); as code) {
+  <p class="code" data-code>{{ code }}</p>
+  @if (open()) {
+    <p>Vos amis prennent leur billet, puis entrent ce code dans « Mes billets ».</p>
+    <app-share-text [text]="message()" />
+  }
+} @else if (open()) {
+  <p>Vos amis ont leurs propres billets ? Donnez-leur un code pour être à la même table.</p>
+  <button
+    foldButton
+    type="button"
+    intent="primary"
+    [loading]="gesture.busy()"
+    (click)="create()"
+    data-create-code
+  >
+    Inviter des amis
+  </button>
+}
+<p class="wish">C’est un souhait : l’équipe décide des places.</p>
+@if (gesture.refusal(); as message) {
+  <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+}

@@ -1,0 +1,60 @@
+@for (partition of partitions(); track partition.number) {
+<svg:g
+  class="partition"
+  [class.selected]="partition.number === selectedNumber()"
+  [class.movable]="editable()"
+  [attr.role]="editable() ? 'button' : 'img'"
+  [attr.tabindex]="editable() ? 0 : null"
+  [attr.aria-label]="nameOf(partition)"
+  [attr.aria-pressed]="editable() ? partition.number === selectedNumber() : null"
+  (pointerdown)="grab($event, partition)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  (keydown)="pressKey($event, partition)"
+  [attr.data-partition]="partition.number"
+>
+  <svg:line
+    class="grip"
+    stroke-width="44"
+    [attr.x1]="partition.startXCm"
+    [attr.y1]="partition.startYCm"
+    [attr.x2]="partition.endXCm"
+    [attr.y2]="partition.endYCm"
+  />
+  <svg:line
+    class="body"
+    [attr.stroke-width]="thickness"
+    [attr.x1]="partition.startXCm"
+    [attr.y1]="partition.startYCm"
+    [attr.x2]="partition.endXCm"
+    [attr.y2]="partition.endYCm"
+  />
+</svg:g>
+} @if (preview(); as coming) {
+<svg:line
+  class="ghost"
+  aria-hidden="true"
+  [attr.stroke-width]="thickness"
+  [attr.x1]="coming.startXCm"
+  [attr.y1]="coming.startYCm"
+  [attr.x2]="coming.endXCm"
+  [attr.y2]="coming.endYCm"
+  data-partition-preview
+/>
+}
+<svg:g lfdFloorGuides [measures]="measures()" [labelSize]="labelSize()" />
+@for (handle of handles(); track handle.end) {
+<svg:circle
+  class="handle"
+  aria-hidden="true"
+  [attr.cx]="handle.at.xCm"
+  [attr.cy]="handle.at.yCm"
+  [attr.r]="handleRadius()"
+  (pointerdown)="grab($event, handle.partition, handle.end)"
+  (pointermove)="drag($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="abandon()"
+  [attr.data-handle]="handle.end"
+/>
+}

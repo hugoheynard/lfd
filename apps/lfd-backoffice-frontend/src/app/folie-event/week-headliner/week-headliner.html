@@ -1,0 +1,61 @@
+<div class="headliner" foldSurface="chrome" [attr.data-headliner]="session().sessionId">
+  @if (session().posterUrl; as poster) {
+    <img class="backdrop" [src]="poster" alt="" />
+  }
+  <span class="veil"></span>
+  <span class="words">
+    <span class="when">
+      {{ when() }}
+      <span class="countdown" data-countdown>{{ countdown() }}</span>
+    </span>
+    <!-- Le lien s'étend à toute l'affiche ; « Scanner » passe devant. -->
+    <a
+      class="title"
+      [routerLink]="['/folie-event/evenements', session().eventId]"
+      queryParamsHandling="preserve"
+      >{{ session().title }}</a
+    >
+    @if (where(); as place) {
+      <span class="place">{{ place }}</span>
+    }
+    <span class="filling">
+      @if (full()) {
+        <fold-badge content="Complet" variant="success" data-full />
+      } @else if (rate() !== null) {
+        <strong class="rate">{{ rate() }} %</strong>
+      }
+      <fold-meter
+        class="gauge"
+        [label]="session().taken + ' places prises sur ' + session().capacity"
+        [value]="session().taken"
+        [max]="session().capacity"
+        [tone]="full() ? 'success' : 'accent'"
+      />
+    </span>
+    @if (scannable()) {
+      <span class="scan">
+        <button
+          foldButton
+          type="button"
+          size="lg"
+          intent="primary"
+          icon="qr-code"
+          [loading]="scan.gesture.busy()"
+          (click)="scan.start(session())"
+          data-scan
+        >
+          Scanner
+        </button>
+        @if (scan.gesture.refusal(); as message) {
+          <fold-callout variant="alert" announce data-scan-refusal>{{ message }}</fold-callout>
+        }
+      </span>
+    }
+  </span>
+  @if (session().posterUrl; as poster) {
+    <!-- Le titre est écrit à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
+    <img class="poster" [src]="poster" alt="" />
+  } @else {
+    <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
+  }
+</div>

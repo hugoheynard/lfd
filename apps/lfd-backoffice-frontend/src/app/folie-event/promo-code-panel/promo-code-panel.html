@@ -1,0 +1,131 @@
+<fold-panel-header
+  [title]="held() === null ? 'Nouveau code promo' : 'Code ' + held()?.code"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="promo-code" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-input
+      label="Code"
+      required
+      [hint]="
+        held() === null
+          ? 'De 3 à 32 lettres sans accent, chiffres, tirets ou soulignés, sans espace. Majuscules ou minuscules, c’est pareil. Il ne changera plus.'
+          : 'Il ne change plus après la création.'
+      "
+      [readOnly]="held() !== null"
+      [value]="draft().code"
+      (valueChange)="set({ code: $event })"
+    />
+    <fold-fieldset
+      legend="Remise sur chaque billet"
+      hint="Un billet ne descend jamais sous le prix plancher de son tarif, et un billet payant ne devient jamais gratuit."
+    >
+      <fold-view-toggle
+        ariaLabel="Remise en pourcentage ou en euros"
+        activeStyle="accent"
+        [options]="kinds"
+        [value]="draft().kind"
+        (valueChange)="setKind($event)"
+      />
+      @if (draft().kind === 'percent') {
+        <fold-number-input
+          label="Remise en %"
+          required
+          [min]="1"
+          [max]="99"
+          [errors]="percentErrors()"
+          [value]="draft().percent"
+          (valueChange)="set({ percent: $event })"
+        />
+      } @else {
+        <fold-input
+          label="Remise en euros"
+          required
+          placeholder="5,00"
+          [errors]="eurosErrors()"
+          [value]="draft().euros"
+          (valueChange)="set({ euros: $event })"
+        />
+      }
+    </fold-fieldset>
+    <fold-fieldset legend="Tarifs visés" hint="Au moins un.">
+      @for (choice of choices(); track choice.id) {
+        <fold-checkbox
+          [label]="choice.label"
+          [hint]="choice.hint"
+          [checked]="draft().ticketTypeIds.includes(choice.id)"
+          (checkedChange)="target(choice.id, $event)"
+        />
+      } @empty {
+        <fold-callout variant="info" data-no-type>
+          Cet événement n’a pas encore de tarif : ajoutez-en un sur sa fiche d’abord.
+        </fold-callout>
+      }
+      @if (gone(); as message) {
+        <fold-callout variant="warning" data-gone>{{ message }}</fold-callout>
+      }
+    </fold-fieldset>
+    <fold-number-input
+      label="Nombre d’utilisations au plus"
+      hint="Vide : sans maximum."
+      optional
+      [min]="1"
+      [errors]="maxUsesErrors()"
+      [value]="draft().maxUses"
+      (valueChange)="set({ maxUses: $event })"
+    />
+    <fold-fieldset
+      legend="Dates de validité"
+      hint="À l’heure de Paris. Vides : le code marche dès maintenant, sans fin."
+      optional
+    >
+      <div class="pair">
+        <fold-date
+          label="Jour de début"
+          [value]="draft().fromDay"
+          (valueChange)="set({ fromDay: $event })"
+        />
+        <fold-time
+          label="Heure de début"
+          [value]="draft().fromTime"
+          (valueChange)="set({ fromTime: $event })"
+        />
+        <fold-date
+          label="Jour de fin"
+          [value]="draft().untilDay"
+          (valueChange)="set({ untilDay: $event })"
+        />
+        <fold-time
+          label="Heure de fin"
+          [value]="draft().untilTime"
+          (valueChange)="set({ untilTime: $event })"
+        />
+      </div>
+      @if (windowProblem(); as message) {
+        <fold-callout variant="warning" announce data-window-problem>{{ message }}</fold-callout>
+      }
+    </fold-fieldset>
+    @if (held() !== null) {
+      <p class="note">Les paniers qui portent déjà le code gardent la remise d’avant.</p>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="promo-code"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    {{ held() === null ? 'Créer le code' : 'Enregistrer' }}
+  </button>
+</fold-panel-footer>

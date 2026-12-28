@@ -1,0 +1,14 @@
+section {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+/* L'équipe écrit une condition par ligne. */
+.conditions {
+  white-space: pre-line;
+}

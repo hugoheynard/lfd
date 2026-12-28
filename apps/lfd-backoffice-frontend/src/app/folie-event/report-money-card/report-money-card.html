@@ -1,0 +1,50 @@
+<fold-card>
+  <div class="content">
+    @if (revenue().paidPurchases === 0) {
+      <fold-element-title variant="title" title="L’argent" />
+      <fold-empty-state
+        icon="receipt"
+        title="Aucune commande payée"
+        subtitle="Les billets offerts et gratuits n’encaissent rien."
+      />
+    } @else {
+      <fold-element-title variant="title" title="L’argent" [subtitle]="paid()" />
+      <fold-field-list>
+        <fold-field label="Encaissé" data-collected>{{
+          euros(revenue().collectedCents)
+        }}</fold-field>
+        <fold-field label="Rendu" data-refunded>{{ euros(revenue().refundedCents) }}</fold-field>
+        <fold-field label="Net" data-net>{{ euros(revenue().netCents) }}</fold-field>
+        <fold-field label="À rendre encore" data-to-refund>{{
+          euros(revenue().toRefundCents)
+        }}</fold-field>
+      </fold-field-list>
+      @if (revenue().refundedByHand.purchases > 0) {
+        <fold-callout variant="warning" data-by-hand>
+          {{ byHand() }} Le montant rendu n’est écrit nulle part : il n’est pas retiré du net.
+        </fold-callout>
+      }
+      @if (revenue().unticketedCents > 0) {
+        <fold-callout variant="warning" data-unticketed>
+          {{ euros(revenue().unticketedCents) }} viennent de commandes payées sans place. Ils sont
+          dans l’encaissé, mais n’ont pas de taux : le tableau par taux ne les compte pas.
+        </fold-callout>
+      }
+      @if (revenue().byRate.length > 0) {
+        <fold-data-table
+          caption="Recette par taux de TVA"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns"
+          [rows]="revenue().byRate"
+          [rowKey]="rowKey"
+        />
+        <p class="note" data-two-nets>
+          Le net du total retire ce qui est déjà rendu, le net par taux retire ce qu’on a décidé de
+          rendre : tant qu’un remboursement n’est pas parti, la somme des nets par taux diffère du
+          net du total.
+        </p>
+      }
+    }
+  </div>
+</fold-card>

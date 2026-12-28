@@ -1,0 +1,37 @@
+<main class="door-page">
+  @if (cut()) {
+    <h1>Cet accès est fermé</h1>
+    <fold-callout variant="alert" announce data-cut>
+      Le responsable a coupé cet accès, ou il a expiré. La liste est effacée de ce téléphone.
+      @if (count() > 0) {
+        {{ missing() }}, et ne l’acceptera plus. Dites-le au responsable.
+      }
+    </fold-callout>
+    <button foldButton block size="lg" intent="primary" (click)="forget()" data-forget>
+      J’ai compris, effacer
+    </button>
+  } @else {
+    <h1>La soirée est finie</h1>
+    @if (count() > 0) {
+      <fold-callout variant="warning" announce data-left>
+        {{ missing() }}. Gardez l’application ouverte, avec du réseau : l’envoi se fait seul. La
+        liste des noms est déjà effacée.
+      </fold-callout>
+      <button
+        foldButton
+        block
+        size="lg"
+        intent="primary"
+        icon="upload"
+        [loading]="busy()"
+        (click)="send()"
+        data-send
+      >
+        Envoyer maintenant
+      </button>
+      <app-give-back />
+    } @else {
+      <p role="status">Tout est envoyé.</p>
+    }
+  }
+</main>

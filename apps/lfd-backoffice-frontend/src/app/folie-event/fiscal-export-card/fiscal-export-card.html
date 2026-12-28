@@ -1,0 +1,35 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Export fiscal"
+      subtitle="Une ligne par billet vendu, offert ou gratuit, à la date où il a été émis."
+    />
+    <p class="note">
+      C’est une lecture : le fichier est recalculé à chaque fois et n’est pas gardé. Il peut changer
+      après un remboursement, contrairement aux fichiers du journal.
+    </p>
+    <form class="period" (submit)="$event.preventDefault(); download()">
+      <fold-date label="Du" [(value)]="from" />
+      <fold-date label="Au" [(value)]="to" />
+      <button
+        foldButton
+        type="submit"
+        emphasis="outline"
+        icon="download"
+        [attr.aria-describedby]="obstacle() === null ? null : 'fiscal-export-obstacle'"
+        [disabled]="obstacle() !== null"
+        [loading]="downloading()"
+        data-fiscal-export
+      >
+        Télécharger l’export
+      </button>
+    </form>
+    @if (obstacle(); as reason) {
+      <p class="note" id="fiscal-export-obstacle" data-obstacle>{{ reason }}</p>
+    }
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-fiscal-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-card>

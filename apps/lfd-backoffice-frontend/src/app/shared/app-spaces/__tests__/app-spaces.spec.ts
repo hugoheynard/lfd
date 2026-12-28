@@ -65,6 +65,17 @@ describe('la table des espaces', () => {
     expect(spaceOfUrl('/folie-shopping')).toBe('lfc');
   });
 
+  it('met les trois applications en tête, dans l’ordre de Hugo, et range Folie Events', () => {
+    expect(APP_SPACES.slice(0, 3).map(({ label }) => label)).toEqual([
+      'La Folie Coffee',
+      'Folie Shop',
+      'Folie Events',
+    ]);
+    expect(spaceOfUrl('/folie-event/rendez-vous/re_1/modifier')).toBe('folie-event');
+    // Les événements du café gardent leur espace.
+    expect(spaceOfUrl('/evenements')).toBe('lfc');
+  });
+
   it('ne reconnaît qu’un segment entier', () => {
     expect(spaceOfUrl('/financement')).toBe('lfc');
     expect(spaceOfUrl('/administration')).toBe('lfc');

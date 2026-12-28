@@ -259,6 +259,38 @@ const DECLARED_VARIABLES = {
   "ops.deploy-check": { subject: ["revision"] },
   "staff.pay-link-test": {},
   "agency.vitrine-notice": {},
+  "folie-event.tickets": {
+    subject: ["event"],
+    acceptedTerms: ["link"],
+    qrAlt: ["code"],
+    qrCaption: ["tariff", "code"],
+  },
+  "folie-event.already-registered": { subject: ["event"] },
+  "folie-event.ticket-links": { line: ["event", "starts", "link"] },
+  "folie-event.reminder": { subject: ["event"] },
+  "folie-event.ticket-cancelled": { subject: ["event"] },
+  "folie-event.event-cancelled": { subject: ["event"] },
+  "folie-event.session-rescheduled": {
+    subject: ["event"],
+    intro: ["formerly"],
+    introGiven: ["formerly"],
+    refund: ["until"],
+    qrAlt: ["code"],
+    qrCaption: ["tariff", "code"],
+  },
+  "folie-event.offered": { subject: ["event"], qrAlt: ["code"], qrCaption: ["tariff", "code"] },
+  "folie-event.transfer-offered": {
+    subject: ["giver", "event"],
+    intro: ["giver"],
+    refund: ["giver"],
+  },
+  "folie-event.transfer-accepted": { subject: ["recipient"], intro: ["code", "recipient"] },
+  "folie-event.ticket-resold": { subject: ["event"], intro: ["code"], refund: ["amount"] },
+  "folie-event.team-message": {
+    subject: ["title", "event"],
+    title: ["title"],
+    message: ["message"],
+  },
 } as const satisfies MailCopyVariables;
 
 export const MAIL_COPY_VARIABLES: MailCopyVariables = DECLARED_VARIABLES;

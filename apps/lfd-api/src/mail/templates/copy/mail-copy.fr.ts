@@ -1,5 +1,6 @@
 import { ACCOUNT_MAILS_FR } from "./fr/account-mails.fr.js";
 import { BILLING_MAILS_FR } from "./fr/billing-mails.fr.js";
+import { FOLIE_EVENT_MAILS_FR } from "./fr/folie-event-mails.fr.js";
 import { ORDER_CHANGE_MAILS_FR } from "./fr/order-change-mails.fr.js";
 import { ORDER_MAILS_FR } from "./fr/order-mails.fr.js";
 import { ORDER_SHORTFALL_MAILS_FR } from "./fr/order-shortfall-mails.fr.js";
@@ -21,4 +22,5 @@ export const MAIL_FR: MailCopy = {
   ...TEAM_MAILS_FR,
   ...ORDER_CHANGE_MAILS_FR,
   ...ORDER_SHORTFALL_MAILS_FR,
+  ...FOLIE_EVENT_MAILS_FR,
 };

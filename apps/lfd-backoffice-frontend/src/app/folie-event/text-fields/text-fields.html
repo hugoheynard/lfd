@@ -1,0 +1,30 @@
+<div class="fields">
+  <app-lang-switch
+    [lang]="lang()"
+    (langChange)="look($event)"
+    [langs]="langs"
+    [missing]="missing()"
+    [hint]="hint()"
+    [ariaLabel]="'Langue : ' + label()"
+  />
+  @if (multiline()) {
+    <fold-textarea
+      [label]="fieldLabel()"
+      [rows]="4"
+      [required]="needed()"
+      [optional]="!needed()"
+      [readOnly]="readOnly()"
+      [value]="value()[lang()]"
+      (valueChange)="set($event)"
+    />
+  } @else {
+    <fold-input
+      [label]="fieldLabel()"
+      [required]="needed()"
+      [optional]="!needed()"
+      [readOnly]="readOnly()"
+      [value]="value()[lang()]"
+      (valueChange)="set($event)"
+    />
+  }
+</div>

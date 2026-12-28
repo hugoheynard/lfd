@@ -1,0 +1,126 @@
+<fold-panel-header
+  title="Offrir des billets"
+  [subtitle]="data().event.title.fr + ' · ' + data().event.number"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="offer-tickets" class="content" (submit)="$event.preventDefault(); submit()">
+    <div class="row">
+      <fold-listbox
+        label="Séance"
+        required
+        placeholder="Choisir une séance"
+        [options]="sessions()"
+        [value]="chosenSession()"
+        (selectionChange)="sessionId.set($event)"
+      />
+      <fold-listbox
+        label="Tarif"
+        required
+        placeholder="Choisir un tarif"
+        [options]="ticketTypes()"
+        [value]="chosenTicketType()"
+        (selectionChange)="ticketTypeId.set($event)"
+      />
+    </div>
+    <div class="row">
+      <fold-listbox
+        label="Motif"
+        required
+        placeholder="Choisir un motif"
+        [options]="reasons"
+        [value]="reason()"
+        (selectionChange)="reason.set($event)"
+      />
+      <fold-number-input
+        label="Billets par personne"
+        required
+        integer
+        [min]="1"
+        [(value)]="count"
+      />
+      <fold-listbox
+        label="Langue de l’e-mail"
+        required
+        [options]="languages"
+        [value]="language()"
+        (selectionChange)="language.set($event)"
+      />
+    </div>
+    <fold-textarea
+      label="Note"
+      optional
+      hint="Pour l’équipe : elle n’apparaît pas sur le billet."
+      [rows]="2"
+      [(value)]="note"
+    />
+
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="modes"
+      [activeKey]="mode()"
+      (activeKeyChange)="mode.set($event)"
+    />
+    <fold-tab-panel [tabs]="bar" [key]="mode()">
+      @if (mode() === 'one') {
+        <div class="row">
+          <fold-input label="Nom" required autocomplete="off" [(value)]="name" />
+          <fold-input label="E-mail" type="email" required autocomplete="off" [(value)]="email" />
+        </div>
+      } @else {
+        <div class="content">
+          <fold-textarea
+            label="Les personnes"
+            required
+            [hint]="'Une par ligne : nom;e-mail. ' + maxRecipients + ' au plus.'"
+            placeholder="Ada Lovelace;ada@exemple.fr"
+            [rows]="8"
+            [(value)]="list"
+          />
+          @if (pasted().unreadable.length > 0) {
+            <fold-callout variant="warning" announce data-unreadable>
+              Lignes illisibles : {{ pasted().unreadable.join(', ') }}. Chacune attend « nom;e-mail
+              ».
+            </fold-callout>
+          } @else if (tooMany()) {
+            <fold-callout variant="warning" announce data-too-many>
+              {{ pasted().recipients.length }} personnes : {{ maxRecipients }} au plus par envoi.
+            </fold-callout>
+          } @else if (pasted().recipients.length > 0) {
+            <p class="count" aria-live="polite">
+              {{ pasted().recipients.length }} personne(s) lue(s).
+            </p>
+          }
+        </div>
+      }
+    </fold-tab-panel>
+
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="offer-tickets"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    @if (total() > 0) {
+      Offrir {{ total() }} billet(s)
+    } @else {
+      Offrir
+    }
+  </button>
+</fold-panel-footer>

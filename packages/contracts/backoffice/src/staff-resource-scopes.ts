@@ -491,14 +491,62 @@ export const STAFF_RESOURCE_SCOPES: Readonly<Record<StaffResource, StaffResource
       "Poser les prix d'achat, les frais, les taux de change et les budgets, et tenir les factures et les avoirs des fournisseurs. Approuver ou refuser un inventaire ou une perte, régler le seuil au-dessus duquel il faut un accord, et accepter une commande qui dépasse le budget.",
   },
   folie_event_programme: {
-    read: "N'ouvre encore rien : les écrans de Folie Event ne sont pas en service. Ouvrira les événements, les rendez-vous, les lieux et les thèmes des sociétés que la personne gère, et d'aucune autre.",
+    read: "Voir les événements, les rendez-vous, les lieux et les thèmes des sociétés que la personne gère, et d'aucune autre : leurs réglages de vente, leurs codes promo et leur bilan.",
     write:
-      "N'ouvre encore rien. Permettra de préparer et de publier ces événements, et de tenir les lieux et les thèmes de ses sociétés.",
+      "Préparer, publier, suspendre et reporter ces événements, et régler leur vente : TVA, compte qui encaisse, prix, codes promo. Tenir les lieux et les thèmes de ses sociétés. Annuler une soirée qui a des acheteurs demande le droit des remboursements.",
   },
   folie_event_settings: {
-    read: "N'ouvre encore rien : les écrans de Folie Event ne sont pas en service. Montrera qui gère quelle société dans Folie Event.",
+    read: "Voir qui gère quelle société dans Folie Events.",
+    write: "Choisir les sociétés que chaque personne gère, la sienne comprise.",
+  },
+  folie_event_guests: {
+    read: "Voir les inscrits, les acheteurs et les billets offerts des soirées des sociétés que la personne gère, avec leurs noms et leurs e-mails, et le parcours d'achat.",
     write:
-      "N'ouvre encore rien. Permettra de choisir les sociétés que chaque personne gère, la sienne comprise.",
+      "Offrir des billets, renvoyer ses billets à une personne, dire qui vient avec un billet et l'annuler, pour les soirées de ses sociétés. Marquer une commande remboursée à la main.",
+  },
+  folie_event_door: {
+    read: "Voir les accès des téléphones de porte et le compteur des séances des sociétés que la personne gère.",
+    write: "Ouvrir l'accès d'un téléphone de porte pour une séance, et le couper.",
+  },
+  payment_accounts: {
+    read: "Montre à quelles sociétés chaque compte d'encaissement par carte est rattaché.",
+    write:
+      "Permet de rattacher un compte d'encaissement par carte à une société en service : il pourra encaisser pour elle. Un rattachement ne se retire pas.",
+  },
+  folie_event_refunds: {
+    read: "Voir les demandes de remboursement des acheteurs et le suivi des remboursements des soirées des sociétés que la personne gère.",
+    write:
+      "Rembourser un billet ou une commande, valider les demandes des acheteurs, et annuler une soirée payante en remboursant tout le monde : l'argent parti ne revient pas.",
+  },
+  folie_event_fiscal: {
+    read: "Lire le journal des ventes de billets d'une société : les pièces à exporter, les fichiers et les réglages. Ouvre aussi l'export fiscal, la liste de ses billets sur une période avec les noms des porteurs.",
+    write:
+      "Régler le journal des ventes, ouvrir le compte d'une société cliente et générer un fichier : une pièce n'y part qu'une fois. L'export fiscal, lui, ne s'écrit pas.",
+  },
+  seating_plans: {
+    read: "Voir les salles et les plans de table des soirées des sociétés que la personne gère, avec le nom des convives.",
+    write:
+      "Dessiner les salles, placer et déplacer les convives, réunir des réservations en tablées et les verrouiller, pour les soirées de ses sociétés.",
+  },
+  seating_allergies: {
+    read: "Lire les allergies que les convives ont déclarées, sur le plan de table et la fiche de service, pour les soirées des sociétés que la personne gère. Ce sont des données de santé.",
+    write:
+      "Saisir ou effacer les allergies d'un convive avec son accord, par exemple au téléphone. Ce sont des données de santé.",
+  },
+  folie_event_messages: {
+    read: "Lire les messages déjà envoyés aux inscrits des soirées des sociétés que la personne gère, et où en est leur envoi.",
+    write:
+      "Envoyer un e-mail à toutes les personnes qui tiennent un billet d'une séance, pour les soirées de ses sociétés : un message parti ne se reprend pas.",
+  },
+  folie_event_legal: {
+    read: "Lire les CGV des sociétés que la personne gère et les textes légaux du site des billets, brouillons compris.",
+    write:
+      "Écrire et publier les CGV de ses sociétés : une version publiée ne se reprend pas, et les acheteurs l'acceptent. Les CGU, la confidentialité et les mentions légales, communes au site, demandent en plus de gérer toutes les sociétés.",
+  },
+  folie_event_keys: {
+    read: "Voir les clés qui signent les billets et les liens de Folie Events : leur date, leur auteur et leur état, jamais leur contenu.",
+    write:
+      "Changer une clé, ou la retirer si elle a été volée. Retirer annule tous les QR, ou tous les liens, qu'elle a signés, pour toutes les sociétés : il faut ensuite renvoyer les billets.",
   },
   invoicing_v1_conversion: {
     read: "Retiré : n'ouvre plus rien, la conversion des factures v1 est faite. Un rôle qui le porte encore ne gagne rien à le garder ; le seul geste est de le retirer.",

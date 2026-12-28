@@ -1,0 +1,12 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.reasons {
+  margin: 0;
+  padding-inline-start: var(--fold-space-md);
+  // Le tableau tient ses cellules sur une ligne : une raison se lit en entier.
+  white-space: normal;
+}

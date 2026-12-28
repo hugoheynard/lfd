@@ -99,6 +99,11 @@ const ALL_PERSONAL_TABLES = new Set([
   // La boîte d'envoi (2026-11-06) : sa `payload` portera les données des
   // e-mails demandés dès S2 ; une colonne neuve y est présumée personnelle.
   "platform.outbox",
+  // 🔴 Les allergies d'un convive sont des données de SANTÉ, et la note d'une
+  // célébration un texte libre sur une personne : une colonne neuve y est
+  // présumée personnelle.
+  "seating.guest_allergies",
+  "seating.booking_celebration",
 ]);
 
 /**
@@ -127,6 +132,21 @@ const THIRD_PARTY_PATTERNS = [/(^|_)email$/u];
  */
 const ACTOR_TABLES = new Set(["growth.activity_events"]);
 const ACTOR_PATTERNS = [/^actor_(id|name|role)$/u];
+
+/**
+ * Qui vient avec un billet de Folie Event (2026-12-22) : une personne que
+ * l'acheteur ou l'équipe nomme, et qui n'a rien signé elle-même.
+ */
+const ATTENDEE_TABLES = new Set(["folie_event.ticket"]);
+const ATTENDEE_PATTERNS = [/^attendee_(name|email)$/u];
+
+/**
+ * À qui l'on propose un billet de Folie Event (2026-12-23) : un tiers que le
+ * porteur nomme, et qui n'a rien demandé. Jamais accepté, il s'oublie trente
+ * jours après la séance (`ForgetTransferRecipientsHandler`).
+ */
+const RECIPIENT_TABLES = new Set(["folie_event.ticket_transfer"]);
+const RECIPIENT_PATTERNS = [/^recipient_(name|email)$/u];
 
 /** Les colonnes du schéma, `schema.table.colonne`, telles que Postgres les nomme. */
 export function columnsOf(source) {
@@ -180,6 +200,12 @@ export function isCandidate(qualified) {
   if (NAME_PATTERNS.some((pattern) => pattern.test(column))) return true;
   if (ACTOR_TABLES.has(`${schema}.${table}`)) {
     if (ACTOR_PATTERNS.some((p) => p.test(column))) return true;
+  }
+  if (ATTENDEE_TABLES.has(`${schema}.${table}`)) {
+    if (ATTENDEE_PATTERNS.some((p) => p.test(column))) return true;
+  }
+  if (RECIPIENT_TABLES.has(`${schema}.${table}`)) {
+    if (RECIPIENT_PATTERNS.some((p) => p.test(column))) return true;
   }
   if (THIRD_PARTY_TABLE.test(`${schema}.${table}`)) {
     if (THIRD_PARTY_PATTERNS.some((p) => p.test(column))) return true;

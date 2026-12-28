@@ -1,0 +1,46 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  outline: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}
+
+/* Vide, la ligne garde sa hauteur : une annonce ne pousse pas la fiche. */
+.outcome {
+  margin: 0;
+  min-block-size: var(--fold-space-xl);
+  color: var(--fold-color-success-text);
+}
+
+/* Une fiche tient sur plusieurs feuilles, qui se séparent : chacune porte la
+ * mention, là où le navigateur sait écrire dans la marge. */
+@page health-data {
+  size: A4;
+  margin: 14mm 12mm;
+
+  @bottom-center {
+    content: 'Données de santé, à détruire après le service';
+    font-size: 9pt;
+  }
+}
+
+@media print {
+  :host(.health-data) {
+    page: health-data;
+  }
+
+  .screen-only {
+    display: none;
+  }
+
+  /* En blocs : dans un parent en flex, une table pourrait se couper entre deux pages. */
+  .content {
+    display: block;
+  }
+}

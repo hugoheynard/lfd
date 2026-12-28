@@ -1,0 +1,76 @@
+.line {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 2fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: var(--fold-space-xs) var(--fold-space-md);
+}
+
+.seat,
+.muted {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.name,
+.allergies {
+  overflow-wrap: anywhere;
+}
+
+.allergies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--fold-space-xs);
+}
+
+/* À voix haute et sur un téléphone, une réponse seule ne dit pas de quoi elle parle. */
+.caption {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+
+.declared {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.note {
+  white-space: pre-line;
+}
+
+@media (width < 48rem) {
+  .line {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+
+  .allergies {
+    grid-column: 1 / -1;
+  }
+
+  .caption {
+    position: static;
+    clip-path: none;
+  }
+}
+
+@media print {
+  .line {
+    grid-template-columns: 5rem minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .allergies {
+    grid-column: auto;
+  }
+
+  .screen-only {
+    display: none;
+  }
+
+  /* L'imprimante ne sort pas les fonds : le cadre garde « Sans réponse » visible. */
+  .unanswered {
+    outline: 2px solid currentcolor;
+  }
+}

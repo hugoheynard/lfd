@@ -1,0 +1,22 @@
+.content,
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.add {
+  min-width: 18rem;
+}
+
+.actions,
+.batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.batch {
+  justify-content: space-between;
+}

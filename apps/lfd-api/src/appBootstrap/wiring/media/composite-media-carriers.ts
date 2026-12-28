@@ -37,8 +37,10 @@ export class CompositeMediaCarriers extends MediaCarriers {
     return total;
   }
 
-  async carriersOf(url: string): Promise<readonly Carrier[]> {
-    const answers = await Promise.all(this.carriers.map((carrier) => carrier.carriersOf(url)));
+  async carriersOf(url: string, viewerStaffUserId: string): Promise<readonly Carrier[]> {
+    const answers = await Promise.all(
+      this.carriers.map((carrier) => carrier.carriersOf(url, viewerStaffUserId)),
+    );
     return answers.flat();
   }
 

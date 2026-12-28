@@ -1,0 +1,57 @@
+<fold-panel-header title="Taux et bornes" [subtitle]="data().type.name.fr" closeLabel="Fermer" />
+<fold-panel-body>
+  <form id="ticket-terms" class="content" (submit)="$event.preventDefault(); submit()">
+    <fold-input
+      label="TVA de ce tarif (%)"
+      [hint]="rateHint()"
+      optional
+      autocomplete="off"
+      [errors]="rateErrors(draft().rate)"
+      [value]="draft().rate"
+      (valueChange)="set({ rate: $event })"
+    />
+    <fold-input
+      label="Prix le plus bas (€)"
+      hint="Ni l’échelle de prix ni un code promo ne descend en dessous. Vide : pas de limite."
+      optional
+      autocomplete="off"
+      [errors]="amountErrors(draft().floor)"
+      [value]="draft().floor"
+      (valueChange)="set({ floor: $event })"
+    />
+    <fold-input
+      label="Prix le plus haut (€)"
+      hint="L’échelle de prix ne monte pas au-dessus. Vide : pas de limite."
+      optional
+      autocomplete="off"
+      [errors]="amountErrors(draft().ceiling)"
+      [value]="draft().ceiling"
+      (valueChange)="set({ ceiling: $event })"
+    />
+    <fold-checkbox
+      label="Tarif caché"
+      hint="Il ne paraît pas sur la page publique : seul un code promo qui le vise l’ouvre."
+      [checked]="draft().hidden"
+      (checkedChange)="set({ hidden: $event })"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  <button
+    foldButton
+    type="submit"
+    form="ticket-terms"
+    intent="primary"
+    [disabled]="!canSubmit()"
+    [loading]="gesture.busy()"
+    data-submit
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

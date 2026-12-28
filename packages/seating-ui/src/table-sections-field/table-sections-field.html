@@ -1,0 +1,29 @@
+<fold-number-input
+  class="wide"
+  label="Découpée en parties"
+  integer
+  [min]="1"
+  [max]="most()"
+  [readOnly]="!editable()"
+  [value]="count()"
+  (valueChange)="split($event)"
+  data-parts
+/>
+@for (part of parts(); track part.number) {
+<div class="part" [attr.data-part]="part.number">
+  <span class="mark" aria-hidden="true">{{ part.name }}</span>
+  <fold-number-input
+    [label]="'Places de la partie ' + part.name"
+    integer
+    [min]="1"
+    [max]="seats()"
+    [readOnly]="!editable() || part.last"
+    [value]="part.size"
+    (valueChange)="resize(part.number - 1, $event)"
+  />
+</div>
+} @if (overfull()) {
+<fold-callout class="wide" variant="alert" announce data-overfull>
+  Les parties dépassent les {{ seats() }} places de la table : réduisez-en une.
+</fold-callout>
+}

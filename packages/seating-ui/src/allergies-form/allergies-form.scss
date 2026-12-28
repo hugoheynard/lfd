@@ -1,0 +1,30 @@
+.content,
+.family {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  gap: var(--fold-space-lg);
+}
+
+.family {
+  gap: var(--fold-space-xs);
+}
+
+.entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs) var(--fold-space-md);
+  padding-inline-start: var(--fold-space-xl);
+}
+
+.covered {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.consent {
+  margin: 0;
+  white-space: pre-line;
+}

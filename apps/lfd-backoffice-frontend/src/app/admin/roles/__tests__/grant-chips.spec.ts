@@ -172,10 +172,24 @@ describe('grantGroups', () => {
    * (comptabilite/facturation/le-geste-commercial.md).
    * 96 le 2026-12-17 : `folie_event_programme` et `folie_event_settings`, la
    * billetterie Folie Event (folie-event/plan-e1.md, § 6).
-   * 97 le 2026-12-25 : `lfc_order_gifts`, les cadeaux de commande
+   * 97 le 2026-12-18 : `folie_event_guests`, les inscrits de Folie Event
+   * (folie-event/plan-e2.md, § 3).
+   * 98 le 2026-12-18 : `folie_event_door`, la porte de Folie Event
+   * (folie-event/plan-e3.md, § 3).
+   * 99 le 2026-12-19 : `payment_accounts`, les comptes d'encaissement
+   * (folie-event/plan-e4.md, § 6).
+   * 101 le 2026-12-19 : `folie_event_refunds` et `folie_event_fiscal`, les
+   * remboursements et l'export fiscal de Folie Event (folie-event/plan-e5.md, § 3 bis).
+   * 104 le 2026-12-23 : `folie_event_messages`, écrire aux inscrits d'une soirée
+   * (folie-event/plan-outils-equipe.md, § 7).
+   * 105 le 2026-12-24 : `folie_event_legal`, les textes légaux de Folie Event
+   * (legal/les-textes-legaux.md).
+   * 106 le 2026-12-25 : `lfc_order_gifts`, les cadeaux de commande
    * (promotions/plan-cadeaux-de-commande.md, C10).
+   * 107 le 2026-12-27 : `folie_event_keys`, les clés des billets de Folie Event
+   * (folie-event/plan-cles-des-billets.md, § 5).
    */
   it('compte les domaines du catalogue', () => {
-    expect(RESOURCE_COUNT).toBe(97);
+    expect(RESOURCE_COUNT).toBe(107);
   });
 });

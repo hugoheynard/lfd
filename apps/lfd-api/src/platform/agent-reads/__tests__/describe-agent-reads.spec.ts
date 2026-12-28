@@ -8,7 +8,7 @@ import {
 } from "../../auth/admin-surface.decorator.js";
 import { flagFilter, idFilter } from "../../shared/http/query-filters.js";
 import { ZodQuery } from "../../shared/http/zod-body.pipe.js";
-import { AgentRead } from "../agent-read.decorator.js";
+import { AgentRead, HealthDataRead } from "../agent-read.decorator.js";
 import { describeAgentReads } from "../describe-agent-reads.js";
 
 const filters = z
@@ -34,6 +34,10 @@ class ThingsController {
   file(@Res() response: unknown): unknown {
     return response;
   }
+
+  @Get("allergies")
+  @HealthDataRead()
+  allergies(): void {}
 
   @Get("export.csv")
   @Header("Content-Type", "text/csv")
@@ -67,7 +71,7 @@ describe("describeAgentReads", () => {
     { controller: CustomerController, prefix: "" },
   ]);
 
-  it("garde les seules lectures de l'équipe, sans fichier", () => {
+  it("garde les seules lectures de l'équipe, sans fichier ni donnée de santé", () => {
     expect(reads.map(({ path }) => path)).toEqual([
       "/admin/me",
       "/pim/things",

@@ -1,0 +1,69 @@
+<fold-panel-header
+  title="Réglages du plan de table"
+  [subtitle]="data().plan.label"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="seating-settings" class="content" (submit)="$event.preventDefault(); submit()">
+    <fieldset class="categories">
+      <legend>Quels tarifs s’assoient à table ?</legend>
+      @for (category of data().plan.categories; track category.id) {
+        <fold-checkbox
+          [label]="category.name"
+          [checked]="draft().seatedCategoryIds.includes(category.id)"
+          [disabled]="!data().canWrite"
+          (checkedChange)="toggle(category.id, $event)"
+          [attr.data-category]="category.id"
+        />
+      }
+    </fieldset>
+    @if (unseats() > 0) {
+      <fold-callout variant="warning" announce data-unseats>
+        {{
+          unseats() > 1
+            ? unseats() + ' personnes déjà placées vont perdre leur place.'
+            : 'Une personne déjà placée va perdre sa place.'
+        }}
+      </fold-callout>
+    }
+    <fold-checkbox
+      label="On sert un repas"
+      hint="À cocher si la cuisine sert à table ce soir-là."
+      [checked]="draft().servesMeal"
+      [disabled]="!data().canWrite"
+      (checkedChange)="set({ servesMeal: $event })"
+    />
+    <fold-number-input
+      label="Date limite des clients (heures avant le début)"
+      hint="Ensuite, seule l’équipe change le plan. 48 heures : deux jours avant."
+      required
+      integer
+      [min]="0"
+      [max]="720"
+      [readOnly]="!data().canWrite"
+      [value]="draft().guestDeadlineHours"
+      (valueChange)="set({ guestDeadlineHours: $event })"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  @if (data().canWrite) {
+    <button
+      foldButton
+      type="submit"
+      form="seating-settings"
+      intent="primary"
+      [disabled]="!canSubmit()"
+      [loading]="gesture.busy()"
+      data-submit
+    >
+      Enregistrer
+    </button>
+  }
+</fold-panel-footer>

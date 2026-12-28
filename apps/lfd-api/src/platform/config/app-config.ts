@@ -96,6 +96,7 @@ export class AppConfig {
   private readonly adminBypass: boolean;
   private readonly recomputeTokenValue: string | null;
   private readonly adminBaseUrlValue: string | null;
+  private readonly folieEventSiteUrlValue: string | null;
   private readonly geocoderUrlValue: string | null;
   private readonly shopShelfCacheUrlValue: string | null;
   private readonly dayVersionsCacheUrlValue: string | null;
@@ -142,6 +143,7 @@ export class AppConfig {
     this.journalStrictFactsValue = optionalJournalStrictFacts();
     this.recomputeTokenValue = optionalString("RECOMPUTE_TOKEN");
     this.adminBaseUrlValue = optionalString("ADMIN_BASE_URL");
+    this.folieEventSiteUrlValue = optionalString("FOLIE_EVENT_SITE_URL");
     this.geocoderUrlValue = optionalString("BAN_GEOCODER_URL");
     this.shopShelfCacheUrlValue = optionalString("SHOP_SHELF_CACHE_URL");
     this.dayVersionsCacheUrlValue = optionalString("DAY_VERSIONS_CACHE_URL");
@@ -604,6 +606,15 @@ export class AppConfig {
    */
   mailerConfig(): MailerConfig {
     return this.mailerValue;
+  }
+
+  /**
+   * L'adresse du site public de Folie Event (`https://folie-events.com`), ou
+   * `null` — alors les e-mails des billets partent sans le lien « mes
+   * billets » : le QR de chaque billet y est quand même.
+   */
+  folieEventSiteUrl(): string | null {
+    return this.folieEventSiteUrlValue;
   }
 
   /** La paire VAPID, ou `null` — alors aucune notification n'est poussée. */

@@ -1,0 +1,41 @@
+<div class="library" role="group" [attr.aria-label]="label()">
+  @for (item of items(); track item.key) {
+  <div
+    class="element"
+    lfdPointerDrag
+    data-drag-handle
+    [class.disabled]="disabled()"
+    [dragDisabled]="disabled()"
+    (dragMoved)="carry(item, $event)"
+    (dragDropped)="drop(item, $event)"
+    (dragCancelled)="cancel()"
+    [attr.data-element]="item.key"
+  >
+    <svg class="icon" viewBox="-55 -12 110 110" aria-hidden="true">
+      <path [attr.d]="item.icon" />
+    </svg>
+    <span class="label">
+      {{ item.label }} @if (item.detail; as detail) {
+      <span class="detail">{{ detail }}</span>
+      }
+    </span>
+    <fold-button-icon
+      icon="plus"
+      size="sm"
+      [tooltip]="'Ajouter : ' + item.label"
+      [disabled]="disabled()"
+      (clicked)="added.emit(item.key)"
+    />
+  </div>
+  }
+</div>
+@if (held(); as spot) { @if (!landing()) {
+<span
+  class="carried"
+  aria-hidden="true"
+  [style.inset-inline-start.px]="spot.clientX"
+  [style.inset-block-start.px]="spot.clientY"
+>
+  {{ spot.label }}
+</span>
+} }

@@ -1,0 +1,13 @@
+@if (shown()) {
+  <section data-entry-rules>
+    <h2>À l’entrée</h2>
+    @if (minimumAge(); as age) {
+      <p data-minimum-age>
+        Interdit aux moins de {{ age }} ans. Une pièce d’identité peut être demandée.
+      </p>
+    }
+    @if (conditions(); as text) {
+      <p class="conditions" data-entry-conditions>{{ text.fr }}</p>
+    }
+  </section>
+}

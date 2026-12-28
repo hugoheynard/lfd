@@ -67,6 +67,7 @@ export interface CapabilitySnapshot {
    * estampille à chaque requête.
    */
   readonly hasStampListener: boolean;
+  readonly hasFolieEventSiteUrl: boolean;
 }
 
 /**
@@ -306,6 +307,14 @@ const CHECKS: readonly Check[] = [
       "chaque rayon se calcule depuis la base à chaque visite : la boutique fonctionne, mais chaque visite coûte ses lectures, et l'interrupteur `ops_shelf_cache` répond que le cache n'est pas configuré",
     severity: "degraded",
     present: (s) => s.hasShelfCache,
+  },
+  {
+    capability: "Lien « mes billets » des e-mails de Folie Events",
+    setting: "FOLIE_EVENT_SITE_URL",
+    consequence:
+      "les e-mails des billets partent sans le lien « mes billets » : le QR de chaque billet y est, mais rendre un billet ou retrouver ses liens ne se fait pas depuis l'e-mail",
+    severity: "degraded",
+    present: (s) => s.hasFolieEventSiteUrl,
   },
   {
     capability: "Cache des numéros de journée",

@@ -51,8 +51,10 @@ export class BlockCardPaymentLabels extends CardPaymentLabels {
     label: CardPaymentDescription,
   ): Promise<void> {
     const shown = IntentLabel.of(label);
-    const { account } = this.choice.forSubjectType(subject.type);
-    const payment = await this.payments.findByProviderRef(account, providerRef);
+    // Le compte DE LA LIGNE : un sujet qui a nommé son compte n'a pas de défaut.
+    const account = await this.choice.forIntent(subject, providerRef);
+    const payment =
+      account === null ? null : await this.payments.findByProviderRef(account, providerRef);
     if (
       payment === null ||
       payment.subject.type !== subject.type ||
@@ -60,7 +62,7 @@ export class BlockCardPaymentLabels extends CardPaymentLabels {
     ) {
       this.logger.warn(
         `Libellé non gardé : l'intention ${providerRef} n'est pas un paiement de ` +
-          `${subject.type}:${subject.id} sur le compte ${account.name}.`,
+          `${subject.type}:${subject.id}.`,
       );
       return;
     }

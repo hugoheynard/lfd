@@ -1,0 +1,60 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Historique des prix"
+      subtitle="Qui a changé un tarif, quand, et ce qu’il était avant."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement de l’historique des prix…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="L’historique des prix n’a pas pu être lu">
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @for (row of rows(); track row.id) {
+          <fold-card surface="sunken">
+            <div class="change" data-change>
+              <fold-element-title
+                variant="caps"
+                [title]="row.title"
+                [subtitle]="row.who"
+                [level]="3"
+              />
+              @if (row.from.length > 0) {
+                <p class="label">{{ row.fromLabel }}</p>
+                <ul class="lines">
+                  @for (line of row.from; track $index) {
+                    <li>{{ line }}</li>
+                  }
+                </ul>
+              }
+              @if (row.to.length > 0) {
+                <p class="label">{{ row.toLabel }}</p>
+                <ul class="lines">
+                  @for (line of row.to; track $index) {
+                    <li>{{ line }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          </fold-card>
+        } @empty {
+          <fold-empty-state
+            icon="receipt"
+            title="Aucun changement de prix"
+            subtitle="Le premier s’affichera ici, avec son auteur."
+          />
+        }
+        @if (truncated()) {
+          <p class="label" data-truncated>
+            Les cent plus récents. Les précédents sont au journal d’activité.
+          </p>
+        }
+      }
+    }
+  </div>
+</fold-card>

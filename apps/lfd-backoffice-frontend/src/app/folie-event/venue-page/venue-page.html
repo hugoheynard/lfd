@@ -1,0 +1,56 @@
+<fold-page-layout [title]="venue()?.name ?? 'Nouveau lieu'" separator>
+  <fold-back-link pageEyebrow icon="arrow-back" label="Lieux" routerLink="/folie-event/lieux" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement du lieu…" />
+    }
+    @case ('error') {
+      <fold-empty-state
+        tone="alert"
+        title="Impossible d’ouvrir ce lieu"
+        subtitle="Il n’existe pas, ou il appartient à une société que vous ne gérez pas."
+      >
+        <button foldButton (click)="load()" data-retry>Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      <div class="content">
+        @if (leaveWarned()) {
+          <fold-callout #leaving variant="warning" announce data-leave-warned>
+            Des modifications ne sont pas enregistrées. Enregistrez le lieu, ou quittez à nouveau
+            pour les abandonner.
+          </fold-callout>
+        }
+        @if (venue() !== null) {
+          <fold-tabs
+            #bar="foldTabs"
+            direction="horizontal"
+            size="compact"
+            [tabs]="tabs()"
+            [activeKey]="tab()"
+            (activeKeyChange)="showTab($event)"
+          />
+        }
+        <!-- Cachée plutôt que retirée : une saisie en cours survit au changement d'onglet. -->
+        <app-fe-venue-card
+          [hidden]="tab() !== 'informations'"
+          [held]="venue()"
+          [companies]="companies()"
+          [canWrite]="canWrite()"
+          (saved)="saved($event)"
+        />
+        @if (venue(); as held) {
+          @switch (tab()) {
+            @case ('espaces') {
+              <app-fe-venue-spaces [venueId]="held.id" />
+            }
+            @case ('danger') {
+              <app-fe-venue-danger [venue]="held" (archived)="archived()" />
+            }
+          }
+        }
+      </div>
+    }
+  }
+</fold-page-layout>

@@ -28,6 +28,18 @@ export function sellerMissingToInvoice(seller: InvoiceSellerFacts): readonly str
   return sellerRefusals(seller).map(phraseOfSellerRefusal);
 }
 
+/**
+ * **Ce refus tient-il au vendeur ?** — à la fiche de la société, que l'on
+ * corrige dans Comptabilité, et non à l'acheteur. Une application qui juge
+ * une demande par `IssuanceReadiness` y fait le tri : le vendeur se juge à
+ * la mise en vente, l'acheteur au moment de payer.
+ */
+export function isSellerRefusal(
+  refusal: InvoiceRequestRefusal,
+): refusal is InvoiceRequestRefusal<SellerRefusalCode> {
+  return refusal.code in SELLER_PHRASES;
+}
+
 type SellerPhraseBook = {
   readonly [C in SellerRefusalCode]: (refusal: InvoiceRequestRefusal<C>) => string;
 };

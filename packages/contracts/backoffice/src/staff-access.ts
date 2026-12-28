@@ -924,6 +924,77 @@ export const staffResourceSchema = z.enum([
    */
   "folie_event_settings",
   /**
+   * **Les inscrits de Folie Event** — la liste des inscrits d'une soirée, avec
+   * leurs noms et leurs e-mails (`documentation/folie-event/plan-e2.md`, § 3).
+   * À part du programme : préparer les affiches n'ouvre pas une liste
+   * d'adresses, et la porte en aura besoin sans préparer les soirées. Ajoutée
+   * sans être accordée : elle s'accorde à l'écran ; la graine ne la donne qu'à
+   * l'administrateur.
+   */
+  "folie_event_guests",
+  /**
+   * **La porte de Folie Event** — ouvrir et couper l'accès d'un téléphone de
+   * porte pour une séance, voir le compteur (`documentation/folie-event/plan-e3.md`,
+   * § 3). À part des inscrits : tenir la porte n'ouvre pas la liste des
+   * e-mails. Ajoutée sans être accordée : elle s'accorde à l'écran ; la graine
+   * ne la donne qu'à l'administrateur.
+   */
+  "folie_event_door",
+  /**
+   * **Les comptes d'encaissement** — rattacher un compte de carte à une
+   * société (`documentation/folie-event/plan-e4.md`, § 6) : c'est décider qui
+   * encaisse pour elle. À part de `card_payments`, qui suit et rembourse.
+   * Ajoutée sans être accordée : elle s'accorde à l'écran ; la graine ne la
+   * donne qu'à l'administrateur.
+   */
+  "payment_accounts",
+  /**
+   * **Les remboursements de Folie Event** — rembourser un billet ou une
+   * commande, valider les demandes des acheteurs, suivre une annulation
+   * (`documentation/folie-event/plan-e5.md`, § 3 bis). Rendre de l'argent est
+   * à part du programme. Ajoutée sans être accordée : elle s'accorde à
+   * l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "folie_event_refunds",
+  /**
+   * **L'export fiscal de Folie Event** — la liste des billets d'une société
+   * sur une période, à remettre lors d'un contrôle (`plan-e5.md`, § 6.5). Elle
+   * contient des noms : à part du programme. Ajoutée sans être accordée : elle
+   * s'accorde à l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "folie_event_fiscal",
+  /**
+   * **Le plan de table** — dessiner les salles, placer les convives, réunir et
+   * verrouiller des tablées (`documentation/folie-event/plan-de-table.md`,
+   * § 11). Elle ouvre le geste, pas les données : l'application dit quelles
+   * soirées la personne voit. Ajoutée sans être accordée : elle s'accorde à
+   * l'écran ; la graine ne la donne qu'à l'administrateur.
+   */
+  "seating_plans",
+  /**
+   * 🔴 **Les allergies des convives** — des données de santé
+   * (`documentation/folie-event/plan-de-table.md`, § 11). À part du plan de
+   * table : placer n'ouvre aucune allergie. Elle ouvre aussi la fiche de
+   * service complète. Ajoutée sans être accordée, et à n'accorder qu'une fois
+   * le texte d'accord et les durées validés par un juriste.
+   */
+  "seating_allergies",
+  /**
+   * **Écrire aux inscrits d'une soirée de Folie Event**
+   * (`documentation/folie-event/plan-outils-equipe.md`, § 7) : à part des
+   * inscrits, parce qu'un message parti ne se reprend pas. Ajoutée sans être
+   * accordée : elle s'accorde à l'écran.
+   */
+  "folie_event_messages",
+  // Les CGV, CGU et autres textes légaux de Folie Events (`legal/les-textes-legaux.md`).
+  "folie_event_legal",
+  /**
+   * **Les clés des billets** (`documentation/folie-event/plan-cles-des-billets.md`,
+   * § 5) : à part des réglages, parce que retirer une clé annule les QR ou les
+   * liens de toutes les sociétés. Ajoutée sans être accordée : elle s'accorde à l'écran.
+   */
+  "folie_event_keys",
+  /**
    * 🔴 **RETIRÉ** (B8 du bloc invoicing, `documentation/comptabilite/facturation/le-bloc-invoicing.md`,
    * § 9.1) : la conversion des factures v1 est faite, son écran et ses routes
    * sont retirés.
@@ -1125,8 +1196,18 @@ export const STAFF_RESOURCE_LABELS: Readonly<Record<StaffResource, string>> = {
   folie_shop_stock: "Folie Shop — Stock",
   folie_shop_purchasing: "Folie Shop — Achats",
   folie_shop_stock_value: "Folie Shop — Valeur du stock",
-  folie_event_programme: "Folie Event — Programme",
-  folie_event_settings: "Folie Event — Réglages",
+  folie_event_programme: "Folie Events — Programme",
+  folie_event_settings: "Folie Events — Réglages",
+  folie_event_guests: "Folie Events — Inscrits",
+  folie_event_door: "Folie Events — Porte",
+  payment_accounts: "Comptes d'encaissement",
+  folie_event_refunds: "Folie Events — Remboursements",
+  folie_event_fiscal: "Folie Events — Journal des ventes et export fiscal",
+  seating_plans: "Plan de table",
+  seating_allergies: "Plan de table — Allergies",
+  folie_event_messages: "Folie Events — Messages aux inscrits",
+  folie_event_legal: "Folie Events — Textes légaux",
+  folie_event_keys: "Folie Events — Clés des billets",
   invoicing_v1_conversion: "Conversion des factures v1 (retirée)",
 };
 
@@ -1275,6 +1356,30 @@ export const ROLE_GRANTS: Readonly<Record<StaffRole, RoleGrants>> = {
     // accordées à l'écran.
     folie_event_programme: "write",
     folie_event_settings: "write",
+    // L'administrateur seul (2026-12-18, Folie Event, E2.0) : en production,
+    // accordée à l'écran.
+    folie_event_guests: "write",
+    // L'administrateur seul (2026-12-18, Folie Event, E3.0) : en production,
+    // accordée à l'écran.
+    folie_event_door: "write",
+    // L'administrateur seul (2026-12-19, Folie Event, E4.0) : en production,
+    // accordée à l'écran.
+    payment_accounts: "write",
+    // L'administrateur seul (2026-12-19, Folie Event, E5.0) : en production,
+    // accordées à l'écran.
+    folie_event_refunds: "write",
+    folie_event_fiscal: "write",
+    // L'administrateur seul (2026-12-23, plan de table, T1) : en production,
+    // accordée à l'écran.
+    seating_plans: "write",
+    // L'administrateur seul (2026-12-23, plan de table, T3) : en production,
+    // accordée à l'écran, après l'avis du juriste.
+    seating_allergies: "write",
+    // L'administrateur seul (2026-12-23, les outils de l'équipe, O6) : en
+    // production, accordée à l'écran.
+    folie_event_messages: "write",
+    folie_event_legal: "write",
+    folie_event_keys: "write",
     // L'administrateur seul (2026-11-29, rattrapages, P3) : en production,
     // accordée à l'écran.
     b2b_accounting_adjustments: "write",

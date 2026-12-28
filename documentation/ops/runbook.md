@@ -382,6 +382,155 @@ premier lot ([`plan-e1.md`](../folie-event/plan-e1.md), § 7). Tant qu'aucun rô
 les porte, revenir en arrière est sans risque ; ensuite, voir « Revenir en
 arrière ».
 
+La migration `20261228090000_le_droit_des_inscrits_de_folie_event` ajoute de même
+`folie_event_guests`, la liste des inscrits et leurs e-mails, **sans l'accorder**.
+Ne rien accorder avant la mise en service des inscriptions
+([`plan-e2.md`](../folie-event/plan-e2.md), § 10).
+
+La migration `20261229090000_le_droit_de_la_porte_de_folie_event` ajoute de même
+`folie_event_door`, l'accès des téléphones de porte, **sans l'accorder**. Ne rien
+accorder avant la mise en service de la porte
+([`plan-e3.md`](../folie-event/plan-e3.md), § 11).
+
+La migration `20261230090000_le_droit_des_comptes_d_encaissement` ajoute de même
+`payment_accounts`, le rattachement d'un compte de carte à une société, **sans
+l'accorder**. Ne l'accorder qu'aux personnes qui décident qui encaisse
+([`plan-e4.md`](../folie-event/plan-e4.md), § 6).
+
+La migration `20270101090000_les_droits_des_remboursements_de_folie_event` ajoute de
+même `folie_event_refunds` (rembourser, valider les demandes) et `folie_event_fiscal`
+(l'export fiscal, qui contient des noms), **sans les accorder**. Ne rien accorder avant
+la mise en service des remboursements ([`plan-e5.md`](../folie-event/plan-e5.md), § 9).
+
+Cinq autres droits arrivent de même, **sans être accordés** : `seating_plans` (salles et plans
+de table), `seating_allergies` (les allergies des convives), `folie_event_messages` (écrire aux
+inscrits), `folie_event_legal` (les textes légaux) et `folie_event_keys` (changer ou retirer les
+clés des billets : en retirer une annule les QR ou les liens de toutes les sociétés). **N'accorder `seating_allergies` à
+personne** avant l'avis d'un juriste.
+
+## Revenir avant Folie Events
+
+**En clair.** On remet l'ancien code de l'API et on garde tout le reste : la base, les paquets
+partagés, les e-mails, le back-office. La boutique, le comptoir et la comptabilité retrouvent
+leur code d'avant ; les écrans de Folie Events répondent « introuvable ».
+
+🔴 **Jamais `git revert` de la fusion** : il ôterait les migrations du dépôt alors que la base
+les porte, et le contrôle de dérive arrêterait le déploiement.
+
+**1. Savoir si le retour est permis.** Lecture seule :
+
+```sql
+SELECT count(*) FROM "folie_event"."ticket";
+SELECT "state", count(*) FROM "payment"."card_payment"
+ WHERE "subject_type" = 'folie_event_order' GROUP BY "state";
+```
+
+Zéro partout, ou seulement des billets d'essai de l'équipe : on peut revenir. **De vrais billets,
+ou un paiement `folie_event_order`, même en cours : corriger en avant.** L'ancien code ne saurait
+pas enregistrer l'achat, et la carte serait débitée sans billet.
+
+**2. Fermer ce qui est ouvert.** Suspendre chaque soirée au back-office. Si la porte ou le site
+sont en ligne, retirer leur route : Cloudflare › `lfd-gateway`. **Ne pas attendre les e-mails** :
+l'ancien code garde le bloc des e-mails et envoie ce qui reste.
+
+**3. Préparer le retour**, dans un dossier propre : l'outil refuse le moindre fichier non commité.
+`AVANT` est le commit de `main` juste avant la promotion, noté ce jour-là.
+
+🔴 **Cette recette suppose que Folie Events est parti SEUL.** Si d'autres nouveautés de `dev` sont
+parties dans la même promotion, l'ancien code ne compile pas avec les paquets partagés d'aujourd'hui
+(essayé le 2026-12-27). D'où l'ordre : promouvoir d'abord ce que `dev` porte déjà, vérifier, et
+seulement ensuite fusionner Folie Events et le promouvoir.
+
+```bash
+pnpm tool hotfix start retour-folie-events
+```
+
+```bash
+AVANT=<sha noté le jour de la promotion>
+```
+
+```bash
+git restore --source="$AVANT" --staged --worktree -- apps/lfd-api/src
+```
+
+```bash
+git restore --source=HEAD --staged --worktree -- apps/lfd-api/src/mail apps/lfd-api/src/platform/config apps/lfd-api/src/lafoliecoffee/growth/domain/activity-module.ts
+```
+
+**4. Contrôler que l'API compile.** Sans mémoire agrandie, `tsc` plante et fait croire à une erreur.
+
+```bash
+pnpm install && pnpm --filter lfd-api exec prisma generate
+```
+
+```bash
+pnpm exec turbo run build --filter='./packages/**'
+```
+
+```bash
+NODE_OPTIONS=--max-old-space-size=8192 pnpm --filter lfd-api exec tsc --noEmit
+```
+
+**5. Committer, puis déployer l'API seule**, sans attendre la CI :
+
+```bash
+git commit -m "fix(api): revenir avant Folie Events"
+```
+
+```bash
+pnpm tool hotfix deploy api
+```
+
+**Pourquoi ces chemins restent.** Le client Prisma, bâti sur la base d'aujourd'hui, connaît les
+nouveaux droits et la marque `folie_event` ; l'ancien code seul ne compile pas avec lui. Les
+paquets partagés, le bloc `mail`, sa configuration et la carte des modules du journal ne font
+qu'ajouter. Les garder évite aussi deux pannes : un rôle qui porte un droit inconnu se lirait
+« aucun droit », et une seule demande `folie_event` arrêterait la relance des e-mails de
+**toutes** les marques. Aucun droit n'est donc à retirer.
+
+**Ce qu'on verra, et qui n'est pas une panne**
+
+- Cinq balayages du Worker écrivent un 404 à chaque passage.
+- La carte « comptes de carte » d'une entité juridique ne répond plus.
+- 🔴 L'effacement des allergies s'arrête. Si des allergies ont été saisies, ne pas laisser durer.
+
+⚠️ La recette rend le `src` d'`AVANT` **entier** : tout ce qui est parti en production depuis,
+promotion ou hotfix, disparaît avec. Dans ce cas, corriger en avant.
+
+### Repartir en avant
+
+`main` contient toujours Folie Events, et la promotion de `dev` est bloquée par le hotfix.
+
+1. Corriger dans `dev`, avec un test sous `apps/lfd-api/` et la ligne
+   `Hotfix-Repris: retour-folie-events` dans le message.
+2. Promouvoir, puis lire la révision sur `/health`. 🔴 Une promotion qui ne touche ni
+   `apps/lfd-api/` ni `packages/` ne redéploie pas l'API : la production resterait sur l'ancien
+   code sans rien dire. Dans ce cas : `gh workflow run deploy_lfd_api.yml --ref main`.
+3. Pour changer une simple variable pendant le retour, déployer le retour lui-même :
+   `gh workflow run deploy_lfd_api.yml --ref hotfix-prod/retour-folie-events`.
+
+## Les e-mails de Folie Event encore à partir
+
+La migration `20261231160000_l_espace_d_e_mails_de_folie_event` élargit quatre contraintes du
+schéma `mail` à l'espace `folie_event`. Elle est additive et ne se défait pas.
+
+Pour savoir ce qui reste à partir, échecs relancés compris (dix essais, 23 heures) :
+
+```sql
+SELECT "status", count(*) FROM "mail"."mail_request"
+ WHERE "brand" = 'folie_event'
+   AND ("status" IN ('requested', 'sending')
+        OR ("status" = 'failed' AND "attempts" < 10
+            AND "first_attempt_at" >= now() - interval '23 hours'))
+ GROUP BY "status";
+```
+
+Ne rien écrire à la main dans `mail_request`.
+
+L'expéditeur `tickets@folie-events.com` se règle **à l'écran** (E-mails › Folie Event ›
+Identité d'envoi), jamais par une migration ; le domaine `folie-events.com` est vérifié chez
+Resend (suivi des clics coupé, `plan-e2.md`, § 3).
+
 ## Après avoir déployé « Nous écrire » : accorder `b2b_contact`
 
 La migration `20261009140000_nous_ecrire` ajoute la ressource `b2b_contact`
@@ -2143,6 +2292,42 @@ npx wrangler containers info <id>        # relit les `constraints` côté serveu
 ```
 
 La latence seule ne prouve rien : c'est `instances` qui donne l'emplacement.
+
+## Les clés de la billetterie de Folie Event
+
+**Rien à poser.** Le serveur crée les deux clés (le QR des billets, les liens envoyés par
+e-mail) à son premier démarrage, et les range dans `folie_event.ticketing_key`, scellées sous
+`FIELD_ENCRYPTION_KEY`. Le détail :
+[`plan-cles-des-billets.md`](../folie-event/plan-cles-des-billets.md).
+
+**Si la billetterie répond 503** (« Les clés de la billetterie sont momentanément
+indisponibles »), le reste de l'API fonctionne. Chercher dans le journal :
+
+| Ce que dit le journal                                | Ce qui se passe, et le geste                                                                                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « n'ont pas pu être relues »                         | la base n'a pas répondu ; chaque requête réessaie, et le balayage toutes les cinq minutes. Rien à faire sur les clés                                                                        |
+| « ne s'ouvre pas (FIELD_ENCRYPTION_KEY…) »           | la clé du coffre n'est plus celle qui a scellé. **Remettre la bonne valeur** : tout resert, liens et QR compris. Les coordonnées bancaires sont illisibles aussi tant que ce n'est pas fait |
+| « ne correspond pas à sa ligne : elle ne sert plus » | la ligne a été modifiée à la main dans la base. Chercher qui l'a écrite                                                                                                                     |
+
+🔴 **Ne jamais effacer une ligne de cette table pour « débloquer »** : le serveur créerait une clé
+neuve, et tous les QR ou tous les liens déjà envoyés cesseraient de marcher.
+
+**Changer ou retirer une clé** se fait à l'écran : Folie Events › Clés des billets, avec le droit
+`folie_event_keys`.
+
+| Cas                                     | Geste                                                                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Par précaution                          | **Changer la clé.** Rien ne casse. Celle du QR sert 48 heures plus tard, celle des liens aussitôt                                                                   |
+| Une clé a été volée, ou vue             | **Retirer la clé**, puis renvoyer les billets ou les liens qu'elle a signés, ceux des dernières 24 heures compris : des e-mails en route portent encore l'ancien QR |
+| « Enregistré, pas encore appliqué »     | **Recommencer.** La base porte le geste, mais ce serveur se sert encore de l'ancienne clé ; il la relit de lui-même toutes les cinq minutes                         |
+| La clé du coffre est perdue pour de bon | **Créer une clé neuve**, dans l'alerte de l'écran. Les QR déjà envoyés se vérifient toujours ; les liens sont à renvoyer                                            |
+
+**Retirer pendant une soirée** : les téléphones connectés l'apprennent à leur prochaine lecture,
+toutes les 30 secondes environ ; ils affichent alors « Billet à faire renvoyer », et la personne se
+retrouve par son nom. Un téléphone sans réseau accepte l'ancienne clé jusqu'à son retour. Les
+personnes déjà entrées restent comptées.
+
+🔴 **Ne pas retirer une clé pendant un déploiement** : l'instance qui s'éteint peut encore s'en servir.
 
 ## Symptômes fréquents
 

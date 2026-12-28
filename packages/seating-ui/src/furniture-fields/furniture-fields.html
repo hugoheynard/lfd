@@ -1,0 +1,52 @@
+<fold-number-input
+  label="Places"
+  required
+  integer
+  [min]="1"
+  [max]="maxSeats"
+  [readOnly]="!editable()"
+  [value]="draft().seats"
+  (valueChange)="changed.emit({ seats: $event })"
+/>
+<fold-listbox
+  label="Forme"
+  [options]="shapes"
+  [disabled]="!editable()"
+  [value]="draft().shape"
+  (selectionChange)="changed.emit({ shape: $event })"
+/>
+<fold-number-input
+  [label]="draft().shape === 'round' ? 'Diamètre (mètres)' : 'Largeur (mètres)'"
+  required
+  [min]="0.4"
+  [max]="20"
+  [step]="0.1"
+  [decimals]="2"
+  [readOnly]="!editable()"
+  [value]="draft().width"
+  (valueChange)="changed.emit({ width: $event })"
+/>
+@if (draft().shape === "rectangle") {
+<fold-number-input
+  label="Longueur (mètres)"
+  required
+  [min]="0.4"
+  [max]="20"
+  [step]="0.1"
+  [decimals]="2"
+  [readOnly]="!editable()"
+  [value]="draft().length"
+  (valueChange)="changed.emit({ length: $event })"
+/>
+<fold-listbox
+  class="wide"
+  label="Où sont les chaises"
+  [options]="arrangements"
+  [disabled]="!editable()"
+  [value]="draft().arrangement"
+  (selectionChange)="changed.emit({ arrangement: $event })"
+  data-arrangement
+/>
+} @if (space(); as held) {
+<p class="wide space" [class.tight]="held.tight" data-space>{{ held.text }}</p>
+}

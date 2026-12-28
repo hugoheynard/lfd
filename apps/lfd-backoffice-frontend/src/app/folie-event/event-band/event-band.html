@@ -1,0 +1,70 @@
+<header class="band">
+  <div class="back"><ng-content select="[bandBack]" /></div>
+  @if (event().posterUrl; as poster) {
+    <!-- Le titre est à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
+    <img class="poster" [src]="poster" alt="" />
+  } @else {
+    <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
+  }
+  <div class="facts">
+    <div>
+      <h1 class="title">{{ event().title.fr }}</h1>
+      <p class="muted">{{ event().number }} · {{ company() }}</p>
+    </div>
+    <p class="when">
+      {{ when() }} · {{ event().venue?.name ?? 'Sans lieu' }}
+      @if (more(); as others) {
+        <span class="muted">{{ others }}</span>
+      }
+      @if (countdown(); as wait) {
+        <span class="muted">{{ wait }}</span>
+      }
+    </p>
+    <div class="badges">
+      @for (badge of badges(); track badge.label) {
+        <fold-badge [content]="badge.label" [variant]="badge.variant" />
+      }
+    </div>
+    @if (origin(); as link) {
+      <p class="origin" data-origin>
+        <fold-icon name="repeat" size="xs" />
+        <span>
+          {{ link.follows ? 'Suit' : 'Détachée de' }}
+          <a [routerLink]="['/folie-event/rendez-vous', link.recurringEventId]">{{
+            recurringTitle() ?? 'son événement récurrent'
+          }}</a>
+          : {{ link.why }}.
+        </span>
+      </p>
+    }
+    @if (filling(); as seats) {
+      <fold-meter
+        class="gauge"
+        [label]="seats.label"
+        [value]="seats.taken"
+        [max]="seats.capacity"
+        [tone]="full() ? 'success' : 'accent'"
+        data-filling
+      />
+    }
+  </div>
+  <div class="gestures">
+    @if (scannable(); as session) {
+      <button
+        foldButton
+        class="scan"
+        intent="primary"
+        icon="qr-code"
+        [loading]="scan.gesture.busy()"
+        (click)="scan.start(session)"
+        data-scan
+      >
+        Scanner
+      </button>
+      @if (scan.gesture.refusal(); as message) {
+        <fold-callout variant="alert" announce>{{ message }}</fold-callout>
+      }
+    }
+    <ng-content />
+  </div>
+</header>

@@ -1,0 +1,79 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); open()">
+    <fold-element-title
+      variant="title"
+      title="Ouvrir le plan de table"
+      subtitle="L’événement prend une copie de l’espace : bouger une table ici ne change pas les autres événements."
+    />
+    <fold-listbox
+      label="Espace"
+      [options]="roomOptions()"
+      [value]="roomId()"
+      (selectionChange)="roomId.set($event)"
+    />
+    @if (!startsEmpty()) {
+      <fold-listbox
+        label="Mise en place"
+        placeholder="Choisissez les tables de l’événement"
+        [options]="setupOptions()"
+        [value]="setupId()"
+        (selectionChange)="setupId.set($event)"
+        data-setup
+      />
+    }
+    @if (startsEmpty()) {
+      <div class="size">
+        <fold-number-input
+          label="Largeur (mètres)"
+          required
+          [min]="1"
+          [max]="200"
+          [step]="0.5"
+          [decimals]="2"
+          [value]="width()"
+          (valueChange)="width.set($event)"
+        />
+        <fold-number-input
+          label="Longueur (mètres)"
+          required
+          [min]="1"
+          [max]="200"
+          [step]="0.5"
+          [decimals]="2"
+          [value]="length()"
+          (valueChange)="length.set($event)"
+        />
+      </div>
+    }
+    @if (lookup().categories.length === 0) {
+      <fold-callout variant="warning" data-no-category>
+        Cet événement n’a encore aucun tarif. Ajoutez-en un, puis revenez ouvrir le plan.
+      </fold-callout>
+    } @else {
+      <fieldset class="categories">
+        <legend>Quels tarifs s’assoient à table ?</legend>
+        @for (category of lookup().categories; track category.id) {
+          <fold-checkbox
+            [label]="category.name"
+            [checked]="categoryIds().includes(category.id)"
+            (checkedChange)="toggle(category.id, $event)"
+            [attr.data-category]="category.id"
+          />
+        }
+      </fieldset>
+    }
+    <div class="actions">
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        [emphasis]="lookup().sources.length > 0 ? 'outline' : 'solid'"
+        [disabled]="!canOpen()"
+        [loading]="busy()"
+        data-open
+      >
+        Ouvrir le plan
+      </button>
+    </div>
+  </form>
+</fold-card>

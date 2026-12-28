@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  padding: var(--fold-space-sm);
+  background: var(--fold-color-surface-sunken);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-lg);
+}
+
+/* Une longue table reste entière : elle se dessine plus petite. */
+svg {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 14rem;
+}
+
+.top {
+  fill: var(--fold-color-surface-raised);
+  stroke: var(--fold-color-text-muted);
+  stroke-width: 3;
+}
+
+.chair {
+  circle {
+    fill: var(--fold-color-surface-card);
+    stroke: var(--fold-color-text-muted);
+    stroke-width: 2;
+  }
+
+  text {
+    fill: var(--fold-color-text-muted);
+    text-anchor: middle;
+  }
+}

@@ -1,0 +1,164 @@
+<fold-card>
+  <div class="content">
+    <div class="head">
+      <fold-element-title
+        variant="title"
+        title="Les inscrits"
+        subtitle="Inscriptions, achats et billets offerts, les plus récents d’abord."
+      />
+      <div class="purchase">
+        @if (total() > 0 || search() !== '') {
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            intent="neutral"
+            [disabled]="downloading()"
+            (click)="download()"
+            data-download
+          >
+            {{ downloading() ? 'Préparation…' : 'Exporter tous les inscrits' }}
+          </button>
+        }
+        @if (canOffer()) {
+          <button foldButton emphasis="outline" icon="plus" (click)="offer()" data-offer>
+            Offrir des billets
+          </button>
+        }
+      </div>
+    </div>
+    @if (downloadError(); as message) {
+      <fold-callout variant="alert" announce data-download-error>{{ message }}</fold-callout>
+    }
+    <fold-search
+      placeholder="Nom ou e-mail"
+      ariaLabel="Chercher un inscrit par nom ou e-mail"
+      clearLabel="Effacer la recherche"
+      [value]="search()"
+      (searchChange)="find($event)"
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des inscrits…" />
+      }
+      @case ('error') {
+        <fold-empty-state tone="alert" title="Les inscrits n’ont pas pu être lus">
+          <button foldButton (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @for (row of rows(); track row.guest.kind + row.guest.id) {
+          <fold-card surface="sunken">
+            <div class="guest" data-guest>
+              <fold-element-title
+                variant="caps"
+                [title]="row.guest.name"
+                [subtitle]="row.subtitle"
+                [level]="3"
+              >
+                @if (row.purchase; as purchase) {
+                  <div titleAction class="purchase">
+                    @if (purchase.badge; as badge) {
+                      <fold-badge
+                        [content]="badge.label"
+                        [variant]="badge.variant"
+                        data-purchase-state
+                      />
+                    }
+                    @if (purchase.refundable) {
+                      <button
+                        foldButton
+                        type="button"
+                        emphasis="outline"
+                        size="sm"
+                        [attr.aria-label]="'Rembourser la commande de ' + row.guest.name"
+                        (click)="refund(row.guest)"
+                        data-refund
+                      >
+                        Rembourser
+                      </button>
+                    }
+                  </div>
+                }
+              </fold-element-title>
+              <ul class="tickets" [attr.aria-label]="'Billets de ' + row.guest.name">
+                @for (line of row.tickets; track line.ticket.id) {
+                  <li class="ticket" data-ticket>
+                    <span>{{ line.label }}</span>
+                    @if (line.holder; as holder) {
+                      <span data-holder>{{ holder }}</span>
+                    }
+                    @if (line.attendee; as attendee) {
+                      <span data-attendee>{{ attendee }}</span>
+                    }
+                    <fold-badge
+                      [content]="line.badge.label"
+                      [variant]="line.badge.variant"
+                      data-ticket-state
+                    />
+                    @if (line.editable) {
+                      <button
+                        foldButton
+                        type="button"
+                        emphasis="soft"
+                        intent="neutral"
+                        size="sm"
+                        [attr.aria-label]="'Dire qui vient avec le billet ' + line.ticket.code"
+                        (click)="attribute(row.guest, line.ticket)"
+                        data-attribute
+                      >
+                        Qui vient ?
+                      </button>
+                      <button
+                        foldButton
+                        type="button"
+                        emphasis="soft"
+                        intent="neutral"
+                        size="sm"
+                        [attr.aria-label]="'Annuler le billet ' + line.ticket.code"
+                        (click)="cancel(row.guest, line.ticket)"
+                        data-cancel
+                      >
+                        Annuler ce billet
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+              @if (canWrite()) {
+                <app-fe-resend-tickets [guest]="row.guest" />
+              }
+            </div>
+          </fold-card>
+        } @empty {
+          @if (search() === '') {
+            <fold-empty-state
+              title="Personne pour l’instant"
+              subtitle="Les inscriptions, les achats et les billets offerts s’affichent ici."
+            >
+              <fold-icon empty-icon name="team" />
+            </fold-empty-state>
+          } @else {
+            <fold-empty-state
+              title="Aucun inscrit ne répond"
+              subtitle="Essayez une partie du nom ou de l’e-mail."
+            >
+              <fold-icon empty-icon name="search" />
+            </fold-empty-state>
+          }
+        }
+        @if (total() > pageSize) {
+          <fold-paginator
+            [currentPage]="page()"
+            [totalItems]="total()"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[]"
+            [siblingCount]="1"
+            [labels]="paginatorLabels"
+            (pageChange)="page.set($event)"
+          />
+        }
+      }
+    }
+  </div>
+</fold-card>

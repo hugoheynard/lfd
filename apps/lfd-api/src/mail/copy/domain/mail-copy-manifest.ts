@@ -40,9 +40,12 @@ export interface MailDescription {
   readonly editablePhrases?: readonly string[];
 }
 
-/** `customer.*` au client, `agency.*` à l'agence, le reste (`staff.*`, `ops.*`) à l'équipe. */
+/**
+ * `customer.*` et `folie-event.*` (le public d'un événement) au client,
+ * `agency.*` à l'agence, le reste (`staff.*`, `ops.*`) à l'équipe.
+ */
 export function audienceOf(mail: string): MailAudience {
-  if (mail.startsWith("customer.")) {
+  if (mail.startsWith("customer.") || mail.startsWith("folie-event.")) {
     return "customer";
   }
   return mail.startsWith("agency.") ? "agency" : "team";

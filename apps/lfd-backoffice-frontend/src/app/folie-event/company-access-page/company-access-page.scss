@@ -1,0 +1,11 @@
+.people,
+.person,
+.companies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.companies {
+  gap: var(--fold-space-sm);
+}

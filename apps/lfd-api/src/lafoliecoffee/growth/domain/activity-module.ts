@@ -271,6 +271,8 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     // `card-payment` (plan M2, lot P1.b, 2026-11-10) : demandes émises,
     // arrêtées, relancées, rendues autrement — sous la ressource `card_payments`.
     "card_payment.",
+    // Le compte de carte rattaché à la société qui encaisse.
+    "card_account.",
     // Le réglage de la comptabilité — aujourd'hui le plafond de ces liens.
     "accounting_settings.",
     // La fidélité, sous `b2b_accounting` : le ratio, les bons et les
@@ -350,6 +352,34 @@ const PREFIXES: Readonly<Record<ActivityModule, readonly string[]>> = {
     "folie_shop_kit_recipe.",
     "folie_shop_stock_preorder.",
   ],
+  // Folie Event, la billetterie : un module à elle, comme la Folie Shop
+  // (`folie-event/plan-e1.md`, § 9).
+  folie_event: [
+    "folie_event_company_access.",
+    "folie_event_venue.",
+    "folie_event_theme.",
+    "folie_event_event.",
+    "folie_event_recurring_event.",
+    // Les billets et leurs prix, les achats et leurs remboursements, les codes
+    // promo, et l'accès des téléphones à la porte.
+    "folie_event_ticket_type.",
+    "folie_event_ticket.",
+    "folie_event_purchase.",
+    "folie_event_promo_code.",
+    "folie_event_door_access.",
+    // Les textes légaux du site : écrits, puis publiés.
+    "folie_event_legal_text.",
+    // Les clés qui signent les billets et les liens : changées, retirées.
+    "folie_event_ticketing_key.",
+    // Le plan de table (`folie-event/plan-de-table.md`) : un système à part, rangé
+    // sous sa première application tant qu'il n'en a qu'une.
+    "seating_room.",
+    "seating_setup.",
+    "seating_table_model.",
+    "seating_plan.",
+    "seating_guest_allergies.",
+    "seating_celebration.",
+  ],
 };
 
 /** Les préfixes d'un module — l'entrée du filtre côté base. */
@@ -368,6 +398,7 @@ const MODULES: readonly ActivityModule[] = [
   "comptabilite",
   "mediatheque",
   "folie_shop",
+  "folie_event",
 ];
 
 /** Le module d'un type, ou `null` si son préfixe n'est rattaché à aucun. */

@@ -353,6 +353,41 @@ enum StaffResource {
   /// § 6). Accordée à l'écran.
   folie_event_settings
 
+  /// LES INSCRITS DE FOLIE EVENT — noms et e-mails des inscrits d'une soirée
+  /// (`documentation/folie-event/plan-e2.md`, § 3). Accordée à l'écran.
+  folie_event_guests
+
+  /// LA PORTE DE FOLIE EVENT — ouvrir et couper l'accès d'un téléphone de
+  /// porte, voir le compteur (`documentation/folie-event/plan-e3.md`, § 3).
+  /// Accordée à l'écran.
+  folie_event_door
+
+  /// LES COMPTES D'ENCAISSEMENT — rattacher un compte de carte à une société
+  /// (`documentation/folie-event/plan-e4.md`, § 6). Accordée à l'écran.
+  payment_accounts
+
+  /// LES REMBOURSEMENTS DE FOLIE EVENT — rembourser un billet ou une commande,
+  /// valider les demandes, suivre une annulation
+  /// (`documentation/folie-event/plan-e5.md`, § 3 bis). Accordée à l'écran.
+  folie_event_refunds
+
+  /// L'EXPORT FISCAL DE FOLIE EVENT — la liste des billets d'une société sur
+  /// une période, avec des noms (`plan-e5.md`, § 6.5). Accordée à l'écran.
+  folie_event_fiscal
+  /// Le plan de table (`folie-event/plan-de-table.md`, § 11) : dessiner et placer.
+  seating_plans
+  /// Les allergies des convives, des données de santé (§ 11).
+  seating_allergies
+  /// Écrire aux inscrits d'une soirée de Folie Event
+  /// (`folie-event/plan-outils-equipe.md`, § 7) : un message parti ne se reprend pas.
+  folie_event_messages
+  /// Les textes légaux de Folie Events (`legal/les-textes-legaux.md`).
+  folie_event_legal
+  /// Les clés qui signent les billets et les liens de Folie Events
+  /// (`folie-event/plan-cles-des-billets.md`, § 5) : en retirer une annule ceux de
+  /// toutes les sociétés. Accordée à l'écran.
+  folie_event_keys
+
   @@schema("public")
 }
 

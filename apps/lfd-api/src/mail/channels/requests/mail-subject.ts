@@ -42,6 +42,12 @@ export const MAIL_SUBJECT_TYPES = [
   // Le devis libre (`customer.quote-sent`) : il n'est pas encore une facture,
   // il a son propre objet.
   "manual_quote",
+  // Folie Event (`documentation/folie-event/plan-e2.md`, § 6) : l'inscription,
+  // la commande de billets (le sujet `folie_event_order` que `payment`
+  // encaisse) et le billet, offert ou annulé, à qui ses e-mails s'adressent.
+  "folie_event_registration",
+  "folie_event_order",
+  "folie_event_ticket",
 ] as const;
 
 export type MailSubjectType = (typeof MAIL_SUBJECT_TYPES)[number];

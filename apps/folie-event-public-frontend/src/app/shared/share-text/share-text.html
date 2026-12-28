@@ -1,0 +1,16 @@
+<div class="actions">
+  @if (canShare()) {
+    <button foldButton type="button" intent="primary" (click)="share()" data-share>Partager</button>
+  }
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="copy()" data-copy>
+    {{ copyLabel() }}
+  </button>
+</div>
+@if (outcome() === 'copied') {
+  <fold-callout variant="success" announce data-copied>Copié.</fold-callout>
+} @else if (outcome() === 'by-hand') {
+  <fold-callout variant="warning" announce>
+    Votre navigateur ne le permet pas ici. Sélectionnez le texte et copiez-le.
+  </fold-callout>
+  <fold-textarea label="Texte à copier" [readOnly]="true" [value]="text()" data-by-hand />
+}

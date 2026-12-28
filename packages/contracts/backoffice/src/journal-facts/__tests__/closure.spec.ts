@@ -19,6 +19,10 @@ import type { JournalValueMeta } from "../fact.js";
  * satisfait pas échoue ici, et l'exempter demande d'écrire pourquoi.
  */
 
+/** Le plan de table ignore la société de son sujet : le journal ne saurait pas murer un nom. */
+const SEATING_UNNAMED =
+  "un nom de salle ou de soirée serait lu par l'équipe des autres sociétés : le bloc ne connaît pas la sienne";
+
 /** Les types actifs SANS `subjectLabel`, et pourquoi. */
 const UNNAMED_SUBJECTS: Readonly<Record<string, string>> = {
   "product.ingredients_saved":
@@ -65,6 +69,44 @@ const UNNAMED_SUBJECTS: Readonly<Record<string, string>> = {
     "un remboursement hors commande n'a d'autre nom que son `re_…`, qui est déjà son sujet",
   "card_payment.unmatched":
     "un événement du prestataire hors de nos paiements n'a d'autre nom que son compte et son `evt_…`, qui sont déjà son sujet",
+  "seating_room.drawn": SEATING_UNNAMED,
+  "seating_room.corrected": SEATING_UNNAMED,
+  "seating_room.archived": SEATING_UNNAMED,
+  "seating_room.restored": SEATING_UNNAMED,
+  "seating_setup.drawn": SEATING_UNNAMED,
+  "seating_setup.corrected": SEATING_UNNAMED,
+  "seating_setup.archived": SEATING_UNNAMED,
+  "seating_setup.restored": SEATING_UNNAMED,
+  "seating_table_model.added": SEATING_UNNAMED,
+  "seating_table_model.corrected": SEATING_UNNAMED,
+  "seating_table_model.archived": SEATING_UNNAMED,
+  "seating_table_model.restored": SEATING_UNNAMED,
+  "seating_plan.opened": SEATING_UNNAMED,
+  "seating_plan.configured": SEATING_UNNAMED,
+  "seating_plan.space_added": SEATING_UNNAMED,
+  "seating_plan.space_laid_out": SEATING_UNNAMED,
+  "seating_plan.space_moved": SEATING_UNNAMED,
+  "seating_plan.space_removed": SEATING_UNNAMED,
+  "seating_plan.table_added": SEATING_UNNAMED,
+  "seating_plan.table_changed": SEATING_UNNAMED,
+  "seating_plan.table_removed": SEATING_UNNAMED,
+  "seating_plan.bookings_placed": SEATING_UNNAMED,
+  "seating_plan.guest_moved": SEATING_UNNAMED,
+  "seating_plan.bookings_released": SEATING_UNNAMED,
+  "seating_plan.party_formed": SEATING_UNNAMED,
+  "seating_plan.party_locked": SEATING_UNNAMED,
+  "seating_plan.party_unlocked": SEATING_UNNAMED,
+  "seating_plan.booking_detached": SEATING_UNNAMED,
+  "seating_plan.carried": SEATING_UNNAMED,
+  "seating_plan.party_code_created": SEATING_UNNAMED,
+  "seating_plan.party_joined": SEATING_UNNAMED,
+  "seating_plan.party_requested": SEATING_UNNAMED,
+  "seating_plan.party_request_accepted": SEATING_UNNAMED,
+  "seating_plan.party_request_declined": SEATING_UNNAMED,
+  "seating_guest_allergies.recorded": SEATING_UNNAMED,
+  "seating_guest_allergies.erased": SEATING_UNNAMED,
+  "seating_celebration.recorded": SEATING_UNNAMED,
+  "seating_celebration.erased": SEATING_UNNAMED,
 };
 
 /**

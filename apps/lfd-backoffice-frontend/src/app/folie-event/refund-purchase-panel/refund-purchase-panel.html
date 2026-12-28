@@ -1,0 +1,98 @@
+<fold-panel-header
+  title="Rembourser une commande"
+  [subtitle]="data().buyerName"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <form id="refund-purchase" class="content" (submit)="$event.preventDefault(); submit()">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement de la commande…" />
+      }
+      @case ('error') {
+        <fold-empty-state
+          tone="alert"
+          title="La commande n’a pas pu être lue"
+          [subtitle]="loadError()"
+        >
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (preview(); as current) {
+          @if (nothing(); as reason) {
+            <fold-callout variant="info" data-nothing>{{ reason }}</fold-callout>
+          }
+          @if (current.rendersRemainder) {
+            @if (offered()) {
+              <p class="note" data-remainder>
+                Cette commande a été payée sans qu’une place soit donnée : elle se rembourse
+                entière, {{ amount() }}.
+              </p>
+            }
+          } @else if (rows().length > 0) {
+            <fold-fieldset
+              legend="Billets à rembourser"
+              [hint]="offered() ? 'Cochez ceux qui se remboursent.' : ''"
+            >
+              @for (row of rows(); track row.id) {
+                <fold-checkbox
+                  [label]="row.label"
+                  [hint]="row.hint"
+                  [disabled]="row.blocked || !offered() || gesture.busy()"
+                  [checked]="!row.blocked && isChosen(row.id)"
+                  (checkedChange)="toggle(row.id, $event)"
+                  [attr.data-ticket]="row.id"
+                />
+              }
+            </fold-fieldset>
+          }
+          @if (offered()) {
+            @if (!current.rendersRemainder) {
+              @if (total.failed()) {
+                <fold-callout variant="alert" announce data-total-failed>
+                  Le total n’a pas pu être calculé : rien ne part sans lui.
+                  <button actions foldButton type="button" size="sm" (click)="readTotal()">
+                    Recalculer
+                  </button>
+                </fold-callout>
+              } @else {
+                <p class="note" aria-live="polite" data-total>{{ totalLine() }}</p>
+              }
+            }
+            <fold-callout variant="warning">
+              C’est définitif : l’argent revient sur la carte qui a payé, et un billet remboursé ne
+              passe plus la porte. Compte qui a encaissé : {{ current.cardAccount }}.
+            </fold-callout>
+          }
+        }
+      }
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>
+        {{ message }}
+        <button actions foldButton type="button" size="sm" (click)="load()" data-reload>
+          Relire la commande
+        </button>
+      </fold-callout>
+    }
+  </form>
+</fold-panel-body>
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+    Fermer
+  </button>
+  @if (offered()) {
+    <button
+      foldButton
+      type="submit"
+      form="refund-purchase"
+      intent="danger"
+      [disabled]="!canSubmit()"
+      [loading]="gesture.busy()"
+      data-submit
+    >
+      Rembourser {{ amount() }}
+    </button>
+  }
+</fold-panel-footer>

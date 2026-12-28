@@ -9,6 +9,7 @@ import { COUNTER_SCENARIOS } from "./counter-scenarios.js";
 import { DELIVERED_CORRECTION_SCENARIOS } from "./delivered-correction-scenarios.js";
 import { DELIVERED_SUPPLEMENT_SCENARIOS } from "./delivered-supplement-scenarios.js";
 import { EVENTS_SCENARIOS } from "./events-scenarios.js";
+import { FOLIE_EVENT_SCENARIOS } from "./folie-event-scenarios.js";
 import { FOLIE_SHOP_SCENARIOS } from "./folie-shop-scenarios.js";
 import { DOCUMENTS_SCENARIOS } from "./documents-scenarios.js";
 import { GROWTH_SCENARIOS } from "./growth-scenarios.js";
@@ -31,6 +32,7 @@ import { REPORTING_SCENARIOS } from "./reporting-scenarios.js";
 import { RETAIL_SALES_SCENARIOS } from "./retail-sales-scenarios.js";
 import { REVIEW_SCENARIOS } from "./review-scenarios.js";
 import type { ScenarioSet } from "./scenario.js";
+import { SEATING_SCENARIOS } from "./seating-scenarios.js";
 import { SETTINGS_SCENARIOS } from "./settings-scenarios.js";
 import { SUBSTITUTION_SCENARIOS } from "./substitution-scenarios.js";
 import { THIRD_PARTY_APP_SCENARIOS } from "./third-party-app-scenarios.js";
@@ -64,6 +66,8 @@ export const REPLAY_SCENARIOS: ScenarioSet = {
   ...DELIVERED_REVIEW_SCENARIOS,
   ...DOCUMENTS_SCENARIOS,
   ...EVENTS_SCENARIOS,
+  ...FOLIE_EVENT_SCENARIOS,
+  ...SEATING_SCENARIOS,
   ...FOLIE_SHOP_SCENARIOS,
   ...GROWTH_SCENARIOS,
   ...OPS_SCENARIOS,

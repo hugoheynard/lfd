@@ -256,6 +256,66 @@ const MAIL_LABELS: Readonly<Record<string, MailLabel>> = {
     recipient: "Le contact de l’agence",
     moment: "à chaque annonce aux abonnés de la vitrine",
   },
+  "folie-event.tickets": {
+    title: "Billets de Folie Events",
+    recipient: "La personne inscrite ou l’acheteur",
+    moment: "à l’inscription, au paiement, ou quand l’équipe renvoie les billets",
+  },
+  "folie-event.already-registered": {
+    title: "Vous avez déjà vos billets",
+    recipient: "La personne qui redemande des billets",
+    moment: "quand son adresse a déjà le maximum de billets de la soirée",
+  },
+  "folie-event.ticket-links": {
+    title: "Retrouver mes billets",
+    recipient: "La personne qui demande ses liens",
+    moment: "quand elle demande les liens de ses billets à venir",
+  },
+  "folie-event.reminder": {
+    title: "Rappel de la veille",
+    recipient: "La personne inscrite ou l’acheteur",
+    moment: "moins de 24 heures avant la soirée",
+  },
+  "folie-event.ticket-cancelled": {
+    title: "Billet annulé",
+    recipient: "Le porteur du billet",
+    moment: "quand il rend son billet, ou que l’équipe l’annule",
+  },
+  "folie-event.event-cancelled": {
+    title: "Soirée annulée",
+    recipient: "Chaque personne inscrite, acheteur ou invité",
+    moment: "quand l’équipe annule la soirée",
+  },
+  "folie-event.session-rescheduled": {
+    title: "Séance reportée",
+    recipient: "Chaque personne inscrite, acheteur ou invité de la séance",
+    moment: "quand l’équipe reporte la séance, avec les billets neufs",
+  },
+  "folie-event.offered": {
+    title: "Billet offert",
+    recipient: "La personne invitée",
+    moment: "quand l’équipe lui offre un billet",
+  },
+  "folie-event.transfer-offered": {
+    title: "Billet à accepter",
+    recipient: "La personne à qui l’on donne un billet",
+    moment: "quand un porteur lui donne son billet",
+  },
+  "folie-event.transfer-accepted": {
+    title: "Billet donné",
+    recipient: "Le porteur qui a donné son billet",
+    moment: "quand la personne à qui il le donne l’accepte",
+  },
+  "folie-event.ticket-resold": {
+    title: "Billet vendu",
+    recipient: "Le porteur qui a mis son billet en vente",
+    moment: "quand son billet est acheté et son remboursement demandé",
+  },
+  "folie-event.team-message": {
+    title: "Message aux inscrits",
+    recipient: "Chaque personne qui tient un billet de la séance",
+    moment: "quand l’équipe écrit aux inscrits d’une soirée",
+  },
 };
 
 /** L"intitulé d"un e-mail ; sa clé, faute de mieux. */

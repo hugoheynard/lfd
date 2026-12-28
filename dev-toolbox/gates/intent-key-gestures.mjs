@@ -126,6 +126,18 @@ export const GESTURES = [
     "RequestNoShowNoticeCommand",
     "lafoliecoffee/orders/http/admin-counter-no-show.controller.ts",
   ],
+  // Folie Event (`plan-e2.md`, § 6 et § 8.2) : offrir des billets envoie un
+  // e-mail par billet ; renvoyer les billets redemande l'e-mail des billets.
+  [
+    "folie-event/ticketing/offers/application/offer-tickets.ts",
+    "OfferTicketsCommand",
+    "folie-event/ticketing/offers/http/admin-offered-tickets.controller.ts",
+  ],
+  [
+    "folie-event/ticketing/tickets/application/resend-tickets.ts",
+    "ResendTicketsCommand",
+    "folie-event/ticketing/tickets/http/admin-resend.controller.ts",
+  ],
 ].map(([command, className, controller]) => ({
   command: `${SRC}/${command}`,
   className,

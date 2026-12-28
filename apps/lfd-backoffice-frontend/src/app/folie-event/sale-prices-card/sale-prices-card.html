@@ -1,0 +1,92 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Les prix"
+      subtitle="Toutes taxes comprises. Un changement ne vaut que pour les ventes à venir : les places gardées et les billets vendus gardent leur prix."
+    />
+    @for (row of rows(); track row.type.id) {
+      <fold-card surface="sunken">
+        <div class="content" data-type>
+          <fold-element-title variant="caps" [title]="row.name" [level]="3">
+            @if (row.type.hidden) {
+              <fold-badge titleAction content="Caché" variant="neutral" data-hidden />
+            }
+          </fold-element-title>
+          <fold-field-list>
+            <fold-field label="Prix de départ" data-base>{{ row.base }}</fold-field>
+            @if (row.manual; as manual) {
+              <fold-field label="Prix en vigueur, changé à la main" data-manual>{{
+                manual
+              }}</fold-field>
+            }
+            <fold-field label="TVA" data-rate>
+              @if (row.rate; as rate) {
+                {{ rate }}
+              } @else if (row.paid) {
+                <fold-badge content="Aucun taux" variant="alert" data-no-rate />
+              } @else {
+                Sans objet
+              }
+            </fold-field>
+            <fold-field label="Jamais sous" data-floor>{{ row.floor }}</fold-field>
+            <fold-field label="Jamais au-dessus de" data-ceiling>{{ row.ceiling }}</fold-field>
+          </fold-field-list>
+          @if (row.steps.length > 0) {
+            <div class="steps">
+              <p class="text">
+                {{
+                  row.manual === null
+                    ? 'Échelle de prix'
+                    : 'Échelle de prix, sans effet tant que le prix changé à la main est en vigueur'
+                }}
+              </p>
+              <ol class="list" data-steps>
+                @for (step of row.steps; track step.id) {
+                  <li>{{ step.sentence }}</li>
+                }
+              </ol>
+            </div>
+          }
+          @if (editable()) {
+            <div class="actions">
+              <button
+                foldButton
+                type="button"
+                size="sm"
+                emphasis="outline"
+                [attr.aria-label]="'Taux et bornes : ' + row.name"
+                [disabled]="waiting()"
+                (click)="openTerms(row.type)"
+                data-terms
+              >
+                Taux et bornes
+              </button>
+              @if (row.paid) {
+                <button
+                  foldButton
+                  type="button"
+                  size="sm"
+                  emphasis="outline"
+                  [attr.aria-label]="'Échelle de prix : ' + row.name"
+                  [disabled]="waiting()"
+                  (click)="openLadder(row.type)"
+                  data-ladder
+                >
+                  Échelle de prix
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </fold-card>
+    } @empty {
+      <fold-empty-state
+        icon="receipt"
+        title="Aucun tarif"
+        subtitle="Les tarifs s’ajoutent sur la fiche de l’événement."
+        data-empty
+      />
+    }
+  </div>
+</fold-card>

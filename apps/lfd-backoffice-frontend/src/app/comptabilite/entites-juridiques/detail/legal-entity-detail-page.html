@@ -168,6 +168,19 @@
       <app-creditor-account-card [entity]="entity" [busy]="busy()" (saved)="runSaved($event)" />
     </fold-card>
 
+    <!-- Les comptes de carte, servis sous `payment_accounts` : sans ce droit,
+         ni carte ni appel. -->
+    @if (canReadCardAccounts()) {
+      <fold-card>
+        <app-card-accounts-card
+          [legalEntityId]="entity.id"
+          [name]="entity.name"
+          [archived]="entity.archivedAt !== null"
+          [canWrite]="canWriteCardAccounts()"
+        />
+      </fold-card>
+    }
+
     <!-- Les défauts de la facture libre, servis sous `company_finance` comme
          la fiche (plan-facture-libre.md, § 2.6 ter). -->
     <fold-card>

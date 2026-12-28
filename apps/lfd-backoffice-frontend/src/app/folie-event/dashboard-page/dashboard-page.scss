@@ -1,0 +1,158 @@
+/* La bande de tête de l'app, comme au Commercial : le verdict avant l'établi. */
+.masthead {
+  --fold-page-section-gap: var(--fold-space-lg);
+  padding: var(--fold-space-lg) var(--fold-page-gutter);
+  background: var(--fold-color-bg-rail-secondary);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+}
+
+.title,
+.range {
+  margin: 0;
+}
+
+.title {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-bold);
+}
+
+.range {
+  font-size: var(--fold-text-xl);
+  font-weight: var(--fold-weight-bold);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+}
+
+.weeks {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+.short,
+.switch {
+  display: none;
+}
+
+/*
+ * Au téléphone, une seule ligne : la semaine entre ses deux flèches, sous le pouce. La barre
+ * du haut dit déjà « La semaine » ; « Cette semaine » ne vient que si on en est parti.
+ */
+@media (width < 40rem) {
+  .masthead {
+    --fold-page-section-gap: var(--fold-space-md);
+    padding-block: var(--fold-space-sm) var(--fold-space-md);
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--fold-space-xs);
+  }
+
+  .weeks {
+    display: contents;
+  }
+
+  .identity {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: center;
+  }
+
+  .before {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .after {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .now {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .current .now {
+    display: none;
+  }
+
+  .title,
+  .long {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  /* D'un bord à l'autre, au pied de la bande : l'une ou l'autre, jamais les deux. */
+  .switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-inline: calc(-1 * var(--fold-page-gutter));
+    margin-block-end: calc(-1 * var(--fold-space-md));
+    border-block-start: 1px solid var(--fold-color-border);
+
+    button {
+      min-block-size: 3rem;
+      padding: 0;
+      color: var(--fold-color-text-muted);
+      font: inherit;
+      font-size: var(--fold-text-base);
+      font-weight: var(--fold-weight-bold);
+      background: none;
+      border: none;
+      cursor: pointer;
+
+      &[aria-pressed='true'] {
+        color: var(--fold-color-on-primary);
+        background: var(--fold-color-primary);
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentcolor;
+        outline-offset: -4px;
+      }
+    }
+  }
+
+  /*
+   * « Focus » et « Semaine » ne sont pas des cartes : ils vont d'un bord à l'autre, de la
+   * bascule au bas de l'écran. Les marges reprennent celles que la page met autour.
+   */
+  .content.full {
+    margin-block: calc(-1 * var(--fold-space-lg)) calc(-1 * var(--fold-space-2xl));
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .drafts {
+    margin-inline: var(--fold-page-gutter);
+    margin-block-start: var(--fold-space-md);
+  }
+
+  .content.focused .drafts,
+  .content.focused .calendar,
+  .content:not(.focused) .headliner {
+    display: none;
+  }
+}

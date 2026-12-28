@@ -209,6 +209,8 @@ const ANGULAR_DIRECTIVES = new Set([
   "routerLink",
   "routerLinkActive",
   "routerLinkActiveOptions",
+  "queryParams",
+  "queryParamsHandling",
   "ngProjectAs",
   "ngSrc",
 ]);

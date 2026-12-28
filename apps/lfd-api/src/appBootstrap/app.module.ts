@@ -53,6 +53,7 @@ import { AccountingModule } from "../lafoliecoffee/accounting/accounting.module.
 import { PaymentsModule } from "../lafoliecoffee/payments/payments.module.js";
 import { CardPaymentModule } from "../payment/card/card-payment.module.js";
 import { CardPaymentFeedModule } from "./wiring/payment/card-payment-feed.module.js";
+import { PaymentEntityReadingsModule } from "./wiring/payment/payment-entity-readings.module.js";
 import { PayLinkModule } from "../payment/link/pay-link.module.js";
 import { PayLinkFeedModule } from "./wiring/payment/pay-link-feed.module.js";
 import { BankTransferModule } from "../payment/transfer/bank-transfer.module.js";
@@ -90,7 +91,12 @@ import { ProductionFeedModule } from "./wiring/production/production-feed.module
 import { PackingModule } from "../packing/packing.module.js";
 import { MailModule } from "../mail/mail.module.js";
 import { LegalEntitiesModule } from "../legal-entities/legal-entities.module.js";
+import { LegalTextsModule } from "../legal-texts/legal-texts.module.js";
 import { InvoicingModule } from "../invoicing/invoicing.module.js";
+import { SeatingModule } from "../seating/seating.module.js";
+import { SeatingGuestsModule } from "./wiring/seating/seating-guests.module.js";
+import { SeatingApplicationsModule } from "./wiring/seating/seating-applications.module.js";
+import { FolieEventModule } from "../folie-event/folie-event.module.js";
 import { FolieShopModule } from "../folie-shop/folie-shop.module.js";
 import { ShopCartModule } from "../shop-cart/shop-cart.module.js";
 import { AccountFeatureLevelsModule } from "./wiring/lafoliecoffee/account-feature-levels.module.js";
@@ -128,6 +134,9 @@ import { PublicSettingsEdgeCacheModule } from "./wiring/platform/public-settings
 import { ShopShelfCacheModule } from "./wiring/platform/shop-shelf-cache.module.js";
 import { DayVersionSourcesModule } from "./wiring/platform/day-version-sources.module.js";
 import { StaffAccessModule } from "./wiring/platform/staff-access.module.js";
+import { JournalCompanyWallsModule } from "./wiring/lafoliecoffee/journal-company-walls.module.js";
+import { FolieEventPosterLibraryModule } from "./wiring/folie-event/folie-event-poster-library.module.js";
+import { FolieEventPriceHistoryModule } from "./wiring/folie-event/folie-event-price-history.module.js";
 import { PickupAddressesModule } from "../lafoliecoffee/pickup-addresses/pickup-addresses.module.js";
 import { StorefrontModule } from "../lafoliecoffee/storefront/storefront.module.js";
 import { StaffNotificationsModule } from "../staff/notifications/staff-notifications.module.js";
@@ -287,6 +296,7 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // le compte des commandes et leur implémentation du canal retour.
     CardPaymentModule,
     CardPaymentFeedModule,
+    PaymentEntityReadingsModule,
     PayLinkModule,
     PayLinkFeedModule,
     // Le virement reçu (lot D1) : global, la facturation n'en atteint que le canal.
@@ -334,11 +344,24 @@ import { DevImpersonation } from "../platform/auth/dev-impersonation.js";
     // La société qui vend et encaisse : le gel du titulaire, que la frappe
     // d'un mandat pose (`plan-legal-entities.md`, § 4.2).
     LegalEntitiesModule,
+    // Les textes légaux et leurs versions, lus par leurs canaux.
+    LegalTextsModule,
     // La facture, émise pour qui la demande (`le-bloc-invoicing.md`, § 1).
     InvoicingModule,
     // La Folie Shop, la seconde application : tout son bloc sous `/folie-shop`
     // (`folie-shop/le-catalogue.md`, § 2).
     FolieShopModule,
+    // Folie Event, la billetterie : tout son bloc sous `/folie-event`
+    // (`folie-event/plan-e1.md`).
+    FolieEventModule,
+    // Le plan de table, un système à part (`folie-event/plan-de-table.md`, § 9),
+    // et ses deux fils : les applications qui en répondent, et leurs clients.
+    SeatingModule,
+    SeatingApplicationsModule,
+    SeatingGuestsModule,
+    JournalCompanyWallsModule,
+    FolieEventPosterLibraryModule,
+    FolieEventPriceHistoryModule,
     ShopCartModule,
     // La livraison : la flotte et le départ des tournées (lot 2 du plan de
     // tournée). Le fil relie les points de retrait du commerce à son port.

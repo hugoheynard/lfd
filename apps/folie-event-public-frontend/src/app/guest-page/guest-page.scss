@@ -1,0 +1,25 @@
+main {
+  --fold-button-min-height: 2.75rem;
+
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+  display: grid;
+  gap: var(--fold-space-lg);
+}
+
+.block,
+form {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+button {
+  justify-self: start;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}

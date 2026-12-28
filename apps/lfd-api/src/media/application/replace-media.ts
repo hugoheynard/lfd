@@ -107,7 +107,7 @@ export class ReplaceMediaHandler implements ICommandHandler<ReplaceMediaCommand,
     await this.uow.run(async () => {
       // Nommés puis comptés, comme le repointage compte : une fiche qui tient
       // l'image sous deux rôles est UN porteur. `usesOf` compterait ses lignes.
-      const shown = await this.carriers.carriersOf(from);
+      const shown = await this.carriers.carriersOf(from, command.staffUserId);
       const ticket = await this.journal.trace({
         type: MEDIA_EVENTS.mediaReplaced,
         subjectType: "media_asset",

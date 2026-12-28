@@ -1,5 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 
+import { FolieEventOrderSettlement } from "../../../folie-event/ticketing/purchase/application/folie-event-order-settlement.js";
+import { FolieEventTicketingModule } from "../../../folie-event/ticketing/ticketing.module.js";
 import { InvoiceSubjectSettlement } from "../../../invoicing/invoice/application/card-link/invoice-subject-settlement.js";
 import { INVOICE_PAYMENT_SUBJECT } from "../../../invoicing/invoice/domain/entities/invoice.types.js";
 import { OrdersModule } from "../../../lafoliecoffee/orders/orders.module.js";
@@ -38,15 +40,17 @@ import {
  * - `SubjectSettlements` — les implémenteurs du canal retour, un par type de
  *   sujet : `order` (l'instance d'`OrdersModule`), `free_charge` (celle de
  *   `PaymentsModule`), `payment_test` (celle de `PayLinkTestModule`, le
- *   seul sujet que le bloc `payment` possède) et `invoice` (celle du bloc
- *   `invoicing`, global).
+ *   seul sujet que le bloc `payment` possède), `invoice` (celle du bloc
+ *   `invoicing`, global) et `folie_event_order` (celle de la billetterie de
+ *   Folie Event). Ce dernier n'a PAS de compte par défaut : une commande Folie
+ *   Event nomme toujours le compte de son événement (`folie-event/plan-e4.md`, § 7).
  *
  * `@Global` pour la raison du fil du fournil : le consommateur est
  * `payment/`, qui ne peut pas importer le commerce.
  */
 @Global()
 @Module({
-  imports: [OrdersModule, PaymentsModule, PayLinkTestModule],
+  imports: [OrdersModule, PaymentsModule, PayLinkTestModule, FolieEventTicketingModule],
   providers: [
     {
       provide: CardAccountDefaults,
@@ -64,12 +68,15 @@ import {
         freeCharge: FreeChargeSettlement,
         test: PayLinkTestSettlement,
         invoice: InvoiceSubjectSettlement,
-      ): SubjectSettlements => new RegisteredSubjectSettlements([order, freeCharge, test, invoice]),
+        folieEvent: FolieEventOrderSettlement,
+      ): SubjectSettlements =>
+        new RegisteredSubjectSettlements([order, freeCharge, test, invoice, folieEvent]),
       inject: [
         OrderSubjectSettlement,
         FreeChargeSettlement,
         PayLinkTestSettlement,
         InvoiceSubjectSettlement,
+        FolieEventOrderSettlement,
       ],
     },
   ],

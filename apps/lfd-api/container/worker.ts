@@ -16,6 +16,7 @@ import { guardedFetch } from "./edge-guard";
 import type { RateLimiter } from "./edge-guard";
 import { withServerTiming } from "./server-timing";
 import { answerInternalObjectsCall } from "./internal-objects-gateway";
+import { findPublishedPage, listPublishedAddresses } from "./published-event-pages";
 import { PRO_SHELVES_INSTANCE } from "./pro-shelves";
 import {
   isPublicPurgeCall,
@@ -178,6 +179,9 @@ const RUNTIME_KEYS = [
   "VAPID_PUBLIC_KEY",
   "VAPID_PRIVATE_KEY",
   "VAPID_SUBJECT",
+  // Le site public de Folie Event, où mène le lien « mes billets » de ses
+  // e-mails. Absent, les e-mails partent avec le QR, sans le lien.
+  "FOLIE_EVENT_SITE_URL",
   // 🔴 La clé du coffre de champs, qui scelle les IBAN de nos clients au repos.
   //
   // Sans elle dans cette liste, le container ne la recevrait JAMAIS — et comme
@@ -873,6 +877,21 @@ async function triggerPlannerSweep(env: Env): Promise<void> {
 }
 
 /**
+ * Réveille le container et demande le rappel de la veille des inscriptions de
+ * Folie Event (`documentation/folie-event/plan-e2.md`, § 6). Sur le cron
+ * HORAIRE : une heure manquée se rattrape à la suivante. Même porte et même
+ * jeton que la boîte d'envoi ; idempotent (`reminded_at` posé dans la
+ * transaction qui demande l'e-mail, conditionnellement).
+ */
+async function triggerFolieEventReminders(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-event/admin/reminders/sweep");
+}
+
+/**
  * Les passages du cron horaire, chacun pour soi : l'échec de l'un ne prive
  * pas l'autre de son tour (`postSweep` l'écrit dans les logs du Worker).
  */
@@ -882,6 +901,7 @@ async function hourlySweeps(env: Env): Promise<void> {
     triggerDeliveryNotesReconcile(env),
     triggerFirstPaymentsReplay(env),
     triggerRecurringOccurrences(env),
+    triggerFolieEventReminders(env),
   ]);
 }
 
@@ -899,6 +919,71 @@ async function triggerStockReservationSweep(env: Env): Promise<void> {
     return;
   }
   await postSweep(env, token, "folie-shop/admin/stock/reservations/sweep");
+}
+
+/**
+ * Réveille le container et rend les places des sélections de Folie Event dont
+ * l'échéance est passée (`documentation/folie-event/plan-e4.md`, § 5.2). Sur le
+ * cron de RAFRAÎCHISSEMENT : une place gardée revient à la vente en cinq
+ * minutes au plus — une prise refusée « complet » rend déjà, elle, les échues
+ * de sa séance. Même porte et même jeton que la boîte d'envoi ; idempotent
+ * (chaque échéance est conditionnelle sur l'état `open`, sous le verrou de la
+ * sélection).
+ */
+async function triggerFolieEventSelectionSweep(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-event/admin/selections/sweep");
+}
+
+/**
+ * Réveille le container et rembourse une tranche des commandes des soirées
+ * payantes annulées de Folie Event (`documentation/folie-event/plan-e5.md`,
+ * § 6.4). Sur le cron de RAFRAÎCHISSEMENT : la décision est prise, l'exécuteur
+ * la mène au bout par tranches de cent commandes. Même porte et même jeton que
+ * la boîte d'envoi ; idempotent (une décision par annulation et par commande,
+ * unique en base).
+ */
+async function triggerFolieEventCancellationRefunds(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-event/admin/event-cancellations/sweep");
+}
+
+/**
+ * Réveille le container et demande une tranche des messages que l'équipe a écrits
+ * aux inscrits d'une soirée de Folie Event
+ * (`documentation/folie-event/plan-outils-equipe.md`, § 7). Sur le cron de
+ * RAFRAÎCHISSEMENT : cent e-mails par passage, pour ne pas dépasser la cadence
+ * du service d'envoi. Même porte et même jeton que la boîte d'envoi ; idempotent
+ * (une adresse servie est écrite avec son e-mail).
+ */
+async function triggerFolieEventMessages(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "folie-event/admin/messages/sweep");
+}
+
+/**
+ * Réveille le container et efface les allergies et les célébrations du plan de
+ * table qui ne se gardent plus (`documentation/folie-event/plan-de-table.md`,
+ * § 11) : à l'échéance, et tout de suite pour un convive parti ou remplacé. Des
+ * données de santé : sur le cron de RAFRAÎCHISSEMENT, elles partent en cinq
+ * minutes au plus. Même porte et même jeton que la boîte d'envoi ; idempotent.
+ * Un passage incomplet répond 500 : il s'écrit ici et part à Sentry.
+ */
+async function triggerSeatingServiceSweep(env: Env): Promise<void> {
+  const token = env.RECOMPUTE_TOKEN;
+  if (!token) {
+    return;
+  }
+  await postSweep(env, token, "seating/admin/sweep");
 }
 
 /**
@@ -923,6 +1008,10 @@ async function refreshSweeps(env: Env): Promise<void> {
     triggerVitrineSweep(env),
     triggerPlannerSweep(env),
     triggerStockReservationSweep(env),
+    triggerFolieEventSelectionSweep(env),
+    triggerFolieEventCancellationRefunds(env),
+    triggerFolieEventMessages(env),
+    triggerSeatingServiceSweep(env),
   ]);
 }
 
@@ -1034,6 +1123,23 @@ function dispatchCron(cron: string, env: Env): Promise<void> {
       return triggerInHouseRecaps(env);
     default:
       return triggerRecompute(env);
+  }
+}
+
+/**
+ * **Le point d'entrée du site de Folie Event** : une liaison du compte qui le
+ * nomme (`entrypoint`) ne sait que lire une page publiée et la liste des
+ * adresses. ⚠️ Une liaison vers `lfd-api` SANS `entrypoint` atteindrait l'API
+ * entière : `trial-config.spec.ts` du site le refuse. La décision vit dans
+ * `published-event-pages.ts`, sous tests.
+ */
+export class PublishedEventPages extends workersModule.WorkerEntrypoint<Env> {
+  find(slug: string): Promise<unknown> {
+    return findPublishedPage((request) => backend(this.env).fetch(request), slug);
+  }
+
+  addresses(): Promise<unknown> {
+    return listPublishedAddresses((request) => backend(this.env).fetch(request));
   }
 }
 

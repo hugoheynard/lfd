@@ -1,0 +1,22 @@
+.poster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.image {
+  inline-size: 100%;
+  max-inline-size: var(--poster-width, 14rem);
+  border-radius: var(--fold-radius-md);
+}
+
+.none {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

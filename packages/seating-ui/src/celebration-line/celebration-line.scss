@@ -1,0 +1,28 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 12rem;
+}
+
+.note {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.surprise {
+  color: var(--fold-color-alert-text);
+}
+
+@media print {
+  .screen-only {
+    display: none;
+  }
+}

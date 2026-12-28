@@ -16,6 +16,7 @@
     "shelf-store.ts",
     "pro-shelves.ts",
     "public-shelf.ts",
+    "published-event-pages.ts",
     "day-versions-store.ts",
     "internal-objects.ts",
     "internal-objects-gateway.ts",

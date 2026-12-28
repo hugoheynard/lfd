@@ -1,0 +1,137 @@
+<fold-page-layout icon="calendar" title="Les événements" separator>
+  <p description>
+    Vos événements, un par un. Pour ceux qui reviennent chaque semaine, passez par les événements
+    récurrents.
+  </p>
+
+  @if (canCreate()) {
+    <div pageActions>
+      <button foldButton intent="primary" icon="plus" (click)="create()" data-create>
+        Nouvel événement
+      </button>
+    </div>
+  }
+
+  <div class="content">
+    <fold-tabs
+      #bar="foldTabs"
+      direction="horizontal"
+      size="compact"
+      activeStyle="fill"
+      background="transparent"
+      [tabs]="tabs"
+      [activeKey]="tab()"
+      (activeKeyChange)="look({ onglet: $event === 'upcoming' ? null : $event })"
+    />
+    <div class="filters">
+      <fold-search
+        class="search"
+        size="sm"
+        placeholder="Nom, numéro, lieu, thème…"
+        ariaLabel="Chercher un événement"
+        [value]="cherche() ?? ''"
+        (valueChange)="typed($event)"
+        data-search
+      />
+      @if (recurringFilter().length > 0) {
+        <fold-listbox
+          size="sm"
+          placeholder="Tous les récurrents"
+          ariaLabel="Événement récurrent"
+          allowClear
+          [options]="recurringFilter()"
+          [value]="recurrent() ?? null"
+          (valueChange)="look({ recurrent: $event })"
+          data-recurring
+        />
+      }
+      @if (companies().length > 1) {
+        <fold-listbox
+          size="sm"
+          placeholder="Toutes mes sociétés"
+          ariaLabel="Société"
+          allowClear
+          [options]="companyFilter()"
+          [value]="societe() ?? null"
+          (valueChange)="look({ societe: $event })"
+          data-company
+        />
+      }
+    </div>
+    @if (publishing.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+
+    <fold-tab-panel [tabs]="bar" [key]="tab()">
+      @switch (state()) {
+        @case ('loading') {
+          <fold-loading message="Chargement des événements…" />
+        }
+        @case ('error') {
+          <fold-empty-state tone="alert" title="Impossible de charger les événements">
+            <button foldButton (click)="reload()">Réessayer</button>
+          </fold-empty-state>
+        }
+        @default {
+          @if (companies().length === 0) {
+            <fold-empty-state
+              icon="company"
+              title="Vous ne gérez encore aucune société"
+              subtitle="Demandez à ce qu’on vous en ouvre une dans Folie Events › Sociétés gérées."
+            />
+          } @else if (events().length === 0) {
+            <fold-empty-state
+              icon="calendar"
+              title="Aucun événement ici"
+              [subtitle]="
+                filtered()
+                  ? 'Rien ne répond à cette recherche dans cet onglet.'
+                  : 'Changez d’onglet, ou créez un événement.'
+              "
+            />
+          } @else {
+            <div class="content">
+              @if (selectable()) {
+                <div class="batch">
+                  <span
+                    >Cochez les dates à publier ensemble : si une seule n’est pas prête, aucune ne
+                    part.</span
+                  >
+                  <button
+                    foldButton
+                    intent="primary"
+                    [disabled]="selected().size === 0"
+                    [loading]="publishing.busy()"
+                    (click)="publishSelected()"
+                    data-publish-selected
+                  >
+                    Publier la sélection ({{ selected().size }})
+                  </button>
+                </div>
+              }
+              @for (week of weeks(); track week.monday) {
+                <app-fe-event-week-list
+                  [week]="week"
+                  [companies]="companies()"
+                  [now]="now()"
+                  [selectable]="selectable()"
+                  [(selected)]="selected"
+                  (opened)="open($event)"
+                />
+              }
+              @if (followFailed()) {
+                <fold-callout variant="alert" announce data-follow-failed>
+                  La suite n’a pas pu être lue.
+                  <button foldButton size="sm" emphasis="outline" (click)="follow()">
+                    Réessayer
+                  </button>
+                </fold-callout>
+              }
+              <app-feed-tail [state]="tail()" endLabel="Fin de la liste" (reached)="follow()" />
+            </div>
+          }
+        }
+      }
+    </fold-tab-panel>
+  </div>
+</fold-page-layout>

@@ -1,0 +1,39 @@
+<div class="editor">
+  <form class="fields" (submit)="$event.preventDefault(); save()">
+    <fold-input
+      class="name"
+      label="Nom de la mise en place"
+      placeholder="Dîner assis"
+      required
+      [readOnly]="!editable()"
+      [value]="draft().name"
+      (valueChange)="set({ name: $event })"
+    />
+    @if (editable()) {
+    <lfd-draft-actions
+      saveLabel="Enregistrer la mise en place"
+      [canUndo]="canUndo()"
+      [canRedo]="canRedo()"
+      [canSave]="canSave()"
+      [busy]="busy()"
+      (undone)="undo()"
+      (redone)="redo()"
+    />
+    }
+  </form>
+  <lfd-floor-designer
+    live
+    [widthCm]="room().widthCm"
+    [lengthCm]="room().lengthCm"
+    [doors]="room().doors"
+    [partitions]="room().partitions"
+    [blocks]="room().blocks"
+    [models]="models()"
+    [tables]="draft().tables"
+    [editable]="editable()"
+    [busy]="busy()"
+    (added)="add($event)"
+    (changed)="change($event)"
+    (removed)="remove($event)"
+  />
+</div>

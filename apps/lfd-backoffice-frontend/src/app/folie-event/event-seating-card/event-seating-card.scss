@@ -1,0 +1,20 @@
+.content,
+.sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.sessions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+}

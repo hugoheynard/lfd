@@ -11,6 +11,7 @@ import {
   CardPayments,
   type CardPaymentSource,
   type CardProviderSettlement,
+  type NamedCardAccount,
   type PreparedCardPayment,
   type RetrievedCardPayment,
 } from "../../channels/requests/card-payments.js";
@@ -63,9 +64,13 @@ export class BlockCardPayments extends CardPayments {
     amountCents: number,
     tag: string,
     label: CardPaymentLabel,
+    named?: NamedCardAccount,
   ): Promise<CardPaymentPreparation> {
     const shown = IntentLabel.of(label);
-    const { account, provider } = this.choice.forSubjectType(subjectType);
+    const { account, provider } =
+      named === undefined
+        ? this.choice.forSubjectType(subjectType)
+        : await this.choice.named(named);
     const customerRef = await this.customers.customerOf(account, provider, label.payer);
     const intent = await provider.createIntent({
       amountCents,
@@ -180,7 +185,11 @@ export class BlockCardPayments extends CardPayments {
     role: SubjectPaymentRole,
     settled: SubjectSettledState,
   ): Promise<string> {
-    const { account } = this.choice.forSubjectType(subject.type);
+    // Une intention déjà rattachée garde le compte DE SA LIGNE ; une intention
+    // inconnue (l'image d'avant le bloc) prend le défaut de son type.
+    const account =
+      (await this.choice.forIntent(subject, providerRef)) ??
+      this.choice.forSubjectType(subject.type).account;
     const known = await this.payments.findByProviderRef(account, providerRef);
     if (known !== null) {
       return known.id;

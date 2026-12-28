@@ -14,6 +14,7 @@ export {
   CardPayments,
   type CardPaymentSource,
   type CardProviderSettlement,
+  type NamedCardAccount,
   type PreparedCardPayment,
   type RetrievedCardPayment,
 } from "./card-payments.js";
@@ -63,3 +64,6 @@ export {
   type SubjectPayLinkUrl,
   SYSTEM_PAY_LINK_AUTHOR,
 } from "./pay-links.js";
+// Ce que l'encaissement sait répondre d'une société (folie-event/plan-e4.md, § 6).
+export { CardAccountsOfEntity } from "./card-accounts-of-entity.js";
+export { type EntityPaymentMethods, PaymentMethodsOfEntity } from "./payment-methods-of-entity.js";

@@ -380,6 +380,31 @@ export class App {
       : null;
   });
 
+  /** Le programme de Folie Event : événements, rendez-vous, lieux, thèmes. */
+  protected readonly canSeeFolieEvent = computed(() =>
+    this.permissions.can('folie_event_programme:read'),
+  );
+
+  /** Qui gère quelle société dans Folie Event : un droit à part, qui n'ouvre pas le programme. */
+  protected readonly canSeeFolieEventCompanies = computed(() =>
+    this.permissions.can('folie_event_settings:read'),
+  );
+
+  /** Les textes légaux de Folie Event : un droit à part, tenu par qui suit le juridique. */
+  protected readonly canSeeFolieEventLegal = computed(() =>
+    this.permissions.can('folie_event_legal:read'),
+  );
+
+  /** Le journal des ventes de Folie Event : un droit à part, tenu par la comptabilité. */
+  protected readonly canSeeFolieEventJournal = computed(() =>
+    this.permissions.can('folie_event_fiscal:read'),
+  );
+
+  /** Les clés des billets de Folie Event : un droit à part, car en retirer une annule des billets. */
+  protected readonly canSeeFolieEventKeys = computed(() =>
+    this.permissions.can('folie_event_keys:read'),
+  );
+
   /**
    * L'export des ventes — les clés de lecture de la Direction, sous son droit
    * `exports`, celui que le serveur oppose. Le même `computed` tient le rail et
@@ -534,6 +559,8 @@ export class App {
   private readonly spaces = inject(AppSpaceStore);
   /** L'espace dont le menu s'affiche — lu sur l'adresse (`AppSpaceStore`). */
   protected readonly space = this.spaces.space;
+  /** Au téléphone, l'en-tête y dit « FE » : la place manque pour deux noms. */
+  protected readonly inFolieEvents = computed(() => this.space() === 'folie-event');
   /** Deux espaces ouverts : la marque devient le sélecteur. */
   protected readonly canSwitchSpace = this.spaces.canSwitch;
 
@@ -707,6 +734,7 @@ export class App {
       finance: () => this.financeEntry(),
       analytics: () => (this.canSeeAnalytics() ? '/analytics' : null),
       'folie-shop': () => this.folieShopEntry(),
+      'folie-event': () => this.folieEventEntry(),
       media: () => (this.canSeeMedia() ? '/mediatheque' : null),
       ops: () => (this.canSeeOps() ? '/sante' : null),
       admin: () => (this.canSeeAdmin() ? '/admin' : null),
@@ -757,6 +785,23 @@ export class App {
         void this.push.reconcile();
       }
     });
+  }
+
+  /** L'entrée de l'espace Folie Events : le programme, sinon le premier écran de ses autres droits. */
+  protected folieEventEntry(): string | null {
+    if (this.canSeeFolieEvent()) {
+      return '/folie-event';
+    }
+    if (this.canSeeFolieEventCompanies()) {
+      return '/folie-event/societes';
+    }
+    if (this.canSeeFolieEventLegal()) {
+      return '/folie-event/legal';
+    }
+    if (this.canSeeFolieEventJournal()) {
+      return '/folie-event/journal';
+    }
+    return this.canSeeFolieEventKeys() ? '/folie-event/cles' : null;
   }
 
   /** L'entrée de l'espace Folie Shop : son catalogue, sinon son stock, sinon ses achats. */

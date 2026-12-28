@@ -1,0 +1,36 @@
+section {
+  display: grid;
+  gap: var(--fold-space-md);
+}
+
+h2 {
+  margin: 0;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La cible du doigt, même pour un nom seul. */
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Un logo sombre se perdrait sur le fond de nuit : il garde son papier blanc. */
+img {
+  display: block;
+  width: 7.5rem;
+  height: 3.75rem;
+  padding: var(--fold-space-xs);
+  border-radius: var(--fold-radius-md);
+  background: white;
+  object-fit: contain;
+}

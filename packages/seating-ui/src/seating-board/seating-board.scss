@@ -1,0 +1,57 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.summary {
+  margin: 0;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: clamp(14rem, 30%, 22rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--fold-space-lg);
+}
+
+.list,
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  min-inline-size: 0;
+}
+
+.units {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  max-block-size: 75dvh;
+  overflow-y: auto;
+}
+
+.carried {
+  position: fixed;
+  z-index: 1000;
+  padding: var(--fold-space-xs) var(--fold-space-sm);
+  color: var(--fold-color-on-primary);
+  font-size: var(--fold-text-sm);
+  background: var(--fold-color-primary);
+  border-radius: var(--fold-radius-md);
+  box-shadow: var(--fold-shadow-md);
+  pointer-events: none;
+}
+
+/* Un téléphone : la liste au-dessus, la salle dessous. On place par « Placer à… ». */
+@media (width < 48rem) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

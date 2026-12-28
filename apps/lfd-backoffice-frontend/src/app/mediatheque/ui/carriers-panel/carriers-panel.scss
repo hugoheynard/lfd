@@ -46,6 +46,10 @@
   cursor: pointer;
 }
 
+.is-static {
+  cursor: default;
+}
+
 .kind {
   flex: none;
   font-size: var(--fold-text-xs);

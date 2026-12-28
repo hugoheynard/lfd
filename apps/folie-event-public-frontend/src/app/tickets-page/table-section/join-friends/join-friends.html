@@ -1,0 +1,29 @@
+<h3>Rejoindre des amis</h3>
+@if (status(); as message) {
+  <fold-callout [announce]="joined() !== null" data-party>{{ message }}</fold-callout>
+}
+@if (open()) {
+  <form autocomplete="off" (submit)="$event.preventDefault(); join()">
+    <fold-input
+      label="Le code reçu d’un ami"
+      size="lg"
+      autocomplete="off"
+      hint="Huit lettres et chiffres."
+      [(value)]="code"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    <button
+      foldButton
+      type="submit"
+      emphasis="outline"
+      intent="neutral"
+      [disabled]="!ready()"
+      [loading]="gesture.busy()"
+      data-join
+    >
+      Rejoindre
+    </button>
+  </form>
+}

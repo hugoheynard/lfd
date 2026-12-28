@@ -148,6 +148,13 @@ const BLOCK_OF = {
   //   Folie Shop ; distincte de `events`, qui range les journées d'event du
   //   fournil. Seule la racine l'importe.
   "folie-event": "folie-event",
+  // ▸ LE PLAN DE TABLE — salles, tables, convives, pour un sujet opaque
+  //   (`documentation/folie-event/plan-de-table.md`, § 9).
+  seating: "seating",
+
+  // ▸ LES TEXTES LÉGAUX — un brouillon et des versions publiées, pour une
+  //   application qui les tient (`documentation/legal/les-textes-legaux.md`).
+  "legal-texts": "legal-texts",
 
   // ▸ LA RACINE DE COMPOSITION — le seul endroit qui a le droit de connaître
   //   tout le monde, parce que son unique travail est de relier les blocs
@@ -273,8 +280,11 @@ const ALLOWED = {
   // déclare `channels/subjects/` et `appBootstrap` y branche chaque sujet
   // (2026-11-09, plan M2, §3.1). Le canal `mail` : l'avis à la comptabilité
   // d'un paiement par lien, le même pour toutes les applications qui
-  // encaissent (décidé par Hugo le 2026-11-22).
-  payment: new Set(["staff", "platform", "mail"]),
+  // encaissent (décidé par Hugo le 2026-11-22). Et les lectures de la société
+  // par son canal SEULEMENT (décidé par Hugo le 2026-12-19,
+  // `folie-event/plan-e4.md` § 3 bis, 8) : rattacher un compte de carte à une
+  // société en service, et dire si elle peut encaisser par virement.
+  payment: new Set(["staff", "platform", "mail", "legal-entities"]),
   // La plateforme seulement : le panier ne sait pas ce qu'est une commande, ni
   // qui lui demande ce qu'il contient.
   "shop-cart": new Set(["platform"]),
@@ -298,10 +308,29 @@ const ALLOWED = {
   // `lafoliecoffee` ne l'importe pas non plus : les deux applications ne se
   // connaissent pas (`le-catalogue.md`, § 8.1).
   "folie-shop": new Set(["staff", "platform", "media"]),
-  // Le socle et la plateforme. Les canaux de l'encaissement, de la facture,
-  // des e-mails et de la médiathèque s'ouvriront avec le lot qui s'en sert
-  // (`folie-event/concept.md`, § 7).
-  "folie-event": new Set(["staff", "platform"]),
+  // Le socle, la plateforme, les lectures de la société, la médiathèque et
+  // l'encaissement, par leurs canaux SEULEMENT (`PORT_SURFACE`) : quelles
+  // sociétés existent, « qui montre cette image ? », à quoi ses affiches
+  // répondent, le paiement de ses commandes de billets (`plan-e4.md`, § 7) et
+  // les e-mails de ses billets (`plan-e2.md`, § 6), et la facture de chaque
+  // achat avec l'avoir de chaque remboursement (`plan-e5.md`, § 12.5). Les
+  // autres canaux s'ouvriront avec le lot qui s'en sert (`folie-event/concept.md`, § 7).
+  "folie-event": new Set([
+    "staff",
+    "platform",
+    "legal-entities",
+    "media",
+    "payment",
+    "mail",
+    "invoicing",
+    "seating",
+    "legal-texts",
+  ]),
+  // Le socle, la plateforme et la liste des allergènes. Il ne sait pas pour qui
+  // il place : `seating → folie-event` reste INTERDIT.
+  seating: new Set(["staff", "platform", "allergens"]),
+  // La plateforme seulement : il ne sait ni qui vend, ni qui peut écrire.
+  "legal-texts": new Set(["platform"]),
   platform: new Set([]),
   ops: new Set(["platform"]),
   root: new Set([
@@ -325,12 +354,15 @@ const ALLOWED = {
     "invoicing",
     "folie-shop",
     "folie-event",
+    "seating",
+    "legal-texts",
   ]),
 };
 
 /**
- * Les blocs qui demandent des e-mails : tous les blocs métier (2026-11-06), et
- * `payment` pour l'avis à la comptabilité (décidé par Hugo le 2026-11-22).
+ * Les blocs qui demandent des e-mails : tous les blocs métier (2026-11-06),
+ * `payment` pour l'avis à la comptabilité (décidé par Hugo le 2026-11-22), et
+ * `folie-event` pour les billets de son public (`plan-e2.md`, § 6).
  */
 const MAIL_CLIENTS = [
   "staff",
@@ -343,6 +375,7 @@ const MAIL_CLIENTS = [
   "delivery",
   "packing",
   "recurring",
+  "folie-event",
 ];
 
 /**
@@ -512,10 +545,41 @@ const PORT_SURFACE = {
   // d'autre d'elle (`le-catalogue.md`, § 4). `media → folie-shop` reste
   // INTERDIT : la médiathèque ne sait pas qui la branche.
   "folie-shop→media": "media/channels/",
+  // Folie Event lit les sociétés qui tiennent des événements, rien de leur
+  // compte (`folie-event/plan-e1.md`, § 6) : les LECTURES, pas les gestes.
+  "folie-event→legal-entities": "legal-entities/channels/readings/",
+  // L'encaissement relit qu'une société existe et est en service avant d'y
+  // rattacher un compte, et son compte créancier (décidé par Hugo le
+  // 2026-12-19). `legal-entities → payment` reste interdit.
+  "payment→legal-entities": "legal-entities/channels/readings/",
+  // Ses affiches viennent de la médiathèque : il implémente « qui affiche
+  // cette image ? », et ne voit rien d'autre d'elle. `media → folie-event`
+  // reste INTERDIT.
+  "folie-event→media": "media/channels/carriers/",
+  // Folie Event encaisse ses commandes de billets par ce que `payment` déclare
+  // ET implémente (`channels/requests/`), et implémente le sujet
+  // `folie_event_order` qu'il déclare (`channels/subjects/`) — la figure de
+  // `lafoliecoffee→payment` (`folie-event/plan-e4.md`, § 7). `payment →
+  // folie-event` reste INTERDIT : il ne sait pas pour qui il encaisse.
+  "folie-event→payment": "payment/channels/",
+  // Folie Event demande la facture de chaque achat et l'avoir de chaque
+  // remboursement (`folie-event/plan-e5.md`, § 12.5), par une seule classe
+  // (`EventInvoiceRequests`), et lit ce que la facture sait répondre — la
+  // figure de `lafoliecoffee→invoicing`. `invoicing → folie-event` reste
+  // INTERDIT : la facture ne sait pas pour qui elle émet.
+  "folie-event→invoicing": "invoicing/channels/",
   // Le référentiel lit la liste (`channels/choices/`) et implémente « la liste a
   // changé » (`channels/followers/`) : il réémet ses fiches.
   // `allergens → pim` reste INTERDIT.
   "pim→allergens": "allergens/channels/",
+  // Folie Event implémente ce que le plan de table demande à son application
+  // (`channels/subjects/`), et lui passe les gestes de son public.
+  "folie-event→seating": "seating/channels/",
+  // Folie Event écrit, publie et relit ses CGV et ses CGU. `legal-texts → folie-event`
+  // reste INTERDIT : le bloc ne sait pas pour qui il garde un texte.
+  "folie-event→legal-texts": "legal-texts/channels/",
+  // La liste à cocher d'un convive.
+  "seating→allergens": "allergens/channels/choices/",
 };
 
 /**

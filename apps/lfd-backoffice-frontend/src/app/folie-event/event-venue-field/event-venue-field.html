@@ -1,0 +1,14 @@
+<fold-listbox
+  label="Lieu"
+  placeholder="Aucun lieu"
+  allowClear
+  [hint]="editable() ? undefined : 'Se change en brouillon.'"
+  [disabled]="!editable() || gesture.busy()"
+  [options]="options()"
+  [value]="shown()"
+  (valueChange)="choose($event)"
+  data-venue
+/>
+@if (gesture.refusal(); as message) {
+  <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+}

@@ -1,0 +1,17 @@
+:host {
+  --fold-button-min-height: 2.75rem;
+}
+
+:host,
+form {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+button {
+  justify-self: start;
+}
+
+h3 {
+  margin: 0;
+}

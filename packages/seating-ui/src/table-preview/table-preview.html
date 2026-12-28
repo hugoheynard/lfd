@@ -1,0 +1,19 @@
+<svg role="img" [attr.aria-label]="label()" [attr.viewBox]="viewBox()">
+  @if (furniture().shape === "round") {
+  <circle class="top" [attr.r]="furniture().widthCm / 2" />
+  } @else {
+  <rect
+    class="top"
+    rx="8"
+    [attr.x]="-furniture().widthCm / 2"
+    [attr.y]="-furniture().lengthCm / 2"
+    [attr.width]="furniture().widthCm"
+    [attr.height]="furniture().lengthCm"
+  />
+  } @for (chair of chairs(); track chair.number) {
+  <g class="chair" [attr.transform]="'translate(' + chair.xCm + ' ' + chair.yCm + ')'">
+    <circle [attr.r]="chairRadius" />
+    <text font-size="18" dy="0.35em">{{ chair.number }}</text>
+  </g>
+  }
+</svg>

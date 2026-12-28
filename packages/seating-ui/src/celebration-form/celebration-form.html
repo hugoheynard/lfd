@@ -1,0 +1,46 @@
+<form class="content" [id]="formId()" (submit)="$event.preventDefault(); submit()">
+  <fold-callout variant="info" data-not-an-order>
+    C’est une information, pas une commande : un gâteau à fournir se convient avec l’équipe.
+  </fold-callout>
+  <fold-listbox
+    label="Que fête-t-on ?"
+    placeholder="Choisir une occasion"
+    required
+    [options]="kinds"
+    [disabled]="disabled()"
+    [value]="draft().kind"
+    (selectionChange)="set({ kind: $event })"
+    data-kind
+  />
+  <fold-listbox
+    label="Qui est fêté ?"
+    placeholder="Non précisé"
+    optional
+    allowClear
+    clearLabel="Ne plus préciser qui"
+    [options]="guests()"
+    [disabled]="disabled()"
+    [value]="draft().guestRef"
+    (valueChange)="set({ guestRef: $event })"
+    data-celebrated
+  />
+  <fold-textarea
+    label="Détail"
+    placeholder="40 ans, gâteau apporté, bougies au dessert"
+    hint="N’écrivez pas d’allergie ici : toute l’équipe qui place peut lire ce texte."
+    [required]="needsNote()"
+    [optional]="!needsNote()"
+    [rows]="3"
+    [disabled]="disabled()"
+    [value]="draft().note"
+    (valueChange)="set({ note: $event })"
+  />
+  <fold-checkbox
+    label="C’est une surprise"
+    hint="La fiche dira en toutes lettres de n’en parler à personne de la tablée."
+    [disabled]="disabled()"
+    [checked]="draft().surprise"
+    (checkedChange)="set({ surprise: $event })"
+    data-surprise
+  />
+</form>

@@ -1,0 +1,59 @@
+<div class="fields">
+  <fold-input
+    class="wide"
+    label="Nom (facultatif)"
+    placeholder="Entrée principale"
+    [readOnly]="!editable()"
+    [value]="door().name"
+    (valueChange)="rename($event)"
+  />
+  <fold-number-input
+    label="Largeur (mètres)"
+    required
+    [min]="0.5"
+    [max]="6"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(door().widthCm)"
+    (valueChange)="resize($event)"
+    data-door-width
+  />
+  <fold-listbox
+    label="Mur"
+    [options]="walls()"
+    [disabled]="!editable()"
+    [value]="door().wall"
+    (selectionChange)="changeWall($event)"
+  />
+  <fold-number-input
+    class="wide"
+    [label]="startLabel()"
+    required
+    [min]="0"
+    [step]="0.1"
+    [decimals]="2"
+    [readOnly]="!editable()"
+    [value]="metresOf(door().atCm)"
+    (valueChange)="moveTo($event)"
+    data-door-at
+  />
+  <fold-checkbox
+    class="wide"
+    label="Sortie de secours"
+    [checked]="door().emergency"
+    [disabled]="!editable()"
+    (checkedChange)="setEmergency($event)"
+    data-emergency
+  />
+  @if (isPartition()) {
+  <fold-checkbox
+    class="wide"
+    label="S’ouvre de l’autre côté"
+    [checked]="door().flipped"
+    [disabled]="!editable()"
+    (checkedChange)="flip($event)"
+    data-flip
+  />
+  }
+</div>

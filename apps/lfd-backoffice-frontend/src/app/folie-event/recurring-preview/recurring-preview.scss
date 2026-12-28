@@ -1,0 +1,14 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.lines,
+.none {
+  margin: 0;
+}
+
+.lines {
+  padding-inline-start: var(--fold-space-lg);
+}

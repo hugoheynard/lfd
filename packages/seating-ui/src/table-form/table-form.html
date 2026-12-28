@@ -1,0 +1,54 @@
+<form class="fields" (submit)="$event.preventDefault(); apply()">
+  <fold-number-input
+    label="Numéro"
+    required
+    integer
+    [min]="1"
+    [max]="maxNumber"
+    [readOnly]="!editable()"
+    [value]="draft().number"
+    (valueChange)="set({ number: $event })"
+  />
+  <lfd-furniture-fields
+    [draft]="draft()"
+    [closedSeats]="table().closedSeats"
+    [editable]="editable()"
+    (changed)="set($event)"
+  />
+  @if (draft().shape === "rectangle") {
+  <fold-number-input
+    label="Rotation (degrés)"
+    required
+    integer
+    [min]="0"
+    [max]="359"
+    [step]="15"
+    [readOnly]="!editable()"
+    [value]="draft().rotationDeg"
+    (valueChange)="set({ rotationDeg: $event })"
+  />
+  } @if (draft().seats; as seats) {
+  <lfd-table-sections-field
+    [seats]="seats"
+    [sizes]="draft().parts"
+    [editable]="editable()"
+    (changed)="set({ parts: $event })"
+  />
+  } @if (numberTaken()) {
+  <fold-callout class="wide" variant="alert" announce data-number-taken>
+    Une autre table porte déjà le numéro {{ draft().number }}.
+  </fold-callout>
+  } @if (editable() && !live()) {
+  <button
+    foldButton
+    class="wide"
+    type="submit"
+    intent="primary"
+    [disabled]="!canApply()"
+    [loading]="busy()"
+    data-apply
+  >
+    Enregistrer la table
+  </button>
+  }
+</form>

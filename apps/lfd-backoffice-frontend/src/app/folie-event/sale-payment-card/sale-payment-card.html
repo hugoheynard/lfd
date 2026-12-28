@@ -1,0 +1,32 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title
+      variant="title"
+      title="Encaissement"
+      subtitle="Choisir un compte, c’est accepter la carte : le seul moyen de paiement ouvert."
+    />
+    <app-fe-payment-fields
+      [(draft)]="draft"
+      [editable]="editable()"
+      [saved]="saved()"
+      [accounts]="accounts"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+    @if (editable()) {
+      <div class="actions">
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save
+        >
+          Enregistrer l’encaissement
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

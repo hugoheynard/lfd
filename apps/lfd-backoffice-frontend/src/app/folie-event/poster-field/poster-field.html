@@ -1,0 +1,27 @@
+<div class="poster">
+  <fold-element-title [title]="title()" />
+  @if (url(); as source) {
+    <img class="image" [src]="source" [alt]="alt()" loading="lazy" />
+  } @else {
+    <p class="none">{{ none() }}</p>
+  }
+  @if (!readOnly()) {
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        icon="image"
+        (click)="choose()"
+        data-poster-choose
+      >
+        {{ url() === null ? chooseLabel() : changeLabel() }}
+      </button>
+      @if (url() !== null) {
+        <button foldButton type="button" emphasis="soft" intent="neutral" (click)="url.set(null)">
+          {{ removeLabel() }}
+        </button>
+      }
+    </div>
+  }
+</div>

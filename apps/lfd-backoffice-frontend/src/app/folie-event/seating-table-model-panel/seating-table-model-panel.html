@@ -1,0 +1,63 @@
+<fold-panel-header
+  [title]="data().model?.name ?? 'Nouveau modèle de table'"
+  subtitle="Bibliothèque de tables"
+  closeLabel="Fermer"
+/>
+<fold-panel-body>
+  <div class="content">
+    <lfd-table-model-form
+      formId="seating-table-model"
+      [model]="data().model"
+      [editable]="editable()"
+      (readyChanged)="ready.set($event)"
+      (submitted)="save($event)"
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+<fold-panel-footer>
+  @if (data().canWrite && data().model?.archived === false) {
+    <button
+      foldButton
+      type="button"
+      emphasis="soft"
+      intent="neutral"
+      [disabled]="gesture.busy()"
+      (click)="move('archive')"
+      data-archive
+    >
+      Archiver
+    </button>
+  } @else {
+    <button foldButton type="button" emphasis="outline" intent="neutral" (click)="close()">
+      Fermer
+    </button>
+  }
+  @if (editable()) {
+    <button
+      foldButton
+      type="submit"
+      form="seating-table-model"
+      intent="primary"
+      [disabled]="!canSubmit()"
+      [loading]="gesture.busy()"
+      data-submit
+    >
+      Enregistrer
+    </button>
+  } @else if (data().canWrite) {
+    <button
+      foldButton
+      type="button"
+      intent="primary"
+      icon="undo"
+      [loading]="gesture.busy()"
+      (click)="move('restore')"
+      data-restore
+    >
+      Remettre en service
+    </button>
+  }
+</fold-panel-footer>

@@ -1,0 +1,16 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title variant="title" title="À table" />
+    <fold-checkbox
+      label="Nécessite un plan de table"
+      hint="On y place les convives. Décocher cache le plan sans l’effacer."
+      [disabled]="!editable() || gesture.busy()"
+      [checked]="event().needsSeatingPlan"
+      (checkedChange)="choose($event)"
+      data-seating-need
+    />
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-card>

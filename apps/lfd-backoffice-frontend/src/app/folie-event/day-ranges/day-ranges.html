@@ -1,0 +1,43 @@
+@for (range of ranges(); track $index; let index = $index) {
+  <div class="range" role="group" [attr.aria-label]="name() + ' ' + (index + 1)" data-range>
+    <fold-date
+      [label]="lastDayOptional() ? 'Sauf le' : 'Du'"
+      required
+      [value]="range.startsOn"
+      (valueChange)="set(index, { startsOn: $event })"
+    />
+    <fold-date
+      label="Jusqu’au"
+      [required]="!lastDayOptional()"
+      [optional]="lastDayOptional()"
+      [value]="range.endsOn"
+      (valueChange)="set(index, { endsOn: $event })"
+    />
+    @if (removable()) {
+      <button
+        foldButton
+        type="button"
+        emphasis="soft"
+        intent="neutral"
+        icon="bin"
+        (click)="remove(index)"
+        data-remove-range
+      >
+        Retirer
+      </button>
+    }
+  </div>
+}
+<div>
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="outline"
+    icon="plus"
+    (click)="add()"
+    data-add-range
+  >
+    {{ addLabel() }}
+  </button>
+</div>

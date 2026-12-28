@@ -5,7 +5,7 @@ import type { ActivityEventView, ActivityPageView, ActivityQuery } from "@lfd/ba
 import { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { moduleOf } from "../domain/activity-module.js";
-import type { ActivitySlice } from "../domain/activity-slice.js";
+import type { JournalBounds } from "../domain/company-wall.js";
 import { ActivityJournalReader } from "../domain/ports/activity-journal.reader.js";
 import { activitySnapshotWhereOf, activityWhereOf } from "./activity-journal.where.js";
 
@@ -26,13 +26,13 @@ const COLUMNS = {
 
 /**
  * Ce qui borne une lecture sans venir de la requête : les références de
- * l'acteur filtré, et la tranche posée par le serveur. L'ancre, le total et les
+ * l'acteur filtré, et les bornes posées par le serveur. L'ancre, le total et les
  * pages les partagent — un bord oublié dans l'un annoncerait des pages qui
  * n'existent pas, ou en montrerait qui ne sont pas à lui.
  */
 interface Scope {
   readonly actorIds: readonly string[] | null;
-  readonly slice: ActivitySlice | null;
+  readonly bounds: JournalBounds;
 }
 
 /**
@@ -58,9 +58,9 @@ export class PrismaActivityJournalReader extends ActivityJournalReader {
   async page(
     query: ActivityQuery,
     actorIds: readonly string[] | null,
-    slice: ActivitySlice | null,
+    bounds: JournalBounds,
   ): Promise<ActivityPageView> {
-    const scope = { actorIds, slice };
+    const scope = { actorIds, bounds };
     const asOf = query.asOf ?? (await this.latestMatching(query, scope));
     const page = query.page ?? null;
     if (asOf === null) {
@@ -72,7 +72,7 @@ export class PrismaActivityJournalReader extends ActivityJournalReader {
     const [ids, total] = await Promise.all([
       this.prisma.$queryRaw<readonly { readonly id: string }[]>`
         SELECT id FROM growth.activity_events
-        WHERE ${activityWhereOf(query, actorIds, asOf, slice)}
+        WHERE ${activityWhereOf(query, actorIds, asOf, bounds)}
         ORDER BY id DESC
         LIMIT ${query.limit + 1} OFFSET ${offset}
       `,
@@ -101,7 +101,7 @@ export class PrismaActivityJournalReader extends ActivityJournalReader {
   private async latestMatching(query: ActivityQuery, scope: Scope): Promise<string | null> {
     const [latest] = await this.prisma.$queryRaw<readonly { readonly id: string }[]>`
       SELECT id FROM growth.activity_events
-      WHERE ${activitySnapshotWhereOf(query, scope.actorIds, null, scope.slice)}
+      WHERE ${activitySnapshotWhereOf(query, scope.actorIds, null, scope.bounds)}
       ORDER BY id DESC
       LIMIT 1
     `;
@@ -112,7 +112,7 @@ export class PrismaActivityJournalReader extends ActivityJournalReader {
   private async countOf(query: ActivityQuery, scope: Scope, asOf: string): Promise<number> {
     const [row] = await this.prisma.$queryRaw<readonly { readonly total: bigint }[]>`
       SELECT count(*) AS total FROM growth.activity_events
-      WHERE ${activitySnapshotWhereOf(query, scope.actorIds, asOf, scope.slice)}
+      WHERE ${activitySnapshotWhereOf(query, scope.actorIds, asOf, scope.bounds)}
     `;
     return Number(row?.total ?? 0n);
   }

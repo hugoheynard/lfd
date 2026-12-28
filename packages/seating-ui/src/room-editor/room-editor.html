@@ -1,0 +1,82 @@
+<div class="editor">
+  <form class="fields" (submit)="$event.preventDefault(); save()">
+    <fold-input
+      class="name"
+      label="Nom de l’espace"
+      placeholder="Folie Ground"
+      required
+      [readOnly]="!editable()"
+      [value]="draft().name"
+      (valueChange)="set({ name: $event })"
+    />
+    <fold-number-input
+      label="Largeur (mètres)"
+      required
+      [min]="1"
+      [max]="200"
+      [step]="0.5"
+      [decimals]="2"
+      [readOnly]="!editable()"
+      [value]="draft().width"
+      (valueChange)="set({ width: $event })"
+    />
+    <fold-number-input
+      label="Longueur (mètres)"
+      required
+      [min]="1"
+      [max]="200"
+      [step]="0.5"
+      [decimals]="2"
+      [readOnly]="!editable()"
+      [value]="draft().length"
+      (valueChange)="set({ length: $event })"
+    />
+    <fold-number-input
+      label="Jauge (personnes)"
+      integer
+      [min]="1"
+      [readOnly]="!editable()"
+      [value]="draft().maxAttendance"
+      (valueChange)="set({ maxAttendance: $event })"
+      data-max-attendance
+    />
+    @if (editable()) {
+    <lfd-draft-actions
+      saveLabel="Enregistrer l’espace"
+      [canUndo]="canUndo()"
+      [canRedo]="canRedo()"
+      [canSave]="canSave()"
+      [busy]="busy()"
+      (undone)="undo()"
+      (redone)="redo()"
+    />
+    }
+  </form>
+  @if (setups().length > 0) {
+  <div class="fields">
+    <fold-listbox
+      label="Voir avec"
+      hint="Ses tables se voient en transparence ; elles se déplacent dans l’onglet « Mises en place »."
+      [options]="shownOptions()"
+      [value]="shownSetup()?.id ?? NO_SETUP"
+      (selectionChange)="shownId.set($event)"
+      data-seen-with
+    />
+  </div>
+  }
+  <lfd-floor-designer
+    live
+    decorates
+    [doors]="draft().doors"
+    [partitions]="draft().partitions"
+    [blocks]="draft().blocks"
+    (decorChanged)="set($event)"
+    [setups]="setups()"
+    [shadow]="shownSetup()?.tables ?? []"
+    [widthCm]="size().widthCm"
+    [lengthCm]="size().lengthCm"
+    [tables]="[]"
+    [editable]="editable()"
+    [busy]="busy()"
+  />
+</div>

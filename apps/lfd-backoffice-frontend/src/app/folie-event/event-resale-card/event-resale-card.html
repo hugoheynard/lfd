@@ -1,0 +1,63 @@
+<fold-card>
+  <form class="content" (submit)="$event.preventDefault(); save()">
+    <fold-element-title variant="title" title="Revente entre clients" />
+    <fold-select
+      label="Un billet payé se revend"
+      hint="Le vendeur est remboursé sur sa carte, jamais plus que ce qu’il a payé."
+      [disabled]="!open()"
+      [value]="price()"
+      (valueChange)="price.set($event)"
+    >
+      <option value="">Non, la revente est fermée</option>
+      @for (choice of prices; track choice.value) {
+        <option [value]="choice.value">{{ choice.label }}</option>
+      }
+    </fold-select>
+    @if (price() !== '') {
+      <fold-select
+        label="Les billets en revente sont proposés"
+        [disabled]="!open()"
+        [value]="opens()"
+        (valueChange)="opens.set($event)"
+      >
+        @for (choice of openings; track choice.value) {
+          <option [value]="choice.value">{{ choice.label }}</option>
+        }
+      </fold-select>
+      <fold-number-input
+        label="La revente ferme, en heures avant l’ouverture des portes"
+        hint="Une heure au moins : un paiement commencé doit pouvoir finir."
+        required
+        [min]="minHours"
+        [max]="maxHours"
+        [readOnly]="!open()"
+        [(value)]="hours"
+      />
+      <fold-input
+        label="Frais gardés par billet revendu, en euros"
+        hint="Affichés au vendeur avant qu’il mette en vente. 0 : aucun."
+        required
+        [readOnly]="!open()"
+        [(value)]="fee"
+      />
+      <p>Un billet déjà en vente garde le prix et les frais annoncés à son vendeur.</p>
+    }
+    @if (gesture.refusal(); as message) {
+      <fold-callout variant="alert" announce data-resale-refusal>{{ message }}</fold-callout>
+    }
+    @if (open()) {
+      <div class="actions">
+        <button
+          foldButton
+          type="submit"
+          intent="primary"
+          [disabled]="!canSave()"
+          [loading]="gesture.busy()"
+          data-save-resale
+        >
+          Enregistrer la revente
+        </button>
+      </div>
+    }
+  </form>
+</fold-card>

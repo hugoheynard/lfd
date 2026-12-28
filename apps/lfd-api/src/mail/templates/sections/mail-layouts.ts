@@ -2,6 +2,7 @@ import type { LayoutSectionId } from "@lfd/mailer";
 
 import type { B2bMails } from "../mail-templates.js";
 import { CUSTOMER_MAIL_LAYOUTS } from "./customer-mail-layouts.js";
+import { FOLIE_EVENT_MAIL_LAYOUTS } from "./folie-event-mail-layouts.js";
 import {
   SECTION_LABELS,
   SECTION_NATURES,
@@ -32,6 +33,7 @@ export const MAIL_LAYOUTS: MailLayouts = {
   ...TEAM_MAIL_LAYOUTS,
   ...ORDER_CHANGE_MAIL_LAYOUTS,
   ...ORDER_SHORTFALL_MAIL_LAYOUTS,
+  ...FOLIE_EVENT_MAIL_LAYOUTS,
 };
 
 /** Une section d'un e-mail, résolue : libellé et nature posés. */

@@ -1,0 +1,43 @@
+.content,
+.row,
+.passages,
+.passage {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  gap: var(--fold-space-md);
+}
+
+.row,
+.passage {
+  gap: var(--fold-space-xs);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--fold-space-sm);
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+}
+
+dt,
+.muted {
+  color: var(--fold-color-text-muted);
+}
+
+.passages {
+  gap: var(--fold-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reasons {
+  font-weight: var(--fold-weight-semibold);
+}

@@ -1,0 +1,69 @@
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+  display: grid;
+  gap: var(--fold-space-lg);
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.booking {
+  display: grid;
+  gap: var(--fold-space-lg);
+}
+
+fieldset {
+  display: grid;
+  gap: var(--fold-space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  /* Hauteur réservée : le prix arrive après, sans rien déplacer. */
+  min-height: 4rem;
+}
+
+section {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+.name {
+  flex: 1 1 auto;
+
+  small {
+    display: block;
+  }
+}
+
+.price {
+  min-width: 6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

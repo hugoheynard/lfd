@@ -1,0 +1,21 @@
+// Sans annulation, la carte ne laisse pas d'écart vide dans la page.
+:host {
+  display: contents;
+}
+
+.content,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.text {
+  margin: 0;
+}

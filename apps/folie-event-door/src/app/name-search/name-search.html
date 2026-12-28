@@ -1,0 +1,30 @@
+<div class="search" role="dialog" aria-modal="true" aria-label="Chercher un nom">
+  <fold-search
+    size="lg"
+    ariaLabel="Nom ou code du billet"
+    placeholder="Nom ou code du billet"
+    [(value)]="text"
+  />
+  @if (rows(); as found) {
+    <ul>
+      @for (row of found; track row.id) {
+        <li>
+          <button type="button" class="row" (click)="chosen.emit(row.id)" data-found>
+            <strong>{{ row.name }}</strong>
+            <span>{{ row.detail }}</span>
+          </button>
+        </li>
+      } @empty {
+        <li role="status" data-none>
+          Personne à ce nom dans la liste. Essayez le nom de qui a pris les billets.
+        </li>
+      }
+    </ul>
+    @if (hidden() > 0) {
+      <p>Encore {{ hidden() }} : précisez le nom.</p>
+    }
+  }
+  <button foldButton block size="lg" emphasis="outline" (click)="closed.emit()" data-close-search>
+    Fermer la recherche
+  </button>
+</div>

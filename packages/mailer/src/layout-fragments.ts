@@ -1,3 +1,4 @@
+import { imagesOf } from "./layout-images.js";
 import { htmlEscape } from "./escape.js";
 import type { LayoutInput } from "./layout-input.js";
 import type { LayoutSectionId } from "./layout-sections.js";
@@ -60,12 +61,14 @@ function rowsOf(input: LayoutInput, charter: MailRenderCharter): string {
 // clients ignorent le style de dimension et afficheraient l'image à sa taille
 // native, c'est-à-dire de travers.
 function imageOf(input: LayoutInput, charter: MailRenderCharter): string {
-  return input.image === undefined
-    ? ""
-    : `<p style="margin:24px 0 0;text-align:center;">
-          <img src="cid:${htmlEscape(input.image.contentId)}" alt="${htmlEscape(input.image.alt)}" width="${String(input.image.sizePx)}" height="${String(input.image.sizePx)}" style="display:block;margin:0 auto;background:#ffffff;" />
-          ${input.image.caption === undefined ? "" : `<span style="display:block;margin:10px 0 0;font-size:13px;color:${charter.colors.mutedText};line-height:1.5;">${htmlEscape(input.image.caption)}</span>`}
-        </p>`;
+  return imagesOf(input)
+    .map(
+      (image) => `<p style="margin:24px 0 0;text-align:center;">
+          <img src="cid:${htmlEscape(image.contentId)}" alt="${htmlEscape(image.alt)}" width="${String(image.sizePx)}" height="${String(image.sizePx)}" style="display:block;margin:0 auto;background:#ffffff;" />
+          ${image.caption === undefined ? "" : `<span style="display:block;margin:10px 0 0;font-size:13px;color:${charter.colors.mutedText};line-height:1.5;">${htmlEscape(image.caption)}</span>`}
+        </p>`,
+    )
+    .join("");
 }
 
 function itineraryOf(input: LayoutInput, styles: MailStyles): string {

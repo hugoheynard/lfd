@@ -31,11 +31,11 @@ export class RegistryMailSpaceDirectory extends MailSpaceDirectory {
 
   constructor(config: AppConfig) {
     super();
-    // Les deux espaces partent de la même charte : la palette `BRAND` est
+    // Les espaces partent de la même charte : la palette `BRAND` est
     // commune aux trois chartes de modèle (vérifié le 2026-11-07,
     // `@lfd/mailer`, `layout-styles.ts` et `document-theme.ts`).
     const settings = startingMailCharterSettings(mailBrandingOf(config).brandFontUrl);
-    this.starting = { lfc: settings, lfd: settings };
+    this.starting = { lfc: settings, lfd: settings, folie_event: settings };
     this.shopFonts = shopFontsOf(config);
   }
 

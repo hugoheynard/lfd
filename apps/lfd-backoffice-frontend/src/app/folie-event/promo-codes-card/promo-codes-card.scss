@@ -1,0 +1,21 @@
+.content,
+.code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.code {
+  gap: var(--fold-space-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.text {
+  margin: 0;
+}

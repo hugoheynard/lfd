@@ -10,6 +10,8 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
+        "apps/folie-event-public-frontend/src/**",
+        "apps/folie-event-door/src/**",
         "packages/contracts/*/src/**",
         "packages/pim-contracts/src/**",
         "packages/ops-contract/src/**",
@@ -20,7 +22,7 @@
     {
       "name": "contracts-audiences",
       "script": "dev-toolbox/gates/contracts-audiences.mjs",
-      "holds": "Chaque contrat s'importe du paquet de son audience : la boutique ne lit aucun contrat de l'équipe, le back-office aucun contrat de la boutique, b2b-ui et catalog-ui que @lfd/contracts ; un nom d'audience encore pris à @lfd/contracts est une dette comptée par fichier, qui ne peut que baisser ; la répartition et les barils disent la mesure.",
+      "holds": "Chaque contrat s'importe du paquet de son audience : la boutique ne lit aucun contrat de l'équipe, le back-office aucun contrat de la boutique, b2b-ui et catalog-ui que @lfd/contracts, seating-ui aucun contrat de la boutique ; un nom d'audience encore pris à @lfd/contracts est une dette comptée par fichier, qui ne peut que baisser ; la répartition et les barils disent la mesure.",
       "since": "2026-12-06",
       "doc": "documentation/ci-cd/plan-decoupage-contracts.md",
       "watch": [
@@ -119,6 +121,8 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
+        "apps/folie-event-public-frontend/src/**",
+        "apps/folie-event-door/src/**",
         "apps/lfd-api/src/lafoliecoffee/**"
       ]
     },
@@ -211,6 +215,8 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
+        "apps/folie-event-public-frontend/src/**",
+        "apps/folie-event-door/src/**",
         "packages/b2b-ui/src/**"
       ]
     },
@@ -251,7 +257,21 @@
       "watch": [
         "apps/lfd-api/src/folie-shop/**",
         "apps/lfd-api/prisma/schema/folie_shop.prisma",
-        "dev-toolbox/gates/folie-shop-subcontexts*"
+        "dev-toolbox/gates/folie-shop-subcontexts*",
+        "dev-toolbox/gates/lib/block-subcontexts.mjs"
+      ]
+    },
+    {
+      "name": "folie-event-subcontexts",
+      "script": "dev-toolbox/gates/folie-event-subcontexts.mjs",
+      "holds": "Folie Event est fait de sous-contextes (programme, billetterie) qui ne s'atteignent que par leur channels/ (ou de module Nest à module Nest), et chaque modèle FolieEvent* n'est lu ou écrit, en Prisma ou en SQL, que par son sous-contexte propriétaire.",
+      "since": "2026-12-18",
+      "doc": "documentation/folie-event/plan-e2.md",
+      "watch": [
+        "apps/lfd-api/src/folie-event/**",
+        "apps/lfd-api/prisma/schema/folie_event.prisma",
+        "dev-toolbox/gates/folie-event-subcontexts*",
+        "dev-toolbox/gates/lib/block-subcontexts.mjs"
       ]
     },
     {
@@ -306,9 +326,23 @@
       "doc": "documentation/outillage/les-portes.md",
       "watch": [
         "apps/lfc-ecommerce-frontend/**/*.spec.ts",
+        "apps/folie-event-public-frontend/**/*.spec.ts",
+        "apps/folie-event-door/**/*.spec.ts",
         "apps/lfd-backoffice-frontend/**/*.spec.ts",
         "packages/**/*.spec.ts",
         "dev-toolbox/gates/spec-http-offline*"
+      ]
+    },
+    {
+      "name": "front-domain-imports",
+      "script": "dev-toolbox/gates/front-domain-imports.mjs",
+      "holds": "Dans les fronts de Folie Event, deux dossiers de `src/app` ne se tiennent pas l'un l'autre : aucun cycle entre eux, un dossier de base n'importe aucun écran, personne n'importe la racine de l'app, et un front rangé en `features/` suit la matrice des couches — sans quoi un métier ne se déplace plus sans tous les autres.",
+      "since": "2026-12-24",
+      "doc": "documentation/front/regles-angular.md",
+      "watch": [
+        "apps/folie-event-public-frontend/src/app/**",
+        "apps/folie-event-door/src/app/**",
+        "dev-toolbox/gates/front-domain-imports*"
       ]
     },
     {
@@ -373,6 +407,8 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
+        "apps/folie-event-public-frontend/src/**",
+        "apps/folie-event-door/src/**",
         "apps/lfd-api/src/**",
         "dev-toolbox/gates/front-intent-keys-admitted.json"
       ]
@@ -506,6 +542,8 @@
       "watch": [
         "apps/lfd-backoffice-frontend/src/**",
         "apps/lfc-ecommerce-frontend/src/**",
+        "apps/folie-event-public-frontend/src/**",
+        "apps/folie-event-door/src/**",
         "packages/b2b-ui/src/**"
       ]
     },
@@ -555,7 +593,11 @@
       "holds": "Un lien absolu d'un front mène à une route qui existe.",
       "since": "2026-08-21",
       "doc": "documentation/outillage/les-portes.md",
-      "watch": ["apps/lfd-backoffice-frontend/src/app/**", "apps/lfc-ecommerce-frontend/src/app/**"]
+      "watch": [
+        "apps/lfd-backoffice-frontend/src/app/**",
+        "apps/folie-event-public-frontend/src/app/**",
+        "apps/lfc-ecommerce-frontend/src/app/**"
+      ]
     },
     {
       "name": "sku-never-recycled",
@@ -784,7 +826,7 @@
     {
       "name": "card-accounts",
       "script": "dev-toolbox/gates/card-accounts.mjs",
-      "holds": "Les comptes d'encaissement par carte du registre (`platform/config/card-accounts.ts`) sont exactement ceux que le CHECK `payment_account_known` de la dernière migration qui le pose admet.",
+      "holds": "Les comptes d'encaissement par carte du registre (`platform/config/card-accounts.ts`) sont exactement ceux que le CHECK `card_payment_account_known` et le CHECK `card_account_entity_account_known` de la dernière migration qui pose chacun admettent.",
       "since": "2026-11-09",
       "doc": "documentation/payment/le-bloc-payment.md",
       "watch": [

@@ -1,0 +1,18 @@
+/* Ses champs se rangent dans la grille de l'hôte. */
+:host {
+  display: contents;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.space {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+
+  &.tight {
+    color: var(--fold-color-warning-text);
+  }
+}

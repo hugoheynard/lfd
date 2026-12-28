@@ -1,7 +1,12 @@
-# Folie Event — le concept de la billetterie
+# Folie Events — le concept de la billetterie
 
-> 📝 **Doc concept, 2026-12-17. Rien n'est bâti**, sauf le dossier vide
-> `apps/lfd-api/src/folie-event/`. Demande de Hugo : une application de
+> 🔴 **Le nom est « Folie Events »** (Hugo, 2026-12-24), comme l'adresse `folie-events.com` : c'est
+> lui qu'on écrit partout où quelqu'un le lit. Les noms du code (`folie-event`, `folie_event_…`) et
+> les documents d'avant gardent leur orthographe.
+
+> 📝 **Doc concept, 2026-12-17.** Sur la branche `feat/folie-event`, le serveur des lots E1 à
+> E5 est bâti, sauf le virement et l'export SIBIL ; rien n'est déployé, et ni le site public
+> ni l'application de scan ne sont commencés (2026-12-22). Demande de Hugo : une application de
 > billetterie événementielle, dans l'esprit de Weezevent, rangée comme la Folie
 > Shop. Cette doc dit **quoi** faire et dans quel ordre ; elle propose, Hugo
 > tranche (§ 6). Le plan technique vient après, et passera par `vitruve` : il
@@ -965,13 +970,13 @@ et accord du client avant toute campagne.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
 | E1  | Socle : schéma, routes, droits ; événements, séances, tarifs ; **rendez-vous récurrents et thèmes** ; **société par événement** ([`plan-e1.md`](plan-e1.md)) | préparer un événement                              |
 | E2  | Jauge, places gardées, **page publique**, inscription gratuite, billets offerts, billet et QR code, e-mails et rappel                                        | ouvrir les inscriptions d'un événement **gratuit** |
-| E3  | Scan, sans réseau compris, accès d'un soir, entrées sans billet et sorties                                                                                   | **tenir un événement gratuit de bout en bout**     |
-| E4  | Paiement, **compte par événement**, codes promo, **prix dynamique**, mesure du parcours                                                                      | vendre, en essai interne                           |
-| E5  | Remboursement, annulation, report, facture, bilan, export fiscal                                                                                             | **ouvrir au public payant**                        |
+| E3  | Scan, sans réseau compris, accès d'un soir, entrées sans billet et sorties ([`plan-e3.md`](plan-e3.md))                                                      | **tenir un événement gratuit de bout en bout**     |
+| E4  | Paiement, **compte par événement**, codes promo, **prix dynamique**, mesure du parcours ([`plan-e4.md`](plan-e4.md))                                         | vendre, en essai interne                           |
+| E5  | Remboursement, annulation, report, facture, bilan, export fiscal ([`plan-e5.md`](plan-e5.md))                                                                | **ouvrir au public payant**                        |
 | E6  | **Cession et revente**                                                                                                                                       | **quitter Weezevent** pour un événement            |
 | E7  | **File à débit contrôlé**, essai de charge                                                                                                                   | ouvrir une grosse vente                            |
 | E8  | **Pass et packages à tiroirs**, composites, entités secondaires et tableau de bord des reversements, et les options qu'ils contiennent                       | **basculer une saison entière**                    |
-| E9  | Le reste de la V2 : tables, liste d'attente, règles de rythme, campagnes                                                                                     | être au niveau du marché                           |
+| E9  | Le reste de la V2 : tables ([`plan-de-table.md`](plan-de-table.md)), liste d'attente, règles de rythme, campagnes                                            | être au niveau du marché                           |
 
 L'ordre est voulu : un événement gratuit éprouve la jauge et la
 porte **sans argent en jeu**. Rien ne se vend au public avant E5 : vendre sans savoir

@@ -11,6 +11,8 @@ import { CARD_PAYMENT_PHRASES } from './card-payment-phrases';
 import { ACCOUNTS_PHRASES } from './accounts-phrases';
 import { COMMERCE_PHRASES } from './commerce-phrases';
 import { DELIVERY_BIN_PHRASES } from './delivery-bin-phrases';
+import { SEATING_PHRASES } from './seating-phrases';
+import { FOLIE_EVENT_PHRASES } from './folie-event-phrases';
 import { FOLIE_SHOP_CATALOGUE_PHRASES } from './folie-shop-catalogue-phrases';
 import { FOLIE_SHOP_PURCHASING_PHRASES } from './folie-shop-purchasing-phrases';
 import { FOLIE_SHOP_STOCK_PHRASES } from './folie-shop-stock-phrases';
@@ -186,6 +188,8 @@ import { TEAM_PHRASES } from './team-phrases';
  * ne dise déjà : la phrase le consomme.
  */
 export const PHRASES: Readonly<Record<JournalFactType, Phrase>> = {
+  ...FOLIE_EVENT_PHRASES,
+  ...SEATING_PHRASES,
   ...FOLIE_SHOP_CATALOGUE_PHRASES,
   ...FOLIE_SHOP_PURCHASING_PHRASES,
   ...FOLIE_SHOP_STOCK_PHRASES,

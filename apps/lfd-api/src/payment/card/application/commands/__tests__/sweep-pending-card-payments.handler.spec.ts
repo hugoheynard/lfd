@@ -1,4 +1,3 @@
-import { DeclaredCardAccountDefaults } from "../../../../../platform/config/card-accounts.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { RegisteredSubjectSettlements } from "../../../../channels/subjects/index.js";
@@ -13,7 +12,6 @@ import type { CardPaymentState } from "../../../domain/value-objects/card-paymen
 import { PaymentAccount } from "../../../domain/value-objects/payment-account.js";
 import { PaymentSubject } from "../../../domain/value-objects/payment-subject.js";
 import { BlockCardPayments } from "../../block-card-payments.js";
-import { CardAccountChoice } from "../../card-account-choice.js";
 import { IntentOutcomeRecorder } from "../../intent-outcome-recorder.js";
 import {
   InMemoryCardPayments,
@@ -27,6 +25,7 @@ import {
 import { RecordingLinkPaymentNotice } from "../../__tests__/recording-link-payment-notice.js";
 import { SweepPendingCardPaymentsHandler } from "../sweep-pending-card-payments.handler.js";
 import { inMemoryCustomerResolution } from "../../__tests__/card-customer-doubles.js";
+import { orderAccountChoice } from "../../__tests__/card-account-choice-doubles.js";
 
 /** L'instant du balayage — rien ne le compare à l'heure réelle. */
 const NOW = new Date("2030-01-10T09:00:00.000Z");
@@ -65,7 +64,7 @@ function harness(ids: readonly string[]) {
   const clock = new FixedClock(NOW);
   const customers = inMemoryCustomerResolution(clock);
   const cards = new BlockCardPayments(
-    new CardAccountChoice(new DeclaredCardAccountDefaults({ order: "lfc-stripe" }), providers),
+    orderAccountChoice(providers, repo),
     providers,
     repo,
     new FixedIdGenerator("pay"),

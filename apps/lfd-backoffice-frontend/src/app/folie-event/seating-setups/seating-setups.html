@@ -1,0 +1,122 @@
+<section class="content">
+  <div class="heading">
+    <fold-element-title
+      variant="title"
+      title="Les mises en place"
+      subtitle="Des tables posées dans cet espace, à choisir pour un événement, qui en prend une copie. En corriger une ne change pas les plans de table déjà ouverts."
+    />
+    @if (editable()) {
+      <a
+        foldButton
+        intent="primary"
+        icon="plus"
+        [routerLink]="path().concat('nouvelle')"
+        data-create
+      >
+        Nouvelle mise en place
+      </a>
+    }
+  </div>
+  @if (gesture.refusal(); as message) {
+    <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+  }
+  <fold-tabs
+    #bar="foldTabs"
+    direction="horizontal"
+    size="compact"
+    activeStyle="fill"
+    background="transparent"
+    [tabs]="tabs"
+    [activeKey]="tab()"
+    (activeKeyChange)="tab.set($event)"
+  />
+  <fold-tab-panel [tabs]="bar" [key]="tab()">
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Chargement des mises en place…" />
+      }
+      @case ('error') {
+        <fold-empty-state
+          tone="alert"
+          title="Impossible de charger les mises en place"
+          subtitle="Vérifiez votre connexion, puis réessayez."
+        >
+          <button foldButton (click)="load()">Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (rows().length === 0) {
+          <fold-empty-state
+            icon="grid"
+            [title]="tab() === 'active' ? 'Aucune mise en place' : 'Rien d’archivé'"
+            [subtitle]="
+              tab() === 'active'
+                ? 'Posez les tables une fois, « Dîner assis » par exemple : vous les choisirez ensuite pour chaque événement.'
+                : 'Les mises en place que vous archivez se retrouvent ici.'
+            "
+          />
+        } @else {
+          <fold-data-table
+            caption="Mises en place de l’espace"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns()"
+            [rows]="rows()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="name" let-row>
+              <a [routerLink]="path().concat(row.id)" [attr.data-setup]="row.id">{{ row.name }}</a>
+            </ng-template>
+            <ng-template foldCell="actions" let-row>
+              <span class="actions">
+                <a
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  intent="neutral"
+                  icon="copy"
+                  [routerLink]="path().concat('nouvelle')"
+                  [queryParams]="{ copie: row.id }"
+                  [attr.aria-label]="'Dupliquer ' + row.name"
+                  data-duplicate
+                >
+                  Dupliquer
+                </a>
+                @if (row.archived) {
+                  <button
+                    foldButton
+                    type="button"
+                    size="sm"
+                    emphasis="soft"
+                    intent="neutral"
+                    icon="undo"
+                    [disabled]="gesture.busy()"
+                    (click)="move(row, 'restore')"
+                    [attr.aria-label]="'Remettre en service ' + row.name"
+                    data-restore
+                  >
+                    Remettre en service
+                  </button>
+                } @else {
+                  <button
+                    foldButton
+                    type="button"
+                    size="sm"
+                    emphasis="soft"
+                    intent="neutral"
+                    [disabled]="gesture.busy()"
+                    (click)="move(row, 'archive')"
+                    [attr.aria-label]="'Archiver ' + row.name"
+                    data-archive
+                  >
+                    Archiver
+                  </button>
+                }
+              </span>
+            </ng-template>
+          </fold-data-table>
+        }
+      }
+    }
+  </fold-tab-panel>
+</section>

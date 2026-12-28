@@ -1,0 +1,57 @@
+<div
+  #box
+  class="verdict"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="verdict-title"
+  aria-describedby="verdict-detail"
+  tabindex="-1"
+  [class.enter]="enters()"
+  [attr.data-verdict]="verdict().kind"
+>
+  <div class="said">
+    <fold-icon [name]="enters() ? 'check-circle' : 'x-circle'" [size]="112" />
+    <h1 id="verdict-title">{{ text().title }}</h1>
+    <p id="verdict-detail">{{ text().detail }}</p>
+    @if (guest(); as who) {
+      <div class="guest">
+        <p class="name">{{ who.name }}</p>
+        @if (who.host; as host) {
+          <p>{{ host }}</p>
+        }
+        <p>{{ who.type }}</p>
+        @if (who.seat; as seat) {
+          <p class="name" data-seat>{{ seat }}</p>
+        }
+      </div>
+    }
+  </div>
+  <div class="gestures">
+    <button
+      foldButton
+      block
+      size="lg"
+      class="on-verdict"
+      emphasis="outline"
+      intent="neutral"
+      (click)="dismissed.emit()"
+      data-dismiss
+    >
+      {{ enters() ? 'Suivant' : 'Ne pas faire entrer' }}
+    </button>
+    @if (!enters()) {
+      <button
+        foldButton
+        block
+        size="lg"
+        class="on-verdict"
+        emphasis="outline"
+        intent="neutral"
+        (click)="forced.emit()"
+        data-force
+      >
+        Faire entrer quand même
+      </button>
+    }
+  </div>
+</div>

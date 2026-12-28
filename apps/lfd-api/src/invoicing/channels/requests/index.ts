@@ -31,6 +31,7 @@ export {
 } from "../../invoice/domain/errors/credit-note-request-errors.js";
 export * from "../../invoice/domain/services/invoice-request-refusals.js";
 export {
+  isSellerRefusal,
   phraseOfSellerRefusal,
   sellerMissingToInvoice,
 } from "../../invoice/domain/services/seller-refusal-phrases.js";

@@ -1,4 +1,5 @@
 import { CUSTOMER_CASES } from "./customer-cases.js";
+import { FOLIE_EVENT_CASES } from "./folie-event-cases.js";
 import type { MailCases } from "./mail-cases.type.js";
 import { ORDER_CHANGE_CASES } from "./order-change-cases.js";
 import { ORDER_CASES } from "./order-cases.js";
@@ -27,4 +28,5 @@ export const MAIL_CASES: MailCases = {
   ...ORDER_REVISED_CASES,
   ...ORDER_SHORTFALL_CASES,
   ...ORDER_NOT_COLLECTED_CASES,
+  ...FOLIE_EVENT_CASES,
 };

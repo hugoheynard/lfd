@@ -202,22 +202,24 @@ Les composants à employer sont dans
 
 ## 9. Ce qui tient la règle
 
-| Règle                                      | Tenue par                                                          |
-| ------------------------------------------ | ------------------------------------------------------------------ |
-| Appels typés par le contrat                | porte `api-types`                                                  |
-| Montants jamais calculés                   | porte `front-money-reads`                                          |
-| Jour à l'heure de Paris                    | porte `business-day`                                               |
-| Tokens et attributs fold                   | portes `fold-tokens`, `fold-typography`, `fold-unknown-attributes` |
-| Liens internes vers une route réelle       | porte `router-links`                                               |
-| Tests sans réseau                          | porte `spec-http-offline`                                          |
-| Pas de `any`, pas d'échappatoire de type   | ESLint, porte `no-type-escapes`                                    |
-| **Aucun import entre métiers**             | 🔴 rien                                                            |
-| **`HttpClient` hors des composants**       | 🔴 rien (trois écarts au back-office)                              |
-| **Pas de `subscribe()` dans un composant** | 🔴 rien                                                            |
-| **`effect` qui recopie un signal**         | 🔴 rien                                                            |
+| Règle                                                                     | Tenue par                                                          |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Appels typés par le contrat                                               | porte `api-types`                                                  |
+| Montants jamais calculés                                                  | porte `front-money-reads`                                          |
+| Jour à l'heure de Paris                                                   | porte `business-day`                                               |
+| Tokens et attributs fold                                                  | portes `fold-tokens`, `fold-typography`, `fold-unknown-attributes` |
+| Liens internes vers une route réelle                                      | porte `router-links`                                               |
+| Tests sans réseau                                                         | porte `spec-http-offline`                                          |
+| Pas de `any`, pas d'échappatoire de type                                  | ESLint, porte `no-type-escapes`                                    |
+| Pas de cycle entre dossiers ; aucun import entre métiers sous `features/` | porte `front-domain-imports`, **Folie Event seulement**            |
+| **`HttpClient` hors des composants**                                      | 🔴 rien (trois écarts au back-office)                              |
+| **Pas de `subscribe()` dans un composant**                                | 🔴 rien                                                            |
+| **`effect` qui recopie un signal**                                        | 🔴 rien                                                            |
 
-Les trois premières lignes rouges peuvent devenir des portes, avec l'existant en dette comptée.
-La quatrième demande une relecture : un script ne distingue pas une copie d'un effet légitime.
+Les deux premières lignes rouges peuvent devenir des portes, avec l'existant en dette comptée.
+La troisième demande une relecture : un script ne distingue pas une copie d'un effet légitime.
+Les fronts de Folie Event n'ont pas de dossier `features/` : un écran peut y en assembler un autre, sans
+jamais former un cycle. La boutique et le back-office n'entrent pas encore dans cette porte.
 ⚠️ Une porte nomme ses fronts : une app neuve n'est gardée qu'une fois ajoutée à chacune.
 
 ## 10. Les sources

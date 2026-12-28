@@ -20,11 +20,19 @@
     <ul class="list">
       @for (carrier of carriers(); track carrier.kind + carrier.id + carrier.label) {
         <li>
-          <button type="button" class="carrier" (click)="open(carrier)">
-            <span class="kind">{{ word(carrier) }}</span>
-            <span class="kind" aria-hidden="true">·</span>
-            <span class="label">{{ carrier.label }}</span>
-          </button>
+          @if (opens(carrier)) {
+            <button type="button" class="carrier" (click)="open(carrier)">
+              <span class="kind">{{ word(carrier) }}</span>
+              <span class="kind" aria-hidden="true">·</span>
+              <span class="label">{{ carrier.label }}</span>
+            </button>
+          } @else {
+            <div class="carrier is-static">
+              <span class="kind">{{ word(carrier) }}</span>
+              <span class="kind" aria-hidden="true">·</span>
+              <span class="label">{{ carrier.label }}</span>
+            </div>
+          }
         </li>
       }
     </ul>

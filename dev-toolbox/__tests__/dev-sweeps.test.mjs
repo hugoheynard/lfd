@@ -63,3 +63,10 @@ test("le planificateur des pros passe aux cinq minutes, au Worker comme en dev",
   assert.ok(worker.includes('"admin/planner/sweep"'));
   assert.ok(EVERY_FIVE_MINUTES.includes("admin/planner/sweep"));
 });
+
+test("l'effacement des allergies passe aux cinq minutes, au Worker comme en dev", () => {
+  const worker = readFileSync(WORKER, "utf8");
+  assert.ok(worker.includes('"seating/admin/sweep"'));
+  assert.match(worker, /async function refreshSweeps[^}]*triggerSeatingServiceSweep\(env\)/u);
+  assert.ok(EVERY_FIVE_MINUTES.includes("seating/admin/sweep"));
+});

@@ -1,0 +1,24 @@
+@if (partners().length > 0) {
+  <section data-partners>
+    <h2>Avec nos partenaires</h2>
+    <ul>
+      @for (partner of partners(); track partner.name) {
+        <li>
+          @if (partner.website; as website) {
+            <a [href]="website" target="_blank" rel="noopener noreferrer sponsored">
+              @if (partner.logoUrl; as logo) {
+                <img [src]="logo" [alt]="partner.name + ' (nouvel onglet)'" loading="lazy" />
+              } @else {
+                {{ partner.name }}
+              }
+            </a>
+          } @else if (partner.logoUrl) {
+            <img [src]="partner.logoUrl" [alt]="partner.name" loading="lazy" />
+          } @else {
+            {{ partner.name }}
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

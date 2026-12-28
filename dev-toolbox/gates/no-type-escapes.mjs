@@ -53,6 +53,8 @@ const ROOT = process.cwd();
 const SCOPES = [
   "apps/lfd-backoffice-frontend/src",
   "apps/lfc-ecommerce-frontend/src",
+  "apps/folie-event-public-frontend/src",
+  "apps/folie-event-door/src",
   "apps/lfd-api/src",
   "apps/lfd-api/test",
   "packages",

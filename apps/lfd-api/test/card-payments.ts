@@ -22,6 +22,7 @@ import type {
   RetrievedIntent,
 } from "../src/payment/card/domain/ports/card-provider-types.js";
 import { CardProviders } from "../src/payment/card/domain/ports/card-providers.js";
+import { CardProviderUnavailableError } from "../src/payment/card/domain/errors/card-payment-errors.js";
 import { PaymentAccount } from "../src/payment/card/domain/value-objects/payment-account.js";
 import { assertOutsideTransaction } from "../src/platform/database/outside-transaction.js";
 import type { E2eContext, E2eOverride } from "./e2e-harness.js";
@@ -109,8 +110,14 @@ export class E2eCardProvider extends CardProvider {
     return Promise.resolve(ref);
   }
 
+  /** Posé : la prochaine création d'intention est refusée, rien n'est créé. */
+  intentUnavailable = false;
+
   createIntent(_params: CreateIntentParams): Promise<CreatedIntent> {
     assertOutsideTransaction("e2e.CardProvider.createIntent");
+    if (this.intentUnavailable) {
+      return Promise.reject(new CardProviderUnavailableError());
+    }
     this.intents += 1;
     const providerRef = `${this.prefix}_${String(this.intents)}`;
     this.issued.push(providerRef);

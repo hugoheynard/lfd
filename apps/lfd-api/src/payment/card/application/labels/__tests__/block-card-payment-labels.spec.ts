@@ -1,4 +1,3 @@
-import { DeclaredCardAccountDefaults } from "../../../../../platform/config/card-accounts.js";
 import { HeldAfterCommit } from "../../../../../platform/database/__tests__/held-after-commit.js";
 import { BackgroundWork } from "../../../../../platform/events/background-work.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
@@ -8,7 +7,6 @@ import { relabelDelayMs } from "../../../domain/entities/intent-relabel.js";
 import { InvalidCardPaymentLabelError } from "../../../domain/errors/card-payment-errors.js";
 import { PaymentAccount } from "../../../domain/value-objects/payment-account.js";
 import { PaymentSubject } from "../../../domain/value-objects/payment-subject.js";
-import { CardAccountChoice } from "../../card-account-choice.js";
 import { SweepIntentRelabelsHandler } from "../../commands/sweep-intent-relabels.handler.js";
 import {
   InMemoryCardPayments,
@@ -18,6 +16,7 @@ import {
 import { BlockCardPaymentLabels } from "../block-card-payment-labels.js";
 import { IntentRelabelPoster } from "../intent-relabel-poster.js";
 import { InMemoryIntentRelabelQueue, InMemoryIntentRelabels } from "./intent-relabel-doubles.js";
+import { orderAccountChoice } from "../../__tests__/card-account-choice-doubles.js";
 
 /** L'instant des horloges doublées — rien ne le compare à l'heure réelle. */
 const NOW = new Date(Date.UTC(2030, 0, 10, 9));
@@ -51,7 +50,7 @@ function harness() {
   const afterCommit = new HeldAfterCommit();
   const work = new BackgroundWork();
   const labels = new BlockCardPaymentLabels(
-    new CardAccountChoice(new DeclaredCardAccountDefaults({ order: "lfc-stripe" }), providers),
+    orderAccountChoice(providers, payments),
     payments,
     relabels,
     poster,
@@ -69,7 +68,7 @@ function harness() {
     await afterCommit.commit();
     await work.whenIdle();
   }
-  return { provider, relabels, labels, afterCommit, commit, sweep, wall, poster };
+  return { payments, provider, relabels, labels, afterCommit, commit, sweep, wall, poster };
 }
 
 describe("BlockCardPaymentLabels — le libellé gardé dans la transaction de l'appelant", () => {
@@ -116,6 +115,27 @@ describe("BlockCardPaymentLabels — le libellé gardé dans la transaction de l
 
     expect(relabels.rows.size).toBe(0);
     expect(provider.descriptions).toEqual([]);
+  });
+
+  it("relit le compte SUR LA LIGNE : un sujet sans défaut de type est libellé", async () => {
+    const { payments, provider, relabels, labels, commit } = harness();
+    payments.seed(
+      CardPayment.attach({
+        id: "pay_event",
+        subject: PaymentSubject.of("folie_event_order", "fe_1"),
+        account: PaymentAccount.of("lfc-stripe"),
+        providerRef: "pi_event",
+        role: "first",
+        amountCents: 1_500,
+        at: NOW,
+      }),
+    );
+
+    await labels.describe({ type: "folie_event_order", id: "fe_1" }, "pi_event", LABEL);
+    await commit();
+
+    expect(relabels.state("pay_event")).toBe("posted");
+    expect(provider.descriptions).toEqual([{ providerRef: "pi_event", label: LABEL }]);
   });
 
   it("refuse une clé réservée au bloc, avant toute écriture", async () => {

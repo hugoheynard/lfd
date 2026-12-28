@@ -5,7 +5,11 @@ import { MediaCarriers } from "../channels/carriers/media-carriers.js";
 
 /** Qui affiche cette image — nommés, pas comptés. */
 export class ListMediaCarriersQuery {
-  constructor(readonly url: string) {}
+  constructor(
+    readonly url: string,
+    /** Qui regarde : un porteur peut lui taire son nom. */
+    readonly viewerStaffUserId: string,
+  ) {}
 }
 
 /**
@@ -37,6 +41,6 @@ export class ListMediaCarriersHandler implements IQueryHandler<
       // rien. Lever ici obligerait l'écran à distinguer deux vides.
       return [];
     }
-    return this.carriers.carriersOf(url);
+    return this.carriers.carriersOf(url, query.viewerStaffUserId);
   }
 }

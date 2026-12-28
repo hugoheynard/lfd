@@ -1,0 +1,26 @@
+main {
+  display: grid;
+  gap: var(--fold-space-lg);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+section {
+  display: grid;
+  gap: var(--fold-space-sm);
+}
+
+.body {
+  white-space: pre-line;
+}
+
+.note {
+  color: var(--fold-color-text-muted);
+}

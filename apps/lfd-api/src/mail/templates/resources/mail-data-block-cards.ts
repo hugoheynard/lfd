@@ -31,6 +31,36 @@ const SETTLED_PICKUP_QR: MailDataBlockCard = {
     "Seulement pour une commande réglée — payée par carte, portée au compte ou gratuite ; absent tant que le règlement par carte est attendu.",
 };
 
+/** La soirée d'un e-mail de Folie Event : quand, et où quand elle a un lieu. */
+const FOLIE_EVENT_OCCASION: MailDataBlockCard = {
+  label: "La soirée",
+  description: "Le jour et l'heure de la séance, à l'heure de Paris, et le lieu.",
+};
+
+/** La soirée, son organisateur, et le QR de chaque billet (`plan-e2.md`, § 6). */
+const FOLIE_EVENT_TICKETS: MailDataBlockCards = {
+  summary: {
+    label: "La soirée",
+    description: "Le jour et l'heure de la séance, à l'heure de Paris, le lieu et l'organisateur.",
+  },
+  image: {
+    label: "Un QR par billet",
+    description:
+      "Le QR signé de chaque billet, avec son tarif et son code en légende : c'est lui qu'on montre à l'entrée.",
+  },
+};
+
+/** Un report : à qui a payé des billets donnés depuis, la date sans aucun QR. */
+const FOLIE_EVENT_REISSUED_TICKETS: MailDataBlockCards = {
+  ...FOLIE_EVENT_TICKETS,
+  image: {
+    label: "Un QR par billet réémis",
+    description: "Le QR signé de chaque nouveau billet, avec son tarif et son code en légende.",
+    condition:
+      "Seulement pour qui tient ses billets ; absent pour qui les a payés puis donnés : le QR est à leur nouveau porteur.",
+  },
+};
+
 /** L'itinéraire vers le point de retrait (`pickupItinerary`). */
 const ITINERARY: MailDataBlockCard = {
   label: "Itinéraire vers la boutique",
@@ -179,4 +209,26 @@ export const MAIL_DATA_BLOCK_CARDS: { readonly [K in keyof B2bMails]: MailDataBl
   "staff.link-payment-received": {},
   "staff.pay-link-test": {},
   "agency.vitrine-notice": {},
+  "folie-event.tickets": FOLIE_EVENT_TICKETS,
+  "folie-event.already-registered": { summary: FOLIE_EVENT_OCCASION },
+  "folie-event.ticket-links": {},
+  "folie-event.reminder": { summary: FOLIE_EVENT_OCCASION },
+  "folie-event.ticket-cancelled": {
+    summary: {
+      ...FOLIE_EVENT_OCCASION,
+      description: `${FOLIE_EVENT_OCCASION.description} Puis le code du billet.`,
+    },
+  },
+  "folie-event.event-cancelled": { summary: FOLIE_EVENT_OCCASION },
+  "folie-event.session-rescheduled": FOLIE_EVENT_REISSUED_TICKETS,
+  "folie-event.offered": FOLIE_EVENT_TICKETS,
+  "folie-event.transfer-offered": {
+    summary: {
+      ...FOLIE_EVENT_OCCASION,
+      description: `${FOLIE_EVENT_OCCASION.description} Puis le tarif et l'organisateur.`,
+    },
+  },
+  "folie-event.transfer-accepted": { summary: FOLIE_EVENT_OCCASION },
+  "folie-event.ticket-resold": { summary: FOLIE_EVENT_OCCASION },
+  "folie-event.team-message": { summary: FOLIE_EVENT_OCCASION },
 };

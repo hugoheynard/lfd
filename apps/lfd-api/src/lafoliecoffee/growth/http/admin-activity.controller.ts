@@ -8,6 +8,7 @@ import {
 } from "@lfd/backoffice-contracts";
 
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
+import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { ReadActivityJournalQuery } from "../application/queries/read-activity-journal.query.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
@@ -30,9 +31,10 @@ export class AdminActivityController {
   @AgentRead("Le journal d'activité du back-office : qui a fait quoi, tous modules")
   read(
     @Query(new ZodQuery(activityQuerySchema)) filters: ActivityQuery,
+    @StaffUserId() staffUserId: string,
   ): Promise<ActivityPageView> {
     return this.queries.execute<ReadActivityJournalQuery, ActivityPageView>(
-      new ReadActivityJournalQuery(filters),
+      new ReadActivityJournalQuery(filters, staffUserId),
     );
   }
 }

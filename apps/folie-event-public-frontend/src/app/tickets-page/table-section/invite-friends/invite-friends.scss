@@ -1,0 +1,23 @@
+:host {
+  --fold-button-min-height: 2.75rem;
+
+  display: grid;
+  justify-items: start;
+  gap: var(--fold-space-sm);
+}
+
+h3,
+p {
+  margin: 0;
+}
+
+.code {
+  font-family: var(--fold-font-mono);
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-bold);
+  letter-spacing: var(--fold-tracking-wide);
+}
+
+.wish {
+  color: var(--fold-color-text-secondary);
+}

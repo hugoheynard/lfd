@@ -1,0 +1,90 @@
+@for (item of drawn(); track item.space.number) {
+<svg:g
+  class="space"
+  [class.selected]="item.space.number === selectedNumber()"
+  [attr.transform]="item.transform"
+  [attr.data-space]="item.space.number"
+>
+  <svg:rect class="room" [attr.width]="item.space.widthCm" [attr.height]="item.space.lengthCm" />
+  <svg:path class="grid" [attr.d]="item.grid" />
+  <svg:g
+    lfdFloorBlocks
+    [blocks]="item.space.blocks"
+    [room]="item.room"
+    [pointAt]="pointAt()"
+    [magnetFor]="magnetFor()"
+    [labelSize]="labelSize()"
+  />
+  <svg:g
+    lfdFloorPartitions
+    [room]="item.room"
+    [pointAt]="pointAt()"
+    [magnetFor]="magnetFor()"
+    [labelSize]="labelSize()"
+  />
+</svg:g>
+}
+<svg:path class="passage" [attr.d]="passages()" data-passages />
+@for (item of drawn(); track item.space.number) {
+<svg:g [attr.transform]="item.transform">
+  <svg:g
+    lfdFloorDoors
+    [doors]="item.space.doors"
+    [room]="item.room"
+    [pointAt]="pointAt()"
+    [magnetFor]="magnetFor()"
+    [labelSize]="labelSize()"
+  />
+  @if (tagged()) {
+  <svg:g
+    class="tag"
+    [class.selected]="item.space.number === selectedNumber()"
+    [class.movable]="editable()"
+    [attr.role]="editable() ? 'button' : 'img'"
+    [attr.tabindex]="editable() ? 0 : null"
+    [attr.aria-label]="item.label"
+    [attr.aria-pressed]="editable() ? item.space.number === selectedNumber() : null"
+    [attr.transform]="'translate(0 ' + -1.9 * labelSize() + ')'"
+    (pointerdown)="grab($event, item.space)"
+    (pointermove)="drag($event)"
+    (pointerup)="release($event)"
+    (pointercancel)="abandon()"
+    (keydown)="pressKey($event, item.space)"
+    (keyup)="releaseKey($event)"
+    (blur)="settle()"
+    [attr.data-space-tag]="item.space.number"
+  >
+    <svg:rect
+      [attr.rx]="0.4 * labelSize()"
+      [attr.width]="item.tagWidth"
+      [attr.height]="1.6 * labelSize()"
+    />
+    <svg:text
+      dy="0.35em"
+      [attr.x]="item.tagWidth / 2"
+      [attr.y]="0.8 * labelSize()"
+      [attr.font-size]="labelSize()"
+    >
+      {{ item.name }}
+    </svg:text>
+  </svg:g>
+  }
+</svg:g>
+} @if (preview(); as coming) {
+<svg:g
+  class="ghost"
+  aria-hidden="true"
+  [attr.transform]="'translate(' + coming.xCm + ' ' + coming.yCm + ')'"
+  data-space-preview
+>
+  <svg:rect class="room" [attr.width]="coming.widthCm" [attr.height]="coming.lengthCm" />
+  <svg:text
+    dy="0.35em"
+    [attr.x]="coming.widthCm / 2"
+    [attr.y]="coming.lengthCm / 2"
+    [attr.font-size]="2.5 * labelSize()"
+  >
+    {{ ghostName() }}
+  </svg:text>
+</svg:g>
+}

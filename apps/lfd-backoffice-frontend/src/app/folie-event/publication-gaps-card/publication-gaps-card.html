@@ -1,0 +1,36 @@
+<fold-card>
+  <div class="content">
+    <fold-element-title
+      variant="title"
+      title="Avant de publier"
+      subtitle="Ce qu’il reste à faire pour que l’événement puisse être publié."
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <fold-loading message="Vérification de l’événement…" />
+      }
+      @case ('error') {
+        <fold-empty-state
+          tone="alert"
+          title="Impossible de vérifier ce qui manque"
+          [subtitle]="loadError()"
+        >
+          <button foldButton type="button" (click)="load()" data-retry>Réessayer</button>
+        </fold-empty-state>
+      }
+      @default {
+        @if (missing().length === 0) {
+          <fold-callout variant="success" data-complete>
+            Rien ne manque : l’événement peut être publié depuis sa fiche.
+          </fold-callout>
+        } @else {
+          <ul class="list" data-missing>
+            @for (gap of missing(); track gap) {
+              <li>{{ gap }}</li>
+            }
+          </ul>
+        }
+      }
+    }
+  </div>
+</fold-card>

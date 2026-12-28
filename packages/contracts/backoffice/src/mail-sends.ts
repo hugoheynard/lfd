@@ -32,8 +32,8 @@ export const MAIL_SEND_DELIVERIES = [
 ] as const;
 export type MailSendDelivery = (typeof MAIL_SEND_DELIVERIES)[number];
 
-/** L'espace d'un envoi (`lfc` : les clients ; `lfd` : l'équipe et la plateforme). */
-export const MAIL_SEND_SPACES = ["lfc", "lfd"] as const;
+/** L'espace d'un envoi (`lfc` : les clients ; `lfd` : l'équipe et la plateforme ; `folie_event` : le public de Folie Event). */
+export const MAIL_SEND_SPACES = ["lfc", "lfd", "folie_event"] as const;
 export type MailSendSpace = (typeof MAIL_SEND_SPACES)[number];
 
 /**

@@ -1,0 +1,102 @@
+@if (resale().state === 'listed') {
+  <p data-listed>
+    En vente. Le billet reste à vous, et il entre, tant que personne ne l’a acheté.
+    @if (terms().opens === 'sold_out') {
+      Il est proposé quand il n’y a plus de place à ce tarif.
+    }
+  </p>
+  <p>
+    @if (terms().receivesCents; as received) {
+      Vendu maintenant, vous recevriez {{ money(received) }} sur la carte qui l’a payé.
+    } @else {
+      Au prix du moment, il ne vous resterait rien : il n’est pas proposé.
+    }
+    La vente ferme {{ moment(terms().closesAt) }}.
+  </p>
+  <button
+    foldButton
+    type="button"
+    emphasis="outline"
+    intent="neutral"
+    [loading]="gesture.busy()"
+    (click)="withdraw()"
+    data-withdraw
+  >
+    Retirer de la vente
+  </button>
+} @else if (deciding()) {
+  <form (submit)="$event.preventDefault(); sell()">
+    @switch (terms().price) {
+      @case ('seller') {
+        <fold-input
+          label="Votre prix, en euros"
+          [hint]="'Au plus ' + money(terms().paidCents) + ', le prix que vous avez payé.'"
+          autocomplete="off"
+          required
+          [(value)]="euros"
+        />
+      }
+      @case ('current') {
+        <p>
+          Il se vendra au prix du moment, qui peut changer jusqu’à la vente. Vous ne recevrez jamais
+          plus que ce que vous avez payé.
+        </p>
+      }
+      @case ('paid') {
+        <p>Il se vendra au prix que vous avez payé.</p>
+      }
+    }
+    @if (receivesCents(); as received) {
+      <p data-receives>
+        {{ terms().price === 'current' ? 'Vendu maintenant, vous recevriez' : 'Vous recevrez' }}
+        {{ money(received) }} sur la carte qui l’a payé.
+        @if (terms().feeCents > 0) {
+          Les frais de {{ money(terms().feeCents) }} sont déjà retirés.
+        }
+      </p>
+    } @else if (terms().price === 'current') {
+      <p>Au prix du moment, il ne vous resterait rien : il ne serait pas proposé.</p>
+    }
+    <p>
+      @if (terms().opens === 'sold_out') {
+        Il est proposé quand il n’y a plus de place à ce tarif.
+      }
+      Pas vendu {{ moment(terms().closesAt) }}, il vous reste.
+    </p>
+    <app-terms-of-use-box [tick]="tick" />
+    <div class="gestures">
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        [disabled]="!ready()"
+        [loading]="gesture.busy()"
+      >
+        Mettre en vente
+      </button>
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        (click)="deciding.set(false)"
+      >
+        Annuler
+      </button>
+    </div>
+  </form>
+} @else {
+  <button
+    foldButton
+    type="button"
+    emphasis="outline"
+    intent="neutral"
+    (click)="deciding.set(true)"
+    data-sell
+  >
+    Revendre ce billet
+  </button>
+}
+@if (gesture.refusal(); as message) {
+  <fold-callout variant="alert" announce data-resale-refusal>{{ message }}</fold-callout>
+}

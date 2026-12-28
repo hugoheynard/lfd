@@ -666,6 +666,364 @@
       "information": false
     },
     {
+      "colonne": "folie_event.ticket.attendee_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de la personne qui vient avec un billet de Folie Event, quand ce n'est pas l'acheteur : la reconnaître à la porte (`folie_event.ticket`, documentation/folie-event/plan-de-table.md). Copié, avec le nom de l'acheteur, sur les téléphones de la porte le temps de la séance, puis effacé à la fin ou à la prochaine ouverture de l'application (documentation/folie-event/plan-scan.md, § 2). Facultatif. Durée à décider par Hugo (§ 7 du plan, un an proposé) ; aucune purge n'existe encore.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticket.attendee_email",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "L'adresse de cette personne, si l'équipe la connaît (`folie_event.ticket`, documentation/folie-event/plan-de-table.md). Aucun e-mail n'y part au 2026-12-22. Même durée à décider que le nom.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.subject_type",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "L'application qui répond de la soirée où le convive a répondu (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.subject_id",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "La soirée où le convive a répondu : elle dit à quel repas ses allergies servent, et quand les effacer (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.guest_ref",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "Le convive qui a répondu, par la référence de son billet : le fait d'avoir répondu parle déjà de sa santé (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.person_rev",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "Le numéro de la personne qui a répondu : si une autre prend le billet, la réponse ne se montre plus (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.answer",
+      "personne": "client",
+      "categorie": "sante",
+      "finalite": "🔴 Donnée de SANTÉ : le convive déclare des allergies, ou aucune, pour préparer et servir son repas. Lue sous le seul droit `seating_allergies` (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.choices",
+      "personne": "client",
+      "categorie": "sante",
+      "finalite": "🔴 Donnée de SANTÉ : les allergènes déclarés, avec leur libellé, pour préparer et servir le repas du convive. Lue sous le seul droit `seating_allergies` (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.note",
+      "personne": "client",
+      "categorie": "sante",
+      "finalite": "🔴 Donnée de SANTÉ : la précision du convive sur ses allergies. Lue sous le seul droit `seating_allergies` (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.consent_version",
+      "personne": "client",
+      "categorie": "preuve-consentement",
+      "finalite": "La version du texte d'accord lu au convive : la preuve de son accord, qui disparaît avec la réponse (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.guest_allergies.answered_at",
+      "personne": "client",
+      "categorie": "preuve-consentement",
+      "finalite": "Quand le convive a donné son accord et sa réponse (`seating.guest_allergies`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si le billet meurt ou change de personne. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.subject_type",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "L'application qui répond de la soirée où l'on fête (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.subject_id",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "La soirée où l'on fête (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.booking_ref",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "La réservation qui fête quelque chose (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.kind",
+      "personne": "client",
+      "categorie": "contenu",
+      "finalite": "Ce qui est fêté : un anniversaire, un mariage, une autre occasion, pour que la salle le sache (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.note",
+      "personne": "client",
+      "categorie": "contenu",
+      "finalite": "Le détail de la célébration, un texte libre sur une personne (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.guest_ref",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "Qui est fêté, par la référence de son billet (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.person_rev",
+      "personne": "client",
+      "categorie": "rattachement",
+      "finalite": "Le numéro de la personne fêtée : si une autre prend le billet, la fiche ne la désigne plus (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt ; d'un report, elle attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "seating.booking_celebration.surprise",
+      "personne": "client",
+      "categorie": "contenu",
+      "finalite": "La célébration est une surprise : ne la dire à personne de la tablée (`seating.booking_celebration`, documentation/folie-event/plan-de-table.md, § 11). Effacée 30 jours après la soirée, et tout de suite (cinq minutes au plus) si la réservation meurt. D'un report, la donnée attend la reprise du plan, au plus tard 30 jours après la nouvelle date. Durée à valider par un juriste.",
+      "conservation": {
+        "jours": 30
+      },
+      "purge": "apps/lfd-api/src/seating/service/application/sweep-service-data.ts",
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticket_offer.offered_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a offert un billet de Folie Event, pour le bilan des offerts par personne (`folie_event.ticket_offer`, documentation/folie-event/plan-e2.md, § 5.5). L'offre ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticket_transfer.recipient_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de la personne à qui un porteur donne son billet de Folie Event, écrit par lui (`folie_event.ticket_transfer`, documentation/folie-event/plan-e6.md, § 5). Jamais accepté, il s'efface trente jours après la séance (`ForgetTransferRecipientsHandler`) ; accepté, il suit la durée du billet, à décider par Hugo.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticket_transfer.recipient_email",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "Son adresse : le lien pour accepter le billet y part, puis le billet. Même effacement que le nom ; accepté, même durée à décider.",
+      "conservation": "a-decider",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticket_type_price_step.manual_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a changé à la main le prix d'un tarif de Folie Event : l'historique des prix dit par qui (`folie_event.ticket_type_price_step`, documentation/folie-event/plan-e4.md, § 5.5). Une marche à la main ne se réécrit pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.event_message.sent_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a écrit aux inscrits d'une soirée de Folie Event (`folie_event.event_message`, documentation/folie-event/plan-outils-equipe.md, § 7). Le message ne se réécrit pas et ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.offer_link.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a créé un lien d'invitation à une soirée de Folie Event : ses places comptent dans sa part d'offerts (`folie_event.offer_link`, documentation/folie-event/plan-outils-equipe.md, § 8). Le lien ne s'efface pas, il se ferme ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticketing_key.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a changé une clé de la billetterie de Folie Event ; vide quand le serveur l'a créée (`folie_event.ticketing_key`, documentation/folie-event/plan-cles-des-billets.md, § 2). La ligne ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ticketing_key.withdrawn_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a retiré une clé de la billetterie de Folie Event, ce qui annule les billets ou les liens qu'elle a signés (`folie_event.ticketing_key`, documentation/folie-event/plan-cles-des-billets.md, § 2). La ligne ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.promo_code.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a créé un code promo d'un événement de Folie Event (`folie_event.promo_code`, documentation/folie-event/plan-e4.md, § 5.6). Le code ne s'efface pas, il s'archive ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.promo_code.archived_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a archivé un code promo d'un événement de Folie Event (`folie_event.promo_code`, documentation/folie-event/plan-e4.md, § 5.6). Le code ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.purchase.refunded_by_hand_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a déclaré une commande de Folie Event remboursée à la main dans le tableau de bord du prestataire (`folie_event.purchase`, documentation/folie-event/plan-e4.md, § 13, point 5). La commande ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.refund_decision.decided_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a décidé de rembourser une commande de Folie Event (`folie_event.refund_decision`, documentation/folie-event/plan-e5.md, § 6.1). La décision est une pièce et ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.event_cancellation.decided_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a décidé d'annuler une soirée payante de Folie Event et de rembourser ses acheteurs (`folie_event.event_cancellation`, documentation/folie-event/plan-e5.md, § 6.4). La décision est une pièce et ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.refund_wish.settled_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a tranché la demande de remboursement d'un acheteur de Folie Event (`folie_event.refund_wish`, documentation/folie-event/plan-e5.md, § 12.5). La demande ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.cancellation_refund_failure.retried_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a relancé le remboursement d'une commande que l'exécuteur d'une soirée annulée de Folie Event avait mise de côté (`folie_event.cancellation_refund_failure`, documentation/folie-event/plan-e5.md, § 12.6). La ligne ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.door_access.created_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a ouvert l'accès d'un téléphone de porte pour une séance de Folie Event (`folie_event.door_access`, documentation/folie-event/plan-e3.md, § 6.1). L'accès ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.door_access.revoked_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre de l'équipe a coupé l'accès d'un téléphone de porte de Folie Event (`folie_event.door_access`, documentation/folie-event/plan-e3.md, § 6.1). L'accès ne s'efface pas ; aucune durée n'est encore décidée.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "events.event.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",
@@ -1705,6 +2063,33 @@
       "personne": "staff",
       "categorie": "auteur-geste",
       "finalite": "Tracer quel membre du staff a fait le geste (`created_by_staff_id`) sur `ledger_export`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ledger_settings.updated_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`updated_by_staff_id`) sur `folie_event.ledger_settings`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.business_ledger_account.opened_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`opened_by_staff_id`) sur `folie_event.business_ledger_account`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "folie_event.ledger_export.created_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`created_by_staff_id`) sur `folie_event.ledger_export`.",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false
@@ -4005,6 +4390,15 @@
       "information": false
     },
     {
+      "colonne": "payment.card_account_entity.linked_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a rattaché un compte d'encaissement par carte à une société : c'est décider qui encaisse pour elle.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "payment.pay_link_test.created_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",
@@ -4081,6 +4475,15 @@
       "personne": "client",
       "categorie": "coordonnees",
       "finalite": "Un acheteur ponctuel saisi par la comptabilité pour une facture libre (`plan-facture-libre.md`, § 2.3), ou pour la facture qu'un particulier demande de sa commande (`facture-carte-et-remboursements.md`) — un particulier, ou un pro hors annuaire (dont un entrepreneur individuel). Le pays de son adresse, saisi en champ, imprimé sur la facture et le Factur-X. La ligne ne se supprime pas (`one_off_buyer_kept`) : la facture émise la cite et se conserve dix ans (Code de commerce, L123-22).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "legal_texts.published_version.published_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Savoir quel membre du staff a publié une version d'un texte légal (`published_by_staff_id`) : la version fait foi pour les achats qui l'ont acceptée (documentation/legal/les-textes-legaux.md).",
       "conservation": "aucune-limite-decidee",
       "purge": null,
       "information": false

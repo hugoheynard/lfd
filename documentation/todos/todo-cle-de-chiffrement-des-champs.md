@@ -1,26 +1,29 @@
 # TODO — la clé de chiffrement des champs
 
 > **Ouvert le 2026-11-22**, à la demande de Hugo (« note ça en dette »).
-> 🔴 **Fait établi ce jour-là : Hugo ne possède plus la valeur de
-> `FIELD_ENCRYPTION_KEY`.** Elle n'existe que dans le secret GitHub, qui la
-> repose à chaque déploiement de l'API (`.github/workflows/deploy_lfd_api.yml`),
-> et dans l'API qui tourne. Ni GitHub ni Cloudflare ne la rendent.
+> ✅ **La valeur est récupérée depuis le 2026-12-27** : Hugo en a une copie hors
+> de GitHub. Son empreinte est `bea7e468`. Le secret GitHub n'a jamais changé
+> depuis sa création (2026-09-12) ; il repose la clé à chaque déploiement de
+> l'API (`.github/workflows/deploy_lfd_api.yml`). Restent le verrou (§ 1) et le
+> trousseau (§ 3) ; le § 2 ne sert plus qu'en cas de fuite.
 
 ## La consigne, en attendant
 
 **Ne pas toucher au secret GitHub `FIELD_ENCRYPTION_KEY`.** Un déploiement
 ordinaire ne la change jamais ; seule une modification de ce secret le
-ferait, et elle rendrait illisibles :
+ferait, et elle rendrait illisibles, le temps de remettre la bonne valeur :
 
 - les IBAN des clients et les preuves de mandat (PDF), scellés sous elle
   (`platform/crypto/aes-gcm-field-cipher.ts` refuse d'ouvrir une valeur dont
   l'empreinte n'est pas celle de la clé) ;
+- les clés de la billetterie (`folie_event.ticketing_key.secret_sealed`) : à resceller
+  avec le reste. Les QR déjà envoyés se vérifient quand même, les liens non, et la
+  billetterie ne signe plus ([`plan-cles-des-billets.md`](../folie-event/plan-cles-des-billets.md)) ;
 - les liens déjà envoyés qui reposent sur une clé **dérivée** d'elle (HKDF) :
   annulation des invités, désinscription, et les autres usages listés dans
   `apps/lfd-api/src/platform/config/app-config.ts`.
 
-Rien ne serait détruit en base, mais sans l'ancienne valeur, rien ne se
-rouvrirait.
+Rien ne serait détruit en base : remettre l'ancienne valeur rouvre tout.
 
 ## À faire, dans l'ordre
 
