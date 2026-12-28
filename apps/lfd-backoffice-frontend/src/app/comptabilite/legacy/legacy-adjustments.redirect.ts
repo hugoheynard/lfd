@@ -13,8 +13,8 @@ const DESTINATIONS: Readonly<Record<string, string>> = {
   'mes-propositions': '/commandes/rattrapages-a-valider',
   // Le taux par le flux s'ouvre depuis les statistiques de la liste.
   statistiques: '/commandes',
-  clotures: '/commandes/a-clore',
-  restaurants: '/commandes/a-clore',
+  clotures: '/commandes/a-pointer',
+  restaurants: '/commandes/a-pointer',
 };
 
 /**
@@ -28,7 +28,7 @@ export function legacyAdjustmentsRedirect(redirect: { readonly queryParams: Para
   const onglet: unknown = redirect.queryParams['onglet'];
   const client: unknown = redirect.queryParams['client'];
   const target =
-    (typeof onglet === 'string' ? DESTINATIONS[onglet] : undefined) ?? '/commandes/a-clore';
+    (typeof onglet === 'string' ? DESTINATIONS[onglet] : undefined) ?? '/commandes/a-pointer';
   const params: Params = {};
   if (onglet === 'restaurants') params['volet'] = 'restaurants';
   if (typeof client === 'string' && target !== '/commandes') params['q'] = client;
@@ -44,5 +44,5 @@ export function legacyPointageRedirect(redirect: {
   const params: Params = {};
   if (redirect.url.at(-1)?.path === 'restaurants') params['volet'] = 'restaurants';
   if (typeof client === 'string') params['q'] = client;
-  return inject(Router).createUrlTree(['/commandes/a-clore'], { queryParams: params });
+  return inject(Router).createUrlTree(['/commandes/a-pointer'], { queryParams: params });
 }

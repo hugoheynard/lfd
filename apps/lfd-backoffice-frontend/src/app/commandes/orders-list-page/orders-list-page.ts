@@ -178,7 +178,7 @@ const ADJUSTMENTS_PATHS: Readonly<
 > = {
   [TO_CONFIRM_TAB]: '/commandes/a-constater',
   [TO_APPROVE_TAB]: '/commandes/rattrapages-a-valider',
-  [TO_CLOSE_TAB]: '/commandes/a-clore',
+  [TO_CLOSE_TAB]: '/commandes/a-pointer',
 };
 
 /** La largeur de la feuille des filtres ; au téléphone, elle prend l'écran. */

@@ -15,9 +15,9 @@ function redirect(queryParams: Readonly<Record<string, string>>): string {
 
 describe('legacyPointageRedirect', () => {
   it.each([
-    ['/comptabilite/pointage', '/commandes/a-clore'],
-    ['/comptabilite/pointage?client=port&jour=2026-12-01', '/commandes/a-clore?q=port'],
-    ['/comptabilite/pointage/restaurants', '/commandes/a-clore?volet=restaurants'],
+    ['/comptabilite/pointage', '/commandes/a-pointer'],
+    ['/comptabilite/pointage?client=port&jour=2026-12-01', '/commandes/a-pointer?q=port'],
+    ['/comptabilite/pointage/restaurants', '/commandes/a-pointer?volet=restaurants'],
   ])('%s mène à %s', async (from, to) => {
     TestBed.configureTestingModule({
       providers: [
@@ -61,9 +61,9 @@ describe('legacyAdjustmentsRedirect', () => {
 
   it('le pointage mène à « À pointer », avec son client ; sans onglet, aussi', () => {
     expect(redirect({ onglet: 'clotures', vue: 'cloture', client: 'port' })).toBe(
-      '/commandes/a-clore?q=port',
+      '/commandes/a-pointer?q=port',
     );
-    expect(redirect({ jour: '2026-12-01' })).toBe('/commandes/a-clore');
-    expect(redirect({ onglet: 'restaurants' })).toBe('/commandes/a-clore?volet=restaurants');
+    expect(redirect({ jour: '2026-12-01' })).toBe('/commandes/a-pointer');
+    expect(redirect({ onglet: 'restaurants' })).toBe('/commandes/a-pointer?volet=restaurants');
   });
 });

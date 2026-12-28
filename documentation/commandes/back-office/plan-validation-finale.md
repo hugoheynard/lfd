@@ -1,7 +1,7 @@
 # Les contrôles d'une commande, et le pointage
 
 > ✅ **En production depuis le 2026-12-15** : « À vérifier » et « À pointer »
-> (né « À clore », renommé par Hugo le 2026-12-16 ; l'adresse reste `/commandes/a-clore`).
+> (à l'adresse `/commandes/a-pointer` ; `/commandes/a-clore` y redirige).
 > Le contrôle du jour J est mis de côté jusqu'à leur mise en service (§ 2.4).
 
 ## Partie 1 — l'explication simple
@@ -38,7 +38,7 @@ n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.
 
 ### 2.2 « À pointer »
 
-- `/commandes/a-clore`, sous `b2b_orders:read`, `b2b_accounting_adjustments:read`
+- `/commandes/a-pointer`, sous `b2b_orders:read`, `b2b_accounting_adjustments:read`
   et `b2b_accounting:read` (elle lit les entités émettrices). Pointer demande
   `b2b_accounting_adjustments:write`, émettre une retenue `b2b_accounting:write`.
 - Code : `apps/lfd-backoffice-frontend/src/app/commandes/a-clore/`. Le cycle
