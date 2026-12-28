@@ -3,6 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { EventCustomers } from "../../../channels/commerce/index.js";
+import { PurchaseOrderRecipients } from "../../../purchase-order/domain/ports/purchase-order-recipients.js";
 import { EventNotFoundError } from "../../domain/errors/event-errors.js";
 import { EventCustomerNotFoundError } from "../../domain/errors/event-order-terms-errors.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
@@ -11,7 +12,8 @@ import { SetEventOrderTermsCommand } from "./set-event-order-terms.command.js";
 
 /**
  * **Poser le client et le règlement** d'un événement. Le
- * commerce est lu avant la transaction : elle ne tient que l'écriture.
+ * commerce est lu avant la transaction : elle ne tient que l'écriture. Un client
+ * sans compte remplacé s'efface aussi des bons.
  *
  * @sans-journal le bloc des événements n'a pas de journal : l'auteur du
  * dernier geste est gardé sur la ligne (`updated_by`).
@@ -21,6 +23,7 @@ export class SetEventOrderTermsHandler implements ICommandHandler<SetEventOrderT
   constructor(
     private readonly events: EventRepository,
     private readonly customers: EventCustomers,
+    private readonly recipients: PurchaseOrderRecipients,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
   ) {}
@@ -35,6 +38,9 @@ export class SetEventOrderTermsHandler implements ICommandHandler<SetEventOrderT
       }
       event.setOrderTerms(terms, command.staffUserId, at);
       await this.events.save(event);
+      if (event.hasDroppedContact) {
+        await this.recipients.eraseForEvent(event.id, at);
+      }
     });
   }
 

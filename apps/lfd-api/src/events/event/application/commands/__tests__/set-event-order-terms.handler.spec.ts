@@ -1,3 +1,4 @@
+import { RecordingRecipients } from "../../../../purchase-order/application/commands/__tests__/purchase-order-doubles.js";
 import { AT, declaredEvent } from "../../../domain/entities/__tests__/event-fixtures.js";
 import { EventArchivedError, EventNotFoundError } from "../../../domain/errors/event-errors.js";
 import {
@@ -6,6 +7,7 @@ import {
 } from "../../../domain/errors/event-order-terms-errors.js";
 import type { EventDepositValue } from "../../../domain/value-objects/event-deposit.js";
 import type { EventSettlement } from "../../../domain/value-objects/event-order-terms.js";
+import { EventContact } from "../../../domain/value-objects/event-contact.js";
 import { SetEventOrderTermsCommand } from "../set-event-order-terms.command.js";
 import { SetEventOrderTermsHandler } from "../set-event-order-terms.handler.js";
 import { KnownCustomers, servedCustomer } from "./commerce-doubles.js";
@@ -17,7 +19,9 @@ function setup() {
   events.saved.set(event.id, event);
   const { clock, uow } = ambient();
   const customers = new KnownCustomers(new Map([["c_1", servedCustomer()]]));
-  return { events, event, handler: new SetEventOrderTermsHandler(events, customers, clock, uow) };
+  const recipients = new RecordingRecipients();
+  const handler = new SetEventOrderTermsHandler(events, customers, recipients, clock, uow);
+  return { events, event, recipients, handler };
 }
 
 function command(
@@ -39,6 +43,18 @@ function command(
 }
 
 describe("SetEventOrderTermsHandler", () => {
+  it("efface des bons le client sans compte qu'il remplace, et lui seul", async () => {
+    const replacing = setup();
+    const roy = EventContact.of({ name: "Mme Roy", phone: null, email: null });
+    replacing.event.setContact(roy, "staff_1", AT);
+    await replacing.handler.execute(command());
+    expect(replacing.recipients.erased).toEqual([{ eventId: "evt_1", at: AT }]);
+
+    const plain = setup();
+    await plain.handler.execute(command());
+    expect(plain.recipients.erased).toEqual([]);
+  });
+
   it("fige les noms lus au commerce, l'auteur et l'instant", async () => {
     const { event, events, handler } = setup();
     await handler.execute(command());

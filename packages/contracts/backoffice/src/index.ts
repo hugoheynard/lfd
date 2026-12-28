@@ -2277,6 +2277,17 @@ export type {
   SetEventOrderLinesPayload,
 } from "./admin-event-lines.js";
 export {
+  eventPurchaseOrderStatusSchema,
+  issueEventPurchaseOrderPayloadSchema,
+} from "./admin-event-purchase-orders.js";
+export type {
+  EventPurchaseOrderChange,
+  EventPurchaseOrderIssued,
+  EventPurchaseOrderStatus,
+  EventPurchaseOrderView,
+  IssueEventPurchaseOrderPayload,
+} from "./admin-event-purchase-orders.js";
+export {
   EVENT_FUNCTION_SHEET_DAY_FIELD,
   EVENT_FUNCTION_SHEET_FIELD,
   EVENT_FUNCTION_SHEET_MAX_BYTES,

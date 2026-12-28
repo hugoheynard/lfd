@@ -1,7 +1,9 @@
+import { KnownLivePurchaseOrders } from "../../../../purchase-order/application/commands/__tests__/purchase-order-doubles.js";
 import { AT, declaredEvent } from "../../../domain/entities/__tests__/event-fixtures.js";
 import { EventNotFoundError } from "../../../domain/errors/event-errors.js";
 import {
   EventCustomerMissingError,
+  EventOrderPurchaseOrderInForceError,
   EventPickupPointNotFoundError,
 } from "../../../domain/errors/event-order-errors.js";
 import {
@@ -40,7 +42,7 @@ function setup(options: { readonly withCustomer: boolean } = { withCustomer: tru
     points,
     add: new AddEventOrderHandler(events, points, ids, clock, uow, intents),
     revise: new ReviseEventOrderHandler(events, points, clock, uow),
-    archive: new ArchiveEventOrderHandler(events, clock, uow),
+    archive: new ArchiveEventOrderHandler(events, new KnownLivePurchaseOrders(), clock, uow),
   };
 }
 
@@ -109,6 +111,19 @@ describe("ReviseEventOrderHandler / ArchiveEventOrderHandler", () => {
     await archive.execute(new ArchiveEventOrderCommand("evt_1", id, "staff_3"));
     expect(event.activeOrders).toEqual([]);
     expect(event.changedOrders).toHaveLength(1);
+  });
+
+  it("un bon en vigueur retient la commande, en le nommant", async () => {
+    const { events, event, add } = setup();
+    const id = await add.execute(adding());
+    const { clock, uow } = ambient();
+    const live = new KnownLivePurchaseOrders([{ number: "BC-2026-0001", supplierName: "LFC" }]);
+    const removal = new ArchiveEventOrderHandler(events, live, clock, uow).execute(
+      new ArchiveEventOrderCommand("evt_1", id, "staff_3"),
+    );
+    await expect(removal).rejects.toThrow(EventOrderPurchaseOrderInForceError);
+    await expect(removal).rejects.toThrow(/BC-2026-0001 \(LFC\)/u);
+    expect(event.activeOrders).toHaveLength(1);
   });
 
   it("404 sur un événement inconnu", async () => {

@@ -10,6 +10,10 @@ import type { EventOrderRecord, EventOrderState } from "../domain/entities/event
 import { EventDate } from "../domain/value-objects/event-date.js";
 import type { EventFulfillment } from "../domain/value-objects/event-fulfillment.js";
 import {
+  type PurchaseOrderViewRow,
+  purchaseOrderViews,
+} from "../../purchase-order/infrastructure/purchase-order-view.js";
+import {
   type EventLineRow,
   type EventLineViewRow,
   eventLineStateFromRow,
@@ -36,18 +40,37 @@ export function eventOrderRecordFromRow(
   };
 }
 
+/** Ce que les bons d'une commande lisent de l'événement qui la porte. */
+export interface EventOrderSetting {
+  readonly eventName: string;
+  readonly contact: { readonly name: string; readonly phone: string | null } | null;
+  readonly companyName: string | null;
+}
+
 /** Ligne → ce que la lecture sert, sans rejouer de règle. */
 export function eventOrderViewFromRow(
-  row: EventOrderRow & { readonly lines: readonly EventLineViewRow[] },
+  row: EventOrderRow & {
+    readonly lines: readonly EventLineViewRow[];
+    readonly purchaseOrders: readonly PurchaseOrderViewRow[];
+  },
+  setting: EventOrderSetting,
 ): EventOrderView {
+  const day = EventDate.fromUtcDate(row.serviceDay);
+  const fulfillment = fulfillmentFromRow(row);
+  const order = { name: row.name, day, time: row.serviceTime, fulfillment };
   return {
     id: row.id,
     name: row.name,
-    day: EventDate.fromUtcDate(row.serviceDay).value,
+    day: day.value,
     time: row.serviceTime,
-    fulfillment: fulfillmentFromRow(row),
+    fulfillment,
     lines: row.lines.map(eventLineViewFromRow),
     linesRevision: row.linesRevision,
+    purchaseOrders: purchaseOrderViews(row.purchaseOrders, {
+      ...setting,
+      order,
+      lines: row.lines.map(eventLineStateFromRow),
+    }),
   };
 }
 

@@ -55,3 +55,20 @@ export class EventPickupPointNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/** Un fournisseur prépare encore cette commande : la retirer ne le préviendrait pas. */
+export class EventOrderPurchaseOrderInForceError extends BusinessError {
+  constructor(
+    readonly orderName: string,
+    readonly purchaseOrders: readonly { readonly number: string; readonly supplierName: string }[],
+  ) {
+    const named = purchaseOrders
+      .map(({ number, supplierName }) => `${number} (${supplierName})`)
+      .join(", ");
+    super(
+      "events.order.purchase_order_in_force",
+      `« ${orderName} » a encore un bon de commande en vigueur : ${named}. Annulez-le d'abord et ` +
+        "prévenez le fournisseur, puis retirez la commande.",
+    );
+  }
+}

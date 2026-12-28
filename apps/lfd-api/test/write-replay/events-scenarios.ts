@@ -1,11 +1,12 @@
 import { jsonBody, serviceDay, type E2eContext } from "../e2e-harness.js";
-import { seedCustomer } from "../events-scene.js";
+import { createSupplier, seedCustomer } from "../events-scene.js";
 import { INTENT_KEY, freshIntent } from "../intent-key.js";
 import { routeKey, STAFF, type ReplayFile, type ScenarioSet } from "./scenario.js";
 import { PDF } from "./seeds.js";
 
 const EVENT_HTTP = "events/event/http";
 const SHEET_HTTP = "events/function-sheet/http";
+const PURCHASE_ORDER_HTTP = "events/purchase-order/http";
 const SUPPLIER_HTTP = "events/supplier/http";
 
 const SHEET: ReplayFile = {
@@ -13,6 +14,18 @@ const SHEET: ReplayFile = {
   content: PDF,
   filename: "fiche-de-fonction.pdf",
   contentType: "application/pdf",
+};
+
+const PLATTER = {
+  id: null,
+  section: null,
+  label: "Plateau du rejeu",
+  sku: null,
+  quantity: 2,
+  unit: null,
+  note: null,
+  incomplete: false,
+  supplierId: null,
 };
 
 /** Les événements et leurs fiches de fonction : créer, commander, déposer, remplacer. */
@@ -42,20 +55,37 @@ export const EVENTS_SCENARIOS: ScenarioSet = {
       path: `/admin/events/${eventId}/orders/${jsonBody<{ id: string }>(added).id}/lines`,
       body: {
         expectedRevision: 0,
-        lines: [
-          {
-            id: null,
-            section: null,
-            label: "Plateau du rejeu",
-            sku: null,
-            quantity: 2,
-            unit: null,
-            note: null,
-            incomplete: false,
-            supplierId: null,
-          },
-        ],
+        lines: [PLATTER],
       },
+    };
+  },
+
+  [routeKey(`${PURCHASE_ORDER_HTTP}/admin-event-purchase-orders.controller.ts`, "issue")]: async ({
+    ctx,
+  }) => {
+    const eventId = await eventWithCustomer(ctx);
+    const supplierId = await createSupplier(ctx, {
+      name: "Cuisine du bon rejoué",
+      kind: "external",
+      account: null,
+    });
+    const added = await ctx
+      .asSub(STAFF)
+      .post(`/admin/events/${eventId}/orders`)
+      .set(INTENT_KEY, freshIntent())
+      .send(cocktail())
+      .expect(201);
+    const orderPath = `/admin/events/${eventId}/orders/${jsonBody<{ id: string }>(added).id}`;
+    await ctx
+      .asSub(STAFF)
+      .put(`${orderPath}/lines`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ expectedRevision: 0, lines: [{ ...PLATTER, supplierId }] })
+      .expect(204);
+    return {
+      sub: STAFF,
+      path: `${orderPath}/purchase-orders`,
+      body: { supplierId, expectedLinesRevision: 1 },
     };
   },
 

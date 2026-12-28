@@ -13,7 +13,8 @@
 // la forme de l'acompte (`20261230140000_le_client_d_un_evenement`), de
 // l'acheminement et de la période (`20261230150000_les_commandes_d_un_evenement`),
 // des lignes, du client sans compte et des fournisseurs
-// (`20270104100000_les_lignes_d_un_evenement`).
+// (`20270104100000_les_lignes_d_un_evenement`), et le figement des bons
+// (`20270104110000_les_bons_d_un_evenement`).
 
 /// **Un événement** : un ou plusieurs jours d'event, qui dit quelles applications il
 /// concerne. Ne se supprime pas : il s'archive.
@@ -126,7 +127,8 @@ model EventOrder {
   /// Avance à chaque enregistrement des lignes : deux saisies simultanées ne s'effacent pas.
   linesRevision   Int       @default(0) @map("lines_revision")
 
-  lines EventLine[]
+  lines          EventLine[]
+  purchaseOrders EventPurchaseOrder[]
 
   @@index([eventId])
   @@map("event_order")
@@ -167,7 +169,8 @@ model EventSupplier {
   updatedAt   DateTime  @map("updated_at") @db.Timestamptz(6)
   archivedAt  DateTime? @map("archived_at") @db.Timestamptz(6)
 
-  lines EventLine[]
+  lines          EventLine[]
+  purchaseOrders EventPurchaseOrder[]
 
   @@map("supplier")
   @@schema("events")
@@ -199,5 +202,50 @@ model EventLine {
   @@index([orderId])
   @@index([supplierId])
   @@map("event_line")
+  @@schema("events")
+}
+
+/// **Une version d'un bon de commande** : ce qu'un fournisseur prépare pour une
+/// commande de l'événement. Figée à l'émission, sans prix. Un déclencheur refuse
+/// d'en changer le contenu et de l'effacer ; la personne livrée, elle, vit dans
+/// ses propres colonnes, qui ne peuvent que se vider.
+model EventPurchaseOrder {
+  id                String        @id
+  orderId           String        @map("order_id")
+  order             EventOrder    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  supplierId        String        @map("supplier_id")
+  supplier          EventSupplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  /// `BC-AAAA-NNNN`, le même pour toutes les versions d'un couple.
+  number            String
+  version           Int
+  /// `issued`, `replaced` ou `cancelled` (CHECK) ; seul `issued` peut changer.
+  status            String
+  /// L'événement, le jour, l'heure, le point et les lignes. Jamais une personne.
+  content           Json
+  /// La personne et l'adresse à livrer ; nulles pour un retrait, ou une fois effacées.
+  recipientName     String?       @map("recipient_name")
+  recipientPhone    String?       @map("recipient_phone")
+  deliveryAddress   Json?         @map("delivery_address")
+  recipientErasedAt DateTime?     @map("recipient_erased_at") @db.Timestamptz(6)
+  issuedBy          String        @map("issued_by")
+  issuedAt          DateTime      @map("issued_at") @db.Timestamptz(6)
+  /// Remplacée ou annulée : par qui, et quand.
+  closedBy          String?       @map("closed_by")
+  closedAt          DateTime?     @map("closed_at") @db.Timestamptz(6)
+
+  /// Un seul bon en vigueur par couple : index partiel posé en SQL.
+  @@unique([orderId, supplierId, version])
+  @@unique([number, version])
+  @@index([supplierId])
+  @@map("purchase_order")
+  @@schema("events")
+}
+
+/// **Le dernier rang donné**, par année de Paris. Verrouillé par l'émission ; un trou est admis.
+model EventPurchaseOrderCounter {
+  year     Int @id
+  lastRank Int @map("last_rank")
+
+  @@map("purchase_order_counter")
   @@schema("events")
 }

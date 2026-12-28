@@ -85,6 +85,10 @@ export class PrismaEventReader extends EventReader {
               orderBy: { position: "asc" },
               include: { supplier: { select: { name: true } } },
             },
+            purchaseOrders: {
+              include: { supplier: { select: { name: true } } },
+              orderBy: [{ supplierId: "asc" }, { version: "desc" }],
+            },
           },
           orderBy: [
             { serviceDay: "asc" },
@@ -98,6 +102,11 @@ export class PrismaEventReader extends EventReader {
       return null;
     }
     const date = EventDate.fromUtcDate(row.eventDate).value;
+    const setting = {
+      eventName: row.name,
+      contact: row.contact,
+      companyName: row.orderTerms?.companyName ?? null,
+    };
     return {
       id: row.id,
       name: row.name,
@@ -117,7 +126,7 @@ export class PrismaEventReader extends EventReader {
       quoteId: row.quoteId,
       orderTerms: row.orderTerms === null ? null : orderTermsStateFromRow(row.orderTerms),
       contact: row.contact,
-      orders: row.orders.map(eventOrderViewFromRow),
+      orders: row.orders.map((order) => eventOrderViewFromRow(order, setting)),
     };
   }
 }

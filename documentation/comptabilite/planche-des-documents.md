@@ -21,6 +21,7 @@ s'affiche à droite, et « Ouvrir dans un onglet » sert à l'imprimer.
 | Bons chiffrés     | bon de livraison client pro                  | `admin/document-specimens/delivery-note-client-pro.pdf` | `lafoliecoffee/delivery-notes`  | `renderClientNotePdf`       |
 | Bons non chiffrés | bon de livraison transport                   | `admin/document-specimens/delivery-note-carrier.pdf`    | `lafoliecoffee/delivery-notes`  | `renderCarrierNotePdf`      |
 | Bons non chiffrés | bon de livraison interne (restaurant maison) | `admin/document-specimens/delivery-note-in-house.pdf`   | `lafoliecoffee/delivery-notes`  | `renderClientNotePdf`       |
+| Bons non chiffrés | bon de commande d'un événement               | `admin/document-specimens/event-purchase-order.pdf`     | `events`                        | `renderPurchaseOrderPdf`    |
 | Fournil           | compte à produire                            | `admin/document-specimens/production-count.pdf`         | `production`                    | `renderProductionCountPdf`  |
 | Fournil           | dossier du jour                              | `admin/document-specimens/day-dossier.pdf`              | `production`                    | `renderDayDossierPdf`       |
 | Reçus             | reçu d'une vente à un particulier            | `admin/document-specimens/retail-receipt.pdf`           | `lafoliecoffee/accounting`      | `renderRetailReceiptPdf`    |
@@ -58,6 +59,7 @@ flowchart LR
   screen -->|round-paper.pdf| delivery["delivery<br/>AdminRoundPaperSpecimenController"]
   screen -->|delivery-note-*.pdf| notes["b2b/delivery-notes<br/>AdminDeliveryNoteSpecimensController"]
   screen -->|bag-label.pdf| packing["packing<br/>AdminBagLabelSpecimenController"]
+  screen -->|event-purchase-order.pdf| events["events<br/>AdminEventPurchaseOrderSpecimenController"]
   screen -->|bin-label.pdf| binLabel["delivery<br/>AdminBinLabelSpecimenController"]
 ```
 
@@ -153,6 +155,11 @@ n'appartiennent à personne.
   lirait des fiches et le référentiel réels) — quatorze colonnes de l'annexe
   II, deux familles d'exemple, et une ligne par sort : déclarée, traces, hors
   annexe (`Sarrasin (BWD)`), à revoir, aucun allergène, non renseignée.
+
+- **Bon de commande d'un événement** (`events/purchase-order/…/specimen-purchase-order.ts`) :
+  une version 2, livrée chez une personne fictive. Ses écarts sortent du calcul des
+  vrais bons (`purchaseOrderChanges`) contre une version 1 d'exemple. Aucun compteur
+  ne donne son numéro (rang `9999`), et le document ne porte jamais de prix.
 
 ## Ce que la planche ne montre pas
 

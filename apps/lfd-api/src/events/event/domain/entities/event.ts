@@ -13,7 +13,7 @@ import {
 } from "../value-objects/event-purpose.js";
 import { EventCustomerFile } from "./event-customer-file.js";
 import type { EventLinesEdit } from "./event-line-book.js";
-import { EventOrderBook, type EventGesture } from "./event-order-book.js";
+import { EventOrderBook, type EventGesture, type LivePurchaseOrder } from "./event-order-book.js";
 import type { EventOrder, EventOrderDetails } from "./event-order.js";
 import type {
   EventContactRecord,
@@ -242,9 +242,21 @@ export class Event {
     this.touched = gesture.at;
   }
 
-  archiveOrder(id: string, gesture: EventGesture): void {
+  /**
+   * La commande dont un bon va partir.
+   *
+   * @throws {EventArchivedError} l'événement est archivé.
+   * @throws {EventOrderNotFoundError} la commande n'est pas d'ici, ou est retirée.
+   */
+  orderToSupply(id: string): EventOrder {
     this.assertLive();
-    this.orderBook.archive(id, gesture);
+    return this.orderBook.findActive(id);
+  }
+
+  /** Les refus sont ceux de {@link EventOrderBook.archive}. */
+  archiveOrder(id: string, gesture: EventGesture, inForce: readonly LivePurchaseOrder[]): void {
+    this.assertLive();
+    this.orderBook.archive(id, gesture, inForce);
     this.touched = gesture.at;
   }
 

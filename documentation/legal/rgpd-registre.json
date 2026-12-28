@@ -1168,6 +1168,51 @@
       "information": false
     },
     {
+      "colonne": "events.purchase_order.recipient_name",
+      "personne": "client",
+      "categorie": "identite",
+      "finalite": "Le nom de la personne ou de la société à livrer, sur le bon remis au fournisseur : à qui remettre. S'efface pour de bon de toutes les versions quand le client sans compte est retiré ou remplacé par un client enregistré ; sans ce geste, aucune limite n'est encore décidée (`evenements/plan-bons-de-commande.md`, § 4).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.purchase_order.recipient_phone",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "Le téléphone de la personne à livrer, facultatif : la joindre le jour de la livraison. S'efface pour de bon de toutes les versions quand le client sans compte est retiré ou remplacé par un client enregistré ; sans ce geste, aucune limite n'est encore décidée (`evenements/plan-bons-de-commande.md`, § 4).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.purchase_order.delivery_address",
+      "personne": "client",
+      "categorie": "coordonnees",
+      "finalite": "L'adresse où le fournisseur livre, figée à l'émission. S'efface pour de bon de toutes les versions quand le client sans compte est retiré ou remplacé par un client enregistré ; sans ce geste, aucune limite n'est encore décidée (`evenements/plan-bons-de-commande.md`, § 4).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.purchase_order.issued_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a émis le bon ; son nom y est imprimé. Le bon ne s'efface pas (`evenements/plan-bons-de-commande.md`, § 4).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.purchase_order.closed_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a remplacé ou annulé le bon (`evenements/plan-bons-de-commande.md`, § 4).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "events.function_sheet.uploaded_by",
       "personne": "staff",
       "categorie": "auteur-geste",

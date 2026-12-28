@@ -71,7 +71,7 @@ describe("Event.reschedule, sur plusieurs jours", () => {
 
   it("ce qui est retiré ne retient pas les dates", () => {
     const event = threeDays();
-    event.archiveOrder("o1", GESTURE);
+    event.archiveOrder("o1", GESTURE, []);
     event.archiveSheet("s1", LATER);
     event.reschedule(period("2026-12-05"), LATER);
     expect(event.period.isSingleDay).toBe(true);
@@ -110,14 +110,14 @@ describe("les commandes de l'événement", () => {
 
   it("retirée, elle ne se modifie plus, et un second retrait garde le premier instant", () => {
     const event = threeDays();
-    event.archiveOrder("o1", GESTURE);
-    event.archiveOrder("o1", { by: "staff_3", at: AT });
+    event.archiveOrder("o1", GESTURE, []);
+    event.archiveOrder("o1", { by: "staff_3", at: AT }, []);
     expect(event.changedOrders[0]?.snapshot).toMatchObject({
       archivedAt: LATER,
       updatedBy: "staff_2",
     });
     expect(() => event.reviseOrder("o1", details(), GESTURE)).toThrow(EventOrderNotFoundError);
-    expect(() => event.archiveOrder("ailleurs", GESTURE)).toThrow(EventOrderNotFoundError);
+    expect(() => event.archiveOrder("ailleurs", GESTURE, [])).toThrow(EventOrderNotFoundError);
   });
 
   it("un événement archivé refuse les trois gestes", () => {
@@ -125,7 +125,7 @@ describe("les commandes de l'événement", () => {
     event.archive(AT);
     expect(() => event.addOrder("o2", details(), GESTURE)).toThrow(EventArchivedError);
     expect(() => event.reviseOrder("o1", details(), GESTURE)).toThrow(EventArchivedError);
-    expect(() => event.archiveOrder("o1", GESTURE)).toThrow(EventArchivedError);
+    expect(() => event.archiveOrder("o1", GESTURE, [])).toThrow(EventArchivedError);
   });
 });
 

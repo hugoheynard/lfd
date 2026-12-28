@@ -25,7 +25,8 @@ export type SpecimenKey =
   | 'delivery-note-client-pro'
   | 'delivery-note-in-house'
   | 'bag-label'
-  | 'bin-label';
+  | 'bin-label'
+  | 'event-purchase-order';
 
 /** Le nom de chaque exemplaire. Un `Record` : une clé ajoutée sans nom ne compile pas. */
 export const SPECIMEN_LABELS: Readonly<Record<SpecimenKey, string>> = {
@@ -53,6 +54,7 @@ export const SPECIMEN_LABELS: Readonly<Record<SpecimenKey, string>> = {
   'delivery-note-in-house': 'Bon de livraison — commande interne',
   'bag-label': 'Étiquette de sac',
   'bin-label': 'Étiquette de bac',
+  'event-purchase-order': 'Bon de commande — événement',
 };
 
 /** Un groupe de la planche : ce qu'un document dit de l'argent. */
@@ -86,6 +88,7 @@ export const SPECIMEN_GROUPS: readonly SpecimenGroup[] = [
     'rounds-dossier',
     'delivery-note-carrier',
     'delivery-note-in-house',
+    'event-purchase-order',
   ]),
   group('Fournil', [
     'production-count',

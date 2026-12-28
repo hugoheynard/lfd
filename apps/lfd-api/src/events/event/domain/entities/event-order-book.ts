@@ -1,6 +1,7 @@
 import {
   EventOrderDayOutsideError,
   EventOrderNotFoundError,
+  EventOrderPurchaseOrderInForceError,
 } from "../errors/event-order-errors.js";
 import type { EventDate } from "../value-objects/event-date.js";
 import type { EventPeriod } from "../value-objects/event-period.js";
@@ -11,6 +12,12 @@ import { EventOrder, type EventOrderDetails, type EventOrderRecord } from "./eve
 export interface EventGesture {
   readonly by: string;
   readonly at: Date;
+}
+
+/** Un bon qu'un fournisseur a reçu et qui vaut encore. */
+export interface LivePurchaseOrder {
+  readonly number: string;
+  readonly supplierName: string;
 }
 
 /**
@@ -78,13 +85,17 @@ export class EventOrderBook {
    * Retirer une commande déjà retirée ne change rien.
    *
    * @throws {EventOrderNotFoundError} elle n'est pas de cet événement.
+   * @throws {EventOrderPurchaseOrderInForceError} un fournisseur la prépare encore.
    */
-  archive(id: string, gesture: EventGesture): void {
+  archive(id: string, gesture: EventGesture, inForce: readonly LivePurchaseOrder[]): void {
     const order = this.find(id);
     if (order === undefined) {
       throw new EventOrderNotFoundError(id);
     }
     if (order.isActive) {
+      if (inForce.length > 0) {
+        throw new EventOrderPurchaseOrderInForceError(order.name, inForce);
+      }
       order.archive(gesture.by, gesture.at);
       this.touched.add(order);
     }
@@ -97,7 +108,8 @@ export class EventOrderBook {
     }
   }
 
-  private findActive(id: string): EventOrder {
+  /** @throws {EventOrderNotFoundError} inconnue ici, ou retirée. */
+  findActive(id: string): EventOrder {
     const order = this.find(id);
     if (order?.isActive !== true) {
       throw new EventOrderNotFoundError(id);

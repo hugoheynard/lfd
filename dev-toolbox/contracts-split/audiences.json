@@ -14,6 +14,7 @@
   "packages/contracts/backoffice/src/activity-families.ts": "backoffice",
   "packages/contracts/backoffice/src/activity-journal.ts": "backoffice",
   "packages/contracts/backoffice/src/admin-event-lines.ts": "backoffice",
+  "packages/contracts/backoffice/src/admin-event-purchase-orders.ts": "backoffice",
   "packages/contracts/backoffice/src/admin-events.ts": "backoffice",
   "packages/contracts/backoffice/src/admin-order-estimate.ts": "backoffice",
   "packages/contracts/backoffice/src/agent-reads.ts": "backoffice",

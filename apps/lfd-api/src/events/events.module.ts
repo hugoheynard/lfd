@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { BrandModule } from "../platform/brand/brand.module.js";
 import { AddEventOrderHandler } from "./event/application/commands/add-event-order.handler.js";
 import { ArchiveEventOrderHandler } from "./event/application/commands/archive-event-order.handler.js";
 import { ArchiveEventHandler } from "./event/application/commands/archive-event.handler.js";
@@ -30,6 +31,22 @@ import { GetFunctionSheetFileHandler } from "./function-sheet/application/querie
 import { FunctionSheetReader } from "./function-sheet/domain/ports/function-sheet.reader.js";
 import { AdminEventFunctionSheetsController } from "./function-sheet/http/admin-event-function-sheets.controller.js";
 import { PrismaFunctionSheetReader } from "./function-sheet/infrastructure/prisma-function-sheet.reader.js";
+import { CancelPurchaseOrderHandler } from "./purchase-order/application/commands/cancel-purchase-order.handler.js";
+import { IssuePurchaseOrderHandler } from "./purchase-order/application/commands/issue-purchase-order.handler.js";
+import { GetPurchaseOrderPdfHandler } from "./purchase-order/application/queries/get-purchase-order-pdf.handler.js";
+import { GetPurchaseOrderSpecimenHandler } from "./purchase-order/application/queries/get-purchase-order-specimen.handler.js";
+import { LivePurchaseOrders } from "./purchase-order/domain/ports/live-purchase-orders.js";
+import { PurchaseOrderFileRepository } from "./purchase-order/domain/ports/purchase-order-file.repository.js";
+import { PurchaseOrderNumbering } from "./purchase-order/domain/ports/purchase-order-numbering.js";
+import { PurchaseOrderRecipients } from "./purchase-order/domain/ports/purchase-order-recipients.js";
+import { PurchaseOrderReader } from "./purchase-order/domain/ports/purchase-order.reader.js";
+import { AdminEventPurchaseOrderSpecimenController } from "./purchase-order/http/admin-event-purchase-order-specimen.controller.js";
+import { AdminEventPurchaseOrdersController } from "./purchase-order/http/admin-event-purchase-orders.controller.js";
+import { PrismaLivePurchaseOrders } from "./purchase-order/infrastructure/prisma-live-purchase-orders.js";
+import { PrismaPurchaseOrderFileRepository } from "./purchase-order/infrastructure/prisma-purchase-order-file.repository.js";
+import { PrismaPurchaseOrderNumbering } from "./purchase-order/infrastructure/prisma-purchase-order-numbering.js";
+import { PrismaPurchaseOrderRecipients } from "./purchase-order/infrastructure/prisma-purchase-order-recipients.js";
+import { PrismaPurchaseOrderReader } from "./purchase-order/infrastructure/prisma-purchase-order.reader.js";
 import { ArchiveEventSupplierHandler } from "./supplier/application/commands/archive-event-supplier.handler.js";
 import { CreateEventSupplierHandler } from "./supplier/application/commands/create-event-supplier.handler.js";
 import { RestoreEventSupplierHandler } from "./supplier/application/commands/restore-event-supplier.handler.js";
@@ -43,10 +60,11 @@ import { PrismaEventSupplierListing } from "./supplier/infrastructure/prisma-eve
 
 /**
  * **Le bloc des événements** : l'événement, son client, ses commandes et leurs
- * lignes, ses fournisseurs et ses fiches de fonction, dans le schéma `events` (`documentation/evenements/les-evenements.md`). Il
- * n'importe que le socle et la plateforme ; seule la racine l'importe.
+ * lignes, ses fournisseurs, leurs bons de commande et ses fiches de fonction, dans le
+ * schéma `events` (`documentation/evenements/les-evenements.md`). Il n'importe que le socle et la plateforme ; seule la racine l'importe.
  */
 @Module({
+  imports: [BrandModule],
   controllers: [
     AdminEventsController,
     AdminEventOrdersController,
@@ -54,6 +72,8 @@ import { PrismaEventSupplierListing } from "./supplier/infrastructure/prisma-eve
     AdminEventArticlesController,
     AdminEventSuppliersController,
     AdminEventFunctionSheetsController,
+    AdminEventPurchaseOrdersController,
+    AdminEventPurchaseOrderSpecimenController,
   ],
   providers: [
     DeclareEventHandler,
@@ -80,11 +100,20 @@ import { PrismaEventSupplierListing } from "./supplier/infrastructure/prisma-eve
     ReplaceFunctionSheetHandler,
     SetFunctionSheetDayHandler,
     GetFunctionSheetFileHandler,
+    IssuePurchaseOrderHandler,
+    CancelPurchaseOrderHandler,
+    GetPurchaseOrderPdfHandler,
+    GetPurchaseOrderSpecimenHandler,
     { provide: EventRepository, useClass: PrismaEventRepository },
     { provide: EventReader, useClass: PrismaEventReader },
     { provide: EventSupplierListRepository, useClass: PrismaEventSupplierListRepository },
     { provide: EventSupplierListing, useClass: PrismaEventSupplierListing },
     { provide: FunctionSheetReader, useClass: PrismaFunctionSheetReader },
+    { provide: PurchaseOrderFileRepository, useClass: PrismaPurchaseOrderFileRepository },
+    { provide: PurchaseOrderNumbering, useClass: PrismaPurchaseOrderNumbering },
+    { provide: PurchaseOrderRecipients, useClass: PrismaPurchaseOrderRecipients },
+    { provide: LivePurchaseOrders, useClass: PrismaLivePurchaseOrders },
+    { provide: PurchaseOrderReader, useClass: PrismaPurchaseOrderReader },
   ],
 })
 export class EventsBlockModule {}

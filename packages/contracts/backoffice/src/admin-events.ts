@@ -2,6 +2,7 @@ import { billingAddressPayloadSchema, type BillingAddressPayload } from "@lfd/co
 import { z } from "zod";
 
 import type { EventContactView, EventLineView } from "./admin-event-lines.js";
+import type { EventPurchaseOrderView } from "./admin-event-purchase-orders.js";
 import type { ManualQuoteState } from "./manual-quotes.js";
 
 /**
@@ -171,6 +172,8 @@ export interface EventOrderView {
   readonly lines: readonly EventLineView[];
   /** À renvoyer en enregistrant les lignes. */
   readonly linesRevision: number;
+  /** Ses bons, toutes versions : par fournisseur, la plus récente d'abord. */
+  readonly purchaseOrders: readonly EventPurchaseOrderView[];
 }
 
 /**
