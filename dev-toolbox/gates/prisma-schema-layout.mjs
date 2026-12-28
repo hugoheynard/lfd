@@ -30,6 +30,10 @@
  * 5. Un schéma d'application préfixe ses modèles, et le préfixe dit le schéma :
  *    un modèle de `folie_shop` s'appelle `FolieShop…`, et un `FolieShop…` vit
  *    dans `folie_shop` (`lib/prisma-model-prefix.mjs`).
+ * 6. Un modèle hors de `public` est dans la table `NON_PUBLIC_SCHEMA_OF_MODEL` de
+ *    `schema-ops.counter.ts`, sous son schéma, et réciproquement : absent, ses
+ *    lectures se comptent sous `public`. `schema-parity.spec.ts` le tient aussi,
+ *    mais seule la CI la rejoue.
  *
  * ## Ce qu'elle NE vérifie PAS
  *
@@ -102,8 +106,38 @@ function blocksOf(source) {
   return blocks;
 }
 
+/** La table écrite à la main des modèles hors de `public`. */
+const COUNTER_FILE = "apps/lfd-api/src/platform/database/schema-ops.counter.ts";
+
+/** Modèle → schéma et ligne, tels que la table du compteur les déclare. */
+function countedModels() {
+  const counted = new Map();
+  let inside = false;
+  for (const [index, line] of readFileSync(COUNTER_FILE, "utf8").split("\n").entries()) {
+    if (/^const NON_PUBLIC_SCHEMA_OF_MODEL\b.*\{$/u.test(line)) {
+      inside = true;
+      continue;
+    }
+    if (inside && line.startsWith("}")) {
+      break;
+    }
+    const entry = inside ? /^\s+(\w+): "(\w+)",/u.exec(line) : null;
+    if (entry !== null) {
+      counted.set(entry[1], { schema: entry[2], line: index + 1 });
+    }
+  }
+  if (counted.size === 0) {
+    fail([
+      { file: COUNTER_FILE, message: "la table des modèles hors de `public` est introuvable." },
+    ]);
+  }
+  return counted;
+}
+
 const SCHEMAS = declaredSchemas();
+const COUNTED = countedModels();
 const problems = [];
+const models = new Set();
 const seen = new Set();
 
 for (const file of prismaSchemaFiles(ROOT)) {
@@ -119,6 +153,20 @@ for (const file of prismaSchemaFiles(ROOT)) {
       });
     }
     continue;
+  }
+
+  for (const block of blocks.filter(({ kind, schema }) => kind === "model" && schema !== null)) {
+    models.add(block.name);
+    const counted = COUNTED.get(block.name)?.schema ?? "public";
+    if (counted !== block.schema) {
+      problems.push({
+        file,
+        line: block.line,
+        message:
+          `model ${block.name} vit dans \`${block.schema}\`, mais ${COUNTER_FILE} le compte sous ` +
+          `\`${counted}\` : ajouter ou corriger \`${block.name}: "${block.schema}"\`.`,
+      });
+    }
   }
 
   for (const { block, message } of modelPrefixViolations(blocks)) {
@@ -164,6 +212,12 @@ for (const schema of SCHEMAS) {
         `le schéma \`${schema}\` est déclaré par le \`datasource\` mais aucun fichier ` +
         `\`${schema}.prisma\` ni dossier \`${schema}/\` ne le porte.`,
     });
+  }
+}
+
+for (const [name, { line }] of COUNTED) {
+  if (!models.has(name)) {
+    problems.push({ file: COUNTER_FILE, line, message: `${name} n'est plus un modèle Prisma.` });
   }
 }
 

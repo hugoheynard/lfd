@@ -107,10 +107,13 @@
     {
       "name": "prisma-schema-layout",
       "script": "dev-toolbox/gates/prisma-schema-layout.mjs",
-      "holds": "Un fichier du schéma Prisma est rangé sous le dossier du schéma Postgres qu'il déclare.",
+      "holds": "Un fichier du schéma Prisma est rangé sous le dossier du schéma Postgres qu'il déclare, et le compteur de lectures connaît chaque modèle hors de `public`.",
       "since": "2026-09-10",
       "doc": "CLAUDE.md",
-      "watch": ["apps/lfd-api/prisma/schema/**"]
+      "watch": [
+        "apps/lfd-api/prisma/schema/**",
+        "apps/lfd-api/src/platform/database/schema-ops.counter.ts"
+      ]
     },
     {
       "name": "business-day",

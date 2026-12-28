@@ -437,6 +437,11 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   PlannedColumn: "recurring",
   // Les événements et leurs fiches de fonction, dans leur bloc `src/events/`.
   Event: "events",
+  EventContact: "events",
+  EventLine: "events",
+  EventPurchaseOrder: "events",
+  EventPurchaseOrderCounter: "events",
+  EventSupplier: "events",
   FunctionSheet: "events",
   // Le plan de table, dans son bloc `src/seating/`.
   LegalText: "legal_texts",
