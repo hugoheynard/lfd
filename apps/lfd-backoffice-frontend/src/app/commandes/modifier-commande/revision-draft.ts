@@ -2,11 +2,14 @@ import type {
   BillingAddressPayload,
   CatalogItemView,
   DeliveryAddressView,
+  OfferedOptionGroupView,
+  OrderLineInput,
   OrderRevisionQuotePayload,
   OrderView,
   PickupAddressView,
 } from '@lfd/contracts';
 
+import { optionChoicesField } from '@lfd/b2b-ui/line-options';
 import { paidLinesOf } from '@lfd/b2b-ui/order';
 
 import type { FulfillmentChoice } from '../nouvelle-commande/acheminement-commande/acheminement-commande';
@@ -44,12 +47,20 @@ function sameStreet(
  * L'unité est celle FIGÉE sur la ligne (P5) ; le pas et le minimum d'un
  * article au poids viennent du catalogue du jour — sans lui, le stepper
  * avance au gramme et le serveur juge.
+ *
+ * Les options choisies (« dont 2 tranchés ») reviennent avec la ligne.
  */
 export function revisionCartOf(
   order: {
     readonly lines: readonly Pick<
       OrderView['lines'][number],
-      'sku' | 'productName' | 'unitPriceMillicents' | 'quantity' | 'saleUnit' | 'gift'
+      | 'sku'
+      | 'productName'
+      | 'unitPriceMillicents'
+      | 'quantity'
+      | 'saleUnit'
+      | 'gift'
+      | 'optionChoices'
     >[];
   },
   catalogue: readonly CatalogItemView[] = [],
@@ -62,6 +73,7 @@ export function revisionCartOf(
       name: line.productName,
       unitPriceMillicents: line.unitPriceMillicents,
       quantity: line.quantity,
+      ...optionChoicesField(line.optionChoices),
     };
     if (line.saleUnit !== 'weight') {
       // Le minimum de pièces d'AUJOURD'HUI (plan quantité minimale, révision) :
@@ -70,6 +82,54 @@ export function revisionCartOf(
     }
     return { ...base, ...(item === undefined ? {} : saleTermsOf(item)), saleUnit: 'weight' };
   });
+}
+
+/**
+ * Les groupes d'options à proposer par SKU en révision : ceux que le catalogue
+ * propose au client, **et les choix que la commande porte déjà**, sous leurs
+ * libellés figés. Le serveur garde admis un choix déjà figé que le catalogue ne
+ * propose plus ; sans lui à l'écran, on ne pourrait ni le voir ni le retirer —
+ * y compris quand la table du client est illisible, ou sans société.
+ */
+export function revisionOptionGroupsOf(
+  offered: ReadonlyMap<string, readonly OfferedOptionGroupView[]>,
+  order: { readonly lines: readonly Pick<OrderView['lines'][number], 'sku' | 'optionChoices'>[] },
+): ReadonlyMap<string, readonly OfferedOptionGroupView[]> {
+  const bySku = new Map(offered);
+  for (const line of order.lines) {
+    for (const kept of line.optionChoices ?? []) {
+      bySku.set(line.sku, withKeptChoice(bySku.get(line.sku) ?? [], kept));
+    }
+  }
+  return bySku;
+}
+
+function withKeptChoice(
+  groups: readonly OfferedOptionGroupView[],
+  kept: NonNullable<OrderView['lines'][number]['optionChoices']>[number],
+): readonly OfferedOptionGroupView[] {
+  const choice = { key: kept.choice, label: kept.choiceLabel };
+  if (!groups.some((group) => group.id === kept.group)) {
+    return [...groups, { id: kept.group, name: kept.groupName, choices: [choice] }];
+  }
+  return groups.map((group) =>
+    group.id !== kept.group || group.choices.some((known) => known.key === kept.choice)
+      ? group
+      : { ...group, choices: [...group.choices, choice] },
+  );
+}
+
+/**
+ * La ligne telle que la révision l'envoie. Le serveur lit une absence
+ * d'`optionChoices` comme « garder celles de la ligne » : une ligne qui en
+ * portait les redit donc toujours, liste vide comprise — sinon retirer la
+ * dernière option ne changerait rien.
+ */
+function revisedLineOf(line: CartLine, hadOptions: boolean): OrderLineInput {
+  const requested = requestedLineOf(line);
+  return hadOptions && requested.optionChoices === undefined
+    ? { ...requested, optionChoices: [] }
+    : requested;
 }
 
 /**
@@ -181,13 +241,18 @@ export interface RevisionDecisions {
  * passation. Les renvoyer toujours transformerait un défaut en choix.
  */
 export function revisionContentOf(
-  order: Pick<OrderView, 'fulfillment'>,
+  order: Pick<OrderView, 'fulfillment'> & {
+    readonly lines: readonly Pick<OrderView['lines'][number], 'sku' | 'optionChoices'>[];
+  },
   decisions: RevisionDecisions,
   lines: readonly CartLine[],
 ): OrderRevisionQuotePayload {
   const { fulfillment } = decisions;
   const delivered = fulfillment.method === 'delivery';
   const { contact, signatureRequired } = order.fulfillment;
+  const optioned = new Set(
+    order.lines.filter((line) => (line.optionChoices ?? []).length > 0).map((line) => line.sku),
+  );
   return {
     fulfillmentMethod: fulfillment.method,
     deliveryAddress: delivered ? fulfillment.deliveryAddress : null,
@@ -201,7 +266,7 @@ export function revisionContentOf(
       ? { signatureRequired: signatureRequired.value }
       : {}),
     note: decisions.note,
-    lines: lines.map(requestedLineOf),
+    lines: lines.map((line) => revisedLineOf(line, optioned.has(line.sku))),
   };
 }
 

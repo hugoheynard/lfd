@@ -9,6 +9,7 @@ import {
   revisionFloorOf,
   revisionContentOf,
   revisionDraftOf,
+  revisionOptionGroupsOf,
 } from '../revision-draft';
 
 const POINT = {
@@ -187,7 +188,7 @@ describe('la commande voulue, telle que le serveur la reçoit', () => {
 
   it('renvoie les choix faits (override) et omet les défauts', () => {
     const content = revisionContentOf(
-      { fulfillment: FULFILLMENT },
+      { fulfillment: FULFILLMENT, lines: [] },
       {
         fulfillment: pickup,
         bookAddressId: 'adr_1',
@@ -212,7 +213,7 @@ describe('la commande voulue, telle que le serveur la reçoit', () => {
 
   it('omet la tranche quand aucune n’est convenue, jamais `null`', () => {
     const content = revisionContentOf(
-      { fulfillment: FULFILLMENT },
+      { fulfillment: FULFILLMENT, lines: [] },
       {
         fulfillment: { ...pickup, method: 'delivery', deliveryAddress: ADDRESS, window: null },
         bookAddressId: 'adr_1',
@@ -298,5 +299,38 @@ describe('le minimum d’une ligne en révision', () => {
   it('sans minimum, rien ne change', () => {
     expect(revisionFloorOf({}, 3)).toBe(1);
     expect(revisedQuantityOf({ quantity: 3 }, 3, 1)).toBe(1);
+  });
+});
+
+describe('les options d’une commande qu’on modifie', () => {
+  const SLICED = {
+    group: 'g_cut',
+    groupName: 'Tranchage',
+    choice: 'sliced',
+    choiceLabel: 'tranché',
+    quantity: 2,
+  };
+
+  it('un choix que le catalogue ne propose plus reste visible sous son libellé figé', () => {
+    const lines = [{ sku: 'PAIN', optionChoices: [SLICED] }];
+    const kept = { key: 'sliced', label: 'tranché' };
+    expect(revisionOptionGroupsOf(new Map(), { lines }).get('PAIN')).toEqual([
+      { id: 'g_cut', name: 'Tranchage', choices: [kept] },
+    ]);
+    const thin = { key: 'thin', label: 'fin' };
+    const offered = new Map([['PAIN', [{ id: 'g_cut', name: 'Tranchage', choices: [thin] }]]]);
+    expect(revisionOptionGroupsOf(offered, { lines }).get('PAIN')).toEqual([
+      { id: 'g_cut', name: 'Tranchage', choices: [thin, kept] },
+    ]);
+  });
+
+  it('un choix encore proposé ne se double pas', () => {
+    const groups = [
+      { id: 'g_cut', name: 'Tranchage', choices: [{ key: 'sliced', label: 'tranché' }] },
+    ];
+    const lines = [{ sku: 'PAIN', optionChoices: [SLICED] }];
+    expect(revisionOptionGroupsOf(new Map([['PAIN', groups]]), { lines }).get('PAIN')).toEqual(
+      groups,
+    );
   });
 });

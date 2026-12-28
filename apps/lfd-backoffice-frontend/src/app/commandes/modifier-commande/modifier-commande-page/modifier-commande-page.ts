@@ -29,6 +29,7 @@ import {
 } from '@lfd/contracts';
 import { type CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { CartRow } from '@lfd/b2b-ui/cart';
+import { LineOptionsPicker } from '@lfd/b2b-ui/line-options';
 import { formatCents, orderGiftsOf, paidLinesOf } from '@lfd/b2b-ui/order';
 import { httpErrorCode, httpErrorMessage } from '@lfd/endpoints';
 import {
@@ -59,7 +60,11 @@ import {
 } from '../../nouvelle-commande/acheminement-commande/acheminement-commande';
 import { CartStore, saleLineOf, type CartLine } from '../../nouvelle-commande/cart.store';
 import { DraftStore } from '../../nouvelle-commande/draft.store';
-import { loadShelfPrices, NO_SHELF_PRICES } from '../../nouvelle-commande/customer-shelf-prices';
+import {
+  loadShelfPrices,
+  NO_SHELF_PRICES,
+  optionGroupsIndexOf,
+} from '../../nouvelle-commande/customer-shelf-prices';
 import type { OrderEntryCustomer } from '../../nouvelle-commande/order-entry-customer';
 import {
   SourceProduits,
@@ -73,6 +78,7 @@ import {
   revisionFloorOf,
   revisionContentOf,
   revisionDraftOf,
+  revisionOptionGroupsOf,
 } from '../revision-draft';
 import { isTotalChangedRefusal } from '../../nouvelle-commande/total-changed-refusal';
 import {
@@ -148,6 +154,7 @@ interface QuotedRevision {
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldTextareaComponent,
+    LineOptionsPicker,
     RouterLink,
     SourceProduits,
   ],
@@ -488,6 +495,9 @@ export class ModifierCommandePage {
       this.pickups.set(pickups);
       this.zones.set(zones);
       this.deliveryAvailability.set(availability);
+      this.cart.offerOptions(
+        revisionOptionGroupsOf(optionGroupsIndexOf(shelfPrices.prices), order),
+      );
       this.cart.restore(revisionCartOf(order, catalogue));
       this.draft.restore(revisionDraftOf(order, pickups, customer?.addresses ?? []));
       this.state.set('ready');

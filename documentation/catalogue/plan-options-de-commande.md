@@ -174,6 +174,12 @@ flowchart LR
   la pièce, un compteur « Dont tranché » par choix, borné par ce que le groupe
   laisse ; au poids, une case qui vaut pour toute la ligne. Diminuer la
   quantité réduit d'abord le « sans ».
+- **L'écran « Modifier une commande »** propose les options sur chaque ligne,
+  avec le même sélecteur : celles du client, et celles que la commande porte
+  déjà, même retirées du catalogue. Une ligne qui avait des options les redit
+  toujours au serveur, liste vide comprise : l'absence y veut dire « garder ».
+  Pour un particulier, sans table de prix, seules celles de la commande
+  s'affichent. 🟦 Sur `dev`.
 - **Demandé par Hugo le 2026-12-16** : la **fiche produit** de la boutique les
   propose aussi, sous « Options disponibles », avec le même sélecteur. Elles
   sont du même brouillon que la quantité : le bouton du pied pose les deux.
@@ -213,8 +219,6 @@ Trois migrations additives (`20261127100000`, `20261127120000`,
     activation sur un groupe archivé, que le fait n'émet pas) ; aucune
     unicité du nom d'un groupe.
 - **Pas fait** :
-  - l'écran « Modifier une commande » ne propose pas les options (le serveur
-    sait les changer ; celles de la commande sont gardées) ;
   - les paniers récurrents et le planificateur ne gardent que l'article et la
     quantité : leurs commandes partent sans option ;
   - « Recommander » (accueil de la boutique) reprend les articles sans leurs

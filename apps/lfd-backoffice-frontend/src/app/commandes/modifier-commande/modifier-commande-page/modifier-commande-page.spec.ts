@@ -340,6 +340,67 @@ describe('modifier une commande depuis le back-office', () => {
    * Doc `frais-et-livraison-offerte.md` (2026-11-05) : le frais d'une zone
    * est celui de la clientèle du client pour qui l'on commande.
    */
+  /** Régression : l'écran ne proposait pas le tranchage, alors que la fiche l'activait. */
+  describe('les options d’une ligne (« dont 2 tranchés »)', () => {
+    const SLICED = { group: 'g_cut', choice: 'sliced', quantity: 2 };
+    const OPTIONED = {
+      ...ORDER,
+      companyId: 'co_1',
+      lines: [
+        {
+          ...ORDER.lines[0],
+          optionChoices: [{ ...SLICED, groupName: 'Tranchage', choiceLabel: 'tranché' }],
+        },
+      ],
+    };
+
+    afterEach(() => {
+      shelfPricesOf = vi.fn(async () => ({ items: [], audience: 'pro' }));
+    });
+
+    it('propose les options du client, et le choix part avec la modification', async () => {
+      shelfPricesOf = vi.fn(async () => ({
+        items: [
+          {
+            sku: 'BAG',
+            optionGroups: [
+              { id: 'g_cut', name: 'Tranchage', choices: [{ key: 'sliced', label: 'tranché' }] },
+            ],
+          },
+        ],
+        audience: 'pro',
+      }));
+      const { fixture, page } = await mount(undefined, { ...ORDER, companyId: 'co_1' });
+      const picker = (fixture.nativeElement as HTMLElement).querySelector('[data-line-options]');
+      expect(picker?.textContent).toContain('Tranchage');
+      expect(page['content']()?.lines).toEqual([{ sku: 'BAG', quantity: 12 }]);
+
+      page['cart'].setOptionChoices('BAG', [SLICED]);
+      expect(page['content']()?.lines).toEqual([
+        { sku: 'BAG', quantity: 12, optionChoices: [SLICED] },
+      ]);
+    });
+
+    it('reprend celles de la commande, et les retirer part en liste vide', async () => {
+      const { fixture, page } = await mount(undefined, OPTIONED);
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('[data-line-options]')?.textContent).toContain('Tranchage');
+      expect(page['content']()?.lines).toEqual([
+        { sku: 'BAG', quantity: 12, optionChoices: [SLICED] },
+      ]);
+
+      page['cart'].setOptionChoices('BAG', []);
+      expect(page['content']()?.lines).toEqual([{ sku: 'BAG', quantity: 12, optionChoices: [] }]);
+    });
+
+    it('les reprend encore après une relecture de la commande', async () => {
+      const { page } = await mount(undefined, OPTIONED);
+      page['cart'].setOptionChoices('BAG', []);
+      await page['load']();
+      expect(page['cart'].lines()[0]?.optionChoices).toEqual([SLICED]);
+    });
+  });
+
   it('lit les zones pour un particulier en b2c', async () => {
     await mount();
     expect(zonesList).toHaveBeenCalledWith('b2c');
