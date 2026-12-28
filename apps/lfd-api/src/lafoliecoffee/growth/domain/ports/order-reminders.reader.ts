@@ -35,6 +35,8 @@ export interface LastOrder {
   readonly placedAt: Date;
   /** Le HT commandé ; `null` : commande interne, sans montant à montrer. */
   readonly pretaxCents: number | null;
+  /** Aucune autre commande vivante, offertes à part. */
+  readonly isFirst: boolean;
 }
 
 /**

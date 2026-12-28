@@ -530,7 +530,7 @@ export const routes: Routes = [
   {
     // La validation finale, par facture du prochain cycle de prélèvement
     // (plan-validation-finale.md) : elle lit aussi les entités émettrices.
-    path: 'commandes/a-clore',
+    path: 'commandes/a-pointer',
     canActivate: [
       permissionGuard('b2b_orders:read'),
       permissionGuard('b2b_accounting_adjustments:read'),
@@ -541,6 +541,9 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./commandes/orders-list-page/orders-list-page').then((m) => m.OrdersListPage),
   },
+  // L'adresse déjà dans les favoris de l'équipe. Relative, sans « / » en tête :
+  // c'est ce qui garde `?q=` et `?volet=`.
+  { path: 'commandes/a-clore', pathMatch: 'full', redirectTo: 'commandes/a-pointer' },
   {
     // Les commandes planifiées manquées sans mode ni heure, à reprendre en
     // saisie (plan-reprise-commande-sans-creneau.md, § 3.1) : sous le droit

@@ -32,8 +32,15 @@ La liste compte des **clients**, l'écran Commandes compte des **commandes** : u
 client qui en passe deux n'a qu'une ligne ici. La phrase au-dessus de la table
 donne les deux nombres.
 
-« Masquer jamais commandé » retire ces clients de toutes les listes et de leurs
-chiffres, sauf du filtre « Jamais commandé ».
+« Masquer jamais commandé », coché d'office, retire ces clients des listes et de
+leurs chiffres, sauf de « Jamais commandé » et de « Contactés aujourd'hui ».
+« Première commande » signale un client dont c'est la seule commande, passée par
+lui ou par l'équipe.
+
+Un **compte principal** se lit avec ses sous-comptes : s'ils ont commandé pour le
+jour, il n'est plus « sans commande » (« Commandé pour demain, par 10
+sous-comptes sur 14 »), et une commande d'un sous-compte après l'appel au principal est la
+suite de cet appel. Ses sous-comptes disent que leur principal a été contacté.
 
 Une commande **offerte** par l'équipe est du démarchage (décidé par Hugo le
 2026-12-27) : un client qui n'a reçu que des offres reste « Jamais commandé »,

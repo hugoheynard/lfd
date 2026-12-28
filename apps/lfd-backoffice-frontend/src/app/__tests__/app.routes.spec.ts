@@ -1,4 +1,5 @@
-import { type Route } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, type Route } from '@angular/router';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -64,7 +65,7 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'commandes/a-constater': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
   'commandes/a-reprendre': ['b2b_subscriptions:read'],
   'commandes/rattrapages-a-valider': ['b2b_orders:read', 'b2b_accounting_adjustments:read'],
-  'commandes/a-clore': [
+  'commandes/a-pointer': [
     'b2b_orders:read',
     'b2b_accounting_adjustments:read',
     'b2b_accounting:read',
@@ -1112,3 +1113,21 @@ function ancestorsOf(path: string): string[] {
   const segments = path.split('/');
   return segments.slice(0, -1).map((_, index) => segments.slice(0, index + 1).join('/'));
 }
+
+describe('l’ancienne adresse de « À pointer »', () => {
+  it.each([
+    ['/commandes/a-clore', '/commandes/a-pointer'],
+    [
+      '/commandes/a-clore?volet=restaurants&q=port',
+      '/commandes/a-pointer?volet=restaurants&q=port',
+    ],
+  ])('%s mène à %s, filtres compris', async (from, to) => {
+    const legacy = routes.filter((route) => route.path === 'commandes/a-clore');
+    TestBed.configureTestingModule({
+      providers: [provideRouter([...legacy, { path: '**', children: [] }])],
+    });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(from);
+    expect(router.url).toBe(to);
+  });
+});

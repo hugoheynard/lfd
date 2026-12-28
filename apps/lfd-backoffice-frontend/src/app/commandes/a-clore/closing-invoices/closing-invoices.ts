@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { PointageClosureView } from '@lfd/backoffice-contracts';
+import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldDataTableRowDetailDirective,
   FoldDataTableRowNoteDirective,
+  FoldElementTitleComponent,
   FoldLinkComponent,
   FoldPanelHostService,
   type FoldTableColumn,
@@ -39,11 +42,14 @@ const ORDER_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'action', label: '' },
 ];
 
+/** Le geste « Pointer tout », à côté des clés de facture et de bon. */
+const ALL = 'all';
+
 /**
  * **Les factures d'un cycle, une ligne chacune** : le client, le montant, où
  * elle en est, et le geste qui lui manque. Ses bons sont dessous, repliés.
  *
- * On pointe un bon ou tous ceux d'une facture : le serveur refuse le lot entier
+ * On pointe un bon, tous ceux d'une facture, ou tous ceux du cycle : le serveur refuse le lot entier
  * si l'un a un écart, donc seuls les bons sans écart partent. Un écart se règle
  * sur la fiche de la commande, que son numéro ouvre en panneau.
  */
@@ -54,10 +60,12 @@ const ORDER_COLUMNS: readonly FoldTableColumn[] = [
     CompanyCell,
     FoldBadgeComponent,
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
     FoldDataTableRowDetailDirective,
     FoldDataTableRowNoteDirective,
+    FoldElementTitleComponent,
     FoldLinkComponent,
   ],
   templateUrl: './closing-invoices.html',
@@ -86,6 +94,16 @@ export class ClosingInvoices {
   protected readonly canIssue = computed(() => this.permissions.can('b2b_accounting:write'));
   /** Le geste en vol : une facture ou un bon. */
   protected readonly busy = signal<string | null>(null);
+  protected readonly all = ALL;
+  /** Ce que « Pointer tout » n'a pas pu pointer, client par client, avec sa raison. */
+  protected readonly refusals = signal<readonly string[]>([]);
+  /** Les factures que la table montre et qui ont des bons sans écart à pointer. */
+  private readonly pointable = computed(() =>
+    this.lines().filter((line) => line.state !== 'resumed' && line.validable.length > 0),
+  );
+  protected readonly pointableCount = computed(() =>
+    this.pointable().reduce((total, line) => total + line.validable.length, 0),
+  );
   protected readonly expanded = signal<ReadonlySet<string | number>>(new Set());
   protected readonly nothing = computed(() =>
     this.search().trim() === ''
@@ -126,23 +144,59 @@ export class ClosingInvoices {
     orders: readonly ClosingOrderLine[],
     key: string,
   ): Promise<void> {
-    const orderIds = orders.map((order) => order.orderId).sort();
-    if (orderIds.length === 0) return;
-    const subject = `point:${line.payerCompanyId}:${line.closesAt}:${orderIds.join(',')}`;
+    if (orders.length === 0) return;
     await this.gesture(
       key,
       async () => {
-        await this.api.pointOrders(
-          line.closesAt,
-          line.payerCompanyId,
-          { orderIds, note: '' },
-          this.intents.keyFor(subject),
-        );
-        this.intents.done(subject);
-        this.notify.success(`${countOf(orderIds.length, 'bon pointé', 'bons pointés')}.`);
+        await this.point(line, orders);
+        this.notify.success(`${countOf(orders.length, 'bon pointé', 'bons pointés')}.`);
       },
       'Les bons n’ont pas pu être pointés.',
     );
+  }
+
+  /**
+   * Pointe tous les bons sans écart que la table montre, une facture après
+   * l'autre : le serveur juge par client. Une facture refusée n'arrête pas les
+   * suivantes ; elle est nommée à la fin et ses bons restent à pointer.
+   */
+  protected async validateAll(): Promise<void> {
+    const lines = this.pointable();
+    if (lines.length === 0) return;
+    await this.gesture(
+      ALL,
+      async () => {
+        let done = 0;
+        const refused: string[] = [];
+        for (const line of lines) {
+          try {
+            await this.point(line, line.validable);
+            done += line.validable.length;
+          } catch (caught) {
+            const reason = httpErrorMessage(caught, 'les bons n’ont pas pu être pointés.');
+            refused.push(`${line.tradeName ?? line.payerName} : ${reason}`);
+          }
+        }
+        if (done > 0) this.notify.success(`${countOf(done, 'bon pointé', 'bons pointés')}.`);
+        this.refusals.set(refused);
+      },
+      'Les bons n’ont pas pu être pointés.',
+    );
+  }
+
+  private async point(
+    line: ClosingInvoiceLine,
+    orders: readonly ClosingOrderLine[],
+  ): Promise<void> {
+    const orderIds = orders.map((order) => order.orderId).sort();
+    const subject = `point:${line.payerCompanyId}:${line.closesAt}:${orderIds.join(',')}`;
+    await this.api.pointOrders(
+      line.closesAt,
+      line.payerCompanyId,
+      { orderIds, note: '' },
+      this.intents.keyFor(subject),
+    );
+    this.intents.done(subject);
   }
 
   protected async retract(order: ClosingOrderLine): Promise<void> {
@@ -178,6 +232,7 @@ export class ClosingInvoices {
   private async gesture(key: string, run: () => Promise<void>, fallback: string): Promise<void> {
     if (this.busy() !== null) return;
     this.busy.set(key);
+    this.refusals.set([]);
     try {
       await run();
       await this.reload()();

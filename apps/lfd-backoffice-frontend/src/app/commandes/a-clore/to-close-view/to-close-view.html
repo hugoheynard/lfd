@@ -97,6 +97,12 @@
             <dt>Bons à pointer</dt>
             <dd>{{ shown.toValidate }}</dd>
           </div>
+          @if (missing().length > 0) {
+            <div data-missing-figure>
+              <dt>Pas encore constatés</dt>
+              <dd>{{ missing().length }}</dd>
+            </div>
+          }
         </dl>
       }
       @if (!current.passed) {
@@ -115,6 +121,12 @@
       [search]="search()"
       [reload]="reload"
     />
+
+    @if (missingError(); as message) {
+      <fold-callout variant="alert" data-missing-error>{{ message }}</fold-callout>
+    } @else if (missing().length > 0) {
+      <app-missing-handovers [lines]="missing()" [reload]="reload" />
+    }
   } @else {
     <fold-empty-state
       title="Aucune facture à pointer"

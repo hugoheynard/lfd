@@ -24,11 +24,11 @@ export function matchesFilter(
 ): boolean {
   switch (filter) {
     case 'missing':
-      return !row.orderedForDay;
+      return !servedForDay(row);
     case 'ordered':
-      return row.orderedForDay;
+      return servedForDay(row);
     case 'never':
-      return row.lastOrderAt === null;
+      return !hasOrdered(row);
     case 'contacted':
       return contactedToday(row, today);
     case 'converted':
@@ -38,12 +38,27 @@ export function matchesFilter(
   }
 }
 
+/** Il a commandé, ou un de ses sous-comptes : un groupe commande souvent par eux seuls. */
+export function hasOrdered(row: OrderReminderRowView): boolean {
+  return row.lastOrderAt !== null || (row.subAccounts?.lastOrderAt ?? null) !== null;
+}
+
+/** Il a une commande pour le jour, en propre ou par un sous-compte : rien à relancer. */
+export function servedForDay(row: OrderReminderRowView): boolean {
+  return row.orderedForDay || servedBySubAccounts(row);
+}
+
+export function servedBySubAccounts(row: OrderReminderRowView): boolean {
+  return !row.orderedForDay && (row.subAccounts?.orderedForDay ?? 0) > 0;
+}
+
 /**
- * « Masquer jamais commandé » retire ces clients de toutes les coupes, chiffres
- * compris — sauf de la leur, où l'on vient justement les chercher.
+ * « Masquer jamais commandé » retire ces clients des coupes, chiffres compris —
+ * sauf de la leur, où l'on vient les chercher, et des contactés du jour : un
+ * appel passé ne disparaît pas de la liste de qui l'a passé.
  */
 export function keptWhenHidingNever(row: OrderReminderRowView, filter: ReminderFilter): boolean {
-  return filter === 'never' || row.lastOrderAt !== null;
+  return filter === 'never' || filter === 'contacted' || hasOrdered(row);
 }
 
 export function contactedToday(row: OrderReminderRowView, today: string): boolean {
@@ -90,7 +105,10 @@ export function dayOrdersSentence(view: OrderRemindersView, dayName: string): st
   const clients = view.rows.filter((row) => row.orderedForDay).length;
   const offered = view.offeredOrdersForDay;
   const elsewhere = total - offered - view.rows.reduce((sum, row) => sum + row.ordersForDay, 0);
+  const principals = view.rows.filter(servedBySubAccounts).length;
   const apart = [
+    ...(principals === 1 ? ['1 compte principal par ses sous-comptes'] : []),
+    ...(principals > 1 ? [`${principals} comptes principaux par leurs sous-comptes`] : []),
     ...(offered > 0 ? [counted(offered, 'offerte')] : []),
     ...(elsewhere > 0 ? [`${elsewhere} de particuliers ou de comptes fermés`] : []),
   ];
@@ -109,6 +127,13 @@ export function contactRoleLabel(role: CompanyMemberRole | null): string {
 
 /** Qui a passé la commande qui suit le contact ; sans contact, l'écran ne le demande pas. */
 export function orderedByLabel(row: OrderReminderRowView): string {
+  const order = row.orderAfterContact;
+  if (order !== null && order.subAccountsSince > 1) {
+    return `Commandé par ${order.subAccountsSince} sous-comptes`;
+  }
+  if (order !== null && order.subAccountName !== null) {
+    return `Commandé par son sous-compte ${order.subAccountName}`;
+  }
   switch (row.orderAfterContact?.origin) {
     case 'self_service':
       return 'Commandé par le client';

@@ -6,6 +6,7 @@ import { Clock } from "../../../../platform/time/clock.js";
 import {
   lastReminders,
   orderReminderRows,
+  ordersWantedSince,
   REMINDER_CONTACT_WINDOW_DAYS,
 } from "../../domain/order-reminders.js";
 import { OrderRemindersReader } from "../../domain/ports/order-reminders.reader.js";
@@ -42,12 +43,8 @@ export class GetOrderRemindersHandler implements IQueryHandler<
       this.reader.contactsSince(since),
     ]);
     const contacts = lastReminders(noted);
-    const ordersSince =
-      contacts.size === 0
-        ? []
-        : await this.reader.ordersAfter(
-            new Map([...contacts].map(([companyId, contact]) => [companyId, contact.at])),
-          );
+    const wantedSince = ordersWantedSince(companies, contacts);
+    const ordersSince = wantedSince.size === 0 ? [] : await this.reader.ordersAfter(wantedSince);
     return {
       date: query.day,
       today: parisDayOf(now).day,

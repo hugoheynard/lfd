@@ -1,5 +1,10 @@
 import { instantToLocal, localToInstant } from "@lfd/contracts";
-import type { ExpectedOrderView, OrderReminderRowView } from "@lfd/backoffice-contracts";
+import type {
+  ExpectedOrderView,
+  OrderAfterContactView,
+  OrderReminderRowView,
+  ReminderSubAccountsView,
+} from "@lfd/backoffice-contracts";
 
 import type { ExpectedOrder } from "../../../recurring/channels/commerce/index.js";
 import type {
@@ -63,16 +68,19 @@ export interface ReminderFacts {
  * Une ligne par compte. La suite d'un contact est la PREMIÈRE commande passée
  * après lui : c'est elle qui répond à l'appel, les suivantes sont le rythme du
  * client.
+ *
+ * Un compte principal se lit avec ses sous-comptes : c'est lui qu'on appelle, et
+ * ce sont souvent eux qui commandent.
  */
 export function orderReminderRows(
   companies: readonly RemindableCompany[],
   facts: ReminderFacts,
 ): readonly OrderReminderRowView[] {
-  const first = firstOrders(facts);
+  const groups = subAccountsByPrincipal(companies);
   const expected = expectedOrders(facts.expected);
   return companies.map((company) => {
     const contact = facts.contacts.get(company.companyId);
-    const order = first.get(company.companyId);
+    const subAccounts = groups.get(company.companyId) ?? [];
     const last = facts.lastOrders.ordered.get(company.companyId);
     const ordersForDay = facts.dayOrders.byCompany.get(company.companyId) ?? 0;
     return {
@@ -86,6 +94,7 @@ export function orderReminderRows(
               orderId: last.orderId,
               orderNumber: last.orderNumber,
               pretaxCents: last.pretaxCents,
+              isFirst: last.isFirst,
             },
       orderedForDay: ordersForDay > 0,
       ordersForDay,
@@ -101,16 +110,9 @@ export function orderReminderRows(
               by: contact.by,
               note: contact.note,
             },
+      subAccounts: subAccountsView(subAccounts, facts),
       orderAfterContact:
-        order === undefined
-          ? null
-          : {
-              orderId: order.orderId,
-              orderNumber: order.orderNumber,
-              placedAt: order.placedAt.toISOString(),
-              serviceDay: order.serviceDay,
-              origin: order.origin,
-            },
+        contact === undefined ? null : orderAfter(contact.at, company, subAccounts, facts),
     };
   });
 }
@@ -135,17 +137,89 @@ function expectedOrders(orders: readonly ExpectedOrder[]): ReadonlyMap<string, E
   return kept;
 }
 
-function firstOrders(facts: ReminderFacts): ReadonlyMap<string, OrderSinceContact> {
-  const first = new Map<string, OrderSinceContact>();
-  for (const order of facts.ordersSince) {
-    const contact = facts.contacts.get(order.companyId);
-    if (contact === undefined || order.placedAt <= contact.at) {
-      continue;
-    }
-    const known = first.get(order.companyId);
-    if (known === undefined || order.placedAt < known.placedAt) {
-      first.set(order.companyId, order);
+/** Les sous-comptes de chaque compte principal de la liste. */
+function subAccountsByPrincipal(
+  companies: readonly RemindableCompany[],
+): ReadonlyMap<string, readonly RemindableCompany[]> {
+  const groups = new Map<string, RemindableCompany[]>();
+  for (const company of companies) {
+    if (company.parent !== null) {
+      const group = groups.get(company.parent.id) ?? [];
+      group.push(company);
+      groups.set(company.parent.id, group);
     }
   }
-  return first;
+  return groups;
+}
+
+/**
+ * Depuis quand chercher les commandes de chaque compte : son dernier contact,
+ * ou celui de son principal s'il est plus ancien.
+ */
+export function ordersWantedSince(
+  companies: readonly RemindableCompany[],
+  contacts: ReadonlyMap<string, DatedReminder>,
+): ReadonlyMap<string, Date> {
+  const since = new Map<string, Date>();
+  for (const { companyId, parent } of companies) {
+    const own = contacts.get(companyId)?.at;
+    const principal = parent === null ? undefined : contacts.get(parent.id)?.at;
+    const from =
+      own === undefined || (principal !== undefined && principal < own) ? principal : own;
+    if (from !== undefined) {
+      since.set(companyId, from);
+    }
+  }
+  return since;
+}
+
+function subAccountsView(
+  subAccounts: readonly RemindableCompany[],
+  facts: ReminderFacts,
+): ReminderSubAccountsView | null {
+  if (subAccounts.length === 0) {
+    return null;
+  }
+  const last = subAccounts
+    .flatMap(({ companyId }) => facts.lastOrders.ordered.get(companyId)?.placedAt ?? [])
+    .reduce<Date | null>((latest, at) => (latest === null || at > latest ? at : latest), null);
+  return {
+    count: subAccounts.length,
+    orderedForDay: subAccounts.filter(({ companyId }) => facts.dayOrders.byCompany.has(companyId))
+      .length,
+    lastOrderAt: last?.toISOString() ?? null,
+  };
+}
+
+/** La première commande passée après le contact, par le client ou un de ses sous-comptes. */
+function orderAfter(
+  at: Date,
+  company: RemindableCompany,
+  subAccounts: readonly RemindableCompany[],
+  facts: ReminderFacts,
+): OrderAfterContactView | null {
+  const names = new Map(subAccounts.map(({ companyId, name }) => [companyId, name]));
+  const since = facts.ordersSince.filter(
+    ({ companyId, placedAt }) =>
+      placedAt > at && (companyId === company.companyId || names.has(companyId)),
+  );
+  const [head, ...rest] = since;
+  if (head === undefined) {
+    return null;
+  }
+  const first = rest.reduce(
+    (earliest, order) => (order.placedAt < earliest.placedAt ? order : earliest),
+    head,
+  );
+  return {
+    orderId: first.orderId,
+    orderNumber: first.orderNumber,
+    placedAt: first.placedAt.toISOString(),
+    serviceDay: first.serviceDay,
+    origin: first.origin,
+    subAccountName: names.get(first.companyId) ?? null,
+    subAccountsSince: new Set(
+      since.map(({ companyId }) => companyId).filter((companyId) => names.has(companyId)),
+    ).size,
+  };
 }

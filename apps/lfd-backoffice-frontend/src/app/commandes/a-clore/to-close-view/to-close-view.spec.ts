@@ -1,9 +1,11 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { addDays } from '@lfd/contracts';
 import type {
   MonthlyInvoiceReportView,
   PointageClosureView,
   StaffPermission,
+  UnconfirmedDeliveryView,
 } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -13,6 +15,7 @@ import { BillingRhythmsService } from '../../../comptabilite/billing-rhythms.ser
 import { LegalEntitiesService } from '../../../comptabilite/legal-entities.service';
 import { MonthlyInvoicesService } from '../../../comptabilite/monthly-invoices.service';
 import { NotifyService } from '../../../notify.service';
+import { parisToday } from '../../../shared/paris-today';
 import { cycleOf, groupOf, orderOf, VALIDATED } from '../closing-cycles.testing';
 import { ToCloseView } from './to-close-view';
 
@@ -23,6 +26,9 @@ const ALL: readonly StaffPermission[] = [
 
 interface Scene {
   closures: readonly PointageClosureView[];
+  readonly unconfirmed?: readonly UnconfirmedDeliveryView[] | 'illisible';
+  /** Le client dont le serveur refuse le lot. */
+  readonly refusedPayer?: string;
   readonly permissions?: readonly StaffPermission[];
   /** Les refus de l'émission, à côté de la facture habituelle émise. */
   readonly blocked?: MonthlyInvoiceReportView['blocked'];
@@ -49,7 +55,12 @@ async function render(scene: Scene) {
               truncated: false,
             });
           },
+          unconfirmedDeliveries: () =>
+            scene.unconfirmed === 'illisible'
+              ? Promise.reject(new Error('panne'))
+              : Promise.resolve({ before: '', orders: scene.unconfirmed ?? [] }),
           pointOrders: (closesAt: string, companyId: string, payload: { orderIds: string[] }) => {
+            if (companyId === scene.refusedPayer) return Promise.reject(new Error('écart'));
             points.push({ closesAt, companyId, orderIds: payload.orderIds });
             return Promise.resolve();
           },
@@ -125,7 +136,83 @@ async function settle(fixture: ComponentFixture<ToCloseView>): Promise<void> {
 const host = (fixture: ComponentFixture<ToCloseView>): HTMLElement =>
   fixture.nativeElement as HTMLElement;
 
+const missingOf = (
+  id: string,
+  over: Partial<UnconfirmedDeliveryView> = {},
+): UnconfirmedDeliveryView => ({
+  orderId: id,
+  orderNumber: `ORD-${id}`,
+  companyId: 'co_9',
+  companyName: 'SARL Le Refuge',
+  companyTradeName: 'Le Refuge',
+  serviceDay: parisToday(),
+  fulfillmentMethod: 'pickup',
+  everOnRound: false,
+  proposalPendingSince: null,
+  totalHtCents: 2_000,
+  awaitingRemainder: false,
+  remainderPlannedOn: null,
+  ...over,
+});
+
 describe('Commandes › À pointer', () => {
+  it('signale les bons pas constatés, les retards d’abord, et mène à « À constater »', async () => {
+    const { fixture } = await render({
+      closures: [cycleOf()],
+      unconfirmed: [
+        missingOf('jour'),
+        missingOf('retard', { serviceDay: addDays(parisToday(), -2) }),
+      ],
+    });
+    const table = host(fixture).querySelector('[data-missing-handovers]');
+    expect(table?.textContent).toContain('1 bon en retard, 1 bon prévu aujourd’hui');
+    const links = [...(table?.querySelectorAll('[data-go-confirm]') ?? [])];
+    expect(links.map((link) => link.getAttribute('data-go-confirm'))).toEqual(['retard', 'jour']);
+    expect(links[0]?.getAttribute('href')).toBe('/commandes/a-constater?q=Le%20Refuge');
+  });
+
+  it('ne signale ni un particulier, ni un bon qu’une facture montre déjà', async () => {
+    const { fixture } = await render({
+      closures: [cycleOf()],
+      unconfirmed: [missingOf('p', { companyId: null }), missingOf('o1')],
+    });
+    expect(host(fixture).querySelector('[data-missing-handovers]')).toBeNull();
+  });
+
+  it('dit que les manques sont illisibles, sans cacher les factures', async () => {
+    const { fixture } = await render({ closures: [cycleOf()], unconfirmed: 'illisible' });
+    expect(host(fixture).querySelector('[data-missing-error]')).not.toBeNull();
+    expect(host(fixture).querySelector('[data-invoice-total]')).not.toBeNull();
+  });
+
+  it('pointe tout le cycle, un lot par facture ; un refus est nommé et n’arrête pas la suite', async () => {
+    const { fixture, points, reads } = await render({
+      refusedPayer: 'co_2',
+      closures: [
+        cycleOf({
+          groups: [
+            groupOf({ payerCompanyId: 'co_2', payerName: 'Bar Refusé', orders: [orderOf('x')] }),
+            groupOf({ orders: [orderOf('a'), orderOf('c', { gaps: ['unsettled'] })] }),
+            groupOf({ payerCompanyId: 'co_3', orders: [orderOf('b'), orderOf('d', VALIDATED)] }),
+          ],
+        }),
+      ],
+    });
+    const button = host(fixture).querySelector<HTMLButtonElement>('[data-validate-all]');
+    expect(button?.textContent).toContain('Pointer les 3 bons sans écart');
+    button?.click();
+    await settle(fixture);
+    await settle(fixture);
+
+    expect(
+      points.map(({ companyId, orderIds }) => `${companyId}:${orderIds.join(',')}`).sort(),
+    ).toEqual(['co_1:a', 'co_3:b']);
+    expect(host(fixture).querySelector('[data-validate-all-refusals]')?.textContent).toContain(
+      'Bar Refusé',
+    );
+    expect(reads()).toBe(2);
+  });
+
   it('ouvre sur les factures du prochain cycle : le jour du prélèvement, le total, le reste', async () => {
     const { fixture } = await render({ closures: [cycleOf()] });
     const card = host(fixture).querySelector('[data-close-cycle]');
@@ -169,6 +256,7 @@ describe('Commandes › À pointer', () => {
   it('sans le droit d’écrire, aucun geste', async () => {
     const { fixture } = await render({ closures: [cycleOf()], permissions: [] });
     expect(host(fixture).querySelector('[data-validate-invoice]')).toBeNull();
+    expect(host(fixture).querySelector('[data-validate-all]')).toBeNull();
     expect(host(fixture).querySelector('[data-invoice-total]')).not.toBeNull();
   });
 
@@ -185,6 +273,22 @@ describe('Commandes › À pointer', () => {
     await settle(fixture);
 
     expect(issued).toEqual([{ legalEntityId: 'le1', periodClosesAt: cycleOf().closesAt }]);
+  });
+
+  /** Régression : tout pointé, une clôture passée jamais émise sortait de la page, « Émettre » avec elle. */
+  it('une facture passée que rien ne retient plus, jamais émise, reste et s’émet', async () => {
+    const { fixture } = await render({
+      closures: [
+        cycleOf({
+          passed: true,
+          retainedCount: 0,
+          groups: [
+            groupOf({ verdict: 'will_leave', toPointCount: 0, orders: [orderOf('a', VALIDATED)] }),
+          ],
+        }),
+      ],
+    });
+    expect(host(fixture).querySelector('[data-issue-invoice]')).not.toBeNull();
   });
 
   it('une commande facturée à part a sa ligne, qui nomme la commande', async () => {

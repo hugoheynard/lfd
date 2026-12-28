@@ -1,5 +1,10 @@
 import type { ExpectedOrder } from "../../../../recurring/channels/commerce/index.js";
-import { lastReminders, orderReminderRows, reminderInstant } from "../order-reminders.js";
+import {
+  lastReminders,
+  orderReminderRows,
+  ordersWantedSince,
+  reminderInstant,
+} from "../order-reminders.js";
 import type {
   LastOrders,
   NotedReminder,
@@ -100,7 +105,10 @@ describe("orderReminderRows", () => {
       ...facts,
       lastOrders: {
         ordered: new Map([
-          ["co_1", { orderId: "o_9", orderNumber: "ORD-9", placedAt, pretaxCents: 12_345 }],
+          [
+            "co_1",
+            { orderId: "o_9", orderNumber: "ORD-9", placedAt, pretaxCents: 12_345, isFirst: true },
+          ],
         ]),
         offered: new Map(),
       },
@@ -139,6 +147,60 @@ describe("orderReminderRows", () => {
       ordersSince: [order({ companyId: "co_2" })],
     });
     expect(rows[0]?.orderAfterContact).toBeNull();
+  });
+
+  describe("un compte principal et ses sous-comptes", () => {
+    const parent = { id: "co_1", name: "Chalet" };
+    const site = { ...COMPANY, companyId: "s_1", name: "Étage 1", parent };
+    const other = { ...COMPANY, companyId: "s_2", name: "Étage 2", parent };
+    const group = [COMPANY, site, other];
+
+    /** Régression : un groupe servi par ses sous-comptes se lisait « jamais commandé ». */
+    it("dit ce que les sous-comptes ont commandé, sans le prêter au principal", () => {
+      const placedAt = new Date("2030-01-15T09:00:00.000Z");
+      const last = { orderId: "o", orderNumber: "O", placedAt, pretaxCents: 1, isFirst: false };
+      const [principal, first] = orderReminderRows(group, {
+        ...facts,
+        lastOrders: { ordered: new Map([["s_1", last]]), offered: new Map() },
+        dayOrders: { byCompany: new Map([["s_1", 2]]), total: 2, offered: 0 },
+      });
+      expect(principal).toMatchObject({
+        lastOrderAt: null,
+        orderedForDay: false,
+        subAccounts: { count: 2, orderedForDay: 1, lastOrderAt: placedAt.toISOString() },
+      });
+      expect(first).toMatchObject({ orderedForDay: true, subAccounts: null });
+    });
+
+    it("lit la commande d'un sous-compte comme la suite de l'appel au principal", () => {
+      const [principal, first] = orderReminderRows(group, {
+        ...facts,
+        ordersSince: [
+          order({ companyId: "s_2", placedAt: new Date("2030-01-15T17:00:00.000Z") }),
+          order({ companyId: "s_1", orderId: "o_s1" }),
+        ],
+      });
+      expect(principal?.orderAfterContact).toMatchObject({
+        orderId: "o_s1",
+        subAccountName: "Étage 1",
+        subAccountsSince: 2,
+      });
+      expect(first?.orderAfterContact).toBeNull();
+    });
+
+    it("cherche les commandes depuis le plus ancien des deux contacts", () => {
+      const contacts = lastReminders([
+        noted(),
+        noted({ companyId: "s_1", notedAt: new Date("2030-01-15T18:00:00.000Z") }),
+      ]);
+      const since = ordersWantedSince(group, contacts);
+      const called = new Date("2030-01-15T14:00:00.000Z");
+      expect([...since]).toEqual([
+        ["co_1", called],
+        ["s_1", called],
+        ["s_2", called],
+      ]);
+    });
   });
 
   describe("la commande attendue", () => {

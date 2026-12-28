@@ -21,7 +21,19 @@ class FakeReader extends OrderRemindersReader {
     super();
   }
   companies(): Promise<readonly RemindableCompany[]> {
-    return Promise.resolve([]);
+    return Promise.resolve([
+      {
+        companyId: "co_1",
+        reference: "C-AAA111",
+        name: "Chalet",
+        status: "active",
+        parent: null,
+        contactName: "",
+        contactPhone: "",
+        contactRole: null,
+        contacts: [],
+      },
+    ]);
   }
   lastOrders(): Promise<LastOrders> {
     return Promise.resolve({ ordered: new Map(), offered: new Map() });

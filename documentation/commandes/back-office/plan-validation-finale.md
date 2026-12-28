@@ -1,7 +1,7 @@
 # Les contrôles d'une commande, et le pointage
 
 > ✅ **En production depuis le 2026-12-15** : « À vérifier » et « À pointer »
-> (né « À clore », renommé par Hugo le 2026-12-16 ; l'adresse reste `/commandes/a-clore`).
+> (à l'adresse `/commandes/a-pointer` ; `/commandes/a-clore` y redirige).
 > Le contrôle du jour J est mis de côté jusqu'à leur mise en service (§ 2.4).
 
 ## Partie 1 — l'explication simple
@@ -23,8 +23,10 @@ flowchart LR
   plus d'erreur à éviter.
 - **À pointer** : les **factures du prochain cycle de prélèvement**, avec leur
   montant, ce qui reste à pointer et ce qui bloque. On pointe un bon, ou tous
-  ceux d'une facture. Le pointage reste un geste humain. Il remplace la page
-  Comptabilité › Pointage.
+  ceux d'une facture, ou tous ceux du cycle. Le pointage reste un geste humain. Il
+  remplace la page Comptabilité › Pointage. Dessous, les bons **pas encore
+  constatés** : ils ne sont dans aucune facture, et chaque ligne mène à
+  « À constater » (décidé par Hugo le 2026-12-28).
 
 ## Partie 2 — la technique
 
@@ -38,17 +40,27 @@ n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.
 
 ### 2.2 « À pointer »
 
-- `/commandes/a-clore`, sous `b2b_orders:read`, `b2b_accounting_adjustments:read`
+- `/commandes/a-pointer`, sous `b2b_orders:read`, `b2b_accounting_adjustments:read`
   et `b2b_accounting:read` (elle lit les entités émettrices). Pointer demande
   `b2b_accounting_adjustments:write`, émettre une retenue `b2b_accounting:write`.
 - Code : `apps/lfd-backoffice-frontend/src/app/commandes/a-clore/`. Le cycle
   ouvert est la première clôture à venir qui a des factures ; les clôtures
-  passées dont une facture est retenue se choisissent à côté et s'émettent là.
+  passées dont une facture n'est pas partie se choisissent à côté et s'émettent là,
+  même quand plus rien ne la retient.
 - Elle lit `GET admin/accounting/adjustments/closures` sur 35 jours en arrière et
   33 en avant, et le calendrier des rythmes pour le jour du prélèvement.
 - **Le montant** (`totalTtcCents`) est calculé par `upcomingInvoiceOf`, que la
   procédure de prélèvement partage : celui de l'émission, jamais la somme des
   bons. Il bouge tant que des commandes du cycle restent à remettre.
+- 🟦 Sur `dev` : **« Pointer les N bons sans écart »** pointe tous les bons sans
+  écart que la table montre, recherche comprise. L'écran envoie un lot par
+  facture, l'une après l'autre ; un refus n'arrête pas la suite, et un encadré
+  nomme chaque client refusé avec sa raison. Un bon à écart reste à régler.
+- 🟦 Sur `dev` : **les bons pas encore constatés** viennent de
+  `GET …/adjustments/unconfirmed-deliveries`, la lecture d'« À constater », les
+  retards d'abord. Sans les particuliers (leurs commandes ne se pointent pas), ni les
+  bons qu'une facture montre déjà avec leur écart. Leur lecture ne retient pas les
+  factures ; si elle échoue, la page le dit.
 - « Nos restaurants » est un volet de la même page (`?volet=restaurants`).
 - La règle d'argent ne change pas : le réglage, ce qui retient une facture, le
   tout ou rien d'un lot, la chute du pointage quand un bon change. Tables,

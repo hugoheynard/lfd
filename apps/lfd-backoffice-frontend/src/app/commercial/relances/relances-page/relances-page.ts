@@ -45,6 +45,7 @@ import {
   contactRoleLabel,
   dayOrdersSentence,
   expectedOrderBadge,
+  hasOrdered,
   keptWhenHidingNever,
   matchesFilter,
   matchesSearch,
@@ -52,6 +53,8 @@ import {
   parisDate,
   parisMoment,
   REMINDER_FILTERS,
+  servedBySubAccounts,
+  servedForDay,
   shortDay,
   type ReminderFilter,
 } from '../order-reminders.model';
@@ -133,7 +136,7 @@ export class RelancesPage {
     REMINDER_FILTERS.find((known) => known === this.opened.get('view')) ?? 'missing',
   );
   protected readonly search = signal(this.opened.get('q') ?? '');
-  protected readonly hideNever = signal(this.opened.get('hideNever') === '1');
+  protected readonly hideNever = signal(this.opened.get('hideNever') !== '0');
   protected readonly page = signal(Math.max(1, Math.trunc(Number(this.opened.get('page'))) || 1));
   /** Les clients dont le contact est en train de s'écrire. */
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
@@ -199,7 +202,7 @@ export class RelancesPage {
   protected readonly rowKey = (row: OrderReminderRowView): string => row.companyId;
   protected readonly empty: FoldTableEmpty = {
     title: 'Aucun client dans cette liste',
-    subtitle: 'Changez de filtre ou de recherche pour retrouver les autres clients.',
+    subtitle: 'Changez de filtre ou de recherche, ou décochez « Masquer jamais commandé ».',
   };
 
   constructor() {
@@ -287,7 +290,7 @@ export class RelancesPage {
         date: this.chosenDay(),
         view: this.filter() === 'missing' ? null : this.filter(),
         q: this.search() || null,
-        hideNever: this.hideNever() ? 1 : null,
+        hideNever: this.hideNever() ? null : 0,
         page: this.page() > 1 ? this.page() : null,
       },
       replaceUrl: true,
@@ -367,15 +370,27 @@ export class RelancesPage {
     const when = this.isContactedToday(row) ? 'aujourd’hui' : shortDay(contact.day);
     return `${CONTACT_MODE_LABELS[contact.mode]}, ${when}`;
   }
-  protected orderedLabel(row: OrderReminderRowView): string {
-    const label = `Commandé pour ${this.dayName()}`;
-    return row.ordersForDay > 1 ? `${label} · ${row.ordersForDay} commandes` : label;
+  /** Sous « Commandé pour demain » : « par 10 sous-comptes sur 14 », ou « 2 commandes ». */
+  protected dayDetail(row: OrderReminderRowView): string | null {
+    if (row.ordersForDay > 1) return `${row.ordersForDay} commandes`;
+    if (!servedBySubAccounts(row) || row.subAccounts === null) return null;
+    const { orderedForDay, count } = row.subAccounts;
+    return `par ${orderedForDay} sous-compte${orderedForDay > 1 ? 's' : ''} sur ${count}`;
+  }
+  /** Le contact du principal vaut pour ses sous-comptes, qui n'ont souvent pas de numéro. */
+  protected principalContact(row: OrderReminderRowView): string | null {
+    const parent = this.view()?.rows.find((other) => other.companyId === row.parent?.id);
+    return row.lastContact === null && parent?.lastContact
+      ? `${parent.name} contacté : ${this.contactLabel(parent)}`
+      : null;
   }
   /** Le HT commandé ; « Interne » pour un de nos restaurants, dont aucun prix ne se montre. */
   protected amountLabel(row: OrderReminderRowView): string {
     const cents = row.lastOrder?.pretaxCents ?? null;
     return cents === null ? IN_HOUSE_AMOUNT_WORD : `${formatCents(cents)} HT`;
   }
+  protected readonly hasOrdered = hasOrdered;
+  protected readonly servedForDay = servedForDay;
   protected readonly roleLabel = contactRoleLabel;
   protected readonly expectedOrderBadge = expectedOrderBadge;
   protected readonly orderedByLabel = orderedByLabel;

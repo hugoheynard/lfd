@@ -1,3 +1,13 @@
+@if (refusals().length > 0) {
+  <fold-callout variant="alert" announce data-validate-all-refusals>
+    Ces factures gardent des bons à pointer&nbsp;:
+    <ul class="ci-reasons">
+      @for (refusal of refusals(); track $index) {
+        <li>{{ refusal }}</li>
+      }
+    </ul>
+  </fold-callout>
+}
 <fold-data-table
   caption="Les factures du cycle"
   narrowLayout="cards"
@@ -10,6 +20,27 @@
   expandMode="multi"
   data-closing-invoices
 >
+  @if (canValidate() && pointableCount() > 0) {
+    <fold-element-title foldToolbar variant="bar" title="Factures du cycle">
+      <button
+        titleAction
+        foldButton
+        size="sm"
+        type="button"
+        [loading]="busy() === all"
+        [disabled]="busy() !== null"
+        (click)="validateAll()"
+        data-validate-all
+      >
+        {{
+          pointableCount() === 1
+            ? 'Pointer le bon sans écart'
+            : 'Pointer les ' + pointableCount() + ' bons sans écart'
+        }}
+      </button>
+    </fold-element-title>
+  }
+
   <ng-template foldCell="client" let-row>
     <app-company-cell
       [tradeName]="invoice(row).tradeName"

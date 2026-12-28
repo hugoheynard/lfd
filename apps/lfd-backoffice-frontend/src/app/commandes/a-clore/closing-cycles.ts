@@ -30,8 +30,17 @@ export function closingWindow(today: string): { readonly from: string; readonly 
 }
 
 /**
+ * Les factures d'une clôture passée qui ne sont pas parties. Le serveur en dit
+ * `will_leave` quand plus rien ne les retient et que l'émission n'a rien tenté :
+ * seule `resumed` veut dire que leurs bons sont facturés.
+ */
+function unissuedCount(closure: PointageClosureView): number {
+  return closure.groups.filter((group) => group.verdict !== 'resumed').length;
+}
+
+/**
  * Les cycles qu'on ferme ici : les prochains qui ont des factures, le plus
- * proche d'abord, puis les passés dont une facture est restée retenue. Aucune
+ * proche d'abord, puis les passés dont une facture n'est pas partie. Aucune
  * facture à venir : la prochaine clôture vide reste, pour dire sa date.
  */
 export function closingCycles(
@@ -40,14 +49,14 @@ export function closingCycles(
   const byDate = [...closures].sort((a, b) => a.closesAt.localeCompare(b.closesAt));
   const ahead = byDate.filter((closure) => !closure.passed);
   const filled = ahead.filter((closure) => closure.groups.length > 0);
-  const retained = byDate.filter((closure) => closure.passed && closure.retainedCount > 0);
+  const retained = byDate.filter((closure) => closure.passed && unissuedCount(closure) > 0);
   return [...(filled.length > 0 ? filled : ahead.slice(0, 1)), ...retained];
 }
 
 /** « Prochain cycle · 31 décembre », « Retenues · 30 novembre (2) ». */
 export function cycleLabel(cycle: PointageClosureView, next: boolean): string {
   const day = momentLabel(cycle.issuesAt).split(',')[0] ?? '';
-  if (cycle.passed) return `Retenues · ${day} (${String(cycle.retainedCount)})`;
+  if (cycle.passed) return `Retenues · ${day} (${String(unissuedCount(cycle))})`;
   return next ? `Prochain cycle · ${day}` : `Cycle suivant · ${day}`;
 }
 
@@ -148,7 +157,7 @@ export interface ClosingInvoiceLine {
   readonly validable: readonly ClosingOrderLine[];
   /** Ce qui la bloque ou l'a retenue, en phrases ; vide : rien. */
   readonly reasons: readonly string[];
-  /** Retenue à une clôture passée, et plus rien ne manque : elle peut partir. */
+  /** Pas partie à une clôture passée, et plus rien ne manque : elle peut partir. */
   readonly issuable: boolean;
 }
 
@@ -230,7 +239,7 @@ export function invoiceLineOf(
     orders,
     validable: orders.filter((order) => order.validable),
     reasons: reasonsOf(closure, group, orders),
-    issuable: closure.passed && group.verdict === 'retained' && group.toPointCount === 0,
+    issuable: closure.passed && group.verdict !== 'resumed' && group.toPointCount === 0,
   };
 }
 
