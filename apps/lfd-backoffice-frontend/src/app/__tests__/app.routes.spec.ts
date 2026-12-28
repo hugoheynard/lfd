@@ -249,6 +249,8 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   // Les événements et leurs fiches de fonction : lire ouvre la table et le
   // détail ; les gestes demandent l'écriture, que l'écran seul propose.
   evenements: 'events:read',
+  'evenements/fournisseurs': 'events:read',
+  'evenements/:id/commandes/:orderId/produits': 'events:read',
   'evenements/:id': 'events:read',
 
   // **Folie Events** — la billetterie (folie-event/plan-e1.md). Les sociétés

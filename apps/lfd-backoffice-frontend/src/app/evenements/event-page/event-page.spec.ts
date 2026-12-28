@@ -23,6 +23,7 @@ const EVENT: EventDetailView = {
   archivedAt: null,
   functionSheets: [],
   orderTerms: null,
+  contact: null,
   orders: [],
   kind: 'customer',
   quote: null,
@@ -137,6 +138,17 @@ describe('EventPage', () => {
     expect(rendered.page.draftName()).toBe('Mariage Dupont');
   });
 
+  it('sans compte, le client ouvre les commandes et l’étape devis dit qui facture', async () => {
+    const guest = { name: 'Mme Roy', phone: null, email: null };
+    const rendered = await render({ ...EVENT, contact: guest }, undefined, 'devis');
+    expect(rendered.root.querySelector('[data-progress]')?.textContent).toContain(
+      'facturé hors de l’application',
+    );
+    expect(visiblePanel(rendered.root)?.querySelector('[data-billed-outside]')).not.toBeNull();
+    await openTab(rendered, '3. Commandes');
+    expect(visiblePanel(rendered.root)?.querySelector('[data-order-add]')).not.toBeNull();
+  });
+
   it('garde le bloc client monté quand on le quitte, et ne le monte qu’à l’ouverture', async () => {
     const rendered = await render(EVENT);
     expect(rendered.root.querySelector('app-event-client-card')).toBeNull();
@@ -150,6 +162,7 @@ describe('EventPage', () => {
   it('lit comme « rien d’enregistré » un serveur qui n’envoie pas encore le bloc', async () => {
     const {
       orderTerms: _terms,
+      contact: _contact,
       orders: _orders,
       endDate: _end,
       kind: _kind,

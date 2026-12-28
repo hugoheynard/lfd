@@ -35,6 +35,8 @@ const DINNER: EventOrderView = {
   day: '2026-12-13',
   time: '20:00',
   fulfillment: { method: 'delivery', address: HALL },
+  lines: [],
+  linesRevision: 0,
 };
 const NEW: EventOrderPanelData = {
   eventId: 'evt_1',
@@ -67,7 +69,10 @@ async function render(data: EventOrderPanelData, customer: EventCustomer | undef
       },
       {
         provide: PickupAddressesService,
-        useValue: { listFor: async () => [{ id: 'labo', label: 'Labo', ville: 'Paris' }] },
+        useValue: {
+          listFor: async () => [{ id: 'labo', label: 'Labo', ville: 'Paris' }],
+          list: async () => [{ id: 'gare', label: 'Gare', ville: 'Lyon' }],
+        },
       },
       {
         provide: EventsService,
@@ -168,7 +173,7 @@ describe('EventOrderPanel', () => {
     const view = await render({ ...NEW, orderId: 'ord_1', source: DINNER });
     await view.choose('[data-order-day]', '2026-12-12');
     await view.save();
-    const { id: _id, ...dinner } = DINNER;
+    const { id: _id, lines: _lines, linesRevision: _revision, ...dinner } = DINNER;
     expect(revised).toEqual([{ orderId: 'ord_1', payload: { ...dinner, day: '2026-12-12' } }]);
     expect(added).toEqual([]);
   });
@@ -190,6 +195,15 @@ describe('EventOrderPanel', () => {
     await view.save();
     expect(added[1]?.key).toBe(added[0]?.key);
     expect(closed).toEqual([true]);
+  });
+
+  it('sans compte, propose tous les points et n’a pas de carnet', async () => {
+    const view = await render({ ...NEW, companyId: null });
+    await view.name('Buffet');
+    await view.method('Retrait');
+    await view.choose('[data-pickup]', 'gare');
+    await view.save();
+    expect(added[0]?.payload.fulfillment).toEqual({ method: 'pickup', pickupAddressId: 'gare' });
   });
 
   it('un point fermé depuis redevient à choisir', async () => {

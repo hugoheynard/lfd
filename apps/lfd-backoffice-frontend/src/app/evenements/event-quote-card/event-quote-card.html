@@ -10,15 +10,27 @@
       <fold-callout variant="info" data-internal>
         Événement interne : il n’y a ni devis ni facture.
       </fold-callout>
-    } @else if (terms() === null) {
+    } @else if (outside() && quote() === null) {
+      <fold-callout variant="info" data-billed-outside>
+        Facturé hors de l’application : cet événement n’a ni devis ni facture ici.
+      </fold-callout>
+    } @else if (terms() === null && !outside()) {
       <fold-empty-state
         title="Pas encore de client"
         subtitle="Le devis est au nom du client : enregistrez-le à l’étape 2."
         data-no-customer
       />
     } @else {
+      @if (outside()) {
+        <fold-callout variant="warning" data-outside-quote>
+          Le client est maintenant sans compte, facturé hors de l’application, et un devis reste
+          rattaché : détachez-le s’il ne sert plus.
+        </fold-callout>
+      }
       <fold-field-list data-conditions>
-        <fold-field label="Règlement convenu">{{ settlement() }}</fold-field>
+        @if (settlement(); as agreed) {
+          <fold-field label="Règlement convenu">{{ agreed }}</fold-field>
+        }
         @if (deposit(); as agreed) {
           <fold-field label="Acompte convenu, noté et non encaissé">{{ agreed }}</fold-field>
         }

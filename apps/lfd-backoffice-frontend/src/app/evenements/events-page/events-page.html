@@ -4,8 +4,11 @@
     production du jour.
   </p>
 
-  @if (canWrite()) {
-    <div pageActions>
+  <div pageActions class="gestures">
+    <a foldButton emphasis="outline" icon="store" routerLink="/evenements/fournisseurs">
+      Fournisseurs
+    </a>
+    @if (canWrite()) {
       <fold-popover placement="bottom-end" [(open)]="createOpen">
         <button foldButton foldPopoverTrigger intent="primary" icon="plus" data-create-open>
           Créer un événement
@@ -54,8 +57,8 @@
           </button>
         </form>
       </fold-popover>
-    </div>
-  }
+    }
+  </div>
 
   @switch (state()) {
     @case ('loading') {

@@ -1,4 +1,4 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import type { CounterCustomerCard } from '@lfd/backoffice-contracts';
 import { companyDisplayName } from '@lfd/contracts';
 import {
@@ -50,12 +50,17 @@ export class EventCustomerPicker {
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
 
+  /** Faux là où un compte tout juste ouvert ne conviendrait pas. */
+  readonly creation = input(true);
   /** L'identifiant du compte retenu, de la liste ou tout juste créé. */
   readonly picked = output<string>();
 
   /** Créer ET lire : un compte en attente ne se relit que par la fiche du Commercial. */
   protected readonly canCreate = computed(
-    () => this.permissions.can('b2b_companies:write') && this.permissions.can('b2b_companies:read'),
+    () =>
+      this.creation() &&
+      this.permissions.can('b2b_companies:write') &&
+      this.permissions.can('b2b_companies:read'),
   );
   protected readonly state = signal<LoadState>('loading');
   protected readonly query = signal('');

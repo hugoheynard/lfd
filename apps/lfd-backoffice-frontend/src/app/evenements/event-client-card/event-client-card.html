@@ -115,17 +115,32 @@
         @if (missing(); as left) {
           <p class="muted" data-missing>Il reste à choisir : {{ left }}.</p>
         }
-        <button
-          foldButton
-          intent="primary"
-          type="button"
-          [disabled]="!savable()"
-          [loading]="saving()"
-          (click)="save()"
-          data-terms-save
-        >
-          Enregistrer
-        </button>
+        @if (replaces() !== null && savable()) {
+          <fold-inline-confirm
+            intent="warning"
+            [message]="
+              'Remplacer ' + replaces() + ', client sans compte ? Ses coordonnées seront effacées.'
+            "
+            [labels]="{ confirm: 'Remplacer' }"
+            [loading]="saving()"
+            (confirmed)="save()"
+            data-terms-replace
+          >
+            <button foldButton intent="primary" type="button">Enregistrer</button>
+          </fold-inline-confirm>
+        } @else {
+          <button
+            foldButton
+            intent="primary"
+            type="button"
+            [disabled]="!savable()"
+            [loading]="saving()"
+            (click)="save()"
+            data-terms-save
+          >
+            Enregistrer
+          </button>
+        }
       </div>
     } @else if (loadError(); as message) {
       @if (unreadable()) {

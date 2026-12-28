@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type {
+  EventContactView,
   EventKind,
   EventOrderTermsView,
   EventQuoteView,
@@ -34,6 +35,7 @@ import { ManualQuotesService } from '../../finance/manual-invoicing/manual-quote
 import { NotifyService } from '../../notify.service';
 import { depositLabel, takesDeposit } from '../event-deposit';
 import { EVENT_SETTLEMENT_LABELS } from '../event-order-terms';
+import { billedOutside } from '../event-steps';
 import { EventsService } from '../events.service';
 
 /** Ce qu'il reste à faire, selon ce que la comptabilité dit du devis. */
@@ -81,6 +83,8 @@ export class EventQuoteCard {
   readonly eventId = input.required<string>();
   readonly kind = input.required<EventKind | null>();
   readonly terms = input.required<EventOrderTermsView | null>();
+  /** Le client sans compte ; seul, il est facturé hors de l'application. */
+  readonly contact = input<EventContactView | null>(null);
   readonly quote = input.required<EventQuoteView | null>();
   /** `events:write` et un événement en vigueur. */
   readonly canWrite = input.required<boolean>();
@@ -89,6 +93,9 @@ export class EventQuoteCard {
 
   protected readonly internal = computed(
     () => this.kind() === 'internal' || this.terms()?.settlement === 'in_house',
+  );
+  protected readonly outside = computed(() =>
+    billedOutside({ orderTerms: this.terms(), contact: this.contact() }),
   );
   protected readonly canRead = computed(() => this.permissions.can('manual_invoices:read'));
   protected readonly canCreate = computed(

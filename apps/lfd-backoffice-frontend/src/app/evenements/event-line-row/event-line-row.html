@@ -1,0 +1,163 @@
+<div class="fields">
+  <div class="pick">
+    <fold-checkbox
+      [ariaLabel]="'Sélectionner : ' + name()"
+      [checked]="selected()"
+      (checkedChange)="selectedChange.emit($event)"
+      data-line-select
+    />
+    <span class="rank" aria-hidden="true">{{ rank() }}</span>
+  </div>
+  <fold-input
+    class="section"
+    size="sm"
+    label="Rubrique"
+    placeholder="Pains"
+    [value]="line().section"
+    (valueChange)="changed.emit({ section: $event })"
+    data-line-section
+  />
+  <fold-combobox
+    class="product"
+    size="sm"
+    label="Produit ou libellé"
+    placeholder="Chercher, ou écrire librement"
+    emptyText="Hors catalogue : le texte est gardé comme libellé libre."
+    resultLabel="produits du catalogue"
+    [hint]="line().sku === null ? 'Libellé libre' : 'Produit du catalogue'"
+    [options]="options()"
+    [value]="line().sku"
+    [query]="line().label"
+    (queryChange)="typed.emit($event)"
+    (selectionChange)="articleChosen.emit($event)"
+    data-line-product
+  />
+  <fold-number-input
+    class="quantity"
+    size="sm"
+    integer
+    spinner="none"
+    [label]="byWeight() ? 'Quantité en grammes' : 'Quantité'"
+    [hint]="byWeight() ? weight() : undefined"
+    [min]="1"
+    [value]="line().quantity"
+    (valueChange)="changed.emit({ quantity: $event })"
+    data-line-quantity
+  />
+  @if (line().sku === null) {
+    <fold-input
+      class="unit"
+      size="sm"
+      label="Unité"
+      placeholder="pièce"
+      [value]="line().unit"
+      (valueChange)="changed.emit({ unit: $event })"
+      data-line-unit
+    />
+  } @else {
+    <fold-input
+      class="unit"
+      size="sm"
+      label="Unité"
+      [readOnly]="true"
+      [value]="byWeight() ? 'gramme' : 'pièce'"
+      data-line-unit
+    />
+  }
+  <fold-input
+    class="note"
+    size="sm"
+    label="Précision"
+    placeholder="14 de chaque"
+    [value]="line().note"
+    (valueChange)="changed.emit({ note: $event })"
+    data-line-note
+  />
+  <fold-listbox
+    class="supplier"
+    size="sm"
+    label="Fournisseur"
+    [options]="supplierOptions()"
+    [value]="supplier()"
+    (selectionChange)="chooseSupplier($event)"
+    data-line-supplier
+  />
+  <div class="end">
+    <fold-checkbox
+      size="sm"
+      label="À compléter"
+      [checked]="line().incomplete"
+      (checkedChange)="changed.emit({ incomplete: $event })"
+      data-line-incomplete
+    />
+    <div class="gestures">
+      <fold-button-icon
+        icon="chevron-up"
+        size="sm"
+        [tooltip]="'Monter : ' + name()"
+        [disabled]="rank() === 1"
+        (clicked)="moved.emit(-1)"
+        data-line-up
+      />
+      <fold-button-icon
+        icon="chevron-down"
+        size="sm"
+        [tooltip]="'Descendre : ' + name()"
+        [disabled]="last()"
+        (clicked)="moved.emit(1)"
+        data-line-down
+      />
+      <fold-button-icon
+        icon="copy"
+        size="sm"
+        [tooltip]="'Dupliquer : ' + name()"
+        (clicked)="duplicated.emit()"
+        data-line-duplicate
+      />
+      <fold-button-icon
+        icon="bin"
+        size="sm"
+        tone="critical"
+        [tooltip]="'Retirer : ' + name()"
+        (clicked)="removed.emit()"
+        data-line-remove
+      />
+    </div>
+  </div>
+</div>
+@if (needsWorkshop()) {
+  <fold-callout appearance="inset" variant="warning" announce data-line-workshop>
+    <p class="reason">
+      Seul l’atelier fournit un produit du catalogue. Pour le confier à quelqu’un d’autre, faites-en
+      un libellé libre : le nom et la quantité restent.
+    </p>
+    <div class="ways">
+      @if (workshopId(); as workshop) {
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          type="button"
+          (click)="changed.emit({ supplierId: workshop })"
+          data-line-to-workshop
+        >
+          Remettre à l’atelier
+        </button>
+      } @else {
+        <a foldButton size="sm" emphasis="outline" routerLink="/evenements/fournisseurs">
+          Créer l’atelier
+        </a>
+      }
+      <button
+        foldButton
+        size="sm"
+        emphasis="outline"
+        type="button"
+        (click)="detached.emit()"
+        data-line-detach
+      >
+        En faire un libellé libre
+      </button>
+    </div>
+  </fold-callout>
+}

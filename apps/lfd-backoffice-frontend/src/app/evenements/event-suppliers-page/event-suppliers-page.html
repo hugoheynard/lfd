@@ -1,0 +1,105 @@
+<fold-page-layout title="Fournisseurs des événements" separator>
+  <fold-back-link pageEyebrow icon="arrow-back" label="Événements" routerLink="/evenements" />
+  <p description>Qui prépare quoi pour un événement : notre atelier, et les autres entités.</p>
+  @if (canWrite()) {
+    <button
+      foldButton
+      pageActions
+      intent="primary"
+      icon="plus"
+      type="button"
+      (click)="edit(null)"
+      data-supplier-add
+    >
+      Ajouter un fournisseur
+    </button>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des fournisseurs…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les fournisseurs">
+        <button foldButton type="button" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @default {
+      @if (accountMissing()) {
+        <fold-callout variant="info" data-account-missing>
+          Le compte maison de l’atelier est à choisir avant la première commande. Les produits des
+          événements se saisissent déjà.
+        </fold-callout>
+      }
+      @if (suppliers().length === 0) {
+        <fold-empty-state
+          title="Aucun fournisseur"
+          subtitle="Ajoutez l’atelier, puis les autres entités qui préparent vos événements."
+        >
+          <fold-icon empty-icon name="store" />
+        </fold-empty-state>
+      } @else {
+        <fold-card>
+          <fold-data-table
+            caption="Fournisseurs des événements"
+            narrowLayout="cards"
+            zebra
+            [columns]="columns()"
+            [rows]="suppliers()"
+            [rowKey]="rowKey"
+          >
+            <ng-template foldCell="actions" let-row>
+              <div class="actions">
+                @if (row.archivedAt === null) {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    type="button"
+                    [attr.aria-label]="'Modifier ' + row.name"
+                    (click)="edit(row)"
+                    data-supplier-revise
+                  >
+                    Modifier
+                  </button>
+                  <fold-inline-confirm
+                    intent="danger"
+                    message="Archiver ce fournisseur ? Les lignes déjà saisies le gardent."
+                    [labels]="{ confirm: 'Archiver' }"
+                    [loading]="pending() === row.id"
+                    (confirmed)="archive(row)"
+                    data-supplier-archive
+                  >
+                    <button
+                      foldButton
+                      size="sm"
+                      emphasis="outline"
+                      intent="danger"
+                      type="button"
+                      [attr.aria-label]="'Archiver ' + row.name"
+                    >
+                      Archiver
+                    </button>
+                  </fold-inline-confirm>
+                } @else {
+                  <button
+                    foldButton
+                    size="sm"
+                    emphasis="outline"
+                    type="button"
+                    [attr.aria-label]="'Rétablir ' + row.name"
+                    [loading]="pending() === row.id"
+                    (click)="restore(row)"
+                    data-supplier-restore
+                  >
+                    Rétablir
+                  </button>
+                }
+              </div>
+            </ng-template>
+          </fold-data-table>
+        </fold-card>
+      }
+    }
+  }
+</fold-page-layout>

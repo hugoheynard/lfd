@@ -1,0 +1,57 @@
+<fold-panel-header
+  [title]="supplier() === null ? 'Nouveau fournisseur' : 'Modifier le fournisseur'"
+  closeLabel="Fermer"
+/>
+
+<fold-panel-body>
+  <div class="fields">
+    <fold-input
+      label="Nom"
+      placeholder="Cuisine centrale"
+      required
+      [value]="name()"
+      (valueChange)="name.set($event)"
+      data-supplier-name
+    />
+    @if (supplier() === null) {
+      <fold-listbox
+        label="Nature"
+        required
+        [hint]="
+          data().hasWorkshop
+            ? 'L’atelier existe déjà : il n’y en a qu’un en activité.'
+            : 'Elle ne change plus ensuite.'
+        "
+        [options]="kinds()"
+        [value]="kind()"
+        (selectionChange)="kind.set($event)"
+        data-supplier-kind
+      />
+    }
+    @if (kind() === 'workshop') {
+      <app-event-workshop-account [(account)]="account" />
+    } @else {
+      <p class="muted">Une autre entité ne fournit que des libellés libres, hors du catalogue.</p>
+    }
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer align="end">
+  <button foldButton emphasis="outline" intent="neutral" type="button" (click)="close()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    intent="primary"
+    type="button"
+    [disabled]="!savable()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-supplier-submit
+  >
+    Enregistrer
+  </button>
+</fold-panel-footer>

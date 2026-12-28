@@ -17,6 +17,7 @@ import {
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
   FoldFieldsetComponent,
+  FoldInlineConfirmComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
 } from 'fold-ng';
@@ -71,6 +72,7 @@ const SETTLEMENTS: readonly EventSettlementChoice[] = ['transfer', 'link', 'acco
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldFieldsetComponent,
+    FoldInlineConfirmComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
   ],
@@ -86,6 +88,8 @@ export class EventClientCard {
   readonly eventId = input.required<string>();
   /** Ce qui est enregistré, `null` tant que personne n'a rempli le client. */
   readonly terms = input.required<EventOrderTermsView | null>();
+  /** Le client sans compte que l'enregistrement remplacerait ; `null` s'il n'y en a pas. */
+  readonly replaces = input<string | null>(null);
   /** Interne ou pour un client ; `null` tant que l'étape 1 ne le dit pas. */
   readonly kind = input<EventKind | null>(null);
   /** Les commandes déjà saisies : leurs adresses ne suivent pas un changement de client. */

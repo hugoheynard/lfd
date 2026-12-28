@@ -32,7 +32,7 @@ import {
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
-import { EventClientCard } from '../event-client-card/event-client-card';
+import { EventCustomerStep } from '../event-customer-step/event-customer-step';
 import { applicationsLabel, eventDays, eventPeriodLabel, movedEnd } from '../event-format';
 import { EventOrdersCard } from '../event-orders-card/event-orders-card';
 import { EventQuoteCard } from '../event-quote-card/event-quote-card';
@@ -70,7 +70,7 @@ const DANGER_TAB: FoldTabItem<EventTab> = { key: 'danger', label: 'Zone de dange
 @Component({
   selector: 'app-event-page',
   imports: [
-    EventClientCard,
+    EventCustomerStep,
     EventOrdersCard,
     EventQuoteCard,
     FoldBackLinkComponent,
@@ -115,9 +115,9 @@ export class EventPage {
   protected readonly saving = signal(false);
 
   protected readonly archived = computed(() => this.event()?.archivedAt != null);
-  protected readonly editable = computed(
-    () => this.permissions.can('events:write') && !this.archived(),
-  );
+  /** Le droit d'écrire, archivé ou non : seul l'effacement d'un client sans compte s'y fie. */
+  protected readonly canErase = computed(() => this.permissions.can('events:write'));
+  protected readonly editable = computed(() => this.canErase() && !this.archived());
   protected readonly title = computed(() => this.event()?.name ?? 'Événement');
   protected readonly subtitle = computed(() => {
     const event = this.event();
@@ -159,6 +159,7 @@ export class EventPage {
   protected readonly next = computed(() => this.neighbourOf(1));
   protected readonly labelOf = stepLabel;
   protected readonly orderTerms = computed(() => this.facts()?.orderTerms ?? null);
+  protected readonly contact = computed(() => this.facts()?.contact ?? null);
   protected readonly orders = computed(() => this.facts()?.orders ?? []);
   /** Les jours enregistrés : ce sont eux que les commandes et les fiches se partagent. */
   protected readonly days = computed(() => {

@@ -11,6 +11,8 @@ import {
   type EventSummaryView,
   type FunctionSheetUploaded,
   type ReviseEventPayload,
+  type SetEventContactPayload,
+  type SetEventOrderLinesPayload,
   type SetEventOrderTermsPayload,
   type SetEventQuotePayload,
   type SetFunctionSheetDayPayload,
@@ -68,6 +70,16 @@ export class EventsService {
     await firstValueFrom(this.http.put<void>(`${eventPath(eventId)}/order-terms`, payload));
   }
 
+  /** Le client sans compte : remplace le client enregistré, s'il y en a un. */
+  async setContact(eventId: string, payload: SetEventContactPayload): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${eventPath(eventId)}/contact`, payload));
+  }
+
+  /** Efface les coordonnées du client sans compte. */
+  async clearContact(eventId: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(`${eventPath(eventId)}/contact`));
+  }
+
   /** Rattache le devis libre qui couvre l'événement ; `null` le détache. */
   async setQuote(eventId: string, quoteId: string | null): Promise<void> {
     const payload: SetEventQuotePayload = { quoteId };
@@ -96,6 +108,25 @@ export class EventsService {
   /** Retire la commande — elle est archivée, pas effacée. */
   async archiveOrder(eventId: string, orderId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(orderPath(eventId, orderId)));
+  }
+
+  /**
+   * Les lignes d'une commande, d'un bloc — sous la clé de l'enregistrement. Un
+   * 409 dit que quelqu'un d'autre a enregistré depuis la révision lue.
+   */
+  async setOrderLines(
+    eventId: string,
+    orderId: string,
+    payload: SetEventOrderLinesPayload,
+    intentKey: string,
+  ): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>(
+        `${orderPath(eventId, orderId)}/lines`,
+        payload,
+        intentOptions(intentKey),
+      ),
+    );
   }
 
   /** Déposer UNE fiche en PDF — sous la clé du dépôt ; `null` : le premier jour. */

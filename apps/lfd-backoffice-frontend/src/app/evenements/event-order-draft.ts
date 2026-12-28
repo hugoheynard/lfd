@@ -31,7 +31,13 @@ export interface EventOrderDraft {
   readonly typedAddress: PostalDraft;
 }
 
-type AddressBook = Pick<EventCustomer, 'addresses'>;
+export type AddressBook = Pick<EventCustomer, 'addresses'>;
+
+/** Un client sans compte n'a pas de carnet : son adresse se saisit. */
+export const NO_ADDRESS_BOOK: AddressBook = { addresses: [] };
+
+/** Ce que la saisie lit d'un point de retrait. */
+export type PickupChoice = Pick<PickupAddressView, 'id' | 'label' | 'ville'>;
 
 export function emptyOrderDraft(day: string): EventOrderDraft {
   return {
@@ -71,7 +77,7 @@ export function draftFromOrder(order: EventOrderView, book: AddressBook): EventO
 export function fitOrderDraft(
   draft: EventOrderDraft,
   book: AddressBook,
-  pickups: readonly PickupAddressView[],
+  pickups: readonly PickupChoice[],
 ): EventOrderDraft {
   return {
     ...draft,

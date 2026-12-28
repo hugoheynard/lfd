@@ -120,12 +120,14 @@
 
             <fold-tab-panel [tabs]="bar" key="client">
               @if (opened().has('client')) {
-                <app-event-client-card
+                <app-event-customer-step
                   [eventId]="current.id"
                   [kind]="facts()?.kind ?? null"
                   [terms]="orderTerms()"
+                  [contact]="contact()"
                   [orderCount]="orders().length"
                   [canWrite]="editable()"
+                  [canErase]="canErase()"
                   (changed)="refresh()"
                 />
               }
@@ -135,6 +137,7 @@
               <app-event-orders-card
                 [eventId]="current.id"
                 [companyId]="orderTerms()?.companyId ?? null"
+                [guest]="contact() !== null"
                 [days]="days()"
                 [orders]="orders()"
                 [canWrite]="editable()"
@@ -158,6 +161,7 @@
                   [eventId]="current.id"
                   [kind]="facts()?.kind ?? null"
                   [terms]="orderTerms()"
+                  [contact]="contact()"
                   [quote]="facts()?.quote ?? null"
                   [canWrite]="editable()"
                   (changed)="refresh()"

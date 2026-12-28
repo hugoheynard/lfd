@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import type { EventOrderView, StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldInlineConfirmComponent, FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
@@ -17,12 +18,15 @@ const COCKTAIL: EventOrderView = {
   day: '2026-12-12',
   time: '18:30',
   fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
+  lines: [],
+  linesRevision: 0,
 };
 
 async function render(
   options: {
     orders?: readonly EventOrderView[];
     companyId?: string | null;
+    guest?: boolean;
     canWrite?: boolean;
     granted?: readonly StaffPermission[];
     saved?: boolean;
@@ -34,6 +38,7 @@ async function render(
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
       { provide: NotifyService, useValue: { success: () => {}, refused: () => {} } },
       {
@@ -61,6 +66,7 @@ async function render(
     'companyId',
     options.companyId === undefined ? 'cmp_1' : options.companyId,
   );
+  fixture.componentRef.setInput('guest', options.guest ?? false);
   fixture.componentRef.setInput('days', DAYS);
   fixture.componentRef.setInput('orders', options.orders ?? [COCKTAIL]);
   fixture.componentRef.setInput('canWrite', options.canWrite ?? true);
@@ -115,6 +121,20 @@ describe('EventOrdersCard', () => {
     const closed = await render({ saved: false });
     await closed.click('[data-order-add]');
     expect(closed.changed()).toBe(0);
+  });
+
+  it('avec un client sans compte, ajoute sans le droit du comptoir', async () => {
+    const view = await render({ companyId: null, guest: true, granted: [] });
+    await view.click('[data-order-add]');
+    expect(view.opened[0]?.companyId).toBeNull();
+  });
+
+  it('mène aux produits de chaque commande, en lecture seule aussi', async () => {
+    const { root } = await render({ canWrite: false });
+    expect(root.textContent).toContain('Aucune ligne');
+    expect(root.querySelector('[data-order-lines]')?.getAttribute('href')).toBe(
+      '/evenements/evt_1/commandes/ord_1/produits',
+    );
   });
 
   it('retire après confirmation, puis prévient la page', async () => {

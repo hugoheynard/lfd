@@ -1,0 +1,88 @@
+<fold-fieldset
+  legend="Compte maison"
+  legendVariant="heading"
+  hint="Le compte au nom duquel l’atelier sera commandé. Facultatif : à choisir avant la première commande."
+>
+  @if (account(); as current) {
+    <div class="row between">
+      <strong data-account-name>{{ current.companyName }}</strong>
+      @if (canChoose()) {
+        <div class="row">
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            type="button"
+            (click)="picking.set(!picking())"
+            data-account-change
+          >
+            {{ picking() ? 'Garder ce compte' : 'Changer de compte' }}
+          </button>
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            intent="neutral"
+            type="button"
+            (click)="clear()"
+            data-account-clear
+          >
+            Retirer le compte
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="muted" data-account-missing>Aucun compte : à choisir avant la première commande.</p>
+    @if (canChoose() && !picking()) {
+      <div class="row">
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          type="button"
+          (click)="picking.set(true)"
+          data-account-choose
+        >
+          Choisir le compte
+        </button>
+      </div>
+    }
+  }
+
+  @if (refusal(); as message) {
+    <fold-callout variant="warning" announce data-account-refusal>{{ message }}</fold-callout>
+  }
+  @if (reading()) {
+    <fold-loading message="Lecture du compte…" />
+  }
+  @if (picking() && canChoose()) {
+    <app-event-customer-picker [creation]="false" (picked)="pick($event)" />
+  } @else if (account(); as current) {
+    @if (customer() !== null && canChoose()) {
+      @if (buyerOptions().length === 0) {
+        <fold-callout variant="warning" data-no-buyer>
+          Ce compte n’a aucun acheteur actif : ajoutez-en un sur sa fiche, puis revenez.
+        </fold-callout>
+      } @else {
+        <fold-listbox
+          label="Acheteur"
+          required
+          placeholder="Au nom de qui commande-t-on ?"
+          [options]="buyerOptions()"
+          [value]="buyer()"
+          (selectionChange)="chooseBuyer($event)"
+          data-account-buyer
+        />
+      }
+    } @else if (current.buyerName !== '') {
+      <p class="muted">Acheteur : {{ current.buyerName }}</p>
+    }
+  }
+  @if (canWrite() && !canChoose()) {
+    <p class="muted" data-account-right>
+      Choisir le compte demande le droit de lecture « Comptoir » (b2b_counter:read).
+    </p>
+  }
+</fold-fieldset>

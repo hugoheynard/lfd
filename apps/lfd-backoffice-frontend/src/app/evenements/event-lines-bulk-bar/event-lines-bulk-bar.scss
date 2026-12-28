@@ -1,0 +1,15 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--fold-space-sm) var(--fold-space-md);
+}
+
+.supplier {
+  flex: 0 1 18rem;
+}
+
+.muted {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

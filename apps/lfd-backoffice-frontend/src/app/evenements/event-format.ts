@@ -1,8 +1,14 @@
-import { EVENT_FUNCTION_SHEET_MAX_BYTES } from '@lfd/backoffice-contracts';
+import { EVENT_FUNCTION_SHEET_MAX_BYTES, type EventSupplierKind } from '@lfd/backoffice-contracts';
 
 /** Le nom des applications qu'un événement concerne. */
 const APPLICATION_LABELS: Readonly<Record<string, string>> = {
   lafoliecoffee: 'La Folie Coffee',
+};
+
+/** La nature d'un fournisseur, en mots. */
+export const SUPPLIER_KIND_LABELS: Readonly<Record<EventSupplierKind, string>> = {
+  workshop: 'Atelier, les produits du catalogue',
+  external: 'Autre entité',
 };
 
 /** Les applications, nommées ; une valeur inconnue s'affiche telle quelle. */

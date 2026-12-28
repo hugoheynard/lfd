@@ -4,3 +4,9 @@
   gap: var(--fold-space-md);
   min-width: 18rem;
 }
+
+.gestures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
+}

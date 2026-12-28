@@ -382,6 +382,25 @@ export const routes: Routes = [
           import('./evenements/events-page/events-page').then((m) => m.EventsPage),
       },
       {
+        // Avant `:id`, qui prendrait « fournisseurs » pour un événement.
+        path: 'fournisseurs',
+        canActivate: [permissionGuard('events:read')],
+        title: 'Fournisseurs des événements — LFC B2B admin',
+        loadComponent: () =>
+          import('./evenements/event-suppliers-page/event-suppliers-page').then(
+            (m) => m.EventSuppliersPage,
+          ),
+      },
+      {
+        // Les produits d'une commande : une saisie en cours retient la sortie une fois.
+        path: ':id/commandes/:orderId/produits',
+        canActivate: [permissionGuard('events:read')],
+        canDeactivate: [pendingChangesGuard],
+        title: 'Produits d’une commande — LFC B2B admin',
+        loadComponent: () =>
+          import('./evenements/event-lines-page/event-lines-page').then((m) => m.EventLinesPage),
+      },
+      {
         path: ':id',
         canActivate: [permissionGuard('events:read')],
         title: 'Événement — LFC B2B admin',

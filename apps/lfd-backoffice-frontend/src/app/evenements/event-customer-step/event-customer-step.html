@@ -1,0 +1,97 @@
+@if (contact(); as guest) {
+  @if (internal()) {
+    <fold-callout variant="warning" data-internal-contact>
+      <p class="text">
+        Cet événement est interne, et {{ guest.name }} y est noté comme client sans compte. Effacez
+        ses coordonnées, ou passez l’événement « Pour un client » à l’étape 1.
+      </p>
+      @if (canErase()) {
+        <div class="row">
+          <fold-inline-confirm
+            intent="danger"
+            message="Effacer le nom, le téléphone et l’e-mail de ce client ? Ils ne se retrouveront pas."
+            [labels]="{ confirm: 'Effacer' }"
+            [loading]="saving()"
+            (confirmed)="keepAccount()"
+            data-clear-contact
+          >
+            <button foldButton size="sm" emphasis="outline" intent="danger" type="button">
+              Effacer les coordonnées
+            </button>
+          </fold-inline-confirm>
+        </div>
+      }
+    </fold-callout>
+  } @else if (terms(); as account) {
+    <fold-callout variant="warning" data-both-customers>
+      <p class="text">
+        Deux clients sont enregistrés : {{ account.companyName }}, avec compte, et {{ guest.name }},
+        sans compte. Un événement n’en a qu’un : lequel garder ?
+      </p>
+      @if (canWrite()) {
+        <div class="row">
+          <fold-inline-confirm
+            intent="warning"
+            message="Garder le client avec compte, et effacer les coordonnées de l’autre ?"
+            [labels]="{ confirm: 'Garder ce client' }"
+            [loading]="saving()"
+            (confirmed)="keepAccount()"
+            data-keep-account
+          >
+            <button foldButton size="sm" emphasis="outline" type="button">
+              Garder {{ account.companyName }}
+            </button>
+          </fold-inline-confirm>
+          <fold-inline-confirm
+            intent="warning"
+            message="Garder le client sans compte, et retirer l’autre avec son règlement ? L’événement sera facturé hors de l’application."
+            [labels]="{ confirm: 'Garder ce client' }"
+            [loading]="saving()"
+            (confirmed)="keepContact()"
+            data-keep-contact
+          >
+            <button foldButton size="sm" emphasis="outline" type="button">
+              Garder {{ guest.name }}
+            </button>
+          </fold-inline-confirm>
+        </div>
+      }
+    </fold-callout>
+  }
+}
+
+@if (canWrite() && !internal()) {
+  <fold-view-toggle
+    ariaLabel="Le client a-t-il un compte ?"
+    [options]="modes"
+    [value]="mode()"
+    (valueChange)="choose($event)"
+    data-customer-mode
+  />
+}
+
+@if (opened().has('account')) {
+  <div [hidden]="mode() !== 'account'">
+    <app-event-client-card
+      [eventId]="eventId()"
+      [kind]="kind()"
+      [terms]="terms()"
+      [replaces]="contact()?.name ?? null"
+      [orderCount]="orderCount()"
+      [canWrite]="canWrite()"
+      (changed)="changed.emit()"
+    />
+  </div>
+}
+@if (opened().has('guest')) {
+  <div [hidden]="mode() !== 'guest'">
+    <app-event-contact-card
+      [eventId]="eventId()"
+      [contact]="contact()"
+      [replaces]="terms()?.companyName ?? null"
+      [canWrite]="canWrite()"
+      [canErase]="canErase()"
+      (changed)="changed.emit()"
+    />
+  </div>
+}

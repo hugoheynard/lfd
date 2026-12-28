@@ -101,6 +101,30 @@ describe('EventsService', () => {
     http.verify();
   });
 
+  it('pose puis efface le client sans compte', async () => {
+    const payload = { name: 'Mme Roy', phone: null, email: null };
+    const set = service.setContact('evt 1', payload);
+    const put = http.expectOne({ url: `${BASE}/evt%201/contact`, method: 'PUT' });
+    expect(put.request.body).toEqual(payload);
+    put.flush(null);
+    await set;
+    const cleared = service.clearContact('evt 1');
+    http.expectOne({ url: `${BASE}/evt%201/contact`, method: 'DELETE' }).flush(null);
+    await cleared;
+    http.verify();
+  });
+
+  it('enregistre les lignes d’une commande sous leur clé', async () => {
+    const payload = { expectedRevision: 2, lines: [] };
+    const pending = service.setOrderLines('evt 1', 'ord_1', payload, 'k-4');
+    const put = http.expectOne({ url: `${BASE}/evt%201/orders/ord_1/lines`, method: 'PUT' });
+    expect(put.request.headers.get(INTENT_KEY_HEADER)).toBe('k-4');
+    expect(put.request.body).toEqual(payload);
+    put.flush(null);
+    await pending;
+    http.verify();
+  });
+
   it('retire une fiche par DELETE, et modifie par PATCH', async () => {
     const archived = service.archiveSheet('evt_1', 'fs_1');
     const del = http.expectOne(`${BASE}/evt_1/function-sheets/fs_1`);

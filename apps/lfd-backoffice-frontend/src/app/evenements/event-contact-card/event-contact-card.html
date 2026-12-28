@@ -1,0 +1,90 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      title="Client sans compte"
+      subtitle="Un particulier, ou un client qui ne commande pas chez nous."
+    />
+    <fold-callout variant="info" data-billed-outside>
+      Facturé hors de l’application : ni règlement, ni devis, ni facture ici.
+    </fold-callout>
+
+    @if (canWrite()) {
+      <fold-input
+        label="Nom"
+        required
+        [value]="name()"
+        (valueChange)="name.set($event)"
+        data-contact-name
+      />
+      <fold-input
+        label="Téléphone"
+        type="tel"
+        optional
+        optionalLabel="facultatif"
+        [value]="phone()"
+        (valueChange)="phone.set($event)"
+        data-contact-phone
+      />
+      <fold-input
+        label="E-mail"
+        type="email"
+        optional
+        optionalLabel="facultatif"
+        [value]="email()"
+        (valueChange)="email.set($event)"
+        data-contact-email
+      />
+      <div class="actions">
+        <ng-container [ngTemplateOutlet]="erase" />
+        @if (replaces() !== null && savable()) {
+          <fold-inline-confirm
+            intent="warning"
+            [message]="replacement()"
+            [labels]="{ confirm: 'Remplacer' }"
+            [loading]="saving()"
+            (confirmed)="save()"
+            data-contact-replace
+          >
+            <button foldButton type="button">Enregistrer</button>
+          </fold-inline-confirm>
+        } @else {
+          <button
+            foldButton
+            type="button"
+            [disabled]="!savable()"
+            [loading]="saving()"
+            (click)="save()"
+            data-contact-save
+          >
+            Enregistrer
+          </button>
+        }
+      </div>
+    } @else if (contact(); as recorded) {
+      <fold-field-list data-contact-summary>
+        <fold-field label="Nom">{{ recorded.name }}</fold-field>
+        <fold-field label="Téléphone">{{ recorded.phone ?? 'Non renseigné' }}</fold-field>
+        <fold-field label="E-mail">{{ recorded.email ?? 'Non renseigné' }}</fold-field>
+      </fold-field-list>
+      <div class="actions"><ng-container [ngTemplateOutlet]="erase" /></div>
+    }
+  </div>
+</fold-card>
+
+<ng-template #erase>
+  @if (contact() !== null && canErase()) {
+    <fold-inline-confirm
+      intent="danger"
+      message="Effacer le nom, le téléphone et l’e-mail de ce client ? Ils ne se retrouveront pas."
+      [labels]="{ confirm: 'Effacer' }"
+      [loading]="saving()"
+      (confirmed)="clear()"
+      data-contact-clear
+    >
+      <button foldButton emphasis="outline" intent="danger" type="button">
+        Effacer les coordonnées
+      </button>
+    </fold-inline-confirm>
+  }
+</ng-template>

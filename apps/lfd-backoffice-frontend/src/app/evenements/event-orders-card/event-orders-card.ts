@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { formatPostalInline } from '@lfd/b2b-ui/address';
 import { postalFrom } from '@lfd/b2b-ui/company';
 import type { EventOrderView } from '@lfd/backoffice-contracts';
@@ -18,6 +19,7 @@ import {
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { eventDayLabel } from '../event-format';
+import { linesCountLabel } from '../event-line-draft';
 import { EventOrderPanel, type EventOrderPanelData } from '../event-order-panel/event-order-panel';
 import { EventsService } from '../events.service';
 
@@ -26,8 +28,14 @@ const COLUMNS: readonly FoldTableColumn<EventOrderView>[] = [
   { key: 'day', label: 'Jour', value: (row) => eventDayLabel(row.day) },
   { key: 'time', label: 'Heure', value: (row) => row.time?.replace(':', ' h ') ?? 'À préciser' },
   { key: 'place', label: 'Où', value: placeLabel },
+  {
+    key: 'lines',
+    label: 'Produits',
+    value: ({ lines }) =>
+      linesCountLabel(lines.length, lines.filter(({ incomplete }) => incomplete).length),
+  },
+  { key: 'actions', label: 'Actions' },
 ];
-const ACTIONS: FoldTableColumn<EventOrderView> = { key: 'actions', label: 'Actions' };
 
 function placeLabel({ fulfillment }: EventOrderView): string {
   return fulfillment.method === 'pickup'
@@ -37,8 +45,9 @@ function placeLabel({ fulfillment }: EventOrderView): string {
 
 /**
  * **Les commandes d'un événement** (`documentation/evenements/les-evenements.md`,
- * § 8) : autant qu'il en faut, le même jour et au même endroit compris. Elles s'ajoutent une fois le client
- * enregistré, car les points et les adresses proposés sont les siens.
+ * § 8) : autant qu'il en faut, le même jour et au même endroit compris. Elles
+ * s'ajoutent une fois le client enregistré, avec ou sans compte. Les points et
+ * les adresses proposés sont ceux du compte, quand il y en a un.
  */
 @Component({
   selector: 'app-event-orders-card',
@@ -51,6 +60,7 @@ function placeLabel({ fulfillment }: EventOrderView): string {
     FoldEmptyStateComponent,
     FoldIconComponent,
     FoldInlineConfirmComponent,
+    RouterLink,
   ],
   templateUrl: './event-orders-card.html',
   styleUrl: './event-orders-card.scss',
@@ -64,6 +74,8 @@ export class EventOrdersCard {
   readonly eventId = input.required<string>();
   /** Le client enregistré, `null` tant qu'il ne l'est pas. */
   readonly companyId = input.required<string | null>();
+  /** Un client sans compte est enregistré : ni carnet d'adresses, ni points à lui. */
+  readonly guest = input(false);
   /** Les jours de l'événement, `AAAA-MM-JJ`. */
   readonly days = input.required<readonly string[]>();
   readonly orders = input.required<readonly EventOrderView[]>();
@@ -75,11 +87,16 @@ export class EventOrdersCard {
   protected readonly rowKey = (row: EventOrderView): string => row.id;
   /** La commande en cours de retrait. */
   protected readonly pending = signal<string | null>(null);
-  /** Le panneau lit le client avec le droit du comptoir ; sans lui, on peut encore retirer. */
+  /** Le client, avec ou sans compte, est dit. */
+  protected readonly hasCustomer = computed(() => this.companyId() !== null || this.guest());
+  /** Lire un compte demande le droit du comptoir ; sans lui, on peut encore retirer. */
   protected readonly canEdit = computed(
-    () => this.canWrite() && this.companyId() !== null && this.permissions.can('b2b_counter:read'),
+    () =>
+      this.canWrite() &&
+      this.hasCustomer() &&
+      (this.companyId() === null || this.permissions.can('b2b_counter:read')),
   );
-  protected readonly columns = computed(() => (this.canWrite() ? [...COLUMNS, ACTIONS] : COLUMNS));
+  protected readonly columns = COLUMNS;
 
   protected add(): Promise<void> {
     return this.edit({ orderId: null, source: null });
@@ -109,11 +126,15 @@ export class EventOrdersCard {
 
   /** Le panneau enregistre lui-même : fermé sans enregistrer, il ne rend rien. */
   private async edit(target: Pick<EventOrderPanelData, 'orderId' | 'source'>): Promise<void> {
-    const companyId = this.companyId();
-    if (companyId === null) {
+    if (!this.hasCustomer()) {
       return;
     }
-    const data = { ...target, eventId: this.eventId(), companyId, days: this.days() };
+    const data = {
+      ...target,
+      eventId: this.eventId(),
+      companyId: this.companyId(),
+      days: this.days(),
+    };
     const saved = await this.panels.open<EventOrderPanelData, boolean>(EventOrderPanel, { data })
       .closed;
     if (saved === true) {

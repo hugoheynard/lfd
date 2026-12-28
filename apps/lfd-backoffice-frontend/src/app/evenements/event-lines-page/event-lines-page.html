@@ -1,0 +1,193 @@
+<fold-page-layout [title]="title()" separator>
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Commandes de l’événement"
+    [routerLink]="['/evenements', id()]"
+    [queryParams]="{ onglet: 'commandes' }"
+  />
+  @if (subtitle(); as line) {
+    <p description>{{ line }}</p>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <fold-loading message="Chargement des produits…" />
+    }
+    @case ('error') {
+      <fold-empty-state tone="alert" title="Impossible de charger les produits">
+        <button foldButton type="button" (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    }
+    @case ('missing') {
+      <fold-empty-state
+        tone="alert"
+        title="Cette commande n’est plus dans l’événement"
+        subtitle="Elle a peut-être été retirée. Revenez aux commandes pour en choisir une autre."
+        data-missing-order
+      />
+    }
+    @default {
+      @if (!canWrite()) {
+        @if (archived()) {
+          <fold-callout variant="info" data-archived>
+            Cet événement est archivé : ses produits ne changent plus.
+          </fold-callout>
+        }
+        @if (recorded().length === 0) {
+          <fold-empty-state
+            title="Aucun produit"
+            subtitle="Rien n’a encore été saisi pour cette commande."
+          >
+            <fold-icon empty-icon name="list" />
+          </fold-empty-state>
+        } @else {
+          <fold-card>
+            <div class="stack">
+              <fold-element-title variant="title" title="Par fournisseur" />
+              <app-event-lines-summary [lines]="recorded()" [names]="supplierNames()" />
+            </div>
+          </fold-card>
+          <fold-card><app-event-lines-table [lines]="recorded()" /></fold-card>
+        }
+      } @else {
+        @if (noSupplier()) {
+          <fold-callout variant="warning" data-no-supplier>
+            Aucun fournisseur n’existe encore : créez l’atelier et les autres entités pour dire qui
+            prépare quoi.
+            <a foldButton actions size="sm" routerLink="/evenements/fournisseurs">
+              Créer les fournisseurs
+            </a>
+          </fold-callout>
+        }
+        @if (catalogueFailed()) {
+          <fold-callout variant="alert" data-catalogue-failed>
+            Le catalogue n’a pas pu être lu : seuls des libellés libres se saisissent. Rechargez la
+            page pour choisir un produit.
+          </fold-callout>
+        }
+
+        @if (editor.lines().length > 0) {
+          <fold-card>
+            <div class="stack">
+              <fold-element-title variant="title" title="Par fournisseur" />
+              <app-event-lines-summary [lines]="editor.lines()" [names]="supplierNames()" />
+              @if (!noSupplier()) {
+                <app-event-lines-bulk-bar
+                  [lines]="editor.lines()"
+                  [selection]="editor.selection()"
+                  [suppliers]="editor.suppliers()"
+                  (selectionChange)="editor.select($event)"
+                  (assigned)="editor.assign($event)"
+                />
+              }
+            </div>
+          </fold-card>
+        }
+
+        <fold-card>
+          <div class="stack">
+            <fold-element-title
+              variant="title"
+              title="Produits"
+              subtitle="Ctrl + Entrée, ou Cmd + Entrée, ajoute une ligne sous celle où l’on écrit."
+            />
+            @for (line of editor.lines(); track line.key; let index = $index, last = $last) {
+              <app-event-line-row
+                class="line"
+                [line]="line"
+                [rank]="index + 1"
+                [last]="last"
+                [selected]="editor.selection().has(line.key)"
+                [articles]="editor.articles()"
+                [suppliers]="editor.suppliers()"
+                (changed)="editor.change(line.key, $event)"
+                (typed)="editor.type(line.key, $event)"
+                (articleChosen)="editor.chooseArticle(line.key, $event)"
+                (detached)="editor.detach(line.key)"
+                (selectedChange)="editor.toggle(line.key, $event)"
+                (belowAsked)="add(line.key)"
+                (duplicated)="duplicate(line)"
+                (moved)="move(line.key, $event)"
+                (removed)="remove(line.key)"
+              />
+            } @empty {
+              <fold-empty-state
+                title="Aucun produit"
+                subtitle="Ajoutez une ligne par produit ou service : le pain, les desserts, le forfait de service…"
+              >
+                <fold-icon empty-icon name="list" />
+              </fold-empty-state>
+            }
+            <div class="row">
+              <button
+                foldButton
+                emphasis="outline"
+                icon="plus"
+                type="button"
+                [disabled]="editor.full()"
+                (click)="add()"
+                data-line-add
+              >
+                Ajouter une ligne
+              </button>
+              @if (editor.full()) {
+                <span class="muted">La liste est pleine : créez une autre commande.</span>
+              }
+            </div>
+          </div>
+        </fold-card>
+
+        <div class="save">
+          @if (refusal(); as refused) {
+            <fold-callout variant="alert" announce data-refusal>
+              <p class="text">{{ refused.message }}</p>
+              @if (refused.stale) {
+                <p class="text">
+                  Votre saisie est toujours à l’écran, rien n’a été écrasé. Pour voir ce qui est
+                  enregistré aujourd’hui, rechargez : votre saisie sera alors perdue.
+                </p>
+                <fold-inline-confirm
+                  intent="warning"
+                  message="Abandonner votre saisie et recharger ?"
+                  [labels]="{ confirm: 'Recharger' }"
+                  (confirmed)="load()"
+                  data-reload
+                >
+                  <button foldButton size="sm" emphasis="outline" type="button">Recharger</button>
+                </fold-inline-confirm>
+              }
+            </fold-callout>
+          }
+          @if (warned() && editor.dirty()) {
+            <fold-callout variant="warning" announce data-leave-warned>
+              Vos changements ne sont pas enregistrés. Enregistrez, ou quittez à nouveau pour les
+              abandonner.
+            </fold-callout>
+          }
+          <div class="row end">
+            @if (blocked(); as ranks) {
+              <span class="muted" data-blocked>
+                {{ ranks }} : il manque le produit, une quantité entière, ou le bon fournisseur.
+              </span>
+            } @else if (editor.dirty()) {
+              <span class="muted" data-dirty>Changements non enregistrés.</span>
+            }
+            <button
+              foldButton
+              intent="primary"
+              type="button"
+              [disabled]="!editor.dirty() || editor.payload() === null"
+              [loading]="saving()"
+              (click)="save()"
+              data-lines-save
+            >
+              Enregistrer
+            </button>
+          </div>
+        </div>
+        <p class="spoken" role="status" data-announcement>{{ editor.announcement() }}</p>
+      }
+    }
+  }
+</fold-page-layout>

@@ -1,0 +1,61 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  /* La hauteur de la barre d'enregistrement, que `reveal` laisse libre. */
+  scroll-margin-block-end: 10rem;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--fold-space-sm);
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+  min-width: 3rem;
+}
+
+.rank {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}
+
+.section,
+.unit {
+  flex: 1 1 6rem;
+}
+
+.product {
+  flex: 3 1 14rem;
+}
+
+.quantity {
+  flex: 1 1 8rem;
+}
+
+.note,
+.supplier {
+  flex: 2 1 10rem;
+}
+
+.end {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.gestures,
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+}
+
+.reason {
+  margin: 0;
+}

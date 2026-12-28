@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import type { EventSummaryView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
@@ -66,6 +66,7 @@ const CREATE_SUBJECT = 'create-event';
     FoldPageLayoutComponent,
     FoldPopoverComponent,
     FoldPopoverTriggerDirective,
+    RouterLink,
   ],
   templateUrl: './events-page.html',
   styleUrl: './events-page.scss',

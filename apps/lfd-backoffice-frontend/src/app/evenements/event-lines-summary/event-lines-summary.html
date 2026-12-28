@@ -1,0 +1,5 @@
+<fold-field-list data-lines-summary>
+  @for (row of rows(); track row.key) {
+    <fold-field [label]="row.name">{{ row.count }}</fold-field>
+  }
+</fold-field-list>

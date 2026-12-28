@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { AddressForm, type PostalAddress } from '@lfd/b2b-ui/address';
 import { toPostal, withPostal } from '@lfd/b2b-ui/company';
 import type { EventOrderView } from '@lfd/backoffice-contracts';
-import type { PickupAddressView } from '@lfd/contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
@@ -23,22 +22,26 @@ import {
 
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { GestureIntents } from '../../shared/gesture-intents';
-import { EventCustomersService, type EventCustomer } from '../event-customers.service';
+import { EventCustomersService } from '../event-customers.service';
 import { eventDayLabel } from '../event-format';
 import {
+  NO_ADDRESS_BOOK,
   TYPED_ADDRESS,
   draftFromOrder,
   emptyOrderDraft,
   fitOrderDraft,
   missingInOrder,
   orderPayloadOf,
+  type AddressBook,
   type EventOrderDraft,
+  type PickupChoice,
 } from '../event-order-draft';
 import { EventsService } from '../events.service';
 
 export interface EventOrderPanelData {
   readonly eventId: string;
-  readonly companyId: string;
+  /** `null` : un client sans compte, ni carnet d'adresses ni points à lui. */
+  readonly companyId: string | null;
   /** Les jours de l'événement, `AAAA-MM-JJ`. */
   readonly days: readonly string[];
   /** La commande à modifier ; `null` : une nouvelle. */
@@ -84,9 +87,11 @@ export class EventOrderPanel {
 
   readonly data = input<EventOrderPanelData | undefined>(undefined);
 
-  protected readonly customer = signal<EventCustomer | null>(null);
+  /** Le carnet du client, vide sans compte ; `null` tant qu'il n'est pas lu. */
+  protected readonly book = signal<AddressBook | null>(null);
+  protected readonly guest = computed(() => this.data()?.companyId === null);
   protected readonly loadError = signal<string | null>(null);
-  private readonly pickups = signal<readonly PickupAddressView[]>([]);
+  private readonly pickups = signal<readonly PickupChoice[]>([]);
   protected readonly draft = signal<EventOrderDraft>(emptyOrderDraft(''));
   protected readonly saving = signal(false);
   protected readonly refusal = signal<string | null>(null);
@@ -107,7 +112,7 @@ export class EventOrderPanel {
     this.pickups().map((point) => ({ value: point.id, label: point.label || point.ville })),
   );
   protected readonly addressOptions = computed(() => [
-    ...(this.customer()?.addresses ?? []).map((entry) => ({
+    ...(this.book()?.addresses ?? []).map((entry) => ({
       value: entry.id,
       label: [entry.label, entry.ligne1, `${entry.codePostal} ${entry.ville}`]
         .filter((part) => part.trim() !== '')
@@ -119,12 +124,12 @@ export class EventOrderPanel {
   protected readonly typedPostal = computed(() => toPostal(this.draft().typedAddress));
 
   protected readonly payload = computed(() => {
-    const customer = this.customer();
-    return customer === null ? null : orderPayloadOf(this.draft(), customer);
+    const book = this.book();
+    return book === null ? null : orderPayloadOf(this.draft(), book);
   });
   protected readonly missing = computed(() => {
-    const customer = this.customer();
-    return customer === null ? '' : missingInOrder(this.draft(), customer).join(', ');
+    const book = this.book();
+    return book === null ? '' : missingInOrder(this.draft(), book).join(', ');
   });
 
   constructor() {
@@ -156,23 +161,23 @@ export class EventOrderPanel {
     }
     this.loadError.set(null);
     try {
-      const [customer, pickups] = await Promise.all([
-        this.customers.read(data.companyId),
-        this.pickupsApi.listFor(data.companyId),
+      const [book, pickups] = await Promise.all([
+        data.companyId === null ? NO_ADDRESS_BOOK : this.customers.read(data.companyId),
+        data.companyId === null ? this.pickupsApi.list() : this.pickupsApi.listFor(data.companyId),
       ]);
-      if (customer === undefined) {
+      if (book === undefined) {
         this.loadError.set('Le client de l’événement est introuvable : vérifiez-le dans l’onglet.');
         return;
       }
       const draft =
         data.source === null
           ? emptyOrderDraft(data.days[0] ?? '')
-          : draftFromOrder(data.source, customer);
+          : draftFromOrder(data.source, book);
       this.pickups.set(pickups);
-      this.draft.set(fitOrderDraft(draft, customer, pickups));
-      this.customer.set(customer);
+      this.draft.set(fitOrderDraft(draft, book, pickups));
+      this.book.set(book);
     } catch (error) {
-      this.loadError.set(httpErrorMessage(error, 'Le client de l’événement n’a pas pu être lu.'));
+      this.loadError.set(httpErrorMessage(error, 'Réessayez dans un instant.'));
     }
   }
 

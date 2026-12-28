@@ -10,8 +10,8 @@
       <fold-empty-state
         title="Aucune commande"
         [subtitle]="
-          companyId() === null
-            ? 'Enregistrez d’abord le client : ses points de retrait et ses adresses seront proposés.'
+          !hasCustomer()
+            ? 'Enregistrez d’abord le client, avec ou sans compte.'
             : 'Ajoutez une commande pour chaque remise : un petit-déjeuner, un cocktail, un brunch…'
         "
       >
@@ -22,12 +22,21 @@
         caption="Commandes de l’événement"
         narrowLayout="cards"
         zebra
-        [columns]="columns()"
+        [columns]="columns"
         [rows]="orders()"
         [rowKey]="rowKey"
       >
         <ng-template foldCell="actions" let-row>
           <div class="row-actions">
+            <a
+              foldButton
+              size="sm"
+              [routerLink]="['/evenements', eventId(), 'commandes', row.id, 'produits']"
+              [attr.aria-label]="'Produits de ' + row.name"
+              data-order-lines
+            >
+              Produits
+            </a>
             @if (canEdit()) {
               <button
                 foldButton
@@ -52,25 +61,27 @@
                 Dupliquer
               </button>
             }
-            <fold-inline-confirm
-              intent="danger"
-              message="Retirer cette commande de l’événement ?"
-              [labels]="{ confirm: 'Retirer' }"
-              [loading]="pending() === row.id"
-              (confirmed)="archive(row)"
-              data-order-archive
-            >
-              <button
-                foldButton
-                size="sm"
-                emphasis="outline"
+            @if (canWrite()) {
+              <fold-inline-confirm
                 intent="danger"
-                type="button"
-                [attr.aria-label]="'Retirer ' + row.name"
+                message="Retirer cette commande de l’événement ?"
+                [labels]="{ confirm: 'Retirer' }"
+                [loading]="pending() === row.id"
+                (confirmed)="archive(row)"
+                data-order-archive
               >
-                Retirer
-              </button>
-            </fold-inline-confirm>
+                <button
+                  foldButton
+                  size="sm"
+                  emphasis="outline"
+                  intent="danger"
+                  type="button"
+                  [attr.aria-label]="'Retirer ' + row.name"
+                >
+                  Retirer
+                </button>
+              </fold-inline-confirm>
+            }
           </div>
         </ng-template>
       </fold-data-table>

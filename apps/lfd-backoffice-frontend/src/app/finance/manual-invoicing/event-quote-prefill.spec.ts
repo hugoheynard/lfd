@@ -12,6 +12,8 @@ const HALL = {
   pays: 'France',
 };
 const COCKTAIL: EventOrderView = {
+  lines: [],
+  linesRevision: 0,
   id: 'o1',
   name: 'Cocktail',
   day: '2027-01-12',
@@ -19,6 +21,8 @@ const COCKTAIL: EventOrderView = {
   fulfillment: { method: 'delivery', address: HALL },
 };
 const BRUNCH: EventOrderView = {
+  lines: [],
+  linesRevision: 0,
   id: 'o2',
   name: 'Brunch',
   day: '2027-01-14',
@@ -26,6 +30,7 @@ const BRUNCH: EventOrderView = {
   fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
 };
 const EVENT: EventDetailView = {
+  contact: null,
   id: 'evt_1',
   name: 'Séminaire',
   date: '2027-01-12',

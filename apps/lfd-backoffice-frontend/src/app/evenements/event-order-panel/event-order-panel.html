@@ -1,7 +1,7 @@
 <fold-panel-header [title]="heading()" closeLabel="Fermer" />
 
 <fold-panel-body>
-  @if (customer() !== null) {
+  @if (book() !== null) {
     <div class="fields">
       <fold-input
         label="Nom"
@@ -38,7 +38,8 @@
       @if (draft().method === 'pickup') {
         @if (pickupOptions().length === 0) {
           <fold-callout variant="warning" data-no-pickup>
-            Aucun point de retrait n’est ouvert à ce client : choisissez la livraison.
+            Aucun point de retrait n’est ouvert {{ guest() ? 'aujourd’hui' : 'à ce client' }} :
+            choisissez la livraison.
           </fold-callout>
         } @else {
           <fold-listbox
@@ -77,11 +78,19 @@
       }
     </div>
   } @else if (loadError(); as message) {
-    <fold-empty-state tone="alert" title="Impossible de lire le client" [subtitle]="message">
+    <fold-empty-state
+      tone="alert"
+      [title]="
+        guest() ? 'Impossible de lire les points de retrait' : 'Impossible de lire le client'
+      "
+      [subtitle]="message"
+    >
       <button foldButton type="button" (click)="load()">Réessayer</button>
     </fold-empty-state>
   } @else {
-    <fold-loading message="Chargement du client…" />
+    <fold-loading
+      [message]="guest() ? 'Chargement des points de retrait…' : 'Chargement du client…'"
+    />
   }
 </fold-panel-body>
 

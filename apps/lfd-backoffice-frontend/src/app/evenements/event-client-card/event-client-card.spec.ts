@@ -7,7 +7,7 @@ import type {
   SetEventOrderTermsPayload,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
-import { FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
+import { FoldInlineConfirmComponent, FoldListboxComponent, FoldPanelHostService } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
@@ -79,6 +79,7 @@ async function render(
     canWrite?: boolean;
     orderCount?: number;
     kind?: EventKind;
+    replaces?: string;
   } = {},
 ) {
   const granted = options.granted ?? ALL;
@@ -136,6 +137,7 @@ async function render(
   fixture.componentRef.setInput('eventId', 'evt_1');
   fixture.componentRef.setInput('terms', terms);
   fixture.componentRef.setInput('canWrite', options.canWrite ?? true);
+  fixture.componentRef.setInput('replaces', options.replaces ?? null);
   fixture.componentRef.setInput('kind', options.kind ?? null);
   fixture.componentRef.setInput('orderCount', options.orderCount ?? 0);
   const root = fixture.nativeElement as HTMLElement;
@@ -312,6 +314,19 @@ describe('EventClientCard', () => {
     await view.click('[data-change-customer]');
     await view.pick('Société cash');
     expect(view.root.querySelector('[data-stale-orders]')).not.toBeNull();
+  });
+
+  it('fait confirmer avant de remplacer un client sans compte', async () => {
+    const view = await render(null, { replaces: 'Mme Roy' });
+    await view.pick('Société plain');
+    await view.choose('[data-settlement]', 'account');
+    expect(view.save()).toBeNull();
+    const confirm = view.fixture.debugElement.query(By.css('[data-terms-replace]'))
+      .componentInstance as FoldInlineConfirmComponent;
+    expect(confirm.message()).toContain('Mme Roy');
+    confirm.confirmed.emit('');
+    await view.settle();
+    expect(sent).toHaveLength(1);
   });
 
   it('garde la saisie en cours quand la page relit l’événement', async () => {

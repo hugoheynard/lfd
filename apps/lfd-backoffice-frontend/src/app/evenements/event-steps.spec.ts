@@ -29,6 +29,7 @@ const NEW: EventDetailView = {
   archivedAt: null,
   functionSheets: [],
   orderTerms: null,
+  contact: null,
   orders: [],
   kind: null,
   quote: null,
@@ -39,6 +40,8 @@ const ORDER = {
   day: '2027-01-12',
   time: null,
   fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
+  lines: [],
+  linesRevision: 0,
 } as const;
 
 describe('les étapes d’un événement', () => {
@@ -72,10 +75,28 @@ describe('les étapes d’un événement', () => {
 
   it('interne : rien à facturer ; un client enregistré avant est à revoir', () => {
     expect(eventStepStates({ ...NEW, kind: 'internal' }).devis).toBe('done');
-    expect(customerFitsKind({ kind: 'internal', orderTerms: HOUSE })).toBe(true);
-    expect(customerFitsKind({ kind: 'internal', orderTerms: TERMS })).toBe(false);
-    expect(customerFitsKind({ kind: 'customer', orderTerms: HOUSE })).toBe(false);
+    expect(customerFitsKind({ kind: 'internal', orderTerms: HOUSE, contact: null })).toBe(true);
+    expect(customerFitsKind({ kind: 'internal', orderTerms: TERMS, contact: null })).toBe(false);
+    expect(customerFitsKind({ kind: 'customer', orderTerms: HOUSE, contact: null })).toBe(false);
     expect(eventStepStates({ ...NEW, kind: 'internal', orderTerms: TERMS }).client).toBe('todo');
+  });
+
+  it('un client sans compte vaut un client, et rien ne se facture ici', () => {
+    const contact = { name: 'Mme Roy', phone: null, email: null };
+    const event = { ...NEW, kind: 'customer', contact } as const;
+    expect(eventStepStates(event)).toMatchObject({
+      client: 'done',
+      commandes: 'todo',
+      devis: 'done',
+    });
+    expect(stepSentence(event, 'devis')).toBe('Étape 5 sur 5 · facturé hors de l’application');
+  });
+
+  it('un client de trop, ou sans compte sur un événement interne, est à revoir', () => {
+    const contact = { name: 'Mme Roy', phone: null, email: null };
+    const both = { ...NEW, kind: 'customer', contact, orderTerms: TERMS } as const;
+    expect(eventStepStates(both)).toMatchObject({ client: 'todo', devis: 'todo' });
+    expect(eventStepStates({ ...NEW, kind: 'internal', contact }).client).toBe('todo');
   });
 
   it('se numérote, se dit en mots et s’enchaîne', () => {
@@ -93,10 +114,11 @@ describe('les étapes d’un événement', () => {
   });
 
   it('lit un serveur d’avant, qui n’envoie ni type, ni commandes, ni devis', () => {
-    const { kind: _k, quote: _q, orders: _o, orderTerms: _t, ...older } = NEW;
+    const { kind: _k, quote: _q, orders: _o, orderTerms: _t, contact: _c, ...older } = NEW;
     expect(factsOf(older as EventDetailView)).toEqual({
       kind: null,
       orderTerms: null,
+      contact: null,
       orders: [],
       functionSheets: [],
       quote: null,

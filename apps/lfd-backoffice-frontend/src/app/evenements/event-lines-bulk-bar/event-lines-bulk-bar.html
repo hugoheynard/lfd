@@ -1,0 +1,43 @@
+<fold-fieldset legend="Confier plusieurs lignes à un fournisseur" legendVariant="heading">
+  <div class="row">
+    <fold-checkbox
+      label="Toutes les lignes"
+      [checked]="all()"
+      [indeterminate]="count() > 0 && !all()"
+      (checkedChange)="toggleAll($event)"
+      data-bulk-all
+    />
+    @for (section of sections(); track section.name) {
+      <fold-checkbox
+        [label]="section.label"
+        [checked]="section.checked"
+        [indeterminate]="section.partial"
+        (checkedChange)="toggleSection(section.keys, $event)"
+        data-bulk-section
+      />
+    }
+  </div>
+  <div class="row">
+    <fold-listbox
+      class="supplier"
+      size="sm"
+      label="Fournisseur"
+      placeholder="Qui les fournit ?"
+      [options]="options()"
+      [value]="supplier()"
+      (selectionChange)="supplier.set($event)"
+      data-bulk-supplier
+    />
+    <button
+      foldButton
+      size="sm"
+      type="button"
+      [disabled]="count() === 0 || supplier() === null"
+      (click)="assign()"
+      data-bulk-assign
+    >
+      Donner ce fournisseur
+    </button>
+    <span class="muted" role="status" data-bulk-count>{{ countLabel() }}</span>
+  </div>
+</fold-fieldset>
