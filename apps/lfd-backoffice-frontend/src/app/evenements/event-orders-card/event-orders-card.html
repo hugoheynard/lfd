@@ -93,6 +93,11 @@
       </fold-data-table>
     }
 
+    @if (canWrite() && !hasCustomer() && orders().length > 0) {
+      <fold-callout variant="info" data-customer-first>
+        Pour modifier ces commandes, enregistrez d’abord le client, avec ou sans compte.
+      </fold-callout>
+    }
     @if (canEdit()) {
       <div class="actions">
         <button

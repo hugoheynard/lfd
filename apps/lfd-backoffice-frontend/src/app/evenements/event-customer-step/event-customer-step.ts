@@ -11,6 +11,7 @@ import {
 import { NotifyService } from '../../notify.service';
 import { EventClientCard } from '../event-client-card/event-client-card';
 import { EventContactCard } from '../event-contact-card/event-contact-card';
+import { CONTACT_ERASURE_NOTICE } from '../event-format';
 import { EventsService } from '../events.service';
 
 type CustomerMode = 'account' | 'guest';
@@ -55,6 +56,8 @@ export class EventCustomerStep {
     { value: 'guest', icon: 'edit', label: 'Client sans compte' },
   ];
   protected readonly saving = signal(false);
+  protected readonly erasure = `Effacer le nom, le téléphone et l’e-mail de ce client ? ${CONTACT_ERASURE_NOTICE}`;
+  protected readonly keepingAccount = `Garder le client avec compte, et effacer les coordonnées de l’autre ? ${CONTACT_ERASURE_NOTICE}`;
 
   protected readonly both = computed(() => this.terms() !== null && this.contact() !== null);
   /** Un événement interne n'a pas de client sans compte. */

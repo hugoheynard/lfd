@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
+import { EventSuppliersService } from '../event-suppliers.service';
 import { EventsService } from '../events.service';
 import { FunctionSheetsCard } from '../function-sheets-card/function-sheets-card';
 import { EventPage } from './event-page';
@@ -26,6 +27,7 @@ const EVENT: EventDetailView = {
   contact: null,
   orders: [],
   kind: 'customer',
+  organizer: { id: 'lfc', name: 'LFC' },
   quote: null,
 };
 
@@ -56,6 +58,15 @@ async function render(
             revised.push(payload);
           },
         } satisfies Pick<EventsService, 'detail' | 'revise' | 'archive'>,
+      },
+      {
+        provide: EventSuppliersService,
+        useValue: {
+          list: async () => [
+            { id: 'lfc', name: 'LFC', kind: 'workshop', account: null, archivedAt: null },
+            { id: 'cui', name: 'Cuisine', kind: 'external', account: null, archivedAt: null },
+          ],
+        } satisfies Pick<EventSuppliersService, 'list'>,
       },
     ],
   });
@@ -166,6 +177,7 @@ describe('EventPage', () => {
       orders: _orders,
       endDate: _end,
       kind: _kind,
+      organizer: _organizer,
       quote: _quote,
       ...older
     } = EVENT;
@@ -226,6 +238,28 @@ describe('EventPage', () => {
     root.querySelector<HTMLButtonElement>('[data-event-save]')?.click();
     await fixture.whenStable();
     expect(revised).toEqual([{ kind: 'internal' }]);
+  });
+
+  it('enregistre l’organisateur seul, et le retire', async () => {
+    const { fixture, root, page, revised } = await render(EVENT);
+    for (const organizer of ['cui', null]) {
+      page.draftOrganizer.set(organizer);
+      fixture.detectChanges();
+      root.querySelector<HTMLButtonElement>('[data-event-save]')?.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    expect(revised).toEqual([{ organizerId: 'cui' }, { organizerId: null }]);
+  });
+
+  it('un événement d’avant, sans organisateur, s’ouvre sur l’étape 1 et garde ses autres étapes', async () => {
+    const guest = { name: 'Mme Roy', phone: null, email: null };
+    const rendered = await render({ ...EVENT, organizer: null, contact: guest }, undefined, '');
+    expect(rendered.root.querySelector('[data-progress]')?.textContent).toContain(
+      'Étape 1 sur 5 · à remplir',
+    );
+    await openTab(rendered, '3. Commandes');
+    expect(visiblePanel(rendered.root)?.querySelector('[data-order-add]')).not.toBeNull();
   });
 
   it('changer le premier jour garde la durée', async () => {

@@ -5,6 +5,7 @@ import { postalFrom } from '@lfd/b2b-ui/company';
 import type { EventOrderView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldCardComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
@@ -40,8 +41,11 @@ const COLUMNS: readonly FoldTableColumn<EventOrderView>[] = [
 ];
 
 function placeLabel({ fulfillment }: EventOrderView): string {
-  return fulfillment.method === 'pickup'
-    ? `Retrait, ${fulfillment.pickupName}`
+  if (fulfillment.method === 'pickup') {
+    return `Retrait, ${fulfillment.pickupName}`;
+  }
+  return fulfillment.address === null
+    ? 'Adresse effacée'
     : `Livraison, ${formatPostalInline(postalFrom(fulfillment.address))}`;
 }
 
@@ -55,6 +59,7 @@ function placeLabel({ fulfillment }: EventOrderView): string {
   selector: 'app-event-orders-card',
   imports: [
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,

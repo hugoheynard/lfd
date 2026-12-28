@@ -1,0 +1,32 @@
+@if (!canWrite() || failed()) {
+  <fold-field-list>
+    <fold-field label="Organisateur" data-organizer-recorded>
+      {{ recorded()?.name ?? 'Non renseigné' }}
+    </fold-field>
+  </fold-field-list>
+  @if (failed()) {
+    <fold-callout variant="alert" announce data-organizer-failed>
+      Les entités du groupe n’ont pas pu être lues : l’organisateur ne se change pas pour l’instant.
+      <button foldButton actions size="sm" type="button" (click)="load()">Réessayer</button>
+    </fold-callout>
+  }
+} @else if (nobody()) {
+  <fold-callout variant="warning" data-no-organizer>
+    Aucune entité du groupe n’est en activité : ajoutez-en une pour dire qui organise l’événement.
+    <a foldButton actions size="sm" routerLink="/evenements/fournisseurs">
+      Ouvrir les entités du groupe
+    </a>
+  </fold-callout>
+} @else {
+  <fold-listbox
+    label="Organisateur"
+    hint="Son nom figure sur les bons de commande."
+    allowClear
+    clearLabel="Retirer l’organisateur"
+    [placeholder]="loading() ? 'Lecture des entités…' : 'Quelle entité du groupe organise ?'"
+    [disabled]="loading()"
+    [options]="options()"
+    [(value)]="value"
+    data-event-organizer
+  />
+}

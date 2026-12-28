@@ -13,6 +13,7 @@ import {
 } from 'fold-ng';
 
 import { NotifyService } from '../../notify.service';
+import { CONTACT_ERASURE_NOTICE } from '../event-format';
 import { EventsService } from '../events.service';
 
 /**
@@ -59,6 +60,7 @@ export class EventContactCard {
   protected readonly phone = linkedSignal(() => this.recordedPhone());
   protected readonly email = linkedSignal(() => this.recordedEmail());
   protected readonly saving = signal(false);
+  protected readonly erasure = `Effacer le nom, le téléphone et l’e-mail de ce client ? ${CONTACT_ERASURE_NOTICE}`;
 
   protected readonly savable = computed(
     () =>

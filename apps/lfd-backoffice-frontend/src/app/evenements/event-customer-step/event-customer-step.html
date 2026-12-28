@@ -9,7 +9,7 @@
         <div class="row">
           <fold-inline-confirm
             intent="danger"
-            message="Effacer le nom, le téléphone et l’e-mail de ce client ? Ils ne se retrouveront pas."
+            [message]="erasure"
             [labels]="{ confirm: 'Effacer' }"
             [loading]="saving()"
             (confirmed)="keepAccount()"
@@ -32,7 +32,7 @@
         <div class="row">
           <fold-inline-confirm
             intent="warning"
-            message="Garder le client avec compte, et effacer les coordonnées de l’autre ?"
+            [message]="keepingAccount"
             [labels]="{ confirm: 'Garder ce client' }"
             [loading]="saving()"
             (confirmed)="keepAccount()"

@@ -27,6 +27,7 @@ import { EventPurchaseOrderRow } from '../event-purchase-order-row/event-purchas
 import {
   canBeIssued,
   issuableTogether,
+  issueHolds,
   purchaseOrderFileName,
   purchaseOrderRows,
   unassignedSentence,
@@ -76,6 +77,8 @@ export class EventPurchaseOrdersCard {
   readonly eventId = input.required<string>();
   /** La commande ENREGISTRÉE, pas la saisie en cours. */
   readonly order = input.required<EventOrderView>();
+  /** L'événement a un organisateur : c'est lui qui commande. */
+  readonly organized = input.required<boolean>();
   /** `events:write` et un événement en vigueur. */
   readonly canWrite = input.required<boolean>();
   /** Des changements de lignes ne sont pas enregistrés. */
@@ -90,14 +93,14 @@ export class EventPurchaseOrdersCard {
   protected readonly rows = computed(() => purchaseOrderRows(this.order()));
   protected readonly unassigned = computed(() => unassignedSentence(this.order().lines));
   private readonly someIssuable = computed(() => this.canWrite() && this.rows().some(canBeIssued));
-  protected readonly timeMissing = computed(
-    () => this.someIssuable() && this.order().time === null,
-  );
+  private readonly holds = computed(() => issueHolds(this.order(), this.organized()));
+  /** Ce qui manque à l'événement, dit seulement à qui aurait un bon à émettre. */
+  protected readonly shownHolds = computed(() => (this.someIssuable() ? this.holds() : []));
   protected readonly saveFirst = computed(() => this.someIssuable() && this.unsaved());
   /** Ce qui retient tous les bons à la fois. */
-  protected readonly held = computed(() => this.unsaved() || this.order().time === null);
+  protected readonly held = computed(() => this.unsaved() || this.holds().length > 0);
   protected readonly together = computed(() =>
-    this.canWrite() && this.order().time !== null ? issuableTogether(this.rows()) : [],
+    this.canWrite() && this.holds().length === 0 ? issuableTogether(this.rows()) : [],
   );
 
   protected issue(row: PurchaseOrderRow): Promise<void> {

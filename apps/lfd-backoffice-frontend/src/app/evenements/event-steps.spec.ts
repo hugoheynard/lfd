@@ -36,8 +36,10 @@ const NEW: EventDetailView = {
   contact: null,
   orders: [],
   kind: null,
+  organizer: null,
   quote: null,
 };
+const ORGANIZER = { id: 'lfc', name: 'LFC' } as const;
 const ORDER = {
   id: 'o1',
   name: 'Cocktail',
@@ -62,10 +64,22 @@ describe('les étapes d’un événement', () => {
   });
 
   it('avance sur la première étape à remplir', () => {
-    const chosen = { ...NEW, kind: 'customer' } as const;
+    const chosen = { ...NEW, kind: 'customer', organizer: ORGANIZER } as const;
     expect(arrivalStep(chosen)).toBe('client');
     expect(arrivalStep({ ...chosen, orderTerms: TERMS })).toBe('commandes');
     expect(arrivalStep({ ...chosen, orderTerms: TERMS, orders: [ORDER] })).toBe('fiches');
+  });
+
+  it('l’étape 1 demande le type et l’organisateur, sans rien retenir ailleurs', () => {
+    expect(eventStepStates({ ...NEW, organizer: ORGANIZER }).evenement).toBe('todo');
+    const before = { ...NEW, kind: 'customer', orderTerms: TERMS, orders: [ORDER] } as const;
+    expect(eventStepStates(before)).toMatchObject({
+      evenement: 'todo',
+      client: 'done',
+      commandes: 'done',
+      devis: 'todo',
+    });
+    expect(arrivalStep(before)).toBe('evenement');
   });
 
   it('un devis est en cours jusqu’à sa facture', () => {
@@ -118,10 +132,19 @@ describe('les étapes d’un événement', () => {
     expect(neighbour('devis', 1)).toBeNull();
   });
 
-  it('lit un serveur d’avant, qui n’envoie ni type, ni commandes, ni devis', () => {
-    const { kind: _k, quote: _q, orders: _o, orderTerms: _t, contact: _c, ...older } = NEW;
+  it('lit un serveur d’avant, qui n’envoie ni type, ni organisateur, ni commandes, ni devis', () => {
+    const {
+      kind: _k,
+      organizer: _g,
+      quote: _q,
+      orders: _o,
+      orderTerms: _t,
+      contact: _c,
+      ...older
+    } = NEW;
     expect(factsOf(older as EventDetailView)).toEqual({
       kind: null,
+      organizer: null,
       orderTerms: null,
       contact: null,
       orders: [],

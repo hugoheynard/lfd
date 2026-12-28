@@ -7,6 +7,7 @@ import {
   linkedSignal,
   signal,
   untracked,
+  type WritableSignal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { EventDetailView, EventKind, ReviseEventPayload } from '@lfd/backoffice-contracts';
@@ -34,8 +35,10 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { EventCustomerStep } from '../event-customer-step/event-customer-step';
 import { applicationsLabel, eventDays, eventPeriodLabel, movedEnd } from '../event-format';
+import { EventOrganizerField } from '../event-organizer-field/event-organizer-field';
 import { EventOrdersCard } from '../event-orders-card/event-orders-card';
 import { EventQuoteCard } from '../event-quote-card/event-quote-card';
+import { identityOf, lastDayOf, revisionOf } from '../event-revision';
 import {
   arrivalStep,
   EVENT_STEPS,
@@ -72,6 +75,7 @@ const DANGER_TAB: FoldTabItem<EventTab> = { key: 'danger', label: 'Zone de dange
   imports: [
     EventCustomerStep,
     EventOrdersCard,
+    EventOrganizerField,
     EventQuoteCard,
     FoldBackLinkComponent,
     FoldButtonComponent,
@@ -112,6 +116,7 @@ export class EventPage {
   readonly draftDate = signal('');
   readonly draftEndDate = signal('');
   readonly draftKind = signal<EventKind | null>(null);
+  readonly draftOrganizer = signal<string | null>(null);
   protected readonly saving = signal(false);
 
   protected readonly archived = computed(() => this.event()?.archivedAt != null);
@@ -175,22 +180,18 @@ export class EventPage {
     computation: (tab, previous) => new Set([...(previous?.value ?? []), tab]),
   });
 
-  /** Ce qui a changé par rapport à l'événement lu — `null` si rien, ou un nom vide. */
+  /** Ce qui a changé par rapport à l'événement lu — `null` si rien, ou une saisie qui ne peut pas partir. */
   protected readonly revision = computed<ReviseEventPayload | null>(() => {
     const event = this.event();
-    const name = this.draftName().trim();
-    const date = this.draftDate();
-    const endDate = this.draftEndDate();
-    if (event === null || name === '' || date === '' || endDate === '' || this.reversed()) {
-      return null;
-    }
-    const kind = this.draftKind();
-    const payload: { name?: string; date?: string; endDate?: string; kind?: EventKind } = {};
-    if (name !== event.name) payload.name = name;
-    if (date !== event.date) payload.date = date;
-    if (endDate !== lastDayOf(event)) payload.endDate = endDate;
-    if (kind !== null && kind !== (event.kind ?? null)) payload.kind = kind;
-    return Object.keys(payload).length === 0 ? null : payload;
+    return event === null
+      ? null
+      : revisionOf(identityOf(event), {
+          name: this.draftName(),
+          date: this.draftDate(),
+          endDate: this.draftEndDate(),
+          kind: this.draftKind(),
+          organizerId: this.draftOrganizer(),
+        });
   });
 
   constructor() {
@@ -284,19 +285,13 @@ export class EventPage {
   /** Relire suit un geste d'un autre onglet : un nom ou une date en cours de saisie reste. */
   private apply(event: EventDetailView): void {
     const known = this.event();
-    const previous = known?.id === event.id ? known : null;
-    if (previous === null || this.draftName() === previous.name) {
-      this.draftName.set(event.name);
-    }
-    if (previous === null || this.draftDate() === previous.date) {
-      this.draftDate.set(event.date);
-    }
-    if (previous === null || this.draftEndDate() === lastDayOf(previous)) {
-      this.draftEndDate.set(lastDayOf(event));
-    }
-    if (previous === null || this.draftKind() === (previous.kind ?? null)) {
-      this.draftKind.set(event.kind ?? null);
-    }
+    const before = known?.id === event.id ? identityOf(known) : null;
+    const after = identityOf(event);
+    follow(this.draftName, before?.name, after.name);
+    follow(this.draftDate, before?.date, after.date);
+    follow(this.draftEndDate, before?.endDate, after.endDate);
+    follow(this.draftKind, before?.kind, after.kind);
+    follow(this.draftOrganizer, before?.organizerId, after.organizerId);
     this.event.set(event);
   }
 }
@@ -309,7 +304,9 @@ function askedTab(asked: string | undefined, editable: boolean): EventTab | null
   return EVENT_STEPS.find((step) => step === asked) ?? null;
 }
 
-/** Un serveur d'avant n'envoie pas `endDate` : l'événement dure un jour. */
-function lastDayOf(event: EventDetailView): string {
-  return event.endDate ?? event.date;
+/** Une saisie intacte suit l'événement relu ; `before` absent : c'est la première lecture. */
+function follow<T>(draft: WritableSignal<T>, before: T | undefined, after: T): void {
+  if (before === undefined || draft() === before) {
+    draft.set(after);
+  }
 }

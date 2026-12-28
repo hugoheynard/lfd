@@ -56,7 +56,7 @@
             Aucun fournisseur n’existe encore : créez l’atelier et les autres entités pour dire qui
             prépare quoi.
             <a foldButton actions size="sm" routerLink="/evenements/fournisseurs">
-              Créer les fournisseurs
+              Ouvrir les entités du groupe
             </a>
           </fold-callout>
         }
@@ -192,6 +192,7 @@
         <app-event-purchase-orders-card
           [eventId]="id()"
           [order]="recordedOrder"
+          [organized]="organized()"
           [canWrite]="canWrite()"
           [unsaved]="canWrite() && editor.dirty()"
           [refresh]="refresh"

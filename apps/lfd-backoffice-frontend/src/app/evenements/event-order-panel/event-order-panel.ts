@@ -23,7 +23,7 @@ import {
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { EventCustomersService } from '../event-customers.service';
-import { eventDayLabel } from '../event-format';
+import { addressErased, eventDayLabel } from '../event-format';
 import {
   NO_ADDRESS_BOOK,
   TYPED_ADDRESS,
@@ -120,6 +120,11 @@ export class EventOrderPanel {
     })),
     { value: TYPED_ADDRESS, label: 'Autre adresse' },
   ]);
+  /** La commande reprise a perdu son adresse avec le client sans compte. */
+  protected readonly erased = computed(() => {
+    const source = this.data()?.source ?? null;
+    return source !== null && addressErased(source.fulfillment);
+  });
   protected readonly typing = computed(() => this.draft().addressId === TYPED_ADDRESS);
   protected readonly typedPostal = computed(() => toPostal(this.draft().typedAddress));
 

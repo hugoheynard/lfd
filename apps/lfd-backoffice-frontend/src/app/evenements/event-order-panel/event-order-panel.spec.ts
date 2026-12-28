@@ -185,6 +185,45 @@ describe('EventOrderPanel', () => {
     expect(added).toEqual([]);
   });
 
+  it('adresse effacée : modifier et dupliquer en demandent une neuve', async () => {
+    const source: EventOrderView = {
+      ...DINNER,
+      fulfillment: { method: 'delivery', address: null },
+    };
+    const booked: EventCustomer = {
+      ...CUSTOMER,
+      addresses: [
+        {
+          ...HALL,
+          id: 'adr_1',
+          isDefault: true,
+          specs: {
+            // Réglage du site, préremplissage d'une commande — pas une contrainte.
+            signatureRequired: false,
+            note: '',
+            slotList: { mode: 'everyday', slots: [] },
+            deliveryContact: null,
+            gps: null,
+          },
+          procedureStepCount: 0,
+          depositAllowed: false,
+        },
+      ],
+    };
+    const revise = await render({ ...NEW, orderId: 'ord_1', source }, booked);
+    expect(revise.root.querySelector('[data-address-erased]')).not.toBeNull();
+    expect(revise.root.querySelector('[data-missing]')?.textContent).toContain(
+      'l’adresse de livraison complète',
+    );
+    expect(revise.submit()?.disabled).toBe(true);
+    await revise.choose('[data-address]', 'adr_1');
+    await revise.save();
+    expect(revised[0]?.payload.fulfillment).toEqual({ method: 'delivery', address: HALL });
+    const copy = await render({ ...NEW, companyId: null, source });
+    expect(copy.submit()?.disabled).toBe(true);
+    expect(copy.root.querySelector('[data-typed-address]')).not.toBeNull();
+  });
+
   it('dupliquée, elle s’ajoute comme une nouvelle', async () => {
     const view = await render({ ...NEW, source: DINNER });
     await view.save();

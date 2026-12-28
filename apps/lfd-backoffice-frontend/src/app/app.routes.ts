@@ -385,7 +385,7 @@ export const routes: Routes = [
         // Avant `:id`, qui prendrait « fournisseurs » pour un événement.
         path: 'fournisseurs',
         canActivate: [permissionGuard('events:read')],
-        title: 'Fournisseurs des événements — LFC B2B admin',
+        title: 'Entités du groupe — LFC B2B admin',
         loadComponent: () =>
           import('./evenements/event-suppliers-page/event-suppliers-page').then(
             (m) => m.EventSuppliersPage,

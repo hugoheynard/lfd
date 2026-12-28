@@ -95,6 +95,7 @@ async function render(
     archivedAt: options.archivedAt ?? null,
     functionSheets: [],
     kind: 'customer',
+    organizer: { id: 'lfc', name: 'LFC' },
     quote: null,
     orderTerms: null,
     contact: { name: 'Mme Roy', phone: null, email: null },

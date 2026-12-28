@@ -33,7 +33,7 @@ export interface EventSupplierPanelData {
 }
 
 /**
- * **Un fournisseur** : son nom, sa nature, et pour l'atelier son compte maison.
+ * **Une entité du groupe** : son nom, sa nature, et pour l'atelier son compte maison.
  * La nature ne change plus ensuite. Le panneau enregistre et se ferme sur
  * `true` ; un refus s'y affiche, la saisie reste.
  */
@@ -125,7 +125,7 @@ export class EventSupplierPanel {
       }
       this.panel.close(true);
     } catch (error) {
-      this.refusal.set(httpErrorMessage(error, 'Le fournisseur n’a pas pu être enregistré.'));
+      this.refusal.set(httpErrorMessage(error, 'L’entité n’a pas pu être enregistrée.'));
     } finally {
       this.saving.set(false);
     }

@@ -14,17 +14,17 @@
         Enregistrez d’abord vos changements : un bon part de ce qui est enregistré.
       </fold-callout>
     }
-    @if (timeMissing()) {
-      <fold-callout variant="warning" data-time-missing>
-        L’heure de remise manque : aucun bon ne peut partir sans elle.
+    @for (hold of shownHolds(); track hold.key) {
+      <fold-callout variant="warning" [attr.data-hold]="hold.key">
+        {{ hold.sentence }}
         <a
           foldButton
           actions
           size="sm"
           [routerLink]="['/evenements', eventId()]"
-          [queryParams]="{ onglet: 'commandes' }"
+          [queryParams]="{ onglet: hold.step }"
         >
-          Modifier la commande
+          {{ hold.action }}
         </a>
       </fold-callout>
     }

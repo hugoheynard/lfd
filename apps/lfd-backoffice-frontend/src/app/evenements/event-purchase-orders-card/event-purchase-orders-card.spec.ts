@@ -77,6 +77,7 @@ async function render(
     order?: Partial<EventOrderView>;
     after?: Partial<EventOrderView>;
     canWrite?: boolean;
+    organized?: boolean;
     unsaved?: boolean;
   } = {},
 ) {
@@ -118,6 +119,7 @@ async function render(
   let refreshed = 0;
   fixture.componentRef.setInput('eventId', 'evt_1');
   fixture.componentRef.setInput('order', { ...ORDER, ...options.order });
+  fixture.componentRef.setInput('organized', options.organized ?? true);
   fixture.componentRef.setInput('canWrite', options.canWrite ?? true);
   fixture.componentRef.setInput('unsaved', options.unsaved ?? false);
   fixture.componentRef.setInput('refresh', async () => {
@@ -209,11 +211,28 @@ describe('EventPurchaseOrdersCard', () => {
 
   it('sans heure de remise, rien ne part, et le chemin pour la saisir est là', async () => {
     const view = await render({ order: { time: null } });
-    expect(view.root.querySelector('[data-time-missing] a')?.getAttribute('href')).toBe(
+    expect(view.root.querySelector('[data-hold="time"] a')?.getAttribute('href')).toBe(
       '/evenements/evt_1?onglet=commandes',
     );
     expect(view.all('[data-bon-issue]').every(({ disabled }) => disabled)).toBe(true);
     expect(view.all('[data-bon-issue-all]')).toHaveLength(0);
+  });
+
+  it('sans organisateur, rien ne part, et le chemin mène à l’étape 1', async () => {
+    const view = await render({ organized: false });
+    expect(view.root.querySelector('[data-hold="organizer"] a')?.getAttribute('href')).toBe(
+      '/evenements/evt_1?onglet=evenement',
+    );
+    expect(view.all('[data-bon-issue]').every(({ disabled }) => disabled)).toBe(true);
+    expect(view.all('[data-bon-issue-all]')).toHaveLength(0);
+  });
+
+  it('adresse effacée : rien ne part avant d’en saisir une autre', async () => {
+    const view = await render({ order: { fulfillment: { method: 'delivery', address: null } } });
+    expect(view.root.querySelector('[data-hold="address"] a')?.getAttribute('href')).toBe(
+      '/evenements/evt_1?onglet=commandes',
+    );
+    expect(view.all('[data-bon-issue]').every(({ disabled }) => disabled)).toBe(true);
   });
 
   it('une ligne à compléter ne retient que son fournisseur', async () => {
@@ -242,7 +261,7 @@ describe('EventPurchaseOrdersCard', () => {
       canWrite: false,
     });
     expect(view.all('[data-bon-issue], [data-bon-issue-all], [data-bon-cancel]')).toHaveLength(0);
-    expect(view.root.querySelector('[data-time-missing], [data-save-first]')).toBeNull();
+    expect(view.root.querySelector('[data-hold], [data-save-first]')).toBeNull();
     await view.click('[data-bon-history] button');
     await view.click('[data-bon-download]');
     await view.click('[data-version-download]', 1);

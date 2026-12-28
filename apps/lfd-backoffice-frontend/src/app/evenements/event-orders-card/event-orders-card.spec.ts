@@ -100,6 +100,16 @@ describe('EventOrdersCard', () => {
     expect(root.textContent).toContain('À préciser');
   });
 
+  it('une adresse effacée se dit, et la modifier demande d’abord un client', async () => {
+    const erased = { ...COCKTAIL, fulfillment: { method: 'delivery', address: null } } as const;
+    const { root } = await render({ orders: [erased], companyId: null });
+    expect(root.textContent).toContain('Adresse effacée');
+    expect(root.querySelector('[data-customer-first]')).not.toBeNull();
+    const guest = await render({ orders: [erased], companyId: null, guest: true });
+    expect(guest.root.querySelector('[data-customer-first]')).toBeNull();
+    expect(guest.root.querySelector('[data-order-revise]')).not.toBeNull();
+  });
+
   it('sans client enregistré, dit par quoi commencer et n’ajoute rien', async () => {
     const { root } = await render({ orders: [], companyId: null });
     expect(root.textContent).toContain('Enregistrez d’abord le client');

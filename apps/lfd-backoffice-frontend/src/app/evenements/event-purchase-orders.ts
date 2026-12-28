@@ -5,7 +5,8 @@ import type {
   EventPurchaseOrderView,
 } from '@lfd/backoffice-contracts';
 
-import { stampLabel } from './event-format';
+import { addressErased, stampLabel } from './event-format';
+import type { EventStep } from './event-steps';
 
 /**
  * Où en est un fournisseur : `none`, rien d'émis ; `current`, son bon dit ce qui
@@ -85,6 +86,48 @@ export function issueBlocker(row: PurchaseOrderRow): string | null {
   return row.incomplete.length === 0
     ? null
     : `À compléter avant d’émettre : ${row.incomplete.join(', ')}.`;
+}
+
+/** Ce qui retient tous les bons d'une commande, et l'étape où le régler. */
+export interface IssueHold {
+  readonly key: 'organizer' | 'time' | 'address';
+  readonly sentence: string;
+  readonly action: string;
+  readonly step: EventStep;
+}
+
+/** L'API refuse d'émettre dans ces cas : l'écran le dit avant le clic, avec le chemin. */
+export function issueHolds(
+  { time, fulfillment }: Pick<EventOrderView, 'time' | 'fulfillment'>,
+  organized: boolean,
+): readonly IssueHold[] {
+  const holds: IssueHold[] = [];
+  if (!organized) {
+    holds.push({
+      key: 'organizer',
+      sentence: 'L’organisateur manque : un bon dit quelle entité du groupe commande.',
+      action: 'Choisir l’organisateur',
+      step: 'evenement',
+    });
+  }
+  if (time === null) {
+    holds.push({
+      key: 'time',
+      sentence: 'L’heure de remise manque : aucun bon ne peut partir sans elle.',
+      action: 'Modifier la commande',
+      step: 'commandes',
+    });
+  }
+  if (addressErased(fulfillment)) {
+    holds.push({
+      key: 'address',
+      sentence:
+        'L’adresse de livraison a été effacée : modifiez la commande pour en saisir une autre.',
+      action: 'Saisir une adresse',
+      step: 'commandes',
+    });
+  }
+  return holds;
 }
 
 /**

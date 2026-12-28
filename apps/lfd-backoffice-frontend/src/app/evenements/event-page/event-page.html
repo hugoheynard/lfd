@@ -76,6 +76,13 @@
                       }
                     }
                   </p>
+                  @if (opened().has('evenement')) {
+                    <app-event-organizer-field
+                      [(value)]="draftOrganizer"
+                      [recorded]="facts()?.organizer ?? null"
+                      [canWrite]="editable()"
+                    />
+                  }
                   <fold-date
                     label="Premier jour"
                     required

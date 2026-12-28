@@ -132,7 +132,9 @@ describe('EventCustomerStep', () => {
   it('s’ouvre sur le client sans compte enregistré, et l’efface après confirmation', async () => {
     const view = await render({ contact: GUEST });
     expect(view.root.querySelector('app-event-client-card')).toBeNull();
-    await view.confirm('[data-contact-clear]');
+    const message = await view.confirm('[data-contact-clear]');
+    expect(message).toContain('L’adresse des livraisons');
+    expect(message).toContain('bons de commande déjà émis');
     expect(cleared).toBe(1);
   });
 

@@ -1,6 +1,6 @@
-<fold-page-layout title="Fournisseurs des événements" separator>
+<fold-page-layout title="Entités du groupe" separator>
   <fold-back-link pageEyebrow icon="arrow-back" label="Événements" routerLink="/evenements" />
-  <p description>Qui prépare quoi pour un événement : notre atelier, et les autres entités.</p>
+  <p description>Elles fournissent vos événements, les organisent, ou les deux.</p>
   @if (canWrite()) {
     <button
       foldButton
@@ -11,16 +11,16 @@
       (click)="edit(null)"
       data-supplier-add
     >
-      Ajouter un fournisseur
+      Ajouter une entité
     </button>
   }
 
   @switch (state()) {
     @case ('loading') {
-      <fold-loading message="Chargement des fournisseurs…" />
+      <fold-loading message="Chargement des entités…" />
     }
     @case ('error') {
-      <fold-empty-state tone="alert" title="Impossible de charger les fournisseurs">
+      <fold-empty-state tone="alert" title="Impossible de charger les entités">
         <button foldButton type="button" (click)="load()">Réessayer</button>
       </fold-empty-state>
     }
@@ -33,15 +33,15 @@
       }
       @if (suppliers().length === 0) {
         <fold-empty-state
-          title="Aucun fournisseur"
-          subtitle="Ajoutez l’atelier, puis les autres entités qui préparent vos événements."
+          title="Aucune entité"
+          subtitle="Ajoutez l’atelier, puis les autres entités qui fournissent ou organisent vos événements."
         >
           <fold-icon empty-icon name="store" />
         </fold-empty-state>
       } @else {
         <fold-card>
           <fold-data-table
-            caption="Fournisseurs des événements"
+            caption="Entités du groupe"
             narrowLayout="cards"
             zebra
             [columns]="columns()"
@@ -64,7 +64,7 @@
                   </button>
                   <fold-inline-confirm
                     intent="danger"
-                    message="Archiver ce fournisseur ? Les lignes déjà saisies le gardent."
+                    message="Archiver cette entité ? Les événements et les lignes qui la nomment la gardent."
                     [labels]="{ confirm: 'Archiver' }"
                     [loading]="pending() === row.id"
                     (confirmed)="archive(row)"

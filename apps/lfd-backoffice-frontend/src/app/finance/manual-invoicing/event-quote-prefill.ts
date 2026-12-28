@@ -62,7 +62,7 @@ function groupOf(order: EventOrderView): DraftEntry {
 function commonAddress(orders: readonly EventOrderView[]): string {
   const addresses = new Set(
     orders.map(({ fulfillment }) =>
-      fulfillment.method === 'pickup'
+      fulfillment.method === 'pickup' || fulfillment.address === null
         ? ''
         : [
             fulfillment.address.ligne1,

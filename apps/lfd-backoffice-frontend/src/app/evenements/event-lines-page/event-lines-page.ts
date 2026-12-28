@@ -122,6 +122,10 @@ export class EventLinesPage implements HasPendingChanges {
   protected readonly noSupplier = computed(() =>
     this.editor.suppliers().every(({ archivedAt }) => archivedAt !== null),
   );
+  protected readonly organized = computed(() => {
+    const event = this.event();
+    return event !== null && factsOf(event).organizer !== null;
+  });
   protected readonly recorded = computed(() => this.order()?.lines ?? []);
   protected readonly supplierNames = computed(
     () =>

@@ -50,6 +50,7 @@ const EVENT: EventDetailView = {
   },
   orders: [COCKTAIL, BRUNCH],
   kind: 'customer',
+  organizer: null,
   quote: null,
 };
 

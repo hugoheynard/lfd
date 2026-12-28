@@ -1,4 +1,8 @@
-import { EVENT_FUNCTION_SHEET_MAX_BYTES, type EventSupplierKind } from '@lfd/backoffice-contracts';
+import {
+  EVENT_FUNCTION_SHEET_MAX_BYTES,
+  type EventFulfillmentView,
+  type EventSupplierKind,
+} from '@lfd/backoffice-contracts';
 
 /** Le nom des applications qu'un événement concerne. */
 const APPLICATION_LABELS: Readonly<Record<string, string>> = {
@@ -10,6 +14,15 @@ export const SUPPLIER_KIND_LABELS: Readonly<Record<EventSupplierKind, string>> =
   workshop: 'Atelier, les produits du catalogue',
   external: 'Autre entité',
 };
+
+/** Ce qu'effacer un client sans compte emporte avec lui ; les bons restent, sans la personne. */
+export const CONTACT_ERASURE_NOTICE =
+  'L’adresse des livraisons est effacée aussi. Les bons de commande déjà émis restent, sans ces informations. Rien ne se retrouvera.';
+
+/** Une livraison dont l'adresse est partie avec le client sans compte : elle est à ressaisir. */
+export function addressErased(fulfillment: EventFulfillmentView): boolean {
+  return fulfillment.method === 'delivery' && fulfillment.address === null;
+}
 
 /** Les applications, nommées ; une valeur inconnue s'affiche telle quelle. */
 export function applicationsLabel(applications: readonly string[]): string {

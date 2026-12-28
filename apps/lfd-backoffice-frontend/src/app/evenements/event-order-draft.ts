@@ -51,7 +51,7 @@ export function emptyOrderDraft(day: string): EventOrderDraft {
   };
 }
 
-/** Une commande enregistrée, remise en saisie ; une adresse du carnet y est reconnue. */
+/** Une commande enregistrée, remise en saisie ; une adresse du carnet y est reconnue, une adresse effacée est à redonner. */
 export function draftFromOrder(order: EventOrderView, book: AddressBook): EventOrderDraft {
   const { fulfillment } = order;
   const base: EventOrderDraft = {
@@ -62,6 +62,9 @@ export function draftFromOrder(order: EventOrderView, book: AddressBook): EventO
   };
   if (fulfillment.method === 'pickup') {
     return { ...base, pickupAddressId: fulfillment.pickupAddressId };
+  }
+  if (fulfillment.address === null) {
+    return base;
   }
   const typedAddress = postalDraftFrom(fulfillment.address);
   const recorded = JSON.stringify(toBillingPayload(typedAddress));

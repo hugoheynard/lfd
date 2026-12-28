@@ -53,6 +53,11 @@
           />
         }
       } @else if (draft().method === 'delivery') {
+        @if (erased()) {
+          <fold-callout variant="info" data-address-erased>
+            L’adresse de cette commande a été effacée : donnez-en une nouvelle.
+          </fold-callout>
+        }
         <fold-listbox
           label="Adresse de livraison"
           required

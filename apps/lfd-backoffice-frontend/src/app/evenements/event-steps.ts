@@ -10,7 +10,7 @@ export type EventStepState = 'done' | 'todo' | 'waiting' | 'locked';
 
 type EventFacts = Pick<
   EventDetailView,
-  'kind' | 'orderTerms' | 'contact' | 'orders' | 'functionSheets' | 'quote'
+  'kind' | 'organizer' | 'orderTerms' | 'contact' | 'orders' | 'functionSheets' | 'quote'
 >;
 
 const LABELS: Readonly<Record<EventStep, string>> = {
@@ -53,7 +53,7 @@ export function customerFitsKind(
 export function eventStepStates(event: EventFacts): Readonly<Record<EventStep, EventStepState>> {
   const hasCustomer = event.orderTerms !== null || event.contact !== null;
   return {
-    evenement: event.kind === null ? 'todo' : 'done',
+    evenement: event.kind === null || event.organizer === null ? 'todo' : 'done',
     client: hasCustomer && customerFitsKind(event) ? 'done' : 'todo',
     commandes: stateOf(hasCustomer, event.orders.length > 0),
     fiches: event.functionSheets.length > 0 ? 'done' : 'todo',
@@ -136,6 +136,7 @@ export function factsOf(event: EventDetailView): EventFacts {
   const older: Partial<EventDetailView> = event;
   return {
     kind: older.kind ?? null,
+    organizer: older.organizer ?? null,
     orderTerms: older.orderTerms ?? null,
     contact: older.contact ?? null,
     orders: (older.orders ?? []).map(withEveryField),

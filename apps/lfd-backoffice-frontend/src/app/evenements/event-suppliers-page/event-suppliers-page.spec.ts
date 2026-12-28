@@ -99,7 +99,7 @@ describe('EventSuppliersPage', () => {
 
   it('une panne ne passe pas pour une liste vide', async () => {
     const { root } = await render(() => Promise.reject(new Error('panne')));
-    expect(root.textContent).toContain('Impossible de charger les fournisseurs');
-    expect(root.textContent).not.toContain('Aucun fournisseur');
+    expect(root.textContent).toContain('Impossible de charger les entités');
+    expect(root.textContent).not.toContain('Aucune entité');
   });
 });

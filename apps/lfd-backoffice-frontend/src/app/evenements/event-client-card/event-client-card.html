@@ -119,7 +119,9 @@
           <fold-inline-confirm
             intent="warning"
             [message]="
-              'Remplacer ' + replaces() + ', client sans compte ? Ses coordonnées seront effacées.'
+              'Remplacer ' +
+              replaces() +
+              ', client sans compte ? Ses coordonnées seront effacées, y compris des bons de commande déjà émis.'
             "
             [labels]="{ confirm: 'Remplacer' }"
             [loading]="saving()"

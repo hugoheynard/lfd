@@ -35,7 +35,7 @@ const COLUMNS: readonly FoldTableColumn<EventSupplierView>[] = [
   {
     key: 'state',
     label: 'État',
-    value: (row) => (row.archivedAt === null ? 'En activité' : 'Archivé'),
+    value: (row) => (row.archivedAt === null ? 'En activité' : 'Archivée'),
   },
 ];
 const ACTIONS: FoldTableColumn<EventSupplierView> = { key: 'actions', label: 'Actions' };
@@ -50,9 +50,10 @@ function accountLabel({ kind, account }: EventSupplierView): string {
 }
 
 /**
- * **Les fournisseurs des événements**
- * (`documentation/evenements/plan-bons-de-commande.md`, § 3.2) : l'atelier et
- * les autres entités. Rien ne s'efface : un fournisseur s'archive et se rétablit.
+ * **Les entités du groupe**
+ * (`documentation/evenements/plan-bons-de-commande.md`, § 3.2 et § 4 bis) : l'atelier
+ * et les autres. Elles fournissent un événement, l'organisent, ou les deux. Rien ne
+ * s'efface : une entité s'archive et se rétablit.
  */
 @Component({
   selector: 'app-event-suppliers-page',
@@ -81,7 +82,7 @@ export class EventSuppliersPage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly suppliers = signal<readonly EventSupplierView[]>([]);
-  /** Le fournisseur en cours d'archivage ou de rétablissement. */
+  /** L'entité en cours d'archivage ou de rétablissement. */
   protected readonly pending = signal<string | null>(null);
   protected readonly canWrite = computed(() => this.permissions.can('events:write'));
   protected readonly columns = computed(() => (this.canWrite() ? [...COLUMNS, ACTIONS] : COLUMNS));
@@ -112,17 +113,17 @@ export class EventSuppliersPage {
       data,
     }).closed;
     if (saved === true) {
-      this.notify.success('Fournisseur enregistré.');
+      this.notify.success('Entité enregistrée.');
       await this.refresh();
     }
   }
 
   protected archive(supplier: EventSupplierView): Promise<void> {
-    return this.apply(supplier, () => this.api.archive(supplier.id), 'Fournisseur archivé.');
+    return this.apply(supplier, () => this.api.archive(supplier.id), 'Entité archivée.');
   }
 
   protected restore(supplier: EventSupplierView): Promise<void> {
-    return this.apply(supplier, () => this.api.restore(supplier.id), 'Fournisseur rétabli.');
+    return this.apply(supplier, () => this.api.restore(supplier.id), 'Entité rétablie.');
   }
 
   private async apply(
@@ -139,7 +140,7 @@ export class EventSuppliersPage {
       this.notify.success(done);
       await this.refresh();
     } catch (error) {
-      this.notify.refused(error, 'Le fournisseur n’a pas pu être modifié.');
+      this.notify.refused(error, 'L’entité n’a pas pu être modifiée.');
     } finally {
       this.pending.set(null);
     }
@@ -150,7 +151,7 @@ export class EventSuppliersPage {
     try {
       this.suppliers.set(await this.api.list());
     } catch (error) {
-      this.notify.error(error, 'Les fournisseurs n’ont pas pu être relus.');
+      this.notify.error(error, 'Les entités n’ont pas pu être relues.');
     }
   }
 }

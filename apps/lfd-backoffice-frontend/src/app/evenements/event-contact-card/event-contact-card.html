@@ -76,7 +76,7 @@
   @if (contact() !== null && canErase()) {
     <fold-inline-confirm
       intent="danger"
-      message="Effacer le nom, le téléphone et l’e-mail de ce client ? Ils ne se retrouveront pas."
+      [message]="erasure"
       [labels]="{ confirm: 'Effacer' }"
       [loading]="saving()"
       (confirmed)="clear()"
