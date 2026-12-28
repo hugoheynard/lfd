@@ -1016,7 +1016,7 @@ describe("IssueMonthlyInvoices — le pointage retient la facture", () => {
     expect(report.blocked[0]?.message).toContain(
       `1 bon(s) ne sont pas pointés : ${port.orderNumber}`,
     );
-    expect(report.blocked[0]?.message).toContain("Comptabilité › Rattrapages");
+    expect(report.blocked[0]?.message).toContain("Commandes ›");
     expect(h.outcomes.rows.get(PORT)?.invoiceId).toBeNull();
   });
 

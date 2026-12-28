@@ -26,7 +26,7 @@ export function orderPointageBlockers(
       code: "order_not_pointed",
       message:
         `${String(unpointed.length)} bon(s) ne sont pas pointés : ${list}. La facture de ce ` +
-        "client est retenue : pointez-les dans Comptabilité › Rattrapages, onglet « Clôtures », " +
+        "client est retenue : pointez-les dans Commandes › À pointer, " +
         "puis émettez la facture de cette clôture.",
     },
   ];

@@ -23,7 +23,7 @@ describe("orderPointageBlockers — un seul manque par facture", () => {
     expect(others).toEqual([]);
     expect(blocker?.code).toBe("order_not_pointed");
     expect(blocker?.message).toContain("2 bon(s) ne sont pas pointés : ORD-001, ORD-003.");
-    expect(blocker?.message).toContain("pointez-les dans Comptabilité › Rattrapages");
+    expect(blocker?.message).toContain("pointez-les dans Commandes › À pointer");
     expect(blocker?.message).toContain("puis émettez la facture de cette clôture");
   });
 

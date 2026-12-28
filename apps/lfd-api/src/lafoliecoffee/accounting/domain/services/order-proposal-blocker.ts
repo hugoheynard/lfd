@@ -40,7 +40,7 @@ export function orderProposalBlockers(
       message:
         `${String(held.length)} bon(s) attendent la validation d'un rattrapage : ${list}. La ` +
         "facture de ce client est retenue : faites valider, refuser ou retirer la proposition " +
-        "dans Comptabilité › Rattrapages, onglet « À valider », puis émettez la facture de " +
+        "dans Commandes › Rattrapages à valider, puis émettez la facture de " +
         "cette clôture.",
     },
   ];

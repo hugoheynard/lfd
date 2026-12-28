@@ -20,7 +20,7 @@ describe("orderProposalBlockers", () => {
     expect(blocker?.message).toContain(
       "2 bon(s) attendent la validation d'un rattrapage : ORD-1 (proposé le 10 mars 2026), ORD-3 (proposé le 10 mars 2026).",
     );
-    expect(blocker?.message).toContain("onglet « À valider »");
+    expect(blocker?.message).toContain("dans Commandes › Rattrapages à valider");
   });
 
   it("au-delà de dix bons, compte le reste", () => {
