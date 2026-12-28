@@ -322,9 +322,13 @@ encore au fournil.
   l'autre. Refusé sur un événement interne ou avec un devis rattaché. Si une API
   d'avant a laissé les deux, l'écran demande lequel garder.
 - **L'effacer** (`DELETE …/contact`) retire la ligne pour de bon et garde les
-  commandes. C'est le seul geste admis sur un événement archivé. Aucune durée de
+  commandes, dont l'adresse de livraison s'efface aussi (`address_erased_at`) : elle est
+  à ressaisir pour émettre un bon. Remplacé par un client enregistré, seules les
+  commandes retirées la perdent. C'est, avec l'annulation d'un bon, le seul geste
+  admis sur un événement archivé. Aucune durée de
   conservation n'est décidée : elle l'est avant la mise en production.
-- **Les fournisseurs** (`EventSupplierList`) : un atelier (`workshop`) au plus en
+- **Les entités du groupe** (`EventSupplierList`, l'écran « Entités du groupe ») : elles
+  fournissent, organisent, ou les deux. Un atelier (`workshop`) au plus en
   vigueur, et d'autres entités (`external`). Nom unique, archivés compris ; nature
   figée. L'atelier peut porter le compte maison qui commandera : validé, maison, et
   son acheteur en est membre.
@@ -366,7 +370,10 @@ télécharge et on le transmet.
 - **Figé à l'émission** : un déclencheur refuse de le modifier, de l'effacer ou de le
   rouvrir. Un changement fait une **version** de plus, même numéro ; l'ancienne
   devient `replaced`. Émettre à l'identique se refuse.
-- **Refusé** : aucune ligne, une ligne à compléter, pas d'heure de remise, des lignes
+- **L'organisateur** (`event.organizer_id`, étape 1) est une entité du groupe, simple
+  information sans compte. Le bon dit « Commandé par … » ; en changer met les bons en
+  retard. Le logo La Folie Coffee ne figure que sur le bon de l'atelier.
+- **Refusé** : aucun organisateur, adresse effacée, aucune ligne, une ligne à compléter, pas d'heure de remise, des lignes
   enregistrées entre-temps.
 - **Les écarts** se calculent : contre la version précédente (`changes`, repris sur le
   PDF) et contre l'événement d'aujourd'hui (`pendingChanges`, « À réémettre »).
@@ -375,7 +382,8 @@ télécharge et on le transmet.
   vigueur ne se retire pas.
 - **La personne livrée** vit hors du contenu figé, dans des colonnes qui ne peuvent
   que se vider. Effacer le client sans compte la retire de tous les bons ; l'adresse
-  de la commande, elle, reste.
+  de la commande suit (§ 10). Un client remplacé par un autre reste, lui, sur les bons
+  déjà partis, jusqu'à l'effacement.
 - **Tout geste sur un bon verrouille d'abord l'événement**, par `EventRepository.load`.
 
 | Route                                                    | Ce qu'elle fait                                |
@@ -391,9 +399,6 @@ télécharge et on le transmet.
 Le plan des lignes, des bons de commande par entité et de l'envoi au fournil :
 [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
 
-- **L'organisateur**, choisi par événement et nommé sur le bon ; le logo La Folie
-  Coffee sur le bon de l'atelier seulement.
-- **Effacer l'adresse d'une commande** en même temps que le client sans compte.
 - **L'envoi en production** (E3) : faire de la part de l'atelier une vraie commande liée, qui suit le plan, le colisage
   et la livraison comme les autres. Chaque commande s'envoie séparément. L'heure
   souhaitée y devient un créneau de retrait ou de livraison.

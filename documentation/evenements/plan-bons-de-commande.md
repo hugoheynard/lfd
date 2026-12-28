@@ -1,8 +1,7 @@
 # Plan — les lignes d'un événement et ses bons de commande par entité
 
-> 🟦 **E1 et E2 sont bâtis, sur `dev`** (2026-12-28, demandés par Hugo) : leur état
-> est dans [`les-evenements.md`](les-evenements.md), § 10 et § 11. **Restent
-> l'organisateur (§ 4 bis) et E3.** Relu par
+> 🟦 **E1, E2 et l'organisateur sont bâtis, sur `dev`** (2026-12-28, demandés par Hugo) : leur état
+> est dans [`les-evenements.md`](les-evenements.md), § 10 et § 11. **Reste E3**, à trancher d'abord (Q1). Relu par
 > `vitruve` le même jour : deux objections bloquantes et six sérieuses, traitées
 > dans le texte (§ 9). Il
 > complète la doc d'état [`les-evenements.md`](les-evenements.md) et précise son
@@ -200,7 +199,7 @@ stateDiagram-v2
 
 Toutes sous la ressource `events` existante : aucun droit neuf.
 
-## 4 bis. L'organisateur — avant de livrer E2
+## 4 bis. L'organisateur
 
 Une entité du groupe peut organiser un événement, en fournir une part, ou les deux.
 C'est donc **une seule liste**, celle des fournisseurs d'E1, qui devient « Entités du
