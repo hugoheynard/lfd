@@ -127,10 +127,14 @@ peut pas y pousser la passerelle seule tant que `dev` porte autre chose.
 | Les écrans du back-office, sur un vrai serveur          | 24 écrans ouverts sans erreur, dont 3 aussi en taille téléphone             |
 | La porte et le site, par leur essai (`trial/check.mjs`) | tout passe                                                                  |
 
-**Refait le 2026-12-27**, `dev` fusionné jusqu'à `b4f10ecaee`, avec les clés des billets : deux migrations
-de plus (67), additives. Sur la base neuve ainsi migrée, l'ancien code (`dev`) passe 997 e2e sur 1 000 ; les trois
-autres comptent les e-mails et les contraintes, que le retour garde exprès. Les migrations n'ont pas été
-rejouées sur une base remplie, ni les écrans rouverts sur un vrai serveur.
+**Refait le 2026-12-28**, `dev` fusionné jusqu'à `8e58e510d8`, qui est aussi `main`, avec les clés des
+billets : deux migrations de plus (67), additives, relues par `lecteur-de-migrations`. Appliquées à une
+copie de la base de dev remplie, elles laissent ses 31 048 lignes en place. Sur une base neuve ainsi migrée,
+l'ancien code compile et passe 997 e2e sur 1 000 ; les trois autres comptent les e-mails et les contraintes,
+que le retour garde exprès. Les écrans n'ont pas été rouverts sur un vrai serveur.
+
+**`AVANT` de la recette de retour : `8e58e510d8`**, tant que `main` n'a rien reçu d'autre. Le relire au
+moment de promouvoir.
 
 ⚠️ Pas essayé : une copie de la **vraie** base (taille, transactions en cours), l'image déployée, un
 vrai téléphone. Les migrations du courrier prennent un verrou court sans délai maximal : promouvoir à
