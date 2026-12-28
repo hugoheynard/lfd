@@ -12,6 +12,12 @@
 --
 -- Redéployer ensuite cette version ne recrée rien, la migration étant déjà
 -- inscrite : rejouer alors son `migration.sql` à la main.
+--
+-- 🔴 Jouer d'abord le retour arrière des bons (`20270104110000`), s'il est appliqué :
+-- ses bons citent les fournisseurs.
+--
+-- Tout tient dans un seul bloc : un refus n'efface rien, même joué sans
+-- `ON_ERROR_STOP`.
 
 DO $$
 BEGIN
@@ -20,9 +26,9 @@ BEGIN
     OR EXISTS (SELECT 1 FROM "events"."event_contact") THEN
     RAISE EXCEPTION 'Retour arrière refusé : des lignes, des fournisseurs ou des clients sans compte sont déjà saisis.';
   END IF;
-END $$;
 
-DROP TABLE "events"."event_line";
-DROP TABLE "events"."supplier";
-DROP TABLE "events"."event_contact";
-ALTER TABLE "events"."event_order" DROP COLUMN "lines_revision";
+  DROP TABLE "events"."event_line";
+  DROP TABLE "events"."supplier";
+  DROP TABLE "events"."event_contact";
+  ALTER TABLE "events"."event_order" DROP COLUMN "lines_revision";
+END $$;
