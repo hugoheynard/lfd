@@ -52,11 +52,11 @@ n'est écrit pour celles qui sortent : elles n'ont pas été vérifiées.
 - **Le montant** (`totalTtcCents`) est calculé par `upcomingInvoiceOf`, que la
   procédure de prélèvement partage : celui de l'émission, jamais la somme des
   bons. Il bouge tant que des commandes du cycle restent à remettre.
-- 🟦 Sur `dev` : **« Pointer les N bons sans écart »** pointe tous les bons sans
+- ✅ En production depuis le 2026-12-28 : **« Pointer les N bons sans écart »** pointe tous les bons sans
   écart que la table montre, recherche comprise. L'écran envoie un lot par
   facture, l'une après l'autre ; un refus n'arrête pas la suite, et un encadré
   nomme chaque client refusé avec sa raison. Un bon à écart reste à régler.
-- 🟦 Sur `dev` : **les bons pas encore constatés** viennent de
+- ✅ En production depuis le 2026-12-28 : **les bons pas encore constatés** viennent de
   `GET …/adjustments/unconfirmed-deliveries`, la lecture d'« À constater », les
   retards d'abord. Sans les particuliers (leurs commandes ne se pointent pas), ni les
   bons qu'une facture montre déjà avec leur écart. Leur lecture ne retient pas les
