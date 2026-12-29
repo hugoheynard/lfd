@@ -396,8 +396,8 @@ télécharge et on le transmet.
 
 ## 12. Commander à l'atelier
 
-> 🟦 **Bâti le 2026-12-29, pas encore en production.** Demande que le premier
-> déploiement (la valeur `billed_outside` et ses lecteurs) soit passé.
+> ✅ **En production depuis le 2026-12-29** : le lot E3 de
+> [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
 
 Depuis le bon de l'atelier, « Commander » ouvre la commande particulier préremplie :
 jour, lieu, articles, note. L'équipe choisit ou crée la fiche du client, puis valide. La
