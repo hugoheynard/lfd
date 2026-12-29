@@ -1,51 +1,81 @@
-<fold-page-layout title="Nouvelle commande particulier">
-  <fold-back-link
-    pageEyebrow
-    routerLink="/nouvelle-commande"
-    queryParamsHandling="preserve"
-    label="Pro ou particulier"
-  />
+<fold-page-layout [title]="fromBon() ? 'Commander à l’atelier' : 'Nouvelle commande particulier'">
+  @if (fromBon()) {
+    <fold-back-link
+      pageEyebrow
+      icon="arrow-back"
+      [routerLink]="backLink().path"
+      [queryParams]="backLink().queryParams"
+      label="Retour à l’événement"
+    />
+  } @else {
+    <fold-back-link
+      pageEyebrow
+      routerLink="/nouvelle-commande"
+      queryParamsHandling="preserve"
+      label="Pro ou particulier"
+    />
+  }
   @if (placed(); as order) {
-    <fold-card data-placed>
-      @if (order.offeredTotalCents === undefined) {
-        <fold-element-title
-          variant="title"
-          [title]="'Commande ' + order.orderNumber + ' notée'"
-          [subtitle]="
-            'Total ' + cents(order.totalCents) + ' TTC — ' + (order.settlementMention ?? '')
-          "
-        />
-      } @else {
-        <fold-element-title
-          variant="title"
-          [title]="'Commande ' + order.orderNumber + ' offerte'"
-          [subtitle]="
-            'Valeur offerte ' + cents(order.offeredTotalCents) + ' TTC — ni facturée ni prélevée.'
-          "
-          data-placed-offered
-        />
-      }
-      <div class="row">
-        <a foldButton emphasis="outline" [routerLink]="['/commandes', order.id]" data-placed-link>
-          Voir la commande
-        </a>
-        <button foldButton emphasis="outline" type="button" (click)="next()">Client suivant</button>
-        <button foldButton type="button" (click)="finish()" data-finish>Terminer</button>
-      </div>
-    </fold-card>
+    @if (supply.draft(); as draft) {
+      <app-event-supply-placed
+        [order]="order"
+        [eventName]="draft.eventName"
+        [leftOut]="supply.leftOut()"
+        (finished)="finish()"
+      />
+    } @else {
+      <fold-card data-placed>
+        @if (order.offeredTotalCents === undefined) {
+          <fold-element-title
+            variant="title"
+            [title]="'Commande ' + order.orderNumber + ' notée'"
+            [subtitle]="
+              'Total ' + cents(order.totalCents) + ' TTC — ' + (order.settlementMention ?? '')
+            "
+          />
+        } @else {
+          <fold-element-title
+            variant="title"
+            [title]="'Commande ' + order.orderNumber + ' offerte'"
+            [subtitle]="
+              'Valeur offerte ' + cents(order.offeredTotalCents) + ' TTC — ni facturée ni prélevée.'
+            "
+            data-placed-offered
+          />
+        }
+        <div class="row">
+          <a foldButton emphasis="outline" [routerLink]="['/commandes', order.id]" data-placed-link>
+            Voir la commande
+          </a>
+          <button foldButton emphasis="outline" type="button" (click)="next()">
+            Client suivant
+          </button>
+          <button foldButton type="button" (click)="finish()" data-finish>Terminer</button>
+        </div>
+      </fold-card>
+    }
   } @else {
     @switch (state()) {
       @case ('loading') {
         <fold-loading message="Préparation de la saisie…" />
       }
       @case ('error') {
-        <fold-empty-state tone="alert" title="Impossible d’ouvrir la saisie">
+        <fold-empty-state
+          tone="alert"
+          title="Impossible d’ouvrir la saisie"
+          [subtitle]="supply.refusal()"
+        >
           <button foldButton type="button" (click)="load()">Réessayer</button>
         </fold-empty-state>
       }
       @case ('ready') {
-        @if (person(); as who) {
-          <div class="page">
+        <div class="page">
+          @if (supply.draft(); as draft) {
+            <app-event-supply-summary [draft]="draft" [leftOut]="supply.leftOut()" />
+          }
+          @if (supply.draft()?.blocked) {
+            <!-- Le bon ne se commande pas : le résumé dit pourquoi, rien d'autre ne s'ouvre. -->
+          } @else if (person(); as who) {
             <fold-card>
               <fold-element-title
                 variant="title"
@@ -103,13 +133,19 @@
                 [route]="offerDraft"
                 [deliveryClosedReason]="deliveryClosedReason()"
                 [settlement]="settlementDraft"
+                [timeHint]="supply.timeHint()"
+                [pageBlockers]="supply.blockersOf(settledDelivery() !== null)"
                 (place)="onPlace()"
-              />
+              >
+                @if (supply.draft()) {
+                  <app-event-supply-contact deliveryContact [(contact)]="supply.contact" />
+                }
+              </app-particular-cart>
             </div>
-          </div>
-        } @else {
-          <app-particular-picker (chosen)="choose($event)" />
-        }
+          } @else {
+            <app-particular-picker [prefill]="supply.prefill()" (chosen)="choose($event)" />
+          }
+        </div>
       }
     }
   }

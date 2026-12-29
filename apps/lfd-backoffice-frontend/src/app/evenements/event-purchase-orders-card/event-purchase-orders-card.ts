@@ -33,6 +33,8 @@ import {
   unassignedSentence,
   type PurchaseOrderRow,
 } from '../event-purchase-orders';
+import { runningSupplyOrder } from '../event-supply';
+import { EventSupplyOrder } from '../event-supply-order/event-supply-order';
 import { EventsService } from '../events.service';
 
 /** Le geste en cours. */
@@ -53,6 +55,7 @@ interface Gesture {
   selector: 'app-event-purchase-orders-card',
   imports: [
     EventPurchaseOrderRow,
+    EventSupplyOrder,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
@@ -83,6 +86,10 @@ export class EventPurchaseOrdersCard {
   readonly canWrite = input.required<boolean>();
   /** Des changements de lignes ne sont pas enregistrés. */
   readonly unsaved = input.required<boolean>();
+  /** Les fournisseurs qui sont notre atelier : leur bon se commande dans l'application. */
+  readonly workshops = input<ReadonlySet<string>>(new Set());
+  /** Le client de l'événement est un compte enregistré. */
+  readonly customerHasAccount = input(false);
   /** Relit la commande ; attendue, pour qu'aucun geste ne reparte sur l'état d'avant. */
   readonly refresh = input.required<() => Promise<void>>();
 
@@ -102,6 +109,14 @@ export class EventPurchaseOrdersCard {
   protected readonly together = computed(() =>
     this.canWrite() && this.holds().length === 0 ? issuableTogether(this.rows()) : [],
   );
+
+  /** Le numéro de la commande qui continuerait si ce bon s'annulait ; `null` : aucune. */
+  protected runningOn({ versions }: PurchaseOrderRow): string | null {
+    const running = runningSupplyOrder(this.order());
+    return running !== null && versions.some(({ id }) => id === running.purchaseOrderId)
+      ? running.orderNumber
+      : null;
+  }
 
   protected issue(row: PurchaseOrderRow): Promise<void> {
     return this.run({ issuing: row.supplierId, all: false }, row.supplierId, async () => {

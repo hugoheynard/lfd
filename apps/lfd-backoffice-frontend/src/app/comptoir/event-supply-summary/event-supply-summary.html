@@ -1,0 +1,24 @@
+<fold-card>
+  <div class="stack">
+    <fold-element-title variant="title" [title]="title()" [subtitle]="organizer()" [level]="2" />
+    <p class="text" data-supply-plan>{{ plan() }}</p>
+
+    @if (draft().blocked; as reason) {
+      <fold-callout variant="alert" announce data-supply-blocked>{{ reason }}</fold-callout>
+    } @else if (notes().length > 0) {
+      <fold-callout variant="info" data-supply-notes>
+        <strong>Précisions du bon</strong>
+        <p class="text">
+          Elles ne partent pas avec les articles : reprenez dans la note ce que l’atelier doit
+          savoir.
+        </p>
+        <ul class="lines">
+          @for (note of notes(); track $index) {
+            <li>{{ note }}</li>
+          }
+        </ul>
+      </fold-callout>
+    }
+    <app-event-supply-left-out [lines]="leftOut()" />
+  </div>
+</fold-card>

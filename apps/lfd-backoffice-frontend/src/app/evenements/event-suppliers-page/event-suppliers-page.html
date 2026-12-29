@@ -25,12 +25,6 @@
       </fold-empty-state>
     }
     @default {
-      @if (accountMissing()) {
-        <fold-callout variant="info" data-account-missing>
-          Le compte maison de l’atelier est à choisir avant la première commande. Les produits des
-          événements se saisissent déjà.
-        </fold-callout>
-      }
       @if (suppliers().length === 0) {
         <fold-empty-state
           title="Aucune entité"

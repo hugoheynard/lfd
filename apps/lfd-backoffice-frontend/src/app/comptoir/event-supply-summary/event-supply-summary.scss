@@ -1,0 +1,14 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.text,
+.lines {
+  margin: 0;
+}
+
+.lines {
+  padding-inline-start: var(--fold-space-md);
+}

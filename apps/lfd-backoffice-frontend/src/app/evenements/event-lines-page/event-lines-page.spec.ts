@@ -109,6 +109,7 @@ async function render(
         lines: options.lines ?? LINES,
         linesRevision: 4,
         purchaseOrders: [],
+        supplyOrder: null,
       },
     ],
   };

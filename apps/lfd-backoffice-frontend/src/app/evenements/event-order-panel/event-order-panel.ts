@@ -36,6 +36,7 @@ import {
   type EventOrderDraft,
   type PickupChoice,
 } from '../event-order-draft';
+import { runningSupplyOrder } from '../event-supply';
 import { EventsService } from '../events.service';
 
 export interface EventOrderPanelData {
@@ -124,6 +125,13 @@ export class EventOrderPanel {
   protected readonly erased = computed(() => {
     const source = this.data()?.source ?? null;
     return source !== null && addressErased(source.fulfillment);
+  });
+  /** La commande modifiée est en cours à l'atelier : son jour ne change plus d'ici. */
+  protected readonly running = computed(() => {
+    const data = this.data();
+    return data === undefined || data.orderId === null || data.source === null
+      ? null
+      : runningSupplyOrder(data.source);
   });
   protected readonly typing = computed(() => this.draft().addressId === TYPED_ADDRESS);
   protected readonly typedPostal = computed(() => toPostal(this.draft().typedAddress));

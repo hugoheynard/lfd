@@ -170,3 +170,40 @@ describe('ParticularPicker — pour regarder seulement', () => {
     expect(el(fixture).querySelector('[aria-label="Voir pour Jeanne Martin"]')).not.toBeNull();
   });
 });
+
+describe('ParticularPicker — une personne déjà nommée par un événement', () => {
+  const PREFILL = {
+    searches: ['0612', 'Roy'],
+    firstName: 'Camille',
+    lastName: 'Roy',
+    email: '',
+    phone: '0612',
+  };
+
+  async function open(search: Api['search']) {
+    const view = mount({ search });
+    view.fixture.destroy();
+    const fixture = TestBed.createComponent(ParticularPicker);
+    fixture.componentRef.setInput('prefill', PREFILL);
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('cherche par le téléphone, puis le nom ; un résultat attend le clic', async () => {
+    const search = vi.fn((q: string) => Promise.resolve(q === 'Roy' ? [card('u1')] : []));
+    const fixture = await open(search);
+    expect(search.mock.calls).toEqual([['0612'], ['Roy']]);
+    expect(el(fixture).querySelectorAll('[data-particular-card]')).toHaveLength(1);
+    expect(el(fixture).querySelector('form')).toBeNull();
+  });
+
+  it('personne ne répond : la fiche à créer s’ouvre, préremplie, et rien ne se crée seul', async () => {
+    const fixture = await open(vi.fn(() => Promise.resolve([])));
+    const values = [...el(fixture).querySelectorAll<HTMLInputElement>('form input')].map(
+      ({ value }) => value,
+    );
+    expect(values).toEqual(['Camille', 'Roy', '', '0612']);
+  });
+});

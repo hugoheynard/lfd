@@ -50,6 +50,7 @@ import { OrderShortfallLetter } from '../order-shortfall-letter/order-shortfall-
 import { OrderBackorderCard } from '../order-backorder-card/order-backorder-card';
 import { OrderAdjustmentCard } from '../order-adjustment-card/order-adjustment-card';
 import { OrderBackorderOrigin } from '../order-backorder-origin/order-backorder-origin';
+import { OrderEventOrigin } from '../order-event-origin/order-event-origin';
 import { OrderDeliveredAmounts } from '../order-delivered-amounts/order-delivered-amounts';
 import { OrderDepartureHead } from '../order-departure-head/order-departure-head';
 import { departedCells } from '../shortfall-remainder';
@@ -116,6 +117,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     OrderAdjustmentCard,
     OrderAdjustmentMenu,
     OrderBackorderOrigin,
+    OrderEventOrigin,
     OrderDeliveredAmounts,
     OrderDepartureHead,
     OrderItemLimitOverridesCard,

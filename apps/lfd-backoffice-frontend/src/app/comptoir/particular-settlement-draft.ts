@@ -7,7 +7,18 @@ import type { CounterParticularSettlement } from '@lfd/backoffice-contracts';
  * nous : notre système ne sait jamais qu'il a encaissé, il note seulement où.
  * Le lien de paiement (§ 6) n'est pas bâti : l'écran le montre grisé.
  */
-export type ParticularSettlementMode = 'shop_till' | 'shop_till_prepaid' | 'third_party_app';
+export type ParticularSettlementMode =
+  | 'shop_till'
+  | 'shop_till_prepaid'
+  | 'third_party_app'
+  /** La commande d'un bon de l'atelier : imposé par le bon, jamais proposé au choix. */
+  | 'billed_outside';
+
+/** Le bon de l'atelier auquel une commande facturée hors de l'application se rattache. */
+export interface SettlementEventBon {
+  readonly eventId: string;
+  readonly eventPurchaseOrderId: string;
+}
 
 /** La valeur « Autre » de la liste des applications : un nom écrit à la main. */
 export const OTHER_APP_CHOICE = 'other';
@@ -27,6 +38,14 @@ export class ParticularSettlementDraft {
   readonly listedAppName = signal<string | null>(null);
   readonly otherName = signal('');
   readonly reference = signal('');
+  /** Le bon de l'atelier ; `null` pour une saisie ordinaire. */
+  readonly bon = signal<SettlementEventBon | null>(null);
+
+  /** « Facturée hors de l'application » : le bon impose le règlement. */
+  billOutside(bon: SettlementEventBon): void {
+    this.bon.set(bon);
+    this.mode.set('billed_outside');
+  }
 
   /**
    * Le client suivant : le mode et l'application restent (décidé par Hugo le
@@ -60,6 +79,8 @@ export interface ParticularSettlementChoice {
   readonly listedAppName: string | null;
   readonly otherName: string;
   readonly reference: string;
+  /** Le bon de l'atelier ; absent d'une saisie ordinaire. */
+  readonly bon?: SettlementEventBon | null;
 }
 
 export function settlementChoiceOf(draft: ParticularSettlementDraft): ParticularSettlementChoice {
@@ -69,6 +90,7 @@ export function settlementChoiceOf(draft: ParticularSettlementDraft): Particular
     listedAppName: draft.listedAppName(),
     otherName: draft.otherName(),
     reference: draft.reference(),
+    bon: draft.bon(),
   };
 }
 
@@ -80,6 +102,10 @@ export function settlementChoiceOf(draft: ParticularSettlementDraft): Particular
 export function settlementPayloadOf(
   choice: ParticularSettlementChoice,
 ): CounterParticularSettlement | null {
+  if (choice.mode === 'billed_outside') {
+    const bon = choice.bon ?? null;
+    return bon === null ? null : { venue: 'billed_outside', ...bon };
+  }
   if (choice.mode !== 'third_party_app') {
     return { venue: choice.mode };
   }
@@ -123,6 +149,8 @@ export function settlementMentionOf(
       return appName === null || appName === ''
         ? 'Déjà réglée par une application tierce : rien à encaisser au retrait.'
         : `Déjà réglée par ${appName} : rien à encaisser au retrait.`;
+    case 'billed_outside':
+      return 'Facturée hors de l’application, par l’organisateur : rien à réclamer au client.';
   }
 }
 

@@ -1,0 +1,8 @@
+.text,
+.lines {
+  margin: 0;
+}
+
+.lines {
+  padding-inline-start: var(--fold-space-md);
+}

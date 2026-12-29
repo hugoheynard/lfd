@@ -1,0 +1,13 @@
+@if (origin(); as from) {
+  <fold-callout variant="info" data-event-origin>
+    Événement
+    @if (canOpen()) {
+      <a [routerLink]="['/evenements', from.eventId]" data-event-origin-link>{{
+        from.eventName
+      }}</a>
+    } @else {
+      {{ from.eventName }}
+    }
+    · bon {{ from.purchaseOrderNumber }}{{ organizer() }}
+  </fold-callout>
+}

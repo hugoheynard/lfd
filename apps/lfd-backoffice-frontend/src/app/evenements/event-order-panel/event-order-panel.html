@@ -3,6 +3,13 @@
 <fold-panel-body>
   @if (book() !== null) {
     <div class="fields">
+      @if (running(); as order) {
+        <fold-callout variant="info" data-supply-running>
+          La commande {{ order.orderNumber }} est en cours à l’atelier. Le jour ne change plus tant
+          qu’elle n’est ni remise ni annulée ; l’heure et le lieu changés ici sont à reporter sur
+          elle.
+        </fold-callout>
+      }
       <fold-input
         label="Nom"
         placeholder="Cocktail du soir"
@@ -15,6 +22,7 @@
         label="Jour"
         required
         [options]="dayOptions()"
+        [disabled]="running() !== null"
         [value]="draft().day || null"
         (selectionChange)="patch({ day: $event })"
         data-order-day

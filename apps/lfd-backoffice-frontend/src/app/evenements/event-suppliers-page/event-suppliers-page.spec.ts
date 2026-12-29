@@ -77,7 +77,6 @@ async function render(
 describe('EventSuppliersPage', () => {
   it('ajoute, archive et rétablit, en relisant la liste à chaque fois', async () => {
     const view = await render(async () => [LFC, OLD]);
-    expect(view.root.querySelector('[data-account-missing]')).not.toBeNull();
     view.root.querySelector<HTMLElement>('[data-supplier-add]')?.click();
     await view.fixture.whenStable();
     expect(view.opened).toEqual([{ supplier: null, hasWorkshop: true }]);
@@ -93,7 +92,8 @@ describe('EventSuppliersPage', () => {
 
   it('en lecture seule, montre la liste sans aucun geste', async () => {
     const { root } = await render(async () => [LFC], ['events:read']);
-    expect(root.textContent).toContain('À choisir avant la première commande');
+    expect(root.textContent).toContain('LFC');
+    expect(root.textContent).not.toContain('Compte maison');
     expect(root.querySelector('button')).toBeNull();
   });
 

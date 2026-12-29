@@ -39,6 +39,10 @@ import {
 import { pointOf, returnTargetOf } from '../../commandes/nouvelle-commande/order-entry-return';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { CounterParticularsService } from '../counter-particulars.service';
+import { EventSupplyContact } from '../event-supply-contact/event-supply-contact';
+import { backLinkOf, opensFromBon, supplyHomeOf } from '../event-supply-draft';
+import { EventSupplyPlaced } from '../event-supply-placed/event-supply-placed';
+import { EventSupplySummary } from '../event-supply-summary/event-supply-summary';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { ParticularCart } from '../particular-cart/particular-cart';
 import {
@@ -48,6 +52,7 @@ import {
   ParticularOfferDraft,
   type ParticularEstimateBody,
 } from '../particular-offer-draft';
+import { ParticularEventSupply } from '../particular-event-supply';
 import { defaultPickupIdOf, particularPickupsOf } from '../particular-order-draft';
 import { ParticularPicker } from '../particular-picker/particular-picker';
 import { particularShelfOf } from '../particular-shelf';
@@ -90,11 +95,17 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
  * une livraison à une adresse dictée, la valeur offerte au devis, et la
  * passation par la route offerte. La personne et le panier restent les mêmes :
  * offrir est un choix dans la saisie, pas un autre écran.
+ *
+ * Ouverte depuis un bon de l'atelier (`?evenement=&bon=`), elle est préremplie et
+ * son règlement est imposé : `ParticularEventSupply` tient cette reprise.
  */
 @Component({
   selector: 'app-particular-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EventSupplyContact,
+    EventSupplyPlaced,
+    EventSupplySummary,
     FoldBackLinkComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -111,6 +122,7 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
   ],
   templateUrl: './particular-order-page.html',
   styleUrl: './particular-order-page.scss',
+  providers: [ParticularEventSupply],
 })
 export class ParticularOrderPage {
   private readonly api = inject(CounterParticularsService);
@@ -123,6 +135,15 @@ export class ParticularOrderPage {
   readonly retour = input<string>();
   /** Le point du comptoir qui a ouvert la saisie (`?point=`) : le point par défaut. */
   readonly point = input<string>();
+  /** L'événement et le bon de l'atelier d'où part la commande (`?evenement=&bon=`). */
+  readonly evenement = input<string>();
+  readonly bon = input<string>();
+  protected readonly supply = inject(ParticularEventSupply);
+  protected readonly fromBon = computed(() => opensFromBon(this.evenement(), this.bon()));
+  private readonly returnTarget = computed(() =>
+    returnTargetOf(this.retour() ?? (this.fromBon() ? supplyHomeOf(this.evenement()) : undefined)),
+  );
+  protected readonly backLink = computed(() => backLinkOf(this.returnTarget()));
   private readonly placeIntents = new GestureIntents();
 
   protected readonly cart = new CartStore();
@@ -183,7 +204,9 @@ export class ParticularOrderPage {
     if (body !== null && !body.offered) {
       // Le règlement part tel que choisi ; incomplet, il ne part pas et le panier retient.
       const settlement = settlementPayloadOf(settlementChoiceOf(this.settlementDraft));
-      const payload = settlement === null ? body.payload : { ...body.payload, settlement };
+      const payload = this.supply.complete(
+        settlement === null ? body.payload : { ...body.payload, settlement },
+      );
       return { key: `false:${estimateKeyOf(payload)}`, payload: { offered: false, payload } };
     }
     return body === null
@@ -191,7 +214,7 @@ export class ParticularOrderPage {
       : { key: `${String(body.offered)}:${estimateKeyOf(body.payload)}`, payload: body };
   });
   /** La livraison d'une commande déjà réglée ; `null` : elle se retire. */
-  private readonly settledDelivery = computed(() => {
+  protected readonly settledDelivery = computed(() => {
     const route = this.offerDraft;
     return this.settlementDraft.mode() === 'shop_till' || route.method() !== 'delivery'
       ? null
@@ -232,6 +255,7 @@ export class ParticularOrderPage {
         this.pickupsService.list(),
         this.loadDeliveryAvailability(),
       ]);
+      await this.supply.open(this.evenement(), this.bon());
       const open = particularPickupsOf(points);
       this.catalogue.set(particularShelfOf(catalogue, prices));
       this.shelfPrices.set(prices);
@@ -240,6 +264,17 @@ export class ParticularOrderPage {
       // Le point du comptoir qui saisit ; sinon le seul ouvert ; sinon on choisit.
       const only = open.length === 1 ? (open[0]?.id ?? null) : null;
       this.pickupId.set(defaultPickupIdOf(open, here) ?? only);
+      this.supply.fill(
+        {
+          cart: this.cart,
+          route: this.offerDraft,
+          settlement: this.settlementDraft,
+          pickupId: this.pickupId,
+          requestedDate: this.requestedDate,
+          note: this.note,
+        },
+        { catalogue: this.catalogue(), prices, pickups: open },
+      );
       this.state.set('ready');
     } catch {
       this.state.set('error');
@@ -342,7 +377,7 @@ export class ParticularOrderPage {
 
   /** La commande est notée, le client servi : retour à l'écran d'où l'on vient. */
   protected finish(): void {
-    void this.router.navigateByUrl(returnTargetOf(this.retour()));
+    void this.router.navigateByUrl(this.returnTarget());
   }
 
   /** Le client suivant : tout repart de zéro, sauf le point du comptoir et le mode de règlement. */

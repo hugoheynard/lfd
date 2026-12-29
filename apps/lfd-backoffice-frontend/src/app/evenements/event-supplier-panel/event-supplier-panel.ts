@@ -20,10 +20,6 @@ import {
 import { GestureIntents } from '../../shared/gesture-intents';
 import { SUPPLIER_KIND_LABELS } from '../event-format';
 import { EventSuppliersService } from '../event-suppliers.service';
-import {
-  EventWorkshopAccount,
-  type WorkshopAccountDraft,
-} from '../event-workshop-account/event-workshop-account';
 
 export interface EventSupplierPanelData {
   /** Le fournisseur à modifier ; `null` : un nouveau. */
@@ -33,14 +29,13 @@ export interface EventSupplierPanelData {
 }
 
 /**
- * **Une entité du groupe** : son nom, sa nature, et pour l'atelier son compte maison.
+ * **Une entité du groupe** : son nom et sa nature.
  * La nature ne change plus ensuite. Le panneau enregistre et se ferme sur
  * `true` ; un refus s'y affiche, la saisie reste.
  */
 @Component({
   selector: 'app-event-supplier-panel',
   imports: [
-    EventWorkshopAccount,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldInputComponent,
@@ -66,9 +61,6 @@ export class EventSupplierPanel {
   protected readonly kind = linkedSignal<EventSupplierKind>(
     () => this.supplier()?.kind ?? (this.data().hasWorkshop ? 'external' : 'workshop'),
   );
-  protected readonly account = linkedSignal<WorkshopAccountDraft | null>(
-    () => this.supplier()?.account ?? null,
-  );
   protected readonly saving = signal(false);
   protected readonly refusal = signal<string | null>(null);
 
@@ -81,29 +73,20 @@ export class EventSupplierPanel {
     { value: 'external' as const, label: SUPPLIER_KIND_LABELS.external },
   ]);
 
-  /** `null` : le nom manque, ou un compte est choisi sans acheteur. */
+  /**
+   * `null` : le nom manque. L'enregistrement remplace l'ensemble : le compte que
+   * l'API a servi y repart tel quel, sans quoi renommer l'effacerait.
+   */
   private readonly payload = computed<ReviseEventSupplierPayload | null>(() => {
     const name = this.name().trim();
-    if (name === '') {
-      return null;
-    }
-    const account = this.kind() === 'workshop' ? this.account() : null;
-    if (account === null) {
-      return { name, account: null };
-    }
-    const { companyId, buyerUserId } = account;
-    return buyerUserId === null ? null : { name, account: { companyId, buyerUserId } };
+    const served = this.supplier()?.account ?? null;
+    const account =
+      served === null ? null : { companyId: served.companyId, buyerUserId: served.buyerUserId };
+    return name === '' ? null : { name, account };
   });
   protected readonly savable = computed(() => {
     const payload = this.payload();
-    const known = this.supplier();
-    return (
-      payload !== null &&
-      (known === null ||
-        payload.name !== known.name ||
-        payload.account?.companyId !== known.account?.companyId ||
-        payload.account?.buyerUserId !== known.account?.buyerUserId)
-    );
+    return payload !== null && payload.name !== this.supplier()?.name;
   });
 
   protected async submit(): Promise<void> {

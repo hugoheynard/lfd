@@ -83,6 +83,12 @@
                       [canWrite]="editable()"
                     />
                   }
+                  @if (editable() && running(); as orders) {
+                    <fold-callout variant="info" data-supply-running>
+                      En cours à l’atelier : {{ orders }}. Leur jour ne peut pas changer tant
+                      qu’elles ne sont ni remises ni annulées.
+                    </fold-callout>
+                  }
                   <fold-date
                     label="Premier jour"
                     required
@@ -178,14 +184,21 @@
 
             @if (editable()) {
               <fold-tab-panel [tabs]="bar" key="danger">
-                <fold-danger-zone
-                  appearance="section"
-                  title="Archiver cet événement"
-                  actionLabel="Archiver"
-                  message="L’événement sort de la table et ses fiches ne sortent plus avec le dossier du jour. Rien n’est effacé."
-                  (confirmed)="archive()"
-                  data-event-archive
-                />
+                @if (running(); as orders) {
+                  <fold-callout variant="warning" data-archive-held>
+                    En cours à l’atelier : {{ orders }}. L’événement s’archive une fois ces
+                    commandes remises ou annulées.
+                  </fold-callout>
+                } @else {
+                  <fold-danger-zone
+                    appearance="section"
+                    title="Archiver cet événement"
+                    actionLabel="Archiver"
+                    message="L’événement sort de la table et ses fiches ne sortent plus avec le dossier du jour. Rien n’est effacé."
+                    (confirmed)="archive()"
+                    data-event-archive
+                  />
+                }
               </fold-tab-panel>
             }
             @if (step() !== null) {

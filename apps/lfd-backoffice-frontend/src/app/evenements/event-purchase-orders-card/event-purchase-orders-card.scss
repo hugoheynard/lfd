@@ -12,6 +12,9 @@
 }
 
 .entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
   padding-block-end: var(--fold-space-md);
   border-block-end: 1px solid var(--fold-color-border);
 }

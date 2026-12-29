@@ -49,6 +49,7 @@ const ORDER = {
   lines: [],
   linesRevision: 0,
   purchaseOrders: [],
+  supplyOrder: null,
 } as const;
 
 describe('les étapes d’un événement', () => {
@@ -153,9 +154,14 @@ describe('les étapes d’un événement', () => {
     });
   });
 
-  it('une commande d’un serveur d’avant se lit sans ligne ni bon', () => {
-    const { lines: _l, linesRevision: _r, purchaseOrders: _p, ...older } = ORDER;
+  it('une commande d’un serveur d’avant se lit sans ligne, ni bon, ni commande à l’atelier', () => {
+    const { lines: _l, linesRevision: _r, purchaseOrders: _p, supplyOrder: _s, ...older } = ORDER;
     const [order] = factsOf({ ...NEW, orders: [older as EventOrderView] }).orders;
-    expect(order).toMatchObject({ lines: [], linesRevision: 0, purchaseOrders: [] });
+    expect(order).toMatchObject({
+      lines: [],
+      linesRevision: 0,
+      purchaseOrders: [],
+      supplyOrder: null,
+    });
   });
 });

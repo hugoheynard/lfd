@@ -91,6 +91,8 @@
           >
             <!-- Une commande née d'un reliquat : le lien vers son origine. -->
             <app-order-backorder-origin asideTop [origin]="o.backorderOrigin ?? null" />
+            <!-- Une commande passée à l'atelier depuis un bon : l'événement et l'organisateur. -->
+            <app-order-event-origin asideTop [origin]="o.eventOrigin ?? null" />
             <!-- Un départ décidé : le commandé à côté du livré (facturable). -->
             <app-order-delivered-amounts asideTop [order]="o" />
             <!-- Une commande offerte : le motif, que le client ne voit jamais. -->

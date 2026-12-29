@@ -4,7 +4,6 @@ import type { EventSupplierView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
-  FoldCalloutComponent,
   FoldCardComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
@@ -31,7 +30,6 @@ type LoadState = 'loading' | 'error' | 'ready';
 const COLUMNS: readonly FoldTableColumn<EventSupplierView>[] = [
   { key: 'name', label: 'Nom', value: (row) => row.name },
   { key: 'kind', label: 'Nature', value: (row) => SUPPLIER_KIND_LABELS[row.kind] },
-  { key: 'account', label: 'Compte maison', value: accountLabel },
   {
     key: 'state',
     label: 'État',
@@ -39,15 +37,6 @@ const COLUMNS: readonly FoldTableColumn<EventSupplierView>[] = [
   },
 ];
 const ACTIONS: FoldTableColumn<EventSupplierView> = { key: 'actions', label: 'Actions' };
-
-function accountLabel({ kind, account }: EventSupplierView): string {
-  if (kind === 'external') {
-    return 'Sans objet';
-  }
-  return account === null
-    ? 'À choisir avant la première commande'
-    : `${account.companyName}, ${account.buyerName}`;
-}
 
 /**
  * **Les entités du groupe**
@@ -60,7 +49,6 @@ function accountLabel({ kind, account }: EventSupplierView): string {
   imports: [
     FoldBackLinkComponent,
     FoldButtonComponent,
-    FoldCalloutComponent,
     FoldCardComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
@@ -91,7 +79,6 @@ export class EventSuppliersPage {
   private readonly workshop = computed(() =>
     this.suppliers().find(({ kind, archivedAt }) => kind === 'workshop' && archivedAt === null),
   );
-  protected readonly accountMissing = computed(() => this.workshop()?.account === null);
 
   constructor() {
     void this.load();

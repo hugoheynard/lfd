@@ -1,0 +1,11 @@
+@if (lines().length > 0) {
+  <fold-callout variant="warning" data-left-out>
+    <strong>À transmettre au fournil à la main</strong>
+    <p class="text">Ces lignes du bon ne partent pas avec la commande.</p>
+    <ul class="lines">
+      @for (line of lines(); track $index) {
+        <li>{{ labelOf(line) }} : {{ reasonOf(line.reason) }}.</li>
+      }
+    </ul>
+  </fold-callout>
+}

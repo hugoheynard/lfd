@@ -126,6 +126,15 @@ export class EventLinesPage implements HasPendingChanges {
     const event = this.event();
     return event !== null && factsOf(event).organizer !== null;
   });
+  /** Le bon d'une autre entité ne se commande pas dans l'application. */
+  protected readonly workshops = computed(
+    () =>
+      new Set(this.editor.suppliers().flatMap(({ id, kind }) => (kind === 'workshop' ? [id] : []))),
+  );
+  protected readonly customerHasAccount = computed(() => {
+    const event = this.event();
+    return event !== null && factsOf(event).orderTerms !== null;
+  });
   protected readonly recorded = computed(() => this.order()?.lines ?? []);
   protected readonly supplierNames = computed(
     () =>

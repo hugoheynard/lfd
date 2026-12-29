@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Bons de commande"
-      subtitle="Sans prix. À transmettre vous-même au fournisseur."
+      subtitle="Sans prix. Celui de l’atelier se commande ici, les autres se transmettent à la main."
     />
 
     @if (refusal(); as message) {
@@ -47,9 +47,18 @@
               [held]="held()"
               [busy]="gesture() !== null"
               [issuing]="gesture()?.issuing === row.supplierId"
+              [runningOrder]="runningOn(row)"
               (issueAsked)="issue(row)"
               (cancelAsked)="cancel(row, $event)"
               (downloadAsked)="download($event)"
+            />
+            <app-event-supply-order
+              [eventId]="eventId()"
+              [order]="order()"
+              [row]="row"
+              [workshops]="workshops()"
+              [canWrite]="canWrite()"
+              [customerHasAccount]="customerHasAccount()"
             />
           </li>
         }

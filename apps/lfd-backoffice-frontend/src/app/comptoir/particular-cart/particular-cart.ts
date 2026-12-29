@@ -35,6 +35,7 @@ import {
   planArrestNoteOf,
 } from '../../commandes/nouvelle-commande/order-estimate';
 import { fulfillmentWindowLabel } from '../../shared/window-label';
+import { asInternalValue } from '../event-supply-draft';
 import { ParticularDeliveryFields } from '../particular-delivery-fields/particular-delivery-fields';
 import {
   offerChoiceOf,
@@ -123,6 +124,10 @@ export class ParticularCart {
    * `null` : la caisse de la boutique au retrait, sans choix à l'écran.
    */
   readonly settlement = input<ParticularSettlementDraft | null>(null);
+  /** L'heure écrite ailleurs, à côté du créneau à choisir ; `null` : aucune. */
+  readonly timeHint = input<string | null>(null);
+  /** Ce qui retient aussi la validation, dit par la page. */
+  readonly pageBlockers = input<readonly string[]>([]);
 
   readonly place = output<void>();
 
@@ -134,6 +139,8 @@ export class ParticularCart {
   });
   /** Le mode choisi ; `shop_till` sans choix à l'écran. */
   protected readonly settlementMode = computed(() => this.settlementChoice()?.mode ?? 'shop_till');
+  /** La commande d'un bon : le règlement est imposé, rien ne s'offre que la livraison. */
+  protected readonly billedOutside = computed(() => this.settlementMode() === 'billed_outside');
   protected readonly routeDraft = computed(() => this.route() ?? this.offer());
   /** Le mode d'acheminement se choisit : offerte, ou déjà réglée — jamais à payer au retrait. */
   protected readonly canDeliver = computed(
@@ -207,7 +214,7 @@ export class ParticularCart {
         pickups: this.pickups(),
       });
     }
-    return orderTotalRows({
+    const rows = orderTotalRows({
       ...estimateTotalsSource(
         amounts,
         'link',
@@ -216,6 +223,7 @@ export class ParticularCart {
       ),
       settlement: 'shop_till',
     });
+    return this.billedOutside() ? asInternalValue(rows) : rows;
   });
   protected readonly summary = computed(() =>
     estimateSummary(this.cart().itemCount(), this.totalRows()),
@@ -228,7 +236,8 @@ export class ParticularCart {
     planArrestNoteOf(this.estimate()?.cutoff ?? null, false),
   );
 
-  protected readonly blockers = computed(() => {
+  protected readonly blockers = computed(() => [...this.pageBlockers(), ...this.entryBlockers()]);
+  private readonly entryBlockers = computed<readonly string[]>(() => {
     const facts = {
       empty: this.cart().isEmpty(),
       pickupAddressId: this.pickupId(),

@@ -49,6 +49,7 @@ import {
   stepSentence,
   type EventStep,
 } from '../event-steps';
+import { runningSupplyLabel } from '../event-supply';
 import { EventsService } from '../events.service';
 import { FunctionSheetsCard } from '../function-sheets-card/function-sheets-card';
 
@@ -166,6 +167,8 @@ export class EventPage {
   protected readonly orderTerms = computed(() => this.facts()?.orderTerms ?? null);
   protected readonly contact = computed(() => this.facts()?.contact ?? null);
   protected readonly orders = computed(() => this.facts()?.orders ?? []);
+  /** Les commandes de l'atelier en cours, nommées : l'API refuse alors de déplacer ou d'archiver. */
+  protected readonly running = computed(() => runningSupplyLabel(this.orders()));
   /** Les jours enregistrés : ce sont eux que les commandes et les fiches se partagent. */
   protected readonly days = computed(() => {
     const event = this.event();

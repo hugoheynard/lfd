@@ -3,7 +3,7 @@
     <fold-element-title
       variant="title"
       title="Commandes"
-      subtitle="Autant qu’il en faut, le même jour et au même endroit compris. Rien ne part encore en production."
+      subtitle="Autant qu’il en faut, le même jour et au même endroit compris. L’atelier se commande depuis le bon, sous « Produits »."
     />
 
     @if (orders().length === 0) {
@@ -62,6 +62,7 @@
               </button>
             }
             @if (canWrite()) {
+              @let reason = keptReason(row);
               <fold-inline-confirm
                 intent="danger"
                 message="Retirer cette commande de l’événement ?"
@@ -76,16 +77,14 @@
                   emphasis="outline"
                   intent="danger"
                   type="button"
-                  [disabled]="kept(row)"
+                  [disabled]="reason !== null"
                   [attr.aria-label]="'Retirer ' + row.name"
                 >
                   Retirer
                 </button>
               </fold-inline-confirm>
-              @if (kept(row)) {
-                <p class="kept" data-order-kept>
-                  Pour la retirer, annulez d’abord ses bons de commande, sous « Produits ».
-                </p>
+              @if (reason !== null) {
+                <p class="kept" data-order-kept>{{ reason }}</p>
               }
             }
           </div>

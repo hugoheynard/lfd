@@ -5,7 +5,7 @@
   [subtitle]="cart().isEmpty() ? undefined : summary()"
 />
 
-@if (offer(); as draft) {
+@if (!billedOutside() && offer(); as draft) {
   <!-- Le droit d'offrir seul fait paraître le choix : sans lui, la saisie
        reste celle du comptoir, à régler à la caisse de la boutique. -->
   <fold-checkbox
@@ -16,7 +16,7 @@
   />
 }
 
-@if (!offering()) {
+@if (!offering() && !billedOutside()) {
   @if (settlement(); as draft) {
     <app-particular-settlement [draft]="draft" />
   }
@@ -46,6 +46,7 @@
         [(window)]="draft.deliveryWindow"
         [windowMode]="draft.windowMode()"
       />
+      <ng-content select="[deliveryContact]" />
       @if (canOfferDelivery()) {
         <fold-checkbox
           label="Offrir la livraison"
@@ -78,6 +79,9 @@
         data-slot
       />
     }
+  }
+  @if (timeHint(); as hint) {
+    <p class="hint" data-time-hint>{{ hint }}</p>
   }
   <fold-textarea
     label="Note"
@@ -167,6 +171,10 @@
           }
           @case ('third_party_app') {
             Elle est déjà réglée par l’application tierce : rien n’est encaissé ici.
+          }
+          @case ('billed_outside') {
+            L’organisateur de l’événement la facture hors de l’application : rien n’est réclamé au
+            client, et aucun e-mail ne lui part.
           }
           @default {
             Le client la règle à la caisse de la boutique en venant la retirer : rien n’est encaissé

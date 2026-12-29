@@ -38,6 +38,7 @@ const DINNER: EventOrderView = {
   lines: [],
   linesRevision: 0,
   purchaseOrders: [],
+  supplyOrder: null,
 };
 const NEW: EventOrderPanelData = {
   eventId: 'evt_1',
@@ -179,6 +180,7 @@ describe('EventOrderPanel', () => {
       lines: _lines,
       linesRevision: _revision,
       purchaseOrders: _bons,
+      supplyOrder: _supply,
       ...dinner
     } = DINNER;
     expect(revised).toEqual([{ orderId: 'ord_1', payload: { ...dinner, day: '2026-12-12' } }]);
@@ -259,5 +261,28 @@ describe('EventOrderPanel', () => {
     };
     const view = await render({ ...NEW, orderId: 'ord_1', source });
     expect(view.root.querySelector('[data-missing]')?.textContent).toContain('le point de retrait');
+  });
+
+  it('en cours à l’atelier, le jour se fige et l’écran dit quoi reporter', async () => {
+    const supplyOrder = {
+      orderId: 'o1',
+      orderNumber: 'ORD-0042',
+      state: 'open',
+      day: '2026-12-13',
+      purchaseOrderId: 'bon_1',
+      purchaseOrderVersion: 1,
+    } as const;
+    const source = { ...DINNER, supplyOrder };
+    const day = (view: Awaited<ReturnType<typeof render>>) =>
+      (
+        view.fixture.debugElement.query(By.css('[data-order-day]'))
+          .componentInstance as FoldListboxComponent<string>
+      ).disabled();
+    const revised = await render({ ...NEW, orderId: 'ord_1', source });
+    expect(revised.root.querySelector('[data-supply-running]')?.textContent).toContain('ORD-0042');
+    expect(day(revised)).toBe(true);
+    const duplicated = await render({ ...NEW, source });
+    expect(duplicated.root.querySelector('[data-supply-running]')).toBeNull();
+    expect(day(duplicated)).toBe(false);
   });
 });

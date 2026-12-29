@@ -1,0 +1,23 @@
+<fold-card data-supply-placed>
+  <div class="stack">
+    <fold-element-title
+      variant="title"
+      [title]="'Commande ' + order().orderNumber + ' passée à l’atelier'"
+      [subtitle]="value()"
+      [level]="2"
+    />
+    <fold-callout variant="info" announce data-no-mail>
+      Aucun e-mail n’est parti au client. Pour {{ eventName() }}, l’organisateur facture hors de
+      l’application.
+    </fold-callout>
+    <app-event-supply-left-out [lines]="leftOut()" />
+    <div class="row">
+      <button foldButton intent="primary" type="button" (click)="finished.emit()" data-finish>
+        Revenir à l’événement
+      </button>
+      <a foldButton emphasis="outline" [routerLink]="['/commandes', order().id]" data-placed-link>
+        Voir la commande
+      </a>
+    </div>
+  </div>
+</fold-card>

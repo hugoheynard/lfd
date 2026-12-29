@@ -1,0 +1,27 @@
+<fold-fieldset
+  legend="Contact sur place"
+  hint="Facultatif : la personne que le livreur appelle. Les trois champs, ou aucun."
+>
+  <fold-input
+    label="Prénom"
+    autocomplete="off"
+    [value]="contact().prenom"
+    (valueChange)="onField('prenom', $event)"
+    data-contact-first-name
+  />
+  <fold-input
+    label="Nom"
+    autocomplete="off"
+    [value]="contact().nom"
+    (valueChange)="onField('nom', $event)"
+    data-contact-last-name
+  />
+  <fold-input
+    label="Téléphone"
+    type="tel"
+    autocomplete="off"
+    [value]="contact().telephone"
+    (valueChange)="onField('telephone', $event)"
+    data-contact-phone
+  />
+</fold-fieldset>

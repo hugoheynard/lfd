@@ -49,6 +49,8 @@ export class EventPurchaseOrderRow {
   readonly busy = input.required<boolean>();
   /** Ce bon est en train de partir. */
   readonly issuing = input.required<boolean>();
+  /** La commande à l'atelier qui continue si ce bon s'annule ; `null` : aucune. */
+  readonly runningOrder = input<string | null>(null);
   readonly issueAsked = output<void>();
   readonly cancelAsked = output<EventPurchaseOrderView>();
   readonly downloadAsked = output<EventPurchaseOrderView>();
@@ -72,6 +74,12 @@ export class EventPurchaseOrderRow {
   protected readonly issueLabel = computed(() => {
     const { nextVersion } = this.row();
     return nextVersion === 1 ? 'Émettre le bon' : `Émettre la version ${String(nextVersion)}`;
+  });
+  protected readonly cancelMessage = computed(() => {
+    const running = this.runningOrder();
+    return running === null
+      ? `Annuler ce bon ? Prévenez ${this.row().supplierName} vous-même : l’application n’envoie rien.`
+      : `Annuler ce bon ? La commande ${running}, elle, continue : annulez-la sur sa fiche si l’atelier ne doit plus la préparer.`;
   });
   protected readonly versionLabel = versionLabel;
 

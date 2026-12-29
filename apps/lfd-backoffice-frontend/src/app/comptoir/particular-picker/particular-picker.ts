@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  type OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -27,6 +28,7 @@ import {
 
 import { GestureIntents } from '../../shared/gesture-intents';
 import { CounterParticularsService } from '../counter-particulars.service';
+import type { ParticularPrefill } from '../event-supply-draft';
 import { contactLineOf } from '../particular-contact';
 
 /** L'accalmie avant de chercher : la durée d'une frappe. */
@@ -70,7 +72,7 @@ type SearchState = 'idle' | 'loading' | 'ready' | 'error';
   templateUrl: './particular-picker.html',
   styleUrl: './particular-picker.scss',
 })
-export class ParticularPicker {
+export class ParticularPicker implements OnInit {
   private readonly api = inject(CounterParticularsService);
   private readonly intents = new GestureIntents();
 
@@ -83,6 +85,8 @@ export class ParticularPicker {
   readonly allowCreate = input(true);
   /** Le geste que nomme une fiche à l'oreille : « Commander pour Jeanne Martin ». */
   readonly chooseVerb = input('Commander pour');
+  /** Une personne déjà nommée ailleurs : la recherche part d'elle, le choix reste à faire. */
+  readonly prefill = input<ParticularPrefill | null>(null);
 
   protected readonly delayMs = PARTICULAR_SEARCH_DELAY_MS;
   protected readonly query = signal('');
@@ -102,6 +106,33 @@ export class ParticularPicker {
   protected readonly canCreate = computed(
     () => this.firstName().trim() !== '' && this.phone().trim() !== '' && !this.saving(),
   );
+
+  ngOnInit(): void {
+    const prefill = this.prefill();
+    if (prefill !== null) {
+      this.firstName.set(prefill.firstName);
+      this.lastName.set(prefill.lastName);
+      this.email.set(prefill.email);
+      this.phone.set(prefill.phone);
+      void this.searchPrefilled(prefill.searches);
+    }
+  }
+
+  /**
+   * Un terme après l'autre, tant que personne ne répond ; à la fin, la fiche à
+   * créer s'ouvre, préremplie. Une recherche tapée entre-temps l'emporte.
+   */
+  private async searchPrefilled(searches: readonly string[]): Promise<void> {
+    for (const term of searches) {
+      await this.search(term);
+      if (this.query() !== term || this.state() !== 'ready' || this.results().length > 0) {
+        return;
+      }
+    }
+    if (this.allowCreate()) {
+      this.creating.set(true);
+    }
+  }
 
   /** Cherche — en deçà de deux caractères, rien n'est demandé. */
   async search(query: string): Promise<void> {

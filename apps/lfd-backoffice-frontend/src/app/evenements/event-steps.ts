@@ -128,6 +128,7 @@ function withEveryField(order: EventOrderView): EventOrderView {
     lines: older.lines ?? [],
     linesRevision: older.linesRevision ?? 0,
     purchaseOrders: older.purchaseOrders ?? [],
+    supplyOrder: older.supplyOrder ?? null,
   };
 }
 

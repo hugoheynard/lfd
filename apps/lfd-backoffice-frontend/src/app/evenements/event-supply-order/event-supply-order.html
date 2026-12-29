@@ -1,0 +1,66 @@
+@if (standing(); as state) {
+  <div class="stack" data-supply>
+    @if (state.order; as placed) {
+      <p class="line" data-supply-order>
+        <span>Commande à l’atelier</span>
+        @if (canOpenOrder()) {
+          <a [routerLink]="['/commandes', placed.orderId]" data-supply-link>{{
+            placed.orderNumber
+          }}</a>
+        } @else {
+          <strong>{{ placed.orderNumber }}</strong>
+        }
+        <fold-badge [content]="stateOf(placed).label" [variant]="stateOf(placed).badge" />
+        <span class="muted">{{ dayLabel(placed.day) }}</span>
+      </p>
+      @if (otherDay(); as sentence) {
+        <fold-callout variant="alert" data-supply-other-day>{{ sentence }}</fold-callout>
+      }
+      @if (state.outdated) {
+        <fold-callout variant="warning" data-supply-outdated>
+          Le bon a changé depuis : reportez les changements sur la commande.
+          @if (canOpenOrder()) {
+            <a
+              foldButton
+              actions
+              size="sm"
+              [routerLink]="['/commandes', placed.orderId]"
+              [attr.aria-label]="'Ouvrir la commande ' + placed.orderNumber"
+            >
+              Ouvrir la commande
+            </a>
+          }
+        </fold-callout>
+      }
+      @if (state.orphaned) {
+        <fold-callout variant="warning" data-supply-orphaned>
+          Le bon est annulé, mais l’atelier prépare toujours cette commande. Annulez-la sur sa fiche
+          si elle ne doit plus partir.
+        </fold-callout>
+      }
+    }
+    @if (hold(); as reason) {
+      <p class="muted" data-supply-hold>{{ reason }}</p>
+    }
+    @if (action(); as entry) {
+      @if (state.reissueFirst) {
+        <fold-callout variant="warning" data-supply-reissue>
+          Réémettez d’abord le bon : la commande partirait sans les derniers changements.
+        </fold-callout>
+      }
+      <div class="line">
+        <a
+          foldButton
+          size="sm"
+          [emphasis]="state.reissueFirst ? 'outline' : 'solid'"
+          routerLink="/nouvelle-commande/particulier"
+          [queryParams]="entry.params"
+          [attr.aria-label]="entry.label + ' à l’atelier, bon de ' + row().supplierName"
+          data-supply-place
+        >
+          {{ entry.label }}
+        </a>
+      </div>
+    }
+  </div>
+}

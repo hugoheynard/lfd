@@ -28,9 +28,7 @@
         data-supplier-kind
       />
     }
-    @if (kind() === 'workshop') {
-      <app-event-workshop-account [(account)]="account" />
-    } @else {
+    @if (kind() === 'external') {
       <p class="muted">Une autre entité ne fournit que des libellés libres, hors du catalogue.</p>
     }
     @if (refusal(); as message) {

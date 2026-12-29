@@ -21,6 +21,7 @@ const COCKTAIL: EventOrderView = {
   lines: [],
   linesRevision: 0,
   purchaseOrders: [],
+  supplyOrder: null,
 };
 
 async function render(
@@ -164,6 +165,26 @@ describe('EventOrdersCard', () => {
     const writer = await render({ granted: [] });
     expect(writer.root.querySelector('[data-order-add], [data-order-revise]')).toBeNull();
     expect(writer.root.querySelector('[data-order-archive]')).not.toBeNull();
+  });
+
+  it('une commande en cours à l’atelier retient le retrait, même son bon annulé', async () => {
+    const supplyOrder = {
+      orderId: 'o1',
+      orderNumber: 'ORD-0042',
+      state: 'open',
+      day: '2026-12-12',
+      purchaseOrderId: 'bon_1',
+      purchaseOrderVersion: 1,
+    } as const;
+    const { root } = await render({
+      orders: [
+        { ...COCKTAIL, supplyOrder },
+        { ...COCKTAIL, id: 'b', supplyOrder: { ...supplyOrder, state: 'done' } },
+      ],
+    });
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-order-archive] button')];
+    expect(buttons.map(({ disabled }) => disabled)).toEqual([true, false]);
+    expect(root.querySelector('[data-order-kept]')?.textContent).toContain('ORD-0042');
   });
 
   it('un bon en vigueur se repère, et retient le retrait avant le clic', async () => {

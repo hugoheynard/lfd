@@ -313,8 +313,8 @@ flowchart LR
 > ✅ **En production depuis le 2026-12-29** : le lot E1 de
 > [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
 
-L'événement dit **quoi, combien et qui le fournit**. Aucun prix, et rien ne part
-encore au fournil.
+L'événement dit **quoi, combien et qui le fournit**. Aucun prix ; la part de l'atelier
+se commande depuis son bon (§ 12).
 
 - **Le client sans compte** (`EventContact`) : un nom, un téléphone et un e-mail
   facultatifs. Il est facturé hors de l'application. `EventCustomerFile` tient la
@@ -330,8 +330,8 @@ encore au fournil.
 - **Les entités du groupe** (`EventSupplierList`, l'écran « Entités du groupe ») : elles
   fournissent, organisent, ou les deux. Un atelier (`workshop`) au plus en
   vigueur, et d'autres entités (`external`). Nom unique, archivés compris ; nature
-  figée. L'atelier peut porter le compte maison qui commandera : validé, maison, et
-  son acheteur en est membre.
+  figée. L'API sait encore rattacher un compte maison à l'atelier ; aucun
+  écran ne le propose, la commande part au nom du client (§ 12).
 - **Les lignes** (`EventLineBook`, portées par la commande) s'enregistrent d'un
   bloc, dans l'ordre, avec la révision lue. Une révision périmée est refusée (409)
   et la saisie reste à l'écran. Une ligne retirée s'archive.
@@ -394,16 +394,60 @@ télécharge et on le transmet.
 
 **À l'écran**, la carte « Bons de commande » est sous les produits de la commande.
 
+## 12. Commander à l'atelier
+
+> 🟦 **Bâti le 2026-12-29, pas encore en production.** Demande que le premier
+> déploiement (la valeur `billed_outside` et ses lecteurs) soit passé.
+
+Depuis le bon de l'atelier, « Commander » ouvre la commande particulier préremplie :
+jour, lieu, articles, note. L'équipe choisit ou crée la fiche du client, puis valide. La
+commande suit alors le plan, le colisage, le retrait ou la livraison comme les autres.
+
+```mermaid
+sequenceDiagram
+  participant S as Équipe
+  participant E as Événement
+  participant C as Commerce
+  S->>E: « Commander » depuis le bon
+  E-->>S: brouillon, et les lignes à transmettre à la main
+  S->>C: fiche du client, heure, confirmation
+  C->>E: juge le bon, puis rattache la commande, même transaction
+  E-->>S: numéro, état et jour de la commande sur le bon
+```
+
+- **Les deux noms** : la commande est au nom du client ; la note et sa fiche disent
+  l'événement, le bon et l'organisateur (`EventOrderOrigins`).
+- **Rien n'est réclamé** : elle est « Facturée hors de l'application »
+  ([`commande-particulier-reglee-en-boutique.md`](../commandes/passation/commande-particulier-reglee-en-boutique.md),
+  § 9), et aucun e-mail ne part au client.
+- **Ce qui ne part pas** : une ligne sans produit du catalogue, ou dont le produit n'est
+  pas au rayon public. L'écran la liste, avant et après l'envoi : **à transmettre au
+  fournil à la main**.
+- **Une seule commande vivante** par commande d'événement et par fournisseur, toutes
+  versions du bon confondues (`events.supply_order`). Annulée, on peut commander de
+  nouveau.
+- **Refusé** (`assertSuppliable`) : un bon qui n'est pas celui de l'atelier ou plus en
+  vigueur, un client enregistré, aucun client, un autre jour, une commande encore vivante.
+- **Tant qu'elle vit**, l'événement ne se déplace pas et ne s'archive pas : le refus
+  nomme la commande à annuler.
+- **Une version 2 du bon ne change pas la commande** : elle se modifie depuis sa fiche.
+- **Les droits** : `events:write` et `b2b_place_order:write`, les deux.
+
+| Route                                                 | Ce qu'elle fait                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------- |
+| `GET /admin/events/:id/purchase-orders/:bonId/supply` | le brouillon : lignes, lignes à la main, refus s'il y en a    |
+| `POST /admin/counter/particular-orders`               | passer la commande, lieu `billed_outside` et bon de l'atelier |
+
+**La livraison** suit le réglage de l'équipe pour les particuliers et les zones desservies
+([`livraison-par-clientele.md`](../livraisons/clientele/livraison-par-clientele.md)).
+
 ## Reste à faire
 
-Le plan des lignes, des bons de commande par entité et de l'envoi au fournil :
-[`plan-bons-de-commande.md`](plan-bons-de-commande.md).
+Les questions ouvertes et la suite :
+[`plan-bons-de-commande.md`](plan-bons-de-commande.md), § 7 et § 8.
 
-- **L'envoi en production** (E3) : faire de la part de l'atelier une vraie commande liée, qui suit le plan, le colisage
-  et la livraison comme les autres. Chaque commande s'envoie séparément. L'heure
-  souhaitée y devient un créneau de retrait ou de livraison.
-- **Ne pas facturer deux fois** : le jour où une commande de l'événement devient une
-  vraie commande, elle ne doit pas être facturée en plus du devis.
+- **Commander pour un client enregistré** : refusé aujourd'hui (§ 12). Son devis se
+  facture dans l'application, et la commande ne doit pas l'être en plus.
 - **Encaisser l'acompte** : la facture d'acompte, l'exigibilité de sa TVA et sa
   déduction de la facture finale attendent l'avis du cabinet
   ([`../payment/feuille-de-route.md`](../payment/feuille-de-route.md)). Il porte

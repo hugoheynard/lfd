@@ -23,6 +23,7 @@ import { eventDayLabel } from '../event-format';
 import { linesCountLabel } from '../event-line-draft';
 import { EventOrderPanel, type EventOrderPanelData } from '../event-order-panel/event-order-panel';
 import { hasLivePurchaseOrder, purchaseOrdersLabel } from '../event-purchase-orders';
+import { runningSupplyOrder } from '../event-supply';
 import { EventsService } from '../events.service';
 
 const COLUMNS: readonly FoldTableColumn<EventOrderView>[] = [
@@ -104,8 +105,16 @@ export class EventOrdersCard {
       (this.companyId() === null || this.permissions.can('b2b_counter:read')),
   );
   protected readonly columns = COLUMNS;
-  /** L'API refuse de retirer une commande dont un bon est en vigueur : dit avant le clic. */
-  protected readonly kept = hasLivePurchaseOrder;
+  /** Ce qui fait refuser le retrait par l'API, avec le geste de sortie ; dit avant le clic. */
+  protected keptReason(order: EventOrderView): string | null {
+    const running = runningSupplyOrder(order);
+    if (running !== null) {
+      return `Pour la retirer, annulez d’abord la commande ${running.orderNumber} de l’atelier, puis ses bons de commande.`;
+    }
+    return hasLivePurchaseOrder(order)
+      ? 'Pour la retirer, annulez d’abord ses bons de commande, sous « Produits ».'
+      : null;
+  }
 
   protected add(): Promise<void> {
     return this.edit({ orderId: null, source: null });

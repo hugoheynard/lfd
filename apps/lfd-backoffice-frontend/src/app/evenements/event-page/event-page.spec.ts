@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import type {
   EventDetailView,
+  EventOrderView,
   ReviseEventPayload,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
@@ -293,5 +294,32 @@ describe('EventPage', () => {
     await page.archive();
     expect(archived).toEqual(['evt_1']);
     expect(navigate).toHaveBeenCalledWith(['/evenements']);
+  });
+
+  it('une commande en cours à l’atelier retient l’archivage, et le dit avant', async () => {
+    const order: EventOrderView = {
+      id: 'ord_1',
+      name: 'Buffet',
+      day: '2026-12-12',
+      time: '17:30',
+      fulfillment: { method: 'pickup', pickupAddressId: 'labo', pickupName: 'Labo' },
+      lines: [],
+      linesRevision: 0,
+      purchaseOrders: [],
+      supplyOrder: {
+        orderId: 'o1',
+        orderNumber: 'ORD-0042',
+        state: 'open',
+        day: '2026-12-12',
+        purchaseOrderId: 'bon_1',
+        purchaseOrderVersion: 1,
+      },
+    };
+    const held = await render({ ...EVENT, orders: [order] }, undefined, 'danger');
+    expect(held.root.querySelector('[data-archive-held]')?.textContent).toContain(
+      'ORD-0042 (Buffet)',
+    );
+    expect(held.root.querySelector('[data-event-archive]')).toBeNull();
+    expect(held.root.querySelector('[data-supply-running]')).not.toBeNull();
   });
 });

@@ -10,6 +10,7 @@ import type {
 import { FoldInlineConfirmComponent } from 'fold-ng';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
 import { EventsService } from '../events.service';
 import { EventPurchaseOrdersCard } from './event-purchase-orders-card';
@@ -55,6 +56,7 @@ const ORDER: EventOrderView = {
   lines: [line('a', 'LFC'), line('b', 'Cuisine'), line('c', 'Traiteur')],
   linesRevision: 4,
   purchaseOrders: [],
+  supplyOrder: null,
 };
 
 let sent: { payload: IssueEventPurchaseOrderPayload; key: string }[];
@@ -79,12 +81,14 @@ async function render(
     canWrite?: boolean;
     organized?: boolean;
     unsaved?: boolean;
+    workshops?: readonly string[];
   } = {},
 ) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: PermissionsStore, useValue: { can: () => true } },
       { provide: NotifyService, useValue: { success: () => {}, refused: () => {} } },
       {
         provide: EventsService,
@@ -122,6 +126,7 @@ async function render(
   fixture.componentRef.setInput('organized', options.organized ?? true);
   fixture.componentRef.setInput('canWrite', options.canWrite ?? true);
   fixture.componentRef.setInput('unsaved', options.unsaved ?? false);
+  fixture.componentRef.setInput('workshops', new Set(options.workshops ?? []));
   fixture.componentRef.setInput('refresh', async () => {
     refreshed += 1;
     fixture.componentRef.setInput('order', { ...ORDER, ...options.order, ...options.after });
@@ -252,6 +257,33 @@ describe('EventPurchaseOrdersCard', () => {
     await view.settle();
     expect(cancelled).toEqual(['bon_1']);
     expect(view.refreshed()).toBe(1);
+  });
+
+  it('seul l’atelier se commande, depuis son bon en vigueur', async () => {
+    const cuisine = { ...ISSUED, id: 'bon_2', supplierId: 'Cuisine', supplierName: 'Cuisine' };
+    const view = await render({
+      order: { purchaseOrders: [ISSUED, cuisine] },
+      workshops: ['LFC'],
+    });
+    const links = [...view.root.querySelectorAll('[data-supply-place]')];
+    expect(links.map((link) => link.getAttribute('aria-label'))).toEqual([
+      'Commander à l’atelier, bon de LFC',
+    ]);
+  });
+
+  it('annuler un bon dont la commande est en cours prévient qu’elle continue', async () => {
+    const supplyOrder = {
+      orderId: 'o1',
+      orderNumber: 'ORD-0042',
+      state: 'open',
+      day: '2026-12-31',
+      purchaseOrderId: 'bon_1',
+      purchaseOrderVersion: 1,
+    } as const;
+    const view = await render({ order: { purchaseOrders: [ISSUED], supplyOrder } });
+    const confirm = view.fixture.debugElement.query(By.directive(FoldInlineConfirmComponent))
+      .componentInstance as FoldInlineConfirmComponent;
+    expect(confirm.message()).toContain('La commande ORD-0042, elle, continue');
   });
 
   it('en lecture seule : tout se lit et se télécharge, rien ne s’émet ni ne s’annule', async () => {

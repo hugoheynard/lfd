@@ -57,11 +57,7 @@
       @if (canWrite() && bon.status === 'issued') {
         <fold-inline-confirm
           intent="danger"
-          [message]="
-            'Annuler ce bon ? Prévenez ' +
-            row().supplierName +
-            ' vous-même : l’application n’envoie rien.'
-          "
+          [message]="cancelMessage()"
           [labels]="{ confirm: 'Annuler le bon', cancel: 'Garder le bon' }"
           (confirmed)="cancelAsked.emit(bon)"
           data-bon-cancel
