@@ -114,14 +114,25 @@ describe('OperationPage', () => {
     expect(root.querySelector('h1')?.textContent).toBe('Galette des rois');
     expect(root.querySelector('app-galette-booking')).not.toBeNull();
     expect(root.querySelector('app-shelf-grid')).toBeNull();
-    expect(root.querySelector('.art')?.getAttribute('src')).toContain('galette-des-rois.svg');
   });
 
-  it('une photo passe en fond de l’en-tête, sous la galette dessinée', async () => {
+  it('l’en-tête de la galette n’a ni dessin ni porte des professionnels', async () => {
+    const root = await mount();
+    expect(root.querySelector('.art')).toBeNull();
+    expect(root.querySelector('[data-test="operation-pro"]')).toBeNull();
+  });
+
+  it('une autre opération garde son dessin et la porte des professionnels', async () => {
+    const root = await mount({ operation: { ...GALETTE, key: 'noel-2026' } });
+    expect(root.querySelector('.art')).not.toBeNull();
+    expect(root.querySelector('[data-test="operation-pro"]')).not.toBeNull();
+  });
+
+  it('une photo passe en fond de l’en-tête, sans dessin par-dessus', async () => {
     const image = { url: 'https://media.example.test/galette.jpg', alt: '' };
     const root = await mount({ operation: { ...GALETTE, image } });
     expect(root.querySelector('.backdrop')?.getAttribute('src')).toContain('galette.jpg');
-    expect(root.querySelector('.art')?.getAttribute('src')).toContain('galette-des-rois.svg');
+    expect(root.querySelector('.art')).toBeNull();
   });
 
   it('avant l’ouverture : le décompte, et pas encore de jour à choisir', async () => {

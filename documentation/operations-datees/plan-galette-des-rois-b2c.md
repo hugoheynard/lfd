@@ -216,7 +216,9 @@ Restent joignables : règlement, confirmation, annulation, « Mes
 commandes », profil, connexion, inscription, CGV, `/pro`.
 
 ⚠️ **Un pro non connecté est un visiteur.** À la racine, il ne verra que la
-galette. La page porte donc en tête « Vous êtes professionnel ? Se connecter ».
+galette, et l'en-tête de cette page ne lui propose pas de se connecter (décidé par
+Hugo le 2026-12-28) : sa porte est `/pro`. La page d'une autre opération garde
+« Vous êtes professionnel ? Se connecter ».
 
 Les suggestions (panier, fiche, ajout, accueil) ne se montent pas dans ce mode :
 elles proposeraient des articles refusés. Les liens « Boutique » du menu mènent à

@@ -25,7 +25,7 @@ import { GiftNotice } from '../shop/gift-notice/gift-notice';
 import { HOUSE_MARK, HouseMark } from '../shop/house-mark/house-mark';
 import { mediaSrcset, SHEET_WIDTHS, sizedMedia } from '../shop/media-source';
 import { featuredOperation } from '../shop/operation-event';
-import { GALETTE_ART, GALETTE_PREFIX, operationText, pickupSpan } from '../shop/operations';
+import { GALETTE_PREFIX, operationText, pickupSpan } from '../shop/operations';
 import { OrderDoors } from '../shop/order-doors';
 import { ServicePoints } from '../shop/pickup-points.store';
 import { PieceRequest } from '../shop/piece-request.service';
@@ -50,8 +50,8 @@ const AFTER_SIGN_IN = '/bienvenue';
 
 /**
  * Les galettes des rois se reconnaissent à leur clé (`galette-2027`). Elles
- * seules portent le tirage de la fève, et le dessin tant que l'opération n'a
- * pas de photo. Toute autre opération a la même page, sans ces deux-là.
+ * seules ont la carte de réservation et le bandeau du cadeau ; leur en-tête ne
+ * porte ni dessin ni porte des professionnels (décidé par Hugo le 2026-12-28).
  */
 
 /** L'image d'en-tête, et sa nature : une photo remplit le fond, un dessin tient entier. */
@@ -178,16 +178,13 @@ export class OperationPage {
 
   protected readonly image = computed<HeroImage | null>(() => {
     const operation = this.operation();
-    return operation === null ? null : heroImageOf(operation, this.isGalette(), this.items());
+    return operation === null ? null : heroImageOf(operation, this.items());
   });
 
-  /** Le dessin à côté du titre : la galette couronnée garde le sien, même sur une photo. */
+  /** Le dessin à côté du titre, faute de photo ; la galette n'en a jamais. */
   protected readonly drawing = computed(() => {
     const image = this.image();
-    if (image?.drawn === true) {
-      return image.src;
-    }
-    return this.isGalette() ? GALETTE_ART : null;
+    return image?.drawn === true && !this.isGalette() ? image.src : null;
   });
 
   protected readonly houses = computed(() => this.points.pickups().map(houseOf));
@@ -201,8 +198,10 @@ export class OperationPage {
     () => this.isGalette() && this.operation()?.state !== 'closed' && this.items().length > 0,
   );
 
-  /** Un professionnel non connecté est un visiteur : on lui montre sa porte. */
-  protected readonly showsProDoor = computed(() => !this.auth.isAuthenticated());
+  /** Un professionnel non connecté voit sa porte, sauf sur la galette, vendue aux particuliers. */
+  protected readonly showsProDoor = computed(
+    () => !this.isGalette() && !this.auth.isAuthenticated(),
+  );
 
   constructor() {
     // Les jours proposés suivent l'opération des articles du panier (D6).
@@ -272,19 +271,10 @@ function familyOf(raw: unknown): string | null {
  * La photo de l'opération, sinon la première de ses articles, sinon un dessin.
  * La photo se pose en fond, le dessin à côté du titre.
  */
-function heroImageOf(
-  operation: ShopOperationView,
-  isGalette: boolean,
-  items: readonly ShopItemView[],
-): HeroImage {
+function heroImageOf(operation: ShopOperationView, items: readonly ShopItemView[]): HeroImage {
   const image = operation.image ?? items.find((item) => item.image !== null)?.image ?? null;
   if (image === null) {
-    return {
-      src: isGalette ? GALETTE_ART : HOUSE_MARK,
-      srcset: '',
-      position: 'center',
-      drawn: true,
-    };
+    return { src: HOUSE_MARK, srcset: '', position: 'center', drawn: true };
   }
   return {
     src: sizedMedia(image.url, SHEET_WIDTHS[0]),
