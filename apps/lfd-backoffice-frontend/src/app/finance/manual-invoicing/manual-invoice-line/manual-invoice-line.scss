@@ -1,18 +1,33 @@
-.mil-grid {
+.mil-line {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+.mil-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mil-name {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-semibold);
+}
+
+// L'article et l'intitulé côte à côte, puis les chiffres sur une rangée.
+.mil-what,
+.mil-figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--fold-space-sm);
   align-items: start;
 }
 
-.mil-wide {
-  grid-column: 1 / -1;
+.mil-what {
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 }
 
-.mil-remove {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--fold-space-sm);
-  justify-content: flex-end;
-  align-self: end;
+.mil-figures {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
 }

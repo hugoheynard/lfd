@@ -18,11 +18,11 @@
   }
   <p description>
     @if (isQuote()) {
-      Un devis saisi comme une facture libre, avec sa validité. Ses montants, calculés par le
-      serveur, sont ceux que la facture reprendra.
+      Préparez une proposition de prix. Si le client accepte, vous la transformerez en facture sans
+      rien ressaisir, aux mêmes montants.
     } @else {
-      Une facture saisie à la main, hors bons de commande. Les totaux sont calculés par le serveur,
-      par l'arithmétique qui facturera.
+      Facturez ce qui ne vient pas d'une commande. Une fois émise, la facture ne se modifie plus :
+      seul un avoir la corrige.
     }
   </p>
 
@@ -59,54 +59,62 @@
             </fold-callout>
           }
           <fold-card>
-            <fold-element-title variant="title" title="Qui facture, à qui" />
             <div class="nmi-section">
-              <div class="nmi-grid">
-                <fold-listbox
-                  label="Entité"
-                  required
-                  placeholder="Choisir l'entité"
-                  [options]="entityOptions()"
-                  [(value)]="legalEntityId"
+              <fold-element-title variant="title" icon="user" title="Qui facture, à qui" />
+              <div class="nmi-section">
+                <div class="nmi-grid">
+                  <fold-listbox
+                    label="Entité"
+                    required
+                    placeholder="Choisir l'entité"
+                    [options]="entityOptions()"
+                    [(value)]="legalEntityId"
+                  />
+                </div>
+                @if (settingsError(); as message) {
+                  <fold-callout appearance="inset" variant="warning">{{ message }}</fold-callout>
+                }
+                <app-manual-invoice-buyer
+                  [(buyer)]="buyer"
+                  [legalEntityId]="legalEntityId()"
+                  [canCompanies]="canCompanies()"
+                  [knownOneOff]="knownOneOff()"
                 />
               </div>
-              @if (settingsError(); as message) {
-                <fold-callout appearance="inset" variant="warning">{{ message }}</fold-callout>
-              }
-              <app-manual-invoice-buyer
-                [(buyer)]="buyer"
-                [legalEntityId]="legalEntityId()"
-                [canCompanies]="canCompanies()"
-                [knownOneOff]="knownOneOff()"
-              />
             </div>
           </fold-card>
 
           <fold-card>
-            <fold-element-title variant="title" title="Les lignes" />
-            @if (pricingHidden()) {
-              <fold-callout appearance="inset" variant="info" data-pricing-hidden>
-                Les articles du catalogue se proposent au tarif du client, que vos droits ne
-                montrent pas&nbsp;: saisissez les lignes à la main, ou demandez l'accès à la
-                tarification.
-              </fold-callout>
-            } @else if (pricedBuyer() === null) {
-              <fold-callout appearance="inset" variant="info" data-buyer-first>
-                Choisissez d'abord l'acheteur pour prendre un article du catalogue à son prix. Une
-                ligne libre se saisit tout de suite.
-              </fold-callout>
-            }
-            @if (pricesError(); as message) {
-              <fold-callout appearance="inset" variant="alert" announce data-prices-error>
-                {{ message }}
-              </fold-callout>
-            }
-            <app-manual-invoice-entries
-              [(entries)]="entries"
-              [articles]="activityArticles()"
-              [rates]="rates()"
-              [buyer]="pricedBuyer()"
-            />
+            <div class="nmi-section">
+              <fold-element-title
+                variant="title"
+                icon="receipt"
+                title="Ce que vous facturez"
+                subtitle="Un article par ligne. Un groupe réunit des lignes sous un même titre, avec sa propre remise si besoin."
+              />
+              @if (pricingHidden()) {
+                <fold-callout appearance="inset" variant="info" data-pricing-hidden>
+                  Vos droits ne montrent pas les tarifs de ce client. Saisissez les lignes à la
+                  main, ou demandez l'accès à la tarification.
+                </fold-callout>
+              } @else if (pricedBuyer() === null) {
+                <fold-callout appearance="inset" variant="info" data-buyer-first>
+                  Choisissez l'acheteur pour trouver un article à son prix. Vous pouvez aussi taper
+                  une ligne à la main dès maintenant.
+                </fold-callout>
+              }
+              @if (pricesError(); as message) {
+                <fold-callout appearance="inset" variant="alert" announce data-prices-error>
+                  {{ message }}
+                </fold-callout>
+              }
+              <app-manual-invoice-entries
+                [(entries)]="entries"
+                [articles]="activityArticles()"
+                [rates]="rates()"
+                [buyer]="pricedBuyer()"
+              />
+            </div>
           </fold-card>
 
           @if (!offered()) {
@@ -134,12 +142,14 @@
 
           @if (!isQuote()) {
             <fold-card>
-              <fold-element-title variant="title" title="Comptabilité" />
-              <app-ledger-choice-cards
-                data-ledger-choice
-                [activities]="activities()"
-                [(value)]="ledgerChoice"
-              />
+              <div class="nmi-section">
+                <fold-element-title variant="title" icon="folder" title="Comptabilité" />
+                <app-ledger-choice-cards
+                  data-ledger-choice
+                  [activities]="activities()"
+                  [(value)]="ledgerChoice"
+                />
+              </div>
             </fold-card>
           }
         </div>

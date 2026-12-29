@@ -1,7 +1,7 @@
 <div class="mie-stack">
   @for (item of ranked(); track keyOf(item.entry)) {
     @if (item.entry.kind === 'line') {
-      <fold-card>
+      <div class="mie-line">
         <app-manual-invoice-line
           [line]="item.entry.line"
           [name]="lineName(item.firstRank)"
@@ -11,16 +11,20 @@
           (lineChange)="setLine(item.index, $event)"
           (removed)="removeEntry(item.index)"
         />
-      </fold-card>
+      </div>
     } @else {
       @let group = item.entry.group;
-      <fold-card>
-        <fold-element-title variant="title" title="Groupe" [subtitle]="group.heading">
+      <section class="mie-box" [attr.aria-label]="'Groupe ' + group.heading">
+        <fold-element-title
+          variant="title"
+          title="Groupe"
+          subtitle="Son titre s'imprime au-dessus de ses lignes."
+        >
           <button
             titleAction
             foldButton
             size="sm"
-            emphasis="outline"
+            emphasis="soft"
             intent="danger"
             icon="bin"
             (click)="removeEntry(item.index)"
@@ -31,7 +35,8 @@
         <div class="mie-group">
           <div class="mie-row">
             <fold-input
-              label="Intitulé du groupe"
+              label="Titre du groupe"
+              placeholder="Buffet du samedi"
               required
               [value]="group.heading"
               (valueChange)="setHeading(item.index, group, $event)"
@@ -72,11 +77,11 @@
               icon="plus"
               (click)="addGroupLine(item.index, group)"
             >
-              Ligne dans le groupe
+              Ajouter une ligne au groupe
             </button>
           </div>
         </div>
-      </fold-card>
+      </section>
     }
   }
 

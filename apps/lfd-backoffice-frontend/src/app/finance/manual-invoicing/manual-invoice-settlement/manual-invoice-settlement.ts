@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import {
-  FoldCalloutComponent,
   FoldCardComponent,
+  FoldChoiceCardComponent,
+  FoldChoiceGroupComponent,
   FoldDateComponent,
   FoldElementTitleComponent,
   FoldTextareaComponent,
-  FoldViewToggleComponent,
-  type FoldViewToggleOption,
 } from 'fold-ng';
 
 import { PAYMENT_CHOICE_LABELS } from '../manual-invoice-format';
@@ -15,18 +14,19 @@ import { PAYMENT_CHOICE_LABELS } from '../manual-invoice-format';
  * **Règlement et livraison d'une saisie libre** (`plan-facture-libre.md`,
  * § 2.7, § 2.12 decies) : le moyen, l'échéance d'une facture par virement
  * ou la validité d'un devis — vides, celles de l'entité —, et la livraison.
- * « Au compte » n'est offert qu'à un client de l'annuaire.
+ * « Au compte » n'est offert qu'à un client de l'annuaire, et sa carte dit que
+ * la facture reste à part de celle de sa période.
  */
 @Component({
   selector: 'app-manual-invoice-settlement',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FoldCalloutComponent,
     FoldCardComponent,
+    FoldChoiceCardComponent,
+    FoldChoiceGroupComponent,
     FoldDateComponent,
     FoldElementTitleComponent,
     FoldTextareaComponent,
-    FoldViewToggleComponent,
   ],
   templateUrl: './manual-invoice-settlement.html',
   styleUrl: './manual-invoice-settlement.scss',
@@ -51,23 +51,25 @@ export class ManualInvoiceSettlement {
   /** La validité d'un devis de l'entité, en jours. */
   readonly validityDays = input<number | null>(null);
 
-  protected readonly paymentOptions = computed<readonly FoldViewToggleOption[]>(() => [
-    { value: 'transfer', label: PAYMENT_CHOICE_LABELS.transfer },
-    ...(this.onAccount() ? [{ value: 'on_account', label: PAYMENT_CHOICE_LABELS.on_account }] : []),
-    { value: 'offered', label: PAYMENT_CHOICE_LABELS.offered },
-  ]);
+  protected readonly labels = PAYMENT_CHOICE_LABELS;
+
+  protected choosePayment(choice: string | null): void {
+    if (choice !== null) {
+      this.paymentChoice.set(choice);
+    }
+  }
 
   protected readonly dueHint = computed(() => {
     const days = this.dueDays();
     return days === null
-      ? "Vide : le délai de l'entité."
-      : `Vide : ${String(days)} jours après l'émission, le délai de l'entité.`;
+      ? "Laissez vide pour le délai habituel de l'entité."
+      : `Laissez vide pour ${String(days)} jours après l'émission.`;
   });
 
   protected readonly validityHint = computed(() => {
     const days = this.validityDays();
     return days === null
-      ? "Vide : la validité de l'entité."
-      : `Vide : ${String(days)} jours, la validité de l'entité.`;
+      ? "Laissez vide pour la validité habituelle de l'entité."
+      : `Laissez vide pour ${String(days)} jours.`;
   });
 }

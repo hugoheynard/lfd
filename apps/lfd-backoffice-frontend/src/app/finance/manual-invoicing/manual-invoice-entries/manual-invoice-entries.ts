@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import type { ManualInvoiceArticleView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
-  FoldCardComponent,
   FoldElementTitleComponent,
   FoldInputComponent,
   FoldListboxComponent,
@@ -38,7 +37,6 @@ interface RankedEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FoldButtonComponent,
-    FoldCardComponent,
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldListboxComponent,

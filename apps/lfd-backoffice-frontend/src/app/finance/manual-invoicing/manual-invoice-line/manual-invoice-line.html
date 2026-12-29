@@ -1,97 +1,10 @@
-<div class="mil-grid">
-  @if (buyer(); as asking) {
-    <app-catalogue-article-picker
-      class="mil-wide"
-      [buyer]="asking"
-      [reference]="line().catalogue?.reference ?? null"
-      [label]="line().label"
-      (picked)="pickCatalogue($event)"
-      (cleared)="clearCatalogue()"
-    />
-  }
-  @if (articleOptions().length > 0) {
-    <fold-combobox
-      class="mil-wide"
-      label="Article de la comptabilité"
-      optional
-      placeholder="Code ou intitulé"
-      emptyText="Aucun article ne correspond."
-      [options]="articleOptions()"
-      [value]="line().articleId"
-      (valueChange)="pickArticle($event)"
-    />
-  }
-  <fold-input
-    class="mil-wide"
-    label="Intitulé"
-    required
-    [value]="line().label"
-    (valueChange)="set('label', $event)"
-  />
-  <fold-input
-    label="Quantité"
-    required
-    [value]="line().quantity"
-    (valueChange)="set('quantity', $event)"
-  />
-  <fold-listbox
-    label="Unité"
-    [options]="units"
-    [disabled]="line().catalogue !== null"
-    [value]="line().unitCode"
-    (selectionChange)="setUnit($event)"
-  />
-  <fold-input
-    label="PU HT (€)"
-    required
-    placeholder="2,13456"
-    [hint]="priceHint()"
-    [value]="line().unitPrice"
-    (valueChange)="setUnitPrice($event)"
-  />
-  <fold-listbox
-    label="TVA"
-    required
-    placeholder="Taux"
-    [options]="rateOptions()"
-    [value]="line().vatRate"
-    (selectionChange)="set('vatRate', $event)"
-  />
-  <fold-listbox
-    label="Remise"
-    [options]="discountKinds"
-    [value]="line().discount.kind"
-    (selectionChange)="setDiscountKind($event)"
-  />
-  @if (line().discount.kind !== 'none') {
-    <fold-input
-      [label]="discountLabel()"
-      required
-      [value]="line().discount.value"
-      (valueChange)="setDiscountValue($event)"
-    />
-  }
-  @if (line().priceNote; as note) {
-    <fold-callout class="mil-wide" appearance="inset" variant="warning" data-price-note>
-      {{ note }}
-    </fold-callout>
-  }
-  <div class="mil-remove">
-    @if (buyer() !== null && line().catalogue?.priceOrigin === 'manual') {
-      <button
-        foldButton
-        size="sm"
-        emphasis="outline"
-        data-follow-buyer-price
-        (click)="followBuyerPrice()"
-      >
-        Reprendre le prix de l'acheteur
-      </button>
-    }
+<div class="mil-line">
+  <div class="mil-head">
+    <span class="mil-name">{{ name() }}</span>
     <button
       foldButton
       size="sm"
-      emphasis="outline"
+      emphasis="soft"
       intent="danger"
       icon="bin"
       [attr.aria-label]="'Retirer ' + name()"
@@ -100,4 +13,93 @@
       Retirer
     </button>
   </div>
+  <div class="mil-what">
+    @if (buyer(); as asking) {
+      <app-catalogue-article-picker
+        [buyer]="asking"
+        [reference]="line().catalogue?.reference ?? null"
+        [label]="line().label"
+        (picked)="pickCatalogue($event)"
+        (cleared)="clearCatalogue()"
+      />
+    }
+    @if (articleOptions().length > 0) {
+      <fold-combobox
+        label="Article de la comptabilité"
+        optional
+        placeholder="Code ou intitulé"
+        emptyText="Aucun article ne correspond."
+        [options]="articleOptions()"
+        [value]="line().articleId"
+        (valueChange)="pickArticle($event)"
+      />
+    }
+    <fold-input
+      label="Intitulé sur la facture"
+      required
+      [value]="line().label"
+      (valueChange)="set('label', $event)"
+    />
+  </div>
+  <div class="mil-figures">
+    <fold-input
+      label="Quantité"
+      required
+      [value]="line().quantity"
+      (valueChange)="set('quantity', $event)"
+    />
+    <fold-listbox
+      label="Unité"
+      [options]="units"
+      [disabled]="line().catalogue !== null"
+      [value]="line().unitCode"
+      (selectionChange)="setUnit($event)"
+    />
+    <fold-input
+      label="PU HT (€)"
+      required
+      placeholder="2,13456"
+      [hint]="priceHint()"
+      [value]="line().unitPrice"
+      (valueChange)="setUnitPrice($event)"
+    />
+    <fold-listbox
+      label="TVA"
+      required
+      placeholder="Taux"
+      [options]="rateOptions()"
+      [value]="line().vatRate"
+      (selectionChange)="set('vatRate', $event)"
+    />
+    <fold-listbox
+      label="Remise"
+      [options]="discountKinds"
+      [value]="line().discount.kind"
+      (selectionChange)="setDiscountKind($event)"
+    />
+    @if (line().discount.kind !== 'none') {
+      <fold-input
+        [label]="discountLabel()"
+        required
+        [value]="line().discount.value"
+        (valueChange)="setDiscountValue($event)"
+      />
+    }
+  </div>
+  @if (line().priceNote; as note) {
+    <fold-callout appearance="inset" variant="warning" data-price-note>
+      {{ note }}
+    </fold-callout>
+  }
+  @if (buyer() !== null && line().catalogue?.priceOrigin === 'manual') {
+    <button
+      foldButton
+      size="sm"
+      emphasis="outline"
+      data-follow-buyer-price
+      (click)="followBuyerPrice()"
+    >
+      Reprendre le prix de l'acheteur
+    </button>
+  }
 </div>

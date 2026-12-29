@@ -82,6 +82,7 @@
               ><div class="mqp-card">
                 <fold-element-title
                   variant="title"
+                  icon="receipt"
                   title="Les montants"
                   subtitle="Figés : la facture les recopie"
                 />
@@ -89,7 +90,7 @@
             ></fold-card>
             <fold-card
               ><div class="mqp-card">
-                <fold-element-title variant="title" title="Le devis" />
+                <fold-element-title variant="title" icon="info" title="Le devis" />
                 <fold-field-list>
                   <fold-field label="Entité">{{
                     q.legalEntity.name ?? q.legalEntity.id
@@ -123,7 +124,7 @@
             @if (q.invoice; as invoice) {
               <fold-card
                 ><div class="mqp-card">
-                  <fold-element-title variant="title" title="Facture émise" />
+                  <fold-element-title variant="title" icon="receipt" title="Facture émise" />
                   <a
                     foldButton
                     icon="receipt"
@@ -140,6 +141,7 @@
                 ><div class="mqp-card">
                   <fold-element-title
                     variant="title"
+                    icon="mail"
                     title="Envoyer au client"
                     subtitle="Ou téléchargez le PDF et remettez-le vous-même"
                   />
@@ -168,7 +170,7 @@
             } @else if (q.signed !== null || (canWrite() && q.state !== 'declined')) {
               <fold-card
                 ><div class="mqp-card">
-                  <fold-element-title variant="title" title="Devis signé" />
+                  <fold-element-title variant="title" icon="contracts" title="Devis signé" />
                   <app-manual-quote-signed
                     [quote]="q"
                     [canWrite]="canWrite() && q.state !== 'declined'"
@@ -180,7 +182,7 @@
             @if (q.notice; as notice) {
               <fold-card
                 ><div class="mqp-card">
-                  <fold-element-title variant="title" title="E-mail « Votre devis »" />
+                  <fold-element-title variant="title" icon="mail" title="E-mail « Votre devis »" />
                   <fold-field-list>
                     <fold-field label="État" data-quote-notice>{{
                       notices[notice.state]
@@ -213,7 +215,7 @@
             @if (canWrite() && isOpen()) {
               <fold-card
                 ><div class="mqp-card">
-                  <fold-element-title variant="title" title="Le client refuse" />
+                  <fold-element-title variant="title" icon="close" title="Le client refuse" />
                   <div class="mqp-actions">
                     <fold-input label="Motif du refus" [(value)]="reason" />
                     <button

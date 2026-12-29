@@ -1,3 +1,7 @@
+:host {
+  --fold-font-label: var(--fold-font-sans);
+}
+
 .mqp-stack,
 .mqp-card {
   display: flex;

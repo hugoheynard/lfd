@@ -34,7 +34,7 @@
         placeholder="Son nom"
         filter="none"
         emptyText="Aucun acheteur de cette entité ne porte ce nom."
-        hint="Le même acheteur : son compte et son code restent les siens."
+        hint="Quelqu'un à qui vous avez déjà fait un devis ou une facture libre."
         [loading]="searching()"
         [options]="oneOffOptions()"
         [value]="buyer().oneOffBuyerId"
@@ -46,8 +46,10 @@
       }
       @if (picked(); as chosen) {
         <fold-callout appearance="inset" variant="info" data-picked-ledger>
-          Au journal&nbsp;:
-          {{ chosen.ledgerChoice === 'common' ? 'clients divers' : 'son propre code' }}.
+          En comptabilité, il est rangé
+          {{
+            chosen.ledgerChoice === 'common' ? 'dans « clients divers »' : 'sous son propre code'
+          }}.
           @if (chosen.email !== null) {
             Sa facture part à {{ chosen.email }}.
           } @else {
@@ -107,7 +109,7 @@
           type="email"
           optional
           autocomplete="off"
-          hint="Sa facture y part. Vide : le PDF se remet à la main."
+          hint="La facture y est envoyée. Sans adresse, vous remettez le PDF vous-même."
           data-one-off-email
           [value]="draft.email"
           (valueChange)="setNew('email', $event)"
@@ -117,13 +119,13 @@
         label="Adresse"
         required
         placeholder="12 rue du Lac&#10;73000 Chambéry"
-        hint="Une ligne par ligne d'adresse."
+        hint="Allez à la ligne comme sur une enveloppe."
         [rows]="3"
         [value]="draft.address"
         (valueChange)="setNew('address', $event)"
       />
       <fold-listbox
-        label="Au journal des ventes"
+        label="En comptabilité, le ranger"
         [options]="ledgerOptions"
         [value]="draft.ledgerChoice"
         (selectionChange)="setNew('ledgerChoice', $event)"

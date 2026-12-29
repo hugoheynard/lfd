@@ -22,10 +22,9 @@ async function render(inputs: Record<string, unknown>) {
 }
 
 function paymentValues(fixture: Awaited<ReturnType<typeof render>>): readonly string[] {
-  const toggle = fixture.debugElement.query(By.css('fold-view-toggle'));
-  return (toggle.componentInstance as { options: () => readonly { value: string }[] })
-    .options()
-    .map((option) => option.value);
+  return fixture.debugElement
+    .queryAll(By.css('fold-choice-card'))
+    .map((card) => (card.componentInstance as { value: () => string }).value());
 }
 
 describe('ManualInvoiceSettlement', () => {
@@ -39,12 +38,20 @@ describe('ManualInvoiceSettlement', () => {
     ]);
   });
 
+  /** Hugo, 2026-12-29 : rien ne disait qu'elle ne rejoint pas la facture de période. */
+  it('dit que « au compte » reste à part de la facture de période', async () => {
+    const fixture = await render({ onAccount: true });
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Elle ne s’ajoute pas à sa facture de la semaine ou du mois',
+    );
+  });
+
   it('montre l’échéance d’un virement, avec le délai de l’entité', async () => {
     const fixture = await render({ dueDays: 30 });
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[data-due-on]')).not.toBeNull();
     expect(host.querySelector('[data-quote-valid-until]')).toBeNull();
-    expect(host.textContent).toContain("Vide : 30 jours après l'émission, le délai de l'entité.");
+    expect(host.textContent).toContain("Laissez vide pour 30 jours après l'émission.");
   });
 
   it('montre la validité d’un devis à la place de l’échéance', async () => {
@@ -52,6 +59,6 @@ describe('ManualInvoiceSettlement', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[data-quote-valid-until]')).not.toBeNull();
     expect(host.querySelector('[data-due-on]')).toBeNull();
-    expect(host.textContent).toContain("Vide : 15 jours, la validité de l'entité.");
+    expect(host.textContent).toContain('Laissez vide pour 15 jours.');
   });
 });

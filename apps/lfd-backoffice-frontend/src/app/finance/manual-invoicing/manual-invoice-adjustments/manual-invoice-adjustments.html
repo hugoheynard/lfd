@@ -1,10 +1,11 @@
 <fold-card>
-  <fold-element-title
-    variant="title"
-    title="Remise, livraison et frais"
-    subtitle="Dans cet ordre, après les remises des lignes et des groupes"
-  />
   <div class="mia-section">
+    <fold-element-title
+      variant="title"
+      icon="tag"
+      title="Remise, livraison et frais"
+      subtitle="Pour toute la pièce. La remise se calcule après celles des lignes et des groupes."
+    />
     <div class="mia-grid">
       <fold-listbox
         label="Remise sur la facture"
@@ -23,7 +24,7 @@
       <fold-input
         label="Livraison (€ HT)"
         optional
-        hint="Au prorata des taux."
+        hint="Sa TVA suit celle des lignes."
         [(value)]="delivery"
       />
     </div>

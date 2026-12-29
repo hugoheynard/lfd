@@ -5,6 +5,10 @@
   gap: var(--fold-space-md);
 }
 
+.mie-group {
+  margin-top: var(--fold-space-sm);
+}
+
 .mie-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -12,9 +16,22 @@
   align-items: start;
 }
 
+// Un trait entre deux lignes : pas de carte dans la carte.
 .mie-line {
-  padding-top: var(--fold-space-md);
+  padding-top: var(--fold-space-sm);
   border-top: 1px solid var(--fold-color-border);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+// Seul le groupe a un cadre : il réunit.
+.mie-box {
+  padding: var(--fold-space-md);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
 }
 
 .mie-actions {

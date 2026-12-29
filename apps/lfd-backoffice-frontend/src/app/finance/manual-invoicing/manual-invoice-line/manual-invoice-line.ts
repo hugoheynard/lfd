@@ -72,11 +72,11 @@ export class ManualInvoiceLine {
   protected readonly priceHint = computed(() => {
     switch (this.line().catalogue?.priceOrigin) {
       case 'buyer':
-        return "Le prix de l'acheteur, à cette quantité.";
+        return "Prix de l'acheteur";
       case 'manual':
-        return 'Prix tapé : il ne se recalcule plus.';
+        return 'Prix saisi à la main';
       default:
-        return 'Cinq décimales au plus.';
+        return undefined;
     }
   });
 

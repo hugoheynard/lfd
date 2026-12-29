@@ -218,7 +218,7 @@ function entriesOf(entries: readonly DraftEntry[]): Translated<ManualEntryPayloa
     const { group } = entry;
     const heading = group.heading.trim();
     if (heading === '') {
-      return { ok: false, problem: "Un groupe n'a pas d'intitulé." };
+      return { ok: false, problem: "Un groupe n'a pas de titre." };
     }
     if (group.lines.length === 0) {
       return { ok: false, problem: `Le groupe « ${heading} » n'a aucune ligne.` };
@@ -261,7 +261,7 @@ function feesOf(
       return { ok: false, problem: `${name} : montant HT illisible (en euros, au centime).` };
     }
     if (fee.vatRate === null) {
-      return { ok: false, problem: `${name} : choisissez un taux, ou le prorata.` };
+      return { ok: false, problem: `${name} : choisissez son taux de TVA.` };
     }
     translated.push(
       fee.vatRate === 'prorata'

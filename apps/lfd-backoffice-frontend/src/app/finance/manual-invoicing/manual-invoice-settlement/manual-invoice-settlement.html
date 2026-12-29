@@ -1,17 +1,35 @@
 <fold-card>
-  <fold-element-title variant="title" title="Règlement et livraison" />
   <div class="mis-section">
-    <fold-view-toggle
-      ariaLabel="Moyen de règlement"
-      [options]="paymentOptions()"
-      [(value)]="paymentChoice"
-    />
-    @if (offered()) {
-      <fold-callout appearance="inset" variant="info">
-        Les lignes gardent leur prix et portent une remise de 100&nbsp;%&nbsp;: rien à payer, ni
-        remise, ni livraison, ni frais.
-      </fold-callout>
-    }
+    <fold-element-title variant="title" icon="credit-card" title="Règlement et livraison" />
+    <fold-choice-group
+      label="Comment le client paie-t-il ?"
+      data-payment-choice
+      [columns]="onAccount() ? 3 : 2"
+      [value]="paymentChoice()"
+      (valueChange)="choosePayment($event)"
+    >
+      <fold-choice-card
+        value="transfer"
+        [title]="labels.transfer"
+        [description]="
+          quote()
+            ? 'Le client vire le montant de la facture. L’échéance se fixe quand le devis devient facture.'
+            : 'Le client vire le montant de cette facture, avant l’échéance ci-dessous.'
+        "
+      />
+      @if (onAccount()) {
+        <fold-choice-card
+          value="on_account"
+          [title]="labels.on_account"
+          description="Une facture à part, payée comme il paie d’habitude : virement ou lien de carte. Elle ne s’ajoute pas à sa facture de la semaine ou du mois. Refusé s’il est prélevé."
+        />
+      }
+      <fold-choice-card
+        value="offered"
+        [title]="labels.offered"
+        description="Le client ne paie rien. La facture montre les prix, puis une remise de 100 %, sans livraison ni frais."
+      />
+    </fold-choice-group>
     <div class="mis-grid">
       @if (quote()) {
         <fold-date
@@ -24,11 +42,15 @@
       } @else if (paymentChoice() === 'transfer') {
         <fold-date label="Échéance" optional data-due-on [hint]="dueHint()" [(value)]="dueOn" />
       }
-      <fold-date label="Livrée le" required [(value)]="deliveredOn" />
+      <fold-date
+        [label]="quote() ? 'Livraison prévue le' : 'Livré le'"
+        required
+        [(value)]="deliveredOn"
+      />
       <fold-date
         label="Jusqu'au"
         optional
-        hint="Pour une livraison sur plusieurs jours."
+        hint="Seulement si la livraison dure plusieurs jours."
         [min]="deliveredOn()"
         [(value)]="deliveredUntil"
       />
@@ -36,7 +58,7 @@
     <fold-textarea
       label="Adresse de livraison"
       optional
-      hint="Si elle diffère de l'adresse de l'acheteur. Une ligne par ligne d'adresse."
+      hint="Laissez vide si c'est celle de l'acheteur. Sinon, allez à la ligne comme sur une enveloppe."
       [rows]="3"
       [(value)]="deliveryAddress"
     />

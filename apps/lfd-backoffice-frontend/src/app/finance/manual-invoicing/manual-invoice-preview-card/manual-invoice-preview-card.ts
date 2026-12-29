@@ -24,6 +24,7 @@ import type { ManualInvoicePreview } from '../manual-invoice-preview';
     ManualInvoiceCalculation,
   ],
   templateUrl: './manual-invoice-preview-card.html',
+  styleUrl: './manual-invoice-preview-card.scss',
 })
 export class ManualInvoicePreviewCard {
   readonly preview = input.required<ManualInvoicePreview>();
