@@ -21,6 +21,13 @@ export const BTOB_SALES_ACTIVITY_ID = "btob-sales-pf";
  */
 export const BTOC_SALES_ACTIVITY_ID = "btoc-sales-pf";
 
+/**
+ * L'activité semée par la migration `20270104180000` : celle d'une pièce libre
+ * saisie sans activité (décidé par Hugo le 2026-12-29). Elle n'a pas de
+ * compte : l'export retient ses pièces au lieu de leur en deviner un.
+ */
+export const UNCLASSIFIED_ACTIVITY_ID = "unclassified";
+
 /** Le compte de produit d'un taux, en vigueur à partir d'un jour. */
 export interface DatedProductAccount {
   readonly ratePercent: number;

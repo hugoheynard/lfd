@@ -329,6 +329,10 @@ du mois.
 
 ### 2.8 Les articles et les activités (décidé par Hugo le 2026-12-11)
 
+> **Depuis le 2026-12-29, l'activité ne se choisit plus à la saisie** (décidé par
+> Hugo) : [`plan-articles-de-la-facture-libre.md`](plan-articles-de-la-facture-libre.md),
+> § 2.9, prime sur ce qui suit.
+
 **L'article** : un code article, un intitulé, une unité, un prix unitaire HT
 par défaut, un taux de TVA et une **activité**. Choisi sur une ligne, il la pré-remplit ; la ligne reste
 modifiable, et la facture fige ce qu'elle imprime. Le code article est la

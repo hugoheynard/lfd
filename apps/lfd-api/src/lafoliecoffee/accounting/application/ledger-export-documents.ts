@@ -2,6 +2,7 @@ import type { LedgerPiece } from "../../../invoicing/channels/readings/index.js"
 import { AppError } from "../../../platform/shared/errors/app-error.js";
 import {
   LedgerActivityMissingError,
+  LedgerPieceUnclassifiedError,
   MissingLedgerCodeError,
   SundryCustomersLedgerCodeMissingError,
 } from "../domain/errors/ledger-export-errors.js";
@@ -15,6 +16,7 @@ import {
 } from "../domain/services/ledger-entries.js";
 import {
   BTOB_SALES_ACTIVITY_ID,
+  UNCLASSIFIED_ACTIVITY_ID,
   type AccountingActivity,
 } from "../manual-invoicing/domain/entities/accounting-activity.js";
 
@@ -104,6 +106,9 @@ function customerAccountOf(piece: LedgerPiece, facts: LedgerExportFacts): string
 /** Les comptes de produit de la pièce : ceux de son activité, à son jour d'émission. */
 function salesAccountsOf(piece: LedgerPiece, facts: LedgerExportFacts): readonly RateAccount[] {
   const activityId = facts.pieceActivities.get(piece.id) ?? BTOB_SALES_ACTIVITY_ID;
+  if (activityId === UNCLASSIFIED_ACTIVITY_ID) {
+    throw new LedgerPieceUnclassifiedError(piece.number);
+  }
   const activity = facts.activities.get(activityId);
   if (activity === undefined) {
     throw new LedgerActivityMissingError(activityId);

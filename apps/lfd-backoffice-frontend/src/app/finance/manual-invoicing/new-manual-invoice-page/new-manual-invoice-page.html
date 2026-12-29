@@ -28,7 +28,7 @@
 
   @switch (loadState()) {
     @case ('loading') {
-      <fold-loading message="Lecture des entités, des activités et des articles…" />
+      <fold-loading message="Lecture des entités et des articles…" />
     }
     @case ('error') {
       <fold-empty-state
@@ -58,14 +58,6 @@
                 [options]="entityOptions()"
                 [(value)]="legalEntityId"
               />
-              <fold-listbox
-                label="Activité"
-                required
-                placeholder="Choisir l'activité"
-                hint="Ses comptes de produit, et les taux qu'elle propose."
-                [options]="activityOptions()"
-                [(value)]="activityId"
-              />
             </div>
             @if (settingsError(); as message) {
               <fold-callout appearance="inset" variant="warning">{{ message }}</fold-callout>
@@ -81,17 +73,28 @@
 
         <fold-card>
           <fold-element-title variant="title" title="Les lignes" />
-          @if (activityId() === null) {
-            <fold-callout appearance="inset" variant="info">
-              Choisissez d'abord l'activité&nbsp;: elle dit les taux et les articles proposés.
+          @if (pricingHidden()) {
+            <fold-callout appearance="inset" variant="info" data-pricing-hidden>
+              Les articles du catalogue se proposent au tarif du client, que vos droits ne montrent
+              pas&nbsp;: saisissez les lignes à la main, ou demandez l'accès à la tarification.
             </fold-callout>
-          } @else {
-            <app-manual-invoice-entries
-              [(entries)]="entries"
-              [articles]="activityArticles()"
-              [rates]="rates()"
-            />
+          } @else if (pricedBuyer() === null) {
+            <fold-callout appearance="inset" variant="info" data-buyer-first>
+              Choisissez d'abord l'acheteur pour prendre un article du catalogue à son prix. Une
+              ligne libre se saisit tout de suite.
+            </fold-callout>
           }
+          @if (pricesError(); as message) {
+            <fold-callout appearance="inset" variant="alert" announce data-prices-error>
+              {{ message }}
+            </fold-callout>
+          }
+          <app-manual-invoice-entries
+            [(entries)]="entries"
+            [articles]="activityArticles()"
+            [rates]="rates()"
+            [buyer]="pricedBuyer()"
+          />
         </fold-card>
 
         @if (!offered()) {

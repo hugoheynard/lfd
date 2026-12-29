@@ -1,8 +1,10 @@
 # Plan — les articles des catalogues dans la facture libre, au prix du client
 
-> 🟡 **Validé par Hugo le 2026-12-29**, réponses par défaut du § 5. **A1 est
-> bâti** ; A2 à A5 ne le sont pas. Contredit par `vitruve` le même jour (deux
-> bloquants, cinq sérieux), corrigé ici ; le § 6 dit ce que ça a changé.
+> 🟡 **Validé par Hugo le 2026-12-29**, réponses par défaut du § 5. **Bâtis** :
+> A1, et A3 avec la part de A2 qu'il demande (§ 2.9). **Restent** : le contrôle
+> du prix par le serveur et la duplication au prix du jour (A2), la liste
+> commune (A4), Folie Shop (A5). Contredit par `vitruve` le même jour, le § 6 dit
+> ce que ça a changé.
 > Il prolonge [`plan-facture-libre.md`](plan-facture-libre.md) (§ 2.8, les
 > articles) et ne change ni l'émission, ni la numérotation, ni l'avoir.
 
@@ -266,6 +268,27 @@ facture, émise au besoin par une **autre entité** (Tommeuses).
   ligne ou un groupe existe déjà, en % ou en montant. Choisir une promotion
   existante et l'imprimer sous son nom est une question ouverte (Q7).
 
+### 2.9 Sans activité à choisir (décidé par Hugo le 2026-12-29)
+
+« Je voudrais que facture et devis libre ne soient pas reliés à un plan
+comptable. » **Prime sur le paragraphe « L'activité » du § 2.5.**
+
+- La saisie n'a **plus d'activité** : `activityId` est facultative au contrat.
+  Absente, la pièce prend l'activité semée `unclassified`, « À ranger » : aucune
+  colonne ne devient nullable, et une image d'avant relit ces pièces.
+- Tous les taux et tous les articles sont proposés, sans refus de mélange.
+- **L'export comptable la retient, elle seule** (`LedgerPieceUnclassifiedError`) :
+  les autres pièces partent. Lui donner le compte des commandes serait deviner.
+- ⚠️ **À trancher avant la mise en production** (Q8) : aucun geste ne range
+  encore une pièce. D'ici là, elle se transmet au cabinet à part.
+- Un devis d'avant garde son activité, ses taux et ses articles.
+
+**Ce que l'écran fait du prix** : il le redemande quand l'acheteur, l'article ou
+la quantité change, et interdit d'enregistrer tant que la réponse n'est pas là.
+Un prix tapé passe en `manual` ; « Reprendre le prix de l'acheteur » le rend. Un
+brouillon rouvert garde ses prix. **Le serveur ne compare pas encore** le prix
+d'une ligne `buyer` au prix du moment (A2) : la ligne fait foi.
+
 ## 4. Les lots
 
 | Lot   | Contenu                                                                                                                                                                                                                                   | Dépend de |
@@ -297,6 +320,7 @@ ne sort pas ; un devis d'avant ce plan se relit, se modifie et se facture.
 | Q5  | Un croissant facturé à un **particulier** ponctuel va-t-il sur « BTOB - ventes PF » ?                            | Hugo, cabinet | oui, la seule activité semée      |
 | Q6  | Sur quels comptes vont la restauration, et une vente du catalogue facturée par Tommeuses ?                       | cabinet       | l'activité choisie sur la facture |
 | Q7  | Une promotion sur un article ou un groupe : une remise saisie, ou une promotion choisie, imprimée sous son nom ? | Hugo          | la remise saisie, qui existe      |
+| Q8  | Que devient une facture libre dans l'export comptable : rangée après coup, ou jamais exportée ?                  | Hugo          | retenue, seule                    |
 
 ## 6. Ce que la contradiction a changé
 

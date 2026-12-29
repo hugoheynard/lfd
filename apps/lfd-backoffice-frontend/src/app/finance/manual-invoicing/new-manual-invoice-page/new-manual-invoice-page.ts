@@ -25,6 +25,8 @@ import { httpErrorMessage } from '@lfd/endpoints';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { EventsService } from '../../../evenements/events.service';
+import { billableBuyerOf, BillableArticlesService } from '../billable-articles.service';
+import { BillablePrices, withPrices } from '../billable-prices';
 import { eventQuotePrefill, type EventQuotePrefill } from '../event-quote-prefill';
 import { ManualInvoiceAdjustments } from '../manual-invoice-adjustments/manual-invoice-adjustments';
 import {
@@ -68,7 +70,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 
 /**
  * **Comptabilité › Factures libres › Nouvelle** (`plan-facture-libre.md`,
- * § 2.3 à § 2.12 septies) : l'entité, l'acheteur, l'activité, les lignes et
+ * § 2.3 à § 2.12 septies) : l'entité, l'acheteur, les lignes et
  * leurs groupes, les remises, la livraison et les frais, le moyen, la date
  * de livraison.
  *
@@ -115,6 +117,7 @@ export class NewManualInvoicePage {
   readonly evenement = input<string | undefined>(undefined);
 
   private readonly api = inject(ManualInvoicesService);
+  private readonly articlesApi = inject(BillableArticlesService);
   private readonly events = inject(EventsService);
   private readonly quotesApi = inject(ManualQuotesService);
   private readonly permissions = inject(PermissionsStore);
@@ -124,6 +127,9 @@ export class NewManualInvoicePage {
   );
 
   protected readonly canCompanies = computed(() => this.permissions.can('b2b_companies:read'));
+
+  /** Le tarif d'un client se lit sous `b2b_pricing:read` ; un ponctuel n'en a pas. */
+  private readonly canPricing = computed(() => this.permissions.can('b2b_pricing:read'));
 
   protected readonly loadState = signal<LoadState>('loading');
   protected readonly loadError = signal<string | null>(null);
@@ -139,7 +145,8 @@ export class NewManualInvoicePage {
     oneOffBuyerId: null,
     newBuyer: blankNewBuyer('business'),
   });
-  protected readonly activityId = signal<string | null>(null);
+  /** Celle d'un devis d'avant ; une saisie neuve n'en a pas (Hugo, 2026-12-29). */
+  private readonly activityId = signal<string | null>(null);
   protected readonly entries = signal<readonly DraftEntry[]>([
     { kind: 'line', line: blankLine('first') },
   ]);
@@ -172,9 +179,23 @@ export class NewManualInvoicePage {
 
   private readonly lists = new ManualInvoiceReferenceLists(this.activityId);
   protected readonly entityOptions = this.lists.entityOptions;
-  protected readonly activityOptions = this.lists.activityOptions;
   protected readonly rates = this.lists.rates;
   protected readonly activityArticles = this.lists.activityArticles;
+  /** L'acheteur tarifé ; `null` : pas choisi, ou son tarif ne se lit pas sous ces droits. */
+  protected readonly pricedBuyer = computed(() => {
+    const buyer = billableBuyerOf(this.buyer());
+    return buyer?.kind === 'company' && !this.canPricing() ? null : buyer;
+  });
+  protected readonly pricingHidden = computed(
+    () => this.buyer().mode === 'company' && !this.canPricing(),
+  );
+  private readonly prices = new BillablePrices(
+    (buyer, lines) => this.articlesApi.prices(buyer, lines),
+    (answer) => {
+      this.entries.update((entries) => withPrices(entries, answer));
+    },
+  );
+  protected readonly pricesError = this.prices.error;
   protected readonly buyerIsCompany = computed(() => this.buyer().mode === 'company');
   private readonly payment = computed<PaymentChoice>(() => {
     const choice = this.paymentChoice();
@@ -217,7 +238,12 @@ export class NewManualInvoicePage {
   });
 
   protected readonly canIssue = computed(
-    () => this.issue().ok && this.preview().state === 'ready' && !this.issuing(),
+    () =>
+      this.issue().ok &&
+      this.preview().state === 'ready' &&
+      !this.prices.pending() &&
+      this.pricesError() === null &&
+      !this.issuing(),
   );
 
   constructor() {
@@ -227,6 +253,15 @@ export class NewManualInvoicePage {
       untracked(() => {
         this.previewer.schedule(calculation);
       });
+    });
+    effect(() => {
+      const buyer = this.pricedBuyer();
+      const entries = this.entries();
+      if (this.loadState() === 'ready') {
+        untracked(() => {
+          this.prices.schedule(buyer, entries);
+        });
+      }
     });
     effect(() => {
       const id = this.legalEntityId();
@@ -240,19 +275,17 @@ export class NewManualInvoicePage {
     this.loadState.set('loading');
     this.loadError.set(null);
     try {
-      const { soleEntityId, soleActivityId } = await this.lists.load();
+      const { soleEntityId } = await this.lists.load();
       const quoteId = this.id();
       if (this.isQuote() && quoteId !== undefined) {
         const quote = await this.quotesApi.one(quoteId);
         this.applyQuote(quoteFieldsOf(quote.payload));
         this.knownOneOff.set(knownOneOffOf(quote));
+        this.prices.adopt(this.pricedBuyer(), this.entries());
       }
       await this.prefillFromEvent();
       if (this.legalEntityId() === null) {
         this.legalEntityId.set(soleEntityId);
-      }
-      if (this.activityId() === null) {
-        this.activityId.set(soleActivityId);
       }
       if (this.canCompanies() && this.id() === undefined && this.forEvent() === null) {
         this.buyer.update((buyer) => ({ ...buyer, mode: 'company' }));
@@ -260,7 +293,7 @@ export class NewManualInvoicePage {
       this.loadState.set('ready');
     } catch (caught) {
       this.loadError.set(
-        httpErrorMessage(caught, 'Les entités, les activités ou les articles sont illisibles.'),
+        httpErrorMessage(caught, 'Les entités, les taux ou les articles sont illisibles.'),
       );
       this.loadState.set('error');
     }

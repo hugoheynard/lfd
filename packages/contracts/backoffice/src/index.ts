@@ -2521,14 +2521,12 @@ export type {
 
 export type { HolderTransferredView } from "./holder-transfer.js";
 export {
-  BILLABLE_ARTICLE_SOURCES,
   billableOneOffBuyerSchema,
   priceCompanyArticlesPayloadSchema,
   priceOneOffArticlesPayloadSchema,
   searchCompanyArticlesPayloadSchema,
   searchOneOffArticlesPayloadSchema,
   type BillableArticlePricesView,
-  type BillableArticleSource,
   type BillableArticlesView,
   type BillableArticleView,
   type BillableOneOffBuyer,
@@ -2541,6 +2539,7 @@ export {
 } from "./billable-articles.js";
 export type { ManualInvoicingCreatedView } from "./manual-invoices.js";
 export {
+  BILLABLE_ARTICLE_SOURCES,
   creditManualInvoicePayloadSchema,
   issueManualInvoicePayloadSchema,
   MANUAL_INVOICE_FEES_MAX,
@@ -2552,11 +2551,13 @@ export {
   manualFeePayloadSchema,
   manualInvoiceBuyerPayloadSchema,
   manualInvoicesQuerySchema,
+  manualLineCatalogueSchema,
   manualLinePayloadSchema,
   manualPaymentPayloadSchema,
   oneOffBuyerPayloadSchema,
   oneOffBuyersQuerySchema,
   previewManualInvoicePayloadSchema,
+  type BillableArticleSource,
   type CreditManualInvoicePayload,
   type IssueManualInvoicePayload,
   type ManualAmountPayload,
@@ -2574,6 +2575,7 @@ export {
   type ManualInvoiceSummaryView,
   type ManualInvoicesView,
   type ManualInvoiceVatCategoryView,
+  type ManualLineCatalogue,
   type ManualLinePayload,
   type ManualPaymentPayload,
   type OneOffBuyerPayload,

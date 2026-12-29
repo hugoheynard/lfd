@@ -29,9 +29,19 @@ export interface DraftDiscount {
   readonly value: string;
 }
 
+/** L'article de catalogue d'une ligne, et d'où vient son prix. */
+export interface DraftCatalogueArticle {
+  readonly reference: string;
+  /** `buyer` : proposé pour l'acheteur, redemandé si la saisie change ; `manual` : tapé. */
+  readonly priceOrigin: 'buyer' | 'manual';
+}
+
 export interface DraftLine {
   readonly key: string;
   readonly articleId: string | null;
+  readonly catalogue: DraftCatalogueArticle | null;
+  /** Pourquoi le prix de l'acheteur manque ; `null` : rien à dire. */
+  readonly priceNote: string | null;
   readonly label: string;
   readonly unitCode: DraftUnit;
   /** En pièces ou en kilos, virgule admise (« 1,250 »). */
@@ -64,8 +74,9 @@ export interface DraftFee {
   readonly vatRate: number | 'prorata' | null;
 }
 
-/** Ce que le calcul lit : l'activité, les entrées, les remises et frais de document. */
+/** Ce que le calcul lit : les entrées, les remises et frais de document. */
 export interface CalculationDraft {
+  /** Celle d'un devis d'avant ; une saisie neuve n'en a pas. */
   readonly activityId: string | null;
   readonly entries: readonly DraftEntry[];
   readonly documentDiscount: DraftDiscount;
@@ -101,6 +112,8 @@ export function blankLine(key: string): DraftLine {
   return {
     key,
     articleId: null,
+    catalogue: null,
+    priceNote: null,
     label: '',
     unitCode: 'H87',
     quantity: '1',
@@ -176,6 +189,9 @@ function lineOf(rank: number, line: DraftLine): Translated<ManualLinePayload> {
     ok: true,
     value: {
       ...(line.articleId === null ? {} : { articleId: line.articleId }),
+      ...(line.catalogue === null
+        ? {}
+        : { catalogue: { source: 'folie_coffee', ...line.catalogue } }),
       label: line.label.trim(),
       unitCode: line.unitCode,
       quantityThousandths,
@@ -261,9 +277,6 @@ function feesOf(
  * à reprendre. Aucun montant n'y est calculé : seulement lu.
  */
 export function calculationOf(draft: CalculationDraft): Translated<PreviewManualInvoicePayload> {
-  if (draft.activityId === null) {
-    return { ok: false, problem: "Choisissez l'activité." };
-  }
   if (draft.entries.length === 0) {
     return { ok: false, problem: 'Ajoutez au moins une ligne.' };
   }
@@ -289,7 +302,7 @@ export function calculationOf(draft: CalculationDraft): Translated<PreviewManual
   return {
     ok: true,
     value: {
-      activityId: draft.activityId,
+      ...(draft.activityId === null ? {} : { activityId: draft.activityId }),
       entries: entries.value,
       ...(documentDiscount.value === undefined ? {} : { documentDiscount: documentDiscount.value }),
       ...(deliveryCents === null ? {} : { deliveryCents }),

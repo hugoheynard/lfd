@@ -7,6 +7,7 @@
           [name]="lineName(item.firstRank)"
           [articles]="articles()"
           [rates]="rates()"
+          [buyer]="buyer()"
           (lineChange)="setLine(item.index, $event)"
           (removed)="removeEntry(item.index)"
         />
@@ -57,6 +58,7 @@
                 [name]="lineName(item.firstRank + at)"
                 [articles]="articles()"
                 [rates]="rates()"
+                [buyer]="buyer()"
                 (lineChange)="setGroupLine(item.index, group, at, $event)"
                 (removed)="removeGroupLine(item.index, group, at)"
               />

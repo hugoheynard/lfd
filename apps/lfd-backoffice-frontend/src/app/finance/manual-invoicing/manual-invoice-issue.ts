@@ -178,7 +178,7 @@ export function issueOf(input: {
         : { deliveredUntil: input.delivery.deliveredUntil }),
       ...(deliveryAddressLines.length === 0 ? {} : { deliveryAddressLines }),
       payment: paymentOf(input.payment),
-      activityId,
+      ...(activityId === undefined ? {} : { activityId }),
       entries,
       ...(documentDiscount === undefined ? {} : { documentDiscount }),
       ...(deliveryCents === undefined ? {} : { deliveryCents }),

@@ -14,16 +14,20 @@ import type { ShopCatalogueView } from "@lfd/contracts";
 import type {
   BillableArticlePricesView,
   BillableArticlesView,
+  ManualInvoiceDetailView,
+  ManualQuoteDetailView,
   PricedBillableArticleView,
   RoleGrant,
 } from "@lfd/backoffice-contracts";
+import { instantToLocal } from "@lfd/contracts";
 import { htMillicentsOf } from "@lfd/pim-contracts";
 
 import { PricingMaterialsCache } from "../src/lafoliecoffee/pricing/infrastructure/pricing-materials.cache.js";
 import { CompanyStatus, CustomerRole } from "../src/platform/database/client/client.js";
+import { setUpEntity } from "./collection-returns-scene.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
-import { attachTo, createCompany, createUser } from "./factories.js";
+import { addBillingAddress, attachTo, createCompany, createUser } from "./factories.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import { onlyVariant, posePromotion, promotionTerms } from "./promotion-fixtures.js";
 
@@ -274,5 +278,82 @@ describe("le droit de voir le tarif d'un client", () => {
       .post(`${ROUTE}/company/search`)
       .send({ companyId: company, text: "croissant" })
       .expect(403);
+  });
+});
+
+describe("un devis et sa facture, sans activité, au prix du client", () => {
+  const QUOTES = "/admin/accounting/manual-quotes";
+
+  async function created(path: string, body: object): Promise<string> {
+    const response = await staff().post(path).set(INTENT_KEY, freshIntent()).send(body).expect(201);
+    return jsonBody<{ id: string }>(response).id;
+  }
+
+  /**
+   * Le premier cas réel (Hugo, 2026-12-29) : un article du catalogue au tarif du
+   * client, et une ligne libre, sur le même devis.
+   */
+  it("fige le prix au devis, que la facture reprend après un changement de tarif", async () => {
+    const entityId = await setUpEntity(staff);
+    await addBillingAddress(ctx.prisma, company);
+    await ctx.prisma.company.update({
+      where: { id: company },
+      data: { vatNumber: "FR40303265045" },
+    });
+    const proposed = await priceOf("company", { companyId: company, lines: croissants(100) });
+    const quoteId = await created(QUOTES, {
+      legalEntityId: entityId,
+      buyer: { kind: "company", companyId: company },
+      deliveredOn: instantToLocal(new Date()).day,
+      payment: { choice: "transfer" },
+      entries: [
+        {
+          kind: "line",
+          line: {
+            catalogue: { source: "folie_coffee", reference: CROISSANT, priceOrigin: "buyer" },
+            label: proposed.label,
+            unitCode: proposed.unitCode,
+            quantityThousandths: 100 * PIECE,
+            unitPriceMillicents: proposed.unitPriceMillicents,
+            vatRate: proposed.vatRatePercent,
+          },
+        },
+        {
+          kind: "line",
+          line: {
+            label: "Buffet chaud",
+            quantityThousandths: PIECE,
+            unitPriceMillicents: 25_000_000,
+            vatRate: 10,
+          },
+        },
+      ],
+    });
+    const quote = jsonBody<ManualQuoteDetailView>(
+      await staff().get(`${QUOTES}/${quoteId}`).expect(200),
+    );
+    expect(quote.payload.activityId).toBeUndefined();
+    expect(quote.payload.entries[0]).toMatchObject({
+      line: { catalogue: { reference: CROISSANT, priceOrigin: "buyer" } },
+    });
+
+    await staff().post(`${QUOTES}/${quoteId}/send`).set(INTENT_KEY, freshIntent()).expect(204);
+    await thirtyOff();
+    const invoiceId = await created(`${QUOTES}/${quoteId}/invoice`, {});
+
+    const invoice = jsonBody<ManualInvoiceDetailView>(
+      await staff().get(`/admin/accounting/manual-invoices/${invoiceId}`).expect(200),
+    );
+    expect(invoice.totalTtcCents).toBe(quote.totalTtcCents);
+    expect(invoice.activity).toEqual({ id: "unclassified", name: "À ranger" });
+    expect(
+      invoice.calculation.lines.map(({ itemReference, unitPriceMillicents }) => [
+        itemReference,
+        unitPriceMillicents,
+      ]),
+    ).toEqual([
+      [CROISSANT, proposed.unitPriceMillicents],
+      [null, 25_000_000],
+    ]);
   });
 });

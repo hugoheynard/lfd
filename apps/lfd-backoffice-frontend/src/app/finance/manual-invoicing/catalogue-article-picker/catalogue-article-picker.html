@@ -1,0 +1,17 @@
+<fold-combobox
+  label="Article La Folie Coffee"
+  optional
+  placeholder="Son nom ou sa référence"
+  filter="none"
+  emptyText="Aucun article proposé à cet acheteur ne correspond."
+  loadingText="Lecture du catalogue…"
+  data-catalogue-article
+  [loading]="searching()"
+  [options]="options()"
+  [value]="reference()"
+  (valueChange)="pick($event)"
+  (searchChange)="search($event)"
+/>
+@if (error(); as message) {
+  <fold-callout appearance="inset" variant="alert">{{ message }}</fold-callout>
+}

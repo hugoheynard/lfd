@@ -25,9 +25,31 @@ export const manualAmountPayloadSchema = z.discriminatedUnion("kind", [
 ]);
 export type ManualAmountPayload = z.infer<typeof manualAmountPayloadSchema>;
 
-/** Une ligne : un article choisi (facultatif) la pré-remplit, la ligne fait foi. */
+/** Les catalogues où une ligne se prend. */
+export const BILLABLE_ARTICLE_SOURCES = ["folie_coffee"] as const;
+export type BillableArticleSource = (typeof BILLABLE_ARTICLE_SOURCES)[number];
+
+/**
+ * L'article de catalogue d'une ligne. `priceOrigin` : `buyer`, le prix est
+ * celui proposé pour l'acheteur ; `manual`, l'équipe l'a tapé, et rien ne le
+ * recalcule.
+ */
+export const manualLineCatalogueSchema = z.object({
+  source: z.enum(BILLABLE_ARTICLE_SOURCES),
+  /** Le SKU, imprimé comme référence de la ligne (BT-155). */
+  reference: z.string().min(1).max(TEXT_MAX),
+  priceOrigin: z.enum(["buyer", "manual"]),
+});
+export type ManualLineCatalogue = z.infer<typeof manualLineCatalogueSchema>;
+
+/**
+ * Une ligne : un article choisi (facultatif) la pré-remplit, la ligne fait
+ * foi. Un article de la comptabilité (`articleId`) ou d'un catalogue
+ * (`catalogue`) ; les deux ensemble, le catalogue donne la référence.
+ */
 export const manualLinePayloadSchema = z.object({
   articleId: z.string().min(1).optional(),
+  catalogue: manualLineCatalogueSchema.optional(),
   label: z.string().max(TEXT_MAX),
   unitCode: z.enum(["H87", "KGM"]).optional(),
   quantityThousandths: z.number().int(),
@@ -96,7 +118,8 @@ export const manualFeePayloadSchema = z.object({
  * Partagé par la facture libre et son devis (`manual-quotes.ts`).
  */
 export const manualCalculationShape = {
-  activityId: z.string().min(1),
+  /** Absente : la pièce est « À ranger », et l'export comptable la retient. */
+  activityId: z.string().min(1).optional(),
   entries: z.array(manualEntryPayloadSchema).min(1).max(MANUAL_INVOICE_LINES_MAX),
   documentDiscount: manualAmountPayloadSchema.optional(),
   deliveryCents: z.number().int().optional(),

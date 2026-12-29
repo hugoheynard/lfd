@@ -7,11 +7,7 @@
 
 import { z } from "zod";
 
-import { MANUAL_INVOICE_LINES_MAX } from "./manual-invoices.js";
-
-/** Les catalogues où une ligne se prend. */
-export const BILLABLE_ARTICLE_SOURCES = ["folie_coffee"] as const;
-export type BillableArticleSource = (typeof BILLABLE_ARTICLE_SOURCES)[number];
+import { MANUAL_INVOICE_LINES_MAX, type BillableArticleSource } from "./manual-invoices.js";
 
 const SEARCH_MAX = 100;
 const REFERENCE_MAX = 100;

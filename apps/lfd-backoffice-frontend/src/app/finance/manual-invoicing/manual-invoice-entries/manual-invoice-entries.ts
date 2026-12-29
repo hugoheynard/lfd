@@ -8,6 +8,7 @@ import {
   FoldListboxComponent,
 } from 'fold-ng';
 
+import type { BillableBuyer } from '../billable-articles.service';
 import {
   blankLine,
   NO_DISCOUNT,
@@ -50,6 +51,8 @@ export class ManualInvoiceEntries {
   readonly entries = model.required<readonly DraftEntry[]>();
   readonly articles = input<readonly ManualInvoiceArticleView[]>([]);
   readonly rates = input<readonly number[]>([]);
+  /** L'acheteur dont les lignes proposent le catalogue. */
+  readonly buyer = input<BillableBuyer | null>(null);
 
   protected readonly discountKinds = DOCUMENT_DISCOUNT_OPTIONS;
 

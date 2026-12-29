@@ -43,7 +43,7 @@ export function quotePayloadOf(
 /** Ce qu'un brouillon gardé remet dans les champs de la saisie. */
 export interface QuoteFields {
   readonly legalEntityId: string;
-  readonly activityId: string;
+  readonly activityId: string | null;
   readonly buyer: BuyerDraft;
   readonly entries: readonly DraftEntry[];
   readonly documentDiscount: DraftDiscount;
@@ -83,6 +83,11 @@ function lineOf(line: ManualLinePayload, key: string): DraftLine {
   return {
     key,
     articleId: line.articleId ?? null,
+    catalogue:
+      line.catalogue === undefined
+        ? null
+        : { reference: line.catalogue.reference, priceOrigin: line.catalogue.priceOrigin },
+    priceNote: null,
     label: line.label,
     unitCode: line.unitCode ?? 'H87',
     quantity: thousandthsField(line.quantityThousandths),
@@ -112,7 +117,7 @@ function buyerOf(buyer: ManualQuoteDetailView['payload']['buyer']): BuyerDraft {
 export function quoteFieldsOf(payload: ManualQuoteDetailView['payload']): QuoteFields {
   return {
     legalEntityId: payload.legalEntityId,
-    activityId: payload.activityId,
+    activityId: payload.activityId ?? null,
     buyer: buyerOf(payload.buyer),
     entries: payload.entries.map((entry, rank): DraftEntry =>
       entry.kind === 'line'

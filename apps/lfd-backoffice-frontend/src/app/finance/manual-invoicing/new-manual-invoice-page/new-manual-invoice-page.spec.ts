@@ -159,11 +159,11 @@ describe('NewManualInvoicePage', () => {
     await afterPreview(fixture);
 
     expect(api.previews.at(-1)).toMatchObject({
-      activityId: 'act',
       entries: [
         { kind: 'line', line: { quantityThousandths: 2000, unitPriceMillicents: 350_000 } },
       ],
     });
+    expect(api.previews.at(-1)).not.toHaveProperty('activityId');
     expect(host(fixture).querySelector('[data-calculation-ttc]')?.textContent).toContain('17,57');
 
     fixture.debugElement.query(By.css('fold-inline-confirm')).triggerEventHandler('confirmed');

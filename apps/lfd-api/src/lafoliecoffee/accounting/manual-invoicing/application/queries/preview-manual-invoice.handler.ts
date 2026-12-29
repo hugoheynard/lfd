@@ -1,6 +1,7 @@
 import type { ManualInvoiceCalculationView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import { UNCLASSIFIED_ACTIVITY_ID } from "../../domain/entities/accounting-activity.js";
 import { ManualInvoiceActivityNotFoundError } from "../../domain/errors/manual-invoice-issuance-errors.js";
 import { AccountingActivitiesReader } from "../../domain/ports/accounting-activity.repository.js";
 import { ManualInvoiceArticlesReader } from "../../domain/ports/manual-invoice-article.repository.js";
@@ -33,13 +34,14 @@ export class PreviewManualInvoiceHandler implements IQueryHandler<
   ) {}
 
   async execute({ payload }: PreviewManualInvoiceQuery): Promise<ManualInvoiceCalculationView> {
+    const activityId = payload.activityId ?? UNCLASSIFIED_ACTIVITY_ID;
     const [activities, articles] = await Promise.all([
-      this.activities.byIds([payload.activityId]),
+      this.activities.byIds([activityId]),
       this.articles.active(),
     ]);
     const activity = activities[0];
     if (activity === undefined) {
-      throw new ManualInvoiceActivityNotFoundError(payload.activityId);
+      throw new ManualInvoiceActivityNotFoundError(activityId);
     }
     const input = manualInvoiceInputOf(payload, activity, articles);
     const body =

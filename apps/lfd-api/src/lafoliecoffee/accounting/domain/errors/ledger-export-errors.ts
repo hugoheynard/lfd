@@ -209,3 +209,13 @@ export class LedgerExportNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/** Une pièce libre saisie sans activité : elle seule est retenue, les autres partent. */
+export class LedgerPieceUnclassifiedError extends BusinessError {
+  constructor(readonly documentNumber: string) {
+    super(
+      "accounting.ledger_export.piece_unclassified",
+      `La pièce ${documentNumber} est une facture libre sans activité comptable : aucun compte de vente ne lui est donné, et elle reste hors du fichier. La transmettre au cabinet à part.`,
+    );
+  }
+}

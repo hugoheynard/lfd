@@ -4,7 +4,10 @@ import type {
   ManualLinePayload,
 } from "@lfd/backoffice-contracts";
 
-import type { AccountingActivity } from "../domain/entities/accounting-activity.js";
+import {
+  UNCLASSIFIED_ACTIVITY_ID,
+  type AccountingActivity,
+} from "../domain/entities/accounting-activity.js";
 import type { ManualInvoiceArticleState } from "../domain/entities/manual-invoice-article.js";
 import {
   ManualInvoiceArticleUnavailableError,
@@ -25,8 +28,9 @@ export type ManualCalculationPayload = Pick<
 /**
  * **La saisie reçue, traduite pour le calcul** (`plan-facture-libre.md`,
  * § 2.8, § 2.9). Un article choisi sur une ligne donne sa référence (BT-155)
- * et doit relever de l'activité de la facture : une facture libre n'a qu'une
- * activité. La ligne, elle, fait foi — l'article ne la réécrit pas.
+ * et doit relever de l'activité de la facture, quand elle en a une : une
+ * facture libre n'a qu'une activité. Un article de catalogue donne la
+ * référence que porte la ligne, sans relire le catalogue. La ligne, elle, fait foi — l'article ne la réécrit pas.
  *
  * @param articles les articles proposés à la saisie (non archivés).
  * @throws {ManualInvoiceArticleUnavailableError} un article inconnu ou archivé.
@@ -80,7 +84,7 @@ function articleOf(
   if (article === undefined) {
     throw new ManualInvoiceArticleUnavailableError(articleId);
   }
-  if (article.activityId !== activity.id) {
+  if (activity.id !== UNCLASSIFIED_ACTIVITY_ID && article.activityId !== activity.id) {
     throw new ManualInvoiceMixedActivitiesError(article.code, activity.name);
   }
   return article;
@@ -90,9 +94,10 @@ function manualLineOf(
   line: ManualLinePayload,
   article: ManualInvoiceArticleState | null,
 ): ManualLineInput {
+  const itemReference = line.catalogue?.reference ?? article?.code;
   return {
     label: line.label,
-    ...(article === null ? {} : { itemReference: article.code }),
+    ...(itemReference === undefined ? {} : { itemReference }),
     ...(line.unitCode === undefined ? {} : { unitCode: line.unitCode }),
     quantityThousandths: line.quantityThousandths,
     unitPriceMillicents: line.unitPriceMillicents,

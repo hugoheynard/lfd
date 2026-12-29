@@ -11,6 +11,8 @@
 
 .mil-remove {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
   justify-content: flex-end;
   align-self: end;
 }

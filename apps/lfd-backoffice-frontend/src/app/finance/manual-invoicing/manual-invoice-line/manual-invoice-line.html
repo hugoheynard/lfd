@@ -1,8 +1,18 @@
 <div class="mil-grid">
+  @if (buyer(); as asking) {
+    <app-catalogue-article-picker
+      class="mil-wide"
+      [buyer]="asking"
+      [reference]="line().catalogue?.reference ?? null"
+      [label]="line().label"
+      (picked)="pickCatalogue($event)"
+      (cleared)="clearCatalogue()"
+    />
+  }
   @if (articleOptions().length > 0) {
     <fold-combobox
       class="mil-wide"
-      label="Article"
+      label="Article de la comptabilité"
       optional
       placeholder="Code ou intitulé"
       emptyText="Aucun article ne correspond."
@@ -27,6 +37,7 @@
   <fold-listbox
     label="Unité"
     [options]="units"
+    [disabled]="line().catalogue !== null"
     [value]="line().unitCode"
     (selectionChange)="setUnit($event)"
   />
@@ -34,9 +45,9 @@
     label="PU HT (€)"
     required
     placeholder="2,13456"
-    hint="Cinq décimales au plus."
+    [hint]="priceHint()"
     [value]="line().unitPrice"
-    (valueChange)="set('unitPrice', $event)"
+    (valueChange)="setUnitPrice($event)"
   />
   <fold-listbox
     label="TVA"
@@ -60,7 +71,23 @@
       (valueChange)="setDiscountValue($event)"
     />
   }
+  @if (line().priceNote; as note) {
+    <fold-callout class="mil-wide" appearance="inset" variant="warning" data-price-note>
+      {{ note }}
+    </fold-callout>
+  }
   <div class="mil-remove">
+    @if (buyer() !== null && line().catalogue?.priceOrigin === 'manual') {
+      <button
+        foldButton
+        size="sm"
+        emphasis="outline"
+        data-follow-buyer-price
+        (click)="followBuyerPrice()"
+      >
+        Reprendre le prix de l'acheteur
+      </button>
+    }
     <button
       foldButton
       size="sm"

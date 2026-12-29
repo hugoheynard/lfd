@@ -119,9 +119,22 @@ describe('calculationOf', () => {
       ok: false,
       problem: 'Ligne 1 (« Brioche ») : quantité illisible (trois décimales au plus).',
     });
-    expect(calculationOf(draft({ activityId: null }))).toEqual({
-      ok: false,
-      problem: "Choisissez l'activité.",
+  });
+});
+
+describe('une saisie sans activité', () => {
+  it('se calcule, et n’en envoie pas', () => {
+    const calculation = calculationOf(draft({ activityId: null }));
+    expect(calculation.ok && 'activityId' in calculation.value).toBe(false);
+  });
+
+  it('envoie l’article de catalogue et l’origine de son prix', () => {
+    const catalogue = { reference: 'VIE-001-1', priceOrigin: 'buyer' } as const;
+    const calculation = calculationOf(
+      draft({ entries: [{ kind: 'line', line: line({ catalogue }) }] }),
+    );
+    expect(calculation.ok && calculation.value.entries[0]).toMatchObject({
+      line: { catalogue: { source: 'folie_coffee', ...catalogue } },
     });
   });
 });

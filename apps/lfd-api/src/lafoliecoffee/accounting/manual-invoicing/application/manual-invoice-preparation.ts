@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { EntityNames } from "../../../../legal-entities/channels/readings/index.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
-import type { AccountingActivity } from "../domain/entities/accounting-activity.js";
+import {
+  UNCLASSIFIED_ACTIVITY_ID,
+  type AccountingActivity,
+} from "../domain/entities/accounting-activity.js";
 import { ManualInvoiceActivityNotFoundError } from "../domain/errors/manual-invoice-issuance-errors.js";
 import { AccountingActivitiesReader } from "../domain/ports/accounting-activity.repository.js";
 import { ManualInvoiceArticlesReader } from "../domain/ports/manual-invoice-article.repository.js";
@@ -27,7 +30,7 @@ export interface PreparedManualInvoice extends ManualPieceContext {
 
 /** La saisie à calculer, l'activité et la société comprises. */
 export type ManualPreparationPayload = ManualCalculationPayload & {
-  readonly activityId: string;
+  readonly activityId?: string | undefined;
   readonly legalEntityId: string;
 };
 
@@ -55,7 +58,7 @@ export class ManualInvoicePreparation {
     offered: boolean,
   ): Promise<PreparedManualInvoice> {
     const [context, articles] = await Promise.all([
-      this.contextOf(payload.activityId, payload.legalEntityId),
+      this.contextOf(payload.activityId ?? UNCLASSIFIED_ACTIVITY_ID, payload.legalEntityId),
       this.articles.active(),
     ]);
     const input = manualInvoiceInputOf(payload, context.activity, articles);

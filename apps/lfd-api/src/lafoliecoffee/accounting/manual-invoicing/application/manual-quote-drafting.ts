@@ -3,6 +3,7 @@ import type { ManualInvoiceBuyerPayload, ManualQuotePayload } from "@lfd/backoff
 import { Injectable } from "@nestjs/common";
 
 import { COMPANY_BUYER_KIND } from "../../../../invoicing/channels/body/index.js";
+import { UNCLASSIFIED_ACTIVITY_ID } from "../domain/entities/accounting-activity.js";
 import type { ManualQuoteBuyer, ManualQuoteContent } from "../domain/entities/manual-quote.js";
 import { OnAccountWithoutCompanyError } from "../domain/errors/manual-invoice-issuance-errors.js";
 import { ManualInvoiceSettingsReader } from "../domain/ports/manual-invoice-settings.repository.js";
@@ -73,7 +74,7 @@ export class ManualQuoteDrafting {
       entityName: prepared.entityName,
       content: {
         legalEntityId: payload.legalEntityId,
-        activityId: payload.activityId,
+        activityId: payload.activityId ?? UNCLASSIFIED_ACTIVITY_ID,
         buyer: keptBuyerOf(payload.buyer, resolved),
         buyerName: resolved.buyer.name,
         buyerKind: resolved.kind,

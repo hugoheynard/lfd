@@ -1,5 +1,6 @@
 import type { ManualQuoteDetailView } from "@lfd/backoffice-contracts";
 
+import { UNCLASSIFIED_ACTIVITY_ID } from "../domain/entities/accounting-activity.js";
 import type { ManualQuoteState } from "../domain/entities/manual-quote.js";
 
 /**
@@ -10,7 +11,7 @@ import type { ManualQuoteState } from "../domain/entities/manual-quote.js";
 export function manualQuotePayloadOf(quote: ManualQuoteState): ManualQuoteDetailView["payload"] {
   return {
     legalEntityId: quote.legalEntityId,
-    activityId: quote.activityId,
+    ...(quote.activityId === UNCLASSIFIED_ACTIVITY_ID ? {} : { activityId: quote.activityId }),
     buyer: quote.buyer,
     deliveredOn: quote.deliveredOn,
     ...(quote.deliveredUntil === quote.deliveredOn ? {} : { deliveredUntil: quote.deliveredUntil }),
