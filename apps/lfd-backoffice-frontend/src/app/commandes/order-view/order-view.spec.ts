@@ -129,6 +129,29 @@ describe('OrderViewComponent — les onglets', () => {
     );
   });
 
+  it('donne au détail l’heure convenue, dans ses mots', async () => {
+    const base = adminOrder();
+    const at = (window: { start: string | null; end: string } | null) =>
+      adminOrder({
+        fulfillment: { ...base.fulfillment, window: { value: window, source: 'override' } },
+      });
+    const shown = async (order: AdminOrderView) => {
+      TestBed.resetTestingModule();
+      const harness = await open('/commandes/o1', order);
+      return root(harness).querySelector('lfd-order-detail');
+    };
+
+    expect(await shown(at({ start: '18:30', end: '18:30' }))).toHaveProperty(
+      'fulfillmentTime',
+      'à 18 h 30 précises',
+    );
+    expect(await shown(at({ start: null, end: '18:00' }))).toHaveProperty(
+      'fulfillmentTime',
+      'avant 18 h 00',
+    );
+    expect(await shown(at(null))).toHaveProperty('fulfillmentTime', null);
+  });
+
   it('une commande payée ne montre aucun motif d’offre', async () => {
     const h = await open('/commandes/ord_9', adminOrder());
 

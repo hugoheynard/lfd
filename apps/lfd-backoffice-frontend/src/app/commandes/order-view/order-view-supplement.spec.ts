@@ -67,3 +67,21 @@ describe('La fiche d’un complément', () => {
     expect(squash(el.querySelector('.od-method')?.textContent)).toContain('Retrait');
   });
 });
+
+describe('lfd-order-detail — la carte « Acheminement »', () => {
+  it('écrit l’heure convenue sous le mode, et rien sans heure', () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(OrderDetail);
+    fixture.componentRef.setInput('order', adminOrder());
+    fixture.componentRef.setInput('framed', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-fulfillment-time]')).toBeNull();
+
+    fixture.componentRef.setInput('fulfillmentTime', 'à 18 h 30 précises');
+    fixture.detectChanges();
+    expect(squash(el.querySelector('[data-fulfillment-time]')?.textContent)).toBe(
+      'à 18 h 30 précises',
+    );
+  });
+});

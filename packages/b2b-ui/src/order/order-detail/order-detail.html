@@ -367,6 +367,9 @@
             <fold-card>
               <lfd-section-title title="Acheminement" />
               <p class="od-method">{{ fulfillment() }}</p>
+              @if (fulfillmentTime(); as time) {
+                <p class="od-method" data-fulfillment-time>{{ time }}</p>
+              }
               @if (address(); as addr) {
                 <address class="od-addr">
                   {{ addr.ligne1 }}
@@ -384,6 +387,9 @@
             <section class="od-card">
               <lfd-section-title title="Acheminement" />
               <p class="od-method">{{ fulfillment() }}</p>
+              @if (fulfillmentTime(); as time) {
+                <p class="od-method" data-fulfillment-time>{{ time }}</p>
+              }
               @if (address(); as addr) {
                 <address class="od-addr">
                   {{ addr.ligne1 }}

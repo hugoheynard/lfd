@@ -62,6 +62,7 @@ import { OrderRefundsCard } from '../order-refunds-card/order-refunds-card';
 import { ORDER_VIEW_TABS, injectOrderViewTab, type OrderViewTab } from '../order-view-tabs';
 import { OrderAdjustmentMenu } from '../rattrapages/order-adjustment-menu/order-adjustment-menu';
 import { AdminOrdersService } from '../orders.service';
+import { fulfillmentWindowLabel } from '../../shared/window-label';
 import {
   PriceExplainPanel,
   type PriceExplainPanelData,
@@ -205,6 +206,16 @@ export class OrderViewComponent {
   protected readonly movedLabel = computed(() => {
     const order = this.order();
     return order === null ? null : movedToNoteLabel(order);
+  });
+
+  /**
+   * L'heure convenue, dans la carte « Acheminement » (Hugo, 2026-12-29) : créneau,
+   * « avant… » ou heure précise. `null` sans heure, et pour un complément, livré
+   * avec sa commande d'origine.
+   */
+  protected readonly fulfillmentTime = computed(() => {
+    const window = this.order()?.fulfillment.window.value ?? null;
+    return window === null || this.supplementOf() !== null ? null : fulfillmentWindowLabel(window);
   });
 
   /** Qui a pris la commande — la première étape de l'avancement. */

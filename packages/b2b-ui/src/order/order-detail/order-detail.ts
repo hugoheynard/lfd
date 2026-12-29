@@ -348,6 +348,12 @@ export class OrderDetail {
   readonly framed = input(false);
 
   /**
+   * L'heure convenue, déjà mise en mots par l'app (« à 18 h 30 précises »), lue
+   * sous le mode d'acheminement. `null` : rien à dire.
+   */
+  readonly fulfillmentTime = input<string | null>(null);
+
+  /**
    * **Ce qu'on lit quand la place manque**, côté staff (`framed`). Sur une
    * seule colonne, un des trois blocs — la composition d'abord ; en tablette
    * paysage, où fold range l'avancement SOUS les infos, la colonne de droite
