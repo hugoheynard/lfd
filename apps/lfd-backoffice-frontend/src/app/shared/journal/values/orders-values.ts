@@ -323,6 +323,7 @@ export const DOSSIER_SHEET_ORDER = domain('ordre des fiches du dossier', {
 export const DOSSIER_PUBLIC_PICKUP_LAYOUT = domain('format des retraits particuliers', {
   sheets: 'Un bon par commande',
   table: 'Un tableau par point de retrait',
+  table_and_notes: 'Un tableau par point de retrait, et les BL',
 });
 
 /** Une partie retirée du dossier du jour (`production_display_settings.updated`). */

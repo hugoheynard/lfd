@@ -43,14 +43,14 @@ export function isPublicPickup(sheet: ProductionBatchSheet): boolean {
 }
 
 /**
- * Les fiches que l'onglet Bons montre : au format `table`, le papier ne tire
+ * Les fiches que l'onglet Bons montre : aux formats en tableau, le papier ne tire
  * pas de bon pour un retrait particulier, l'aperçu non plus.
  */
 export function sheetsOfBons(
   sheets: readonly ProductionBatchSheet[],
   layout: DossierPublicPickupLayout,
 ): readonly ProductionBatchSheet[] {
-  return layout === 'table' ? sheets.filter((sheet) => !isPublicPickup(sheet)) : sheets;
+  return layout !== 'sheets' ? sheets.filter((sheet) => !isPublicPickup(sheet)) : sheets;
 }
 
 /** Le nom du client en tête de ligne : celui qu'on écrit sur le sac. */

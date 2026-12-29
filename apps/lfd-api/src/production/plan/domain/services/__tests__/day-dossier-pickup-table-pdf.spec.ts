@@ -3,6 +3,8 @@ import { renderDayDossierPdf } from "../day-dossier-pdf.js";
 import { WHOLE_DOSSIER } from "../day-dossier-selection.js";
 import type { Buffer } from "node:buffer";
 
+import type { DossierPublicPickupLayout } from "@lfd/backoffice-contracts";
+
 import type { ProductionOrderSnapshot } from "../../../../day/index.js";
 import type { DeliveryNoteDrawing } from "../../../../channels/commerce/planned-delivery-notes.reader.js";
 import { PAPER_LOGO } from "../../../../shared/print/domain/services/__tests__/paper-logo.fixture.js";
@@ -34,7 +36,7 @@ const NOTE: DeliveryNoteDrawing = (doc) => {
   doc.text("BON DE LIVRAISON", 50, 50);
 };
 
-function rendered(orders: readonly ProductionOrderSnapshot[], layout: "sheets" | "table") {
+function rendered(orders: readonly ProductionOrderSnapshot[], layout: DossierPublicPickupLayout) {
   const dossier = dayDossierFrom(orders, SOURCE, [], false, "quantity", "reference", layout);
   return renderDayDossierPdf(
     dossier,
@@ -86,6 +88,23 @@ describe("renderDayDossierPdf — le tableau des retraits particuliers", () => {
     // Seul le pro garde sa fiche et son BL (deux exemplaires).
     expect(pages.filter((page) => page.includes("Fiche de commande"))).toHaveLength(1);
     expect(pages.filter((page) => page.includes("BON DE LIVRAISON"))).toHaveLength(2);
+  });
+
+  it("au format « tableau et BL », leurs BL suivent le tableau, toujours sans fiche", async () => {
+    const orders = [
+      publicPickup("ORD-1", "Boutique Centre", null),
+      publicPickup("ORD-2", "Boutique Village", null),
+      PRO,
+    ];
+
+    const pages = textPages(await rendered(orders, "table_and_notes"));
+    const lastTable = pages.findLastIndex((page) => page.includes("retraits particuliers"));
+    const after = pages.slice(lastTable + 1);
+
+    expect(pages.filter((page) => page.includes("Fiche de commande"))).toHaveLength(1);
+    // Deux exemplaires chacun, comme le BL d'une commande en fiche.
+    expect(after.filter((page) => page.includes("BON DE LIVRAISON"))).toHaveLength(4);
+    expect(pages.filter((page) => page.includes("BON DE LIVRAISON"))).toHaveLength(6);
   });
 
   it("au format fiches, rien ne change : une fiche et ses BL par commande", async () => {

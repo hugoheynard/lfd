@@ -98,11 +98,7 @@ function displayTerms(payload: Payload): Segment[] {
         ]
       : []),
     ...(changed('dossierPublicPickupLayout', 'sheets')
-      ? [
-          payload['dossierPublicPickupLayout'] === 'table'
-            ? 'a rangé les retraits particuliers du dossier en tableau'
-            : 'a rendu aux retraits particuliers du dossier un bon par commande',
-        ]
+      ? [pickupLayoutWords(payload['dossierPublicPickupLayout'])]
       : []),
     ...(changed('dossierDeliveryProcedure', false)
       ? [
@@ -440,3 +436,15 @@ export const PRODUCTION_SETTINGS_PHRASES = {
   'production_day.dossier_sent': dossierSent,
   'production_day.dossier_resent': dossierResent,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;
+
+/** Le format des retraits particuliers, tel que le geste l'a posé. */
+function pickupLayoutWords(layout: unknown): string {
+  switch (layout) {
+    case 'table':
+      return 'a rangé les retraits particuliers du dossier en tableau';
+    case 'table_and_notes':
+      return 'a rangé les retraits particuliers du dossier en tableau, suivi de leurs BL';
+    default:
+      return 'a rendu aux retraits particuliers du dossier un bon par commande';
+  }
+}

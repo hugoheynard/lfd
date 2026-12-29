@@ -913,8 +913,8 @@ model ProductionDisplaySettings {
   /// pages « par tranche horaire » ont leur colonne, `dossier_calendar`.
   dossierHiddenParts        String[] @default([]) @map("dossier_hidden_parts")
   /// Les commandes de particuliers en retrait au dossier du jour : `sheets`
-  /// (une fiche et son BL chacune) ou `table` (le tableau des retraits) —
-  /// CHECK en base.
+  /// (une fiche et son BL chacune), `table` (le tableau des retraits) ou
+  /// `table_and_notes` (le tableau, puis leurs BL) — CHECK en base.
   dossierPublicPickupLayout String   @default("sheets") @map("dossier_public_pickup_layout")
   /// Les bons et BL du dossier du jour impriment-ils la procédure de
   /// livraison figée sur la commande ? La note de l'adresse, elle, l'est

@@ -262,12 +262,14 @@ ligne :
 flowchart LR
   A[Arrêt du plan] --> Q{Particulier en retrait et format tableau ?}
   Q -- oui --> T[Une ligne du tableau de son point de retrait]
+  T -- format tableau et BL --> N[Puis son BL, sans fiche]
   Q -- non --> B[Une fiche et son BL]
 ```
 
 - **Le réglage.** Réglages › Production › Dossier du jour, « Retraits
-  particuliers » : un bon par commande (`sheets`, le défaut) ou un tableau
-  (`table`). Il vit sur `production_display_settings.dossier_public_pickup_layout`
+  particuliers » : un bon par commande (`sheets`, le défaut), un tableau
+  (`table`), ou un tableau et les BL (`table_and_notes`, décidé par Hugo le
+  2026-12-29). Il vit sur `production_display_settings.dossier_public_pickup_layout`
   (`PUT admin/production/settings/display`, champ `dossierPublicPickupLayout`).
   Le tableau est la partie `pickupTable` du dossier, entre les fiches et les
   BL dans la liste des parties, avec ses exemplaires (un par défaut,
@@ -288,12 +290,14 @@ flowchart LR
 - **Le téléphone et le règlement** sont figés à l'arrêt
   (`OrderSheetDetails.customerPhone` et `settlement`) ; une commande figée
   avant ces colonnes laisse les cases vides.
-- **Pas de BL imprimé pour elles** (décidé par Hugo le 2026-12-19). Le BL
+- **Leurs BL** : au format « tableau et BL », ils suivent le tableau, dans son
+  ordre, aux exemplaires réglés pour les BL. Au format « tableau », **pas de BL
+  imprimé pour elles** (décidé par Hugo le 2026-12-19). Le BL
   naît quand même chez le commerce et reste consultable dans la commande ;
   seule l'impression saute. Le tirage (« BL en cours de création ») et l'envoi
   par e-mail (`DossierAwaitsDeliveryNotesError`) n'attendent que les BL des
-  commandes en fiche (`sheetOrderIdsOf`, `day-dossier-selection.ts`).
-- **Forcer l'autre format pour un tirage** : `?layout=sheets|table` sur
+  commandes dont le format imprime le BL (`sheetOrderIdsOf`, `day-dossier-selection.ts`).
+- **Forcer l'autre format pour un tirage** : `?layout=sheets|table|table_and_notes` sur
   `dossier.pdf`, ou `layout` dans le corps d'une impression provisoire. Un
   tirage qui s'écarte du réglage est un extrait, jamais archivé ; un dossier
   déjà archivé garde son format. « Depuis #N » et les commandes choisies
@@ -308,7 +312,7 @@ dans `day-dossier-pdf.ts`.
 dans « Parties et exemplaires » avec ses exemplaires, sans case « retirer »
 (`pickupTable` n'est pas une partie retirable : le format seul l'allume) ; la
 fenêtre d'impression la coche comme les autres et propose « Retraits
-particuliers : comme le réglage / un bon par commande / un tableau », qui
+particuliers : comme le réglage / un bon par commande / un tableau / un tableau et les BL », qui
 envoie `layout` (rien quand le tirage suit le réglage).
 
 L'aperçu (Prévisionnel › Dossier du jour) a un onglet « Retraits

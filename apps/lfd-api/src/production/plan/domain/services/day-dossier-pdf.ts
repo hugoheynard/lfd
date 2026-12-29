@@ -50,7 +50,7 @@ import {
 /**
  * **Le dossier du jour, en PDF** — couverture, un rayon par page, un bon par
  * commande suivi de son BL, le tableau des retraits particuliers quand la
- * maison les y range, un bon par réassort, puis les fiches de fonction
+ * maison les y range — suivi de leurs BL si elle les veut —, un bon par réassort, puis les fiches de fonction
  * des événements du jour, en UN fichier
  * (`documentation/fournil/dossier-prod-du-jour.md`). Le lot est compté, chaque
  * bon numéroté, et aucun montant n'y figure. Déterministe : ses dates
@@ -168,6 +168,7 @@ export async function renderDayDossierPdf(
         copies: copies("pickupTable"),
         banner: lotBanner(stamp),
       });
+      drawPickupTableNotes(pages, dossier, print, copies("deliveryNotes"));
       drawResupplies(doc, pages, dossier, { stamp, print, copies: copies("resupplies") });
       if (parts.has("functionSheets")) {
         overlays = drawFunctionSheets(
@@ -284,7 +285,8 @@ interface OrdersPass {
 
 /**
  * Un bon par commande, chacun suivi de son BL — l'un, l'autre ou les deux.
- * Une commande du tableau des retraits particuliers n'a ni l'un ni l'autre.
+ * Une commande du tableau des retraits particuliers n'a pas de bon ; son BL, quand
+ * le format l'imprime, suit le tableau ({@link drawPickupTableNotes}).
  */
 function drawOrders(doc: Doc, pages: PaperPages, dossier: DayDossier, pass: OrdersPass): void {
   const room = (at: number, needed: number): number => pages.room(at, needed);
@@ -305,6 +307,27 @@ function drawOrders(doc: Doc, pages: PaperPages, dossier: DayDossier, pass: Orde
       }
     }
   });
+}
+
+/**
+ * Les BL des commandes du tableau, derrière lui et dans son ordre : point par
+ * point, de l'heure la plus tôt à la plus tardive.
+ */
+function drawPickupTableNotes(
+  pages: PaperPages,
+  dossier: DayDossier,
+  print: DossierPrint,
+  copies: number,
+): void {
+  if (dossier.pickupTableNotes !== true) {
+    return;
+  }
+  for (const { orderId } of dossier.pickupTable.flatMap((site) => site.rows)) {
+    const note = print.deliveryNotes.get(orderId);
+    for (let copy = 0; note !== undefined && copy < copies; copy += 1) {
+      pages.foreign(note);
+    }
+  }
 }
 
 /** Ce que la boucle des réassorts lit : les exemplaires, 0 pour une partie non cochée. */

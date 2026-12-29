@@ -24,7 +24,7 @@ import {
   type ProductionGroup,
 } from "../../../shared/print/index.js";
 import { type PickupTableSite, pickupTableOf } from "./day-dossier-pickup-table.js";
-import { tabledOrderOf } from "./day-dossier-selection.js";
+import { tabledOrderOf, tableHasNotes } from "./day-dossier-selection.js";
 
 /**
  * **Le dossier du jour** — ce que le fournil imprime le soir de l'arrêt :
@@ -120,6 +120,8 @@ export interface DayDossier {
    * au format `sheets`.
    */
   readonly pickupTable: readonly PickupTableSite[];
+  /** Les BL des commandes du tableau le suivent (`table_and_notes`). Absent : non. */
+  readonly pickupTableNotes?: boolean;
   /** Un bon par réassort, par point puis par identifiant — même raison. */
   readonly resupplySheets: readonly ProductionResupplySnapshot[];
   /**
@@ -167,7 +169,7 @@ export function dayDossierFrom(
   showSubcategories = false,
   lineOrder: DossierLineOrder = "quantity",
   sheetOrder: DossierSheetOrder = "reference",
-  /** Le format des retraits particuliers (2026-12-19) : `table` les sort des fiches. */
+  /** Le format des retraits particuliers (2026-12-19) : `table` et `table_and_notes` les sortent des fiches. */
   pickupLayout: DossierPublicPickupLayout = "sheets",
 ): DayDossier {
   const tallies = talliesOf(orders, resupplies);
@@ -177,6 +179,7 @@ export function dayDossierFrom(
     recap,
     sheets: sheetsIn(orders, sheetOrder),
     pickupTable: pickupTableOf(orders.filter((order) => tabledOrderOf(order, pickupLayout))),
+    pickupTableNotes: tableHasNotes(pickupLayout),
     resupplySheets: [...resupplies].sort(
       (left, right) =>
         siteLabelOf(left).localeCompare(siteLabelOf(right), "fr") ||

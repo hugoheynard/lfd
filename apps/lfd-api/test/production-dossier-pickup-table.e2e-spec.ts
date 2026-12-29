@@ -58,7 +58,7 @@ beforeEach(async () => {
 });
 
 /** La maison range les retraits particuliers en tableau. */
-async function houseLayout(layout: "sheets" | "table"): Promise<void> {
+async function houseLayout(layout: "sheets" | "table" | "table_and_notes"): Promise<void> {
   await ctx.app.get(ProductionDisplaySettingsRepository).save(
     ProductionDisplaySettings.of({
       showSubcategories: false,
@@ -127,6 +127,31 @@ describe("le dossier arrêté au format tableau", () => {
     expect(pages.some((page) => page.includes("Fiche de commande"))).toBe(false);
     expect(fileName).not.toContain("-extrait");
     expect(await ctx.prisma.deliveryNote.count()).toBe(0);
+  });
+
+  it("au format « tableau et BL », attend le BL, puis l'imprime derrière le tableau", async () => {
+    await houseLayout("table_and_notes");
+    await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
+    await closePlan(ctx);
+    await ctx.drain();
+
+    const { pages, fileName } = await dossier();
+
+    const table = pages.findIndex((page) => page.includes("retraits particuliers"));
+    const notes = pages.flatMap((page, index) => (/BL-\d+-1/u.test(page) ? [index] : []));
+    expect(table).toBeGreaterThanOrEqual(0);
+    expect(notes).toHaveLength(2);
+    expect(notes.every((index) => index > table)).toBe(true);
+    expect(pages.some((page) => page.includes("Fiche de commande"))).toBe(false);
+    expect(fileName).not.toContain("-extrait");
+  });
+
+  it("au format « tableau et BL », le dit quand le BL n'est pas encore né (409)", async () => {
+    await houseLayout("table_and_notes");
+    await place(ctx, issued, [{ sku: CROISSANT, quantity: 12 }]);
+    await closeWithoutDeliveryNotes();
+
+    await ctx.asSub(STAFF).get(ROUTE).expect(409);
   });
 
   it("au format fiches, le même dossier attend le BL et le dit (409)", async () => {

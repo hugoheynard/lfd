@@ -41,6 +41,7 @@ export const PICKUP_LAYOUT_OPTIONS: readonly {
 }[] = [
   { value: 'sheets', label: 'Un bon par commande' },
   { value: 'table', label: 'Un tableau par point de retrait' },
+  { value: 'table_and_notes', label: 'Un tableau par point de retrait, et les BL' },
 ];
 
 /**

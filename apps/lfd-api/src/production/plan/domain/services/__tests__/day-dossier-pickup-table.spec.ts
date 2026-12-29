@@ -32,6 +32,11 @@ describe("le tableau des retraits particuliers — qui y entre", () => {
     expect(sheetOrderIdsOf([pickup, pro], "sheets")).toEqual(["id-ORD-1", "id-ORD-2"]);
   });
 
+  it("au format « tableau et BL », la range au tableau et attend son BL", () => {
+    expect(tabledOrderOf(pickup, "table_and_notes")).toBe(true);
+    expect(sheetOrderIdsOf([pickup], "table_and_notes")).toEqual(["id-ORD-1"]);
+  });
+
   it("monte le tableau sans retirer la commande des fiches comptées ni des totaux", () => {
     const pro = { ...publicPickup("ORD-2", "Boutique Centre", null), clientele: "pro" as const };
     const source = { mode: "shelf" as const, shelves: new Map() };

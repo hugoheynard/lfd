@@ -160,7 +160,7 @@ export function layoutOf(
 
 /**
  * Vrai quand la commande va au **tableau des retraits particuliers** plutôt
- * qu'en fiche et BL (décidé par Hugo le 2026-12-19) : au format `table`, une
+ * qu'en fiche (décidé par Hugo le 2026-12-19) : aux formats en tableau, une
  * commande de particulier (`clientele = public`) en retrait. Une livraison
  * garde sa fiche — le livreur a besoin de l'adresse —, et une commande dont
  * la clientèle est inconnue (figée avant la colonne) aussi : on ne devine pas.
@@ -169,12 +169,19 @@ export function tabledOrderOf(
   order: Pick<ProductionOrderSnapshot, "clientele" | "fulfillmentMethod">,
   layout: DossierPublicPickupLayout,
 ): boolean {
-  return layout === "table" && order.clientele === "public" && order.fulfillmentMethod === "pickup";
+  return (
+    layout !== "sheets" && order.clientele === "public" && order.fulfillmentMethod === "pickup"
+  );
+}
+
+/** Le tableau est suivi des BL de ses commandes (décidé par Hugo le 2026-12-29). */
+export function tableHasNotes(layout: DossierPublicPickupLayout): boolean {
+  return layout === "table_and_notes";
 }
 
 /**
- * Les commandes dont le BL s'imprime derrière une fiche : toutes, sauf celles
- * que le tableau range. C'est ce que le tirage et l'e-mail attendent du
+ * Les commandes dont le BL s'imprime : toutes, sauf celles que le tableau range
+ * au format `table` ; `table_and_notes` les tire derrière lui. C'est ce que le tirage et l'e-mail attendent du
  * commerce avant de partir — le BL d'une commande du tableau naît quand même,
  * seule son impression saute.
  */
@@ -182,7 +189,9 @@ export function sheetOrderIdsOf(
   orders: readonly Pick<ProductionOrderSnapshot, "orderId" | "clientele" | "fulfillmentMethod">[],
   layout: DossierPublicPickupLayout,
 ): readonly string[] {
-  return orders.filter((order) => !tabledOrderOf(order, layout)).map((order) => order.orderId);
+  return orders
+    .filter((order) => tableHasNotes(layout) || !tabledOrderOf(order, layout))
+    .map((order) => order.orderId);
 }
 
 /**

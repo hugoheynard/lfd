@@ -328,7 +328,7 @@ export class ProductionPaperRenderer {
       ...resupplies.flatMap((resupply) => resupply.lines),
     ];
     const orderIds = snapshot.orders.map((order) => order.orderId);
-    // Le BL d'une commande du tableau ne s'imprime pas : il n'est ni lu ni attendu.
+    // Un BL que le format n'imprime pas n'est ni lu ni attendu.
     const noteIds = sheetOrderIdsOf(snapshot.orders, layout);
     const withSheets = parts.has("functionSheets");
     const withNotes = parts.has("deliveryNotes");

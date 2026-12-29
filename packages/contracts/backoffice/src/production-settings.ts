@@ -149,11 +149,12 @@ export interface ProductionDisplayView {
 }
 
 /**
- * Les deux formats des retraits particuliers au dossier du jour : un bon par
- * commande, ou un tableau par point de retrait
+ * Les formats des retraits particuliers au dossier du jour : un bon et son BL par
+ * commande, un tableau par point de retrait, ou ce tableau suivi des BL, sans bon
+ * (`table_and_notes`, décidé par Hugo le 2026-12-29)
  * (`documentation/fournil/dossier-prod-du-jour.md`).
  */
-export const DOSSIER_PUBLIC_PICKUP_LAYOUTS = ["sheets", "table"] as const;
+export const DOSSIER_PUBLIC_PICKUP_LAYOUTS = ["sheets", "table", "table_and_notes"] as const;
 export type DossierPublicPickupLayout = (typeof DOSSIER_PUBLIC_PICKUP_LAYOUTS)[number];
 
 /**

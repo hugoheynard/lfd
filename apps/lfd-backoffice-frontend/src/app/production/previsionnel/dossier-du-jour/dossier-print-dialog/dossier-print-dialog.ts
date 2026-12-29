@@ -92,6 +92,7 @@ const PICKUP_LAYOUT_CHOICES: readonly {
   { value: 'house', label: 'Comme le réglage' },
   { value: 'sheets', label: 'Un bon par commande' },
   { value: 'table', label: 'Un tableau par point de retrait' },
+  { value: 'table_and_notes', label: 'Un tableau par point de retrait, et les BL' },
 ];
 
 /**

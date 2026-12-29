@@ -29,7 +29,7 @@
     </fold-select>
     <fold-listbox
       label="Retraits particuliers"
-      info="Le tableau range les commandes de particuliers en retrait, une ligne par commande, sans fiche ni BL imprimés. Les livraisons gardent leur fiche."
+      info="Le tableau range les commandes de particuliers en retrait, une ligne par commande, sans fiche. Leurs BL ne s’impriment que si le format le dit. Les livraisons gardent leur fiche et leur BL."
       [options]="pickupLayouts"
       [value]="view.dossierPublicPickupLayout ?? 'sheets'"
       (selectionChange)="setPickupLayout($event)"
