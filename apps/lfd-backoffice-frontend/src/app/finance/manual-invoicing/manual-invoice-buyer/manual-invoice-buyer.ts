@@ -41,6 +41,9 @@ const ONE_OFF_MODES: readonly FoldViewToggleOption[] = [
   { value: 'one_off_new', label: 'Nouvel acheteur' },
 ];
 
+/** L'application où ces clients ont leur compte : la liste ne lit que ceux-là. */
+const COMPANY_SOURCE_LABEL = 'La Folie Coffee';
+
 const KIND_OPTIONS: readonly FoldSelectOption<NewBuyerDraft['kind']>[] = [
   { value: 'business', label: 'Un professionnel' },
   { value: 'person', label: 'Un particulier' },
@@ -130,7 +133,10 @@ export class ManualInvoiceBuyer {
 
   protected readonly companyOptions = computed(() =>
     this.companies()
-      .map((company) => ({ value: company.id, label: companyDisplayName(company) }))
+      .map((company) => ({
+        value: company.id,
+        label: `${companyDisplayName(company)} (${COMPANY_SOURCE_LABEL})`,
+      }))
       .sort((a, b) => a.label.localeCompare(b.label, 'fr')),
   );
 

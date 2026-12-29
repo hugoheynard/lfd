@@ -289,6 +289,15 @@ Un prix tapé passe en `manual` ; « Reprendre le prix de l'acheteur » le rend.
 brouillon rouvert garde ses prix. **Le serveur ne compare pas encore** le prix
 d'une ligne `buyer` au prix du moment (A2) : la ligne fait foi.
 
+**Devis ou facture (bâti le 2026-12-29).** La saisie est une seule page : une
+bascule en haut change de pièce sans rien perdre de ce qui est tapé, et l'aperçu
+calculé par le serveur reste visible à droite. Sur sa fiche, un brouillon
+**passe en facture** d'un geste, aux montants figés, sans être envoyé. L'inverse
+n'existe pas : une facture émise a son numéro, seul un avoir la corrige.
+
+Les listes disent d'où vient ce qu'elles proposent : « Pain au chocolat —
+VIE-002-1 (La Folie Coffee) », et de même pour les clients.
+
 ## 4. Les lots
 
 | Lot   | Contenu                                                                                                                                                                                                                                   | Dépend de |

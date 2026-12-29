@@ -43,6 +43,11 @@ describe('CatalogueArticlePicker', () => {
     field.triggerEventHandler('searchChange', 'crois');
     await new Promise((resolve) => setTimeout(resolve));
     expect(asked).toEqual([[{ kind: 'company', companyId: 'c1' }, 'crois']]);
+    fixture.detectChanges();
+    const { options } = field.componentInstance as { options: () => { label: string }[] };
+    expect(options().map(({ label }) => label)).toEqual([
+      'Croissant — VIE-001-1 (La Folie Coffee)',
+    ]);
     field.triggerEventHandler('valueChange', 'VIE-001-1');
     expect(picked).toEqual([CROISSANT]);
 

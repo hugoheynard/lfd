@@ -5,10 +5,12 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
 import {
+  FoldAsideLayoutComponent,
   FoldBackLinkComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -19,6 +21,8 @@ import {
   FoldListboxComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
+  FoldViewToggleComponent,
+  type FoldViewToggleOption,
 } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';
@@ -66,6 +70,12 @@ import { ManualQuotesService } from '../manual-quotes.service';
 
 export { PREVIEW_DELAY_MS } from '../manual-invoice-preview';
 
+/** Ce que la saisie deviendra : un devis, ou une facture tout de suite. */
+const KINDS: readonly FoldViewToggleOption[] = [
+  { value: 'quote', label: 'Devis' },
+  { value: 'invoice', label: 'Facture' },
+];
+
 type LoadState = 'loading' | 'error' | 'ready';
 
 /**
@@ -88,6 +98,7 @@ type LoadState = 'loading' | 'error' | 'ready';
   selector: 'app-new-manual-invoice-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldAsideLayoutComponent,
     FoldBackLinkComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
@@ -98,6 +109,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldListboxComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    FoldViewToggleComponent,
     ManualInvoiceAdjustments,
     ManualInvoiceBuyer,
     ManualInvoiceEntries,
@@ -160,7 +172,17 @@ export class NewManualInvoicePage {
   protected readonly deliveryAddress = signal('');
   /** La validité d'un devis ; vide : celle de l'entité. */
   protected readonly validUntil = signal('');
-  protected readonly isQuote = computed(() => this.mode() === 'quote');
+  protected readonly kinds = KINDS;
+  /**
+   * La route dit par quoi l'on commence ; la bascule change de pièce sans rien
+   * perdre de la saisie : c'est la même, à l'échéance et à la validité près.
+   */
+  protected readonly kind = linkedSignal<string>(() => this.mode());
+  protected readonly isQuote = computed(() => this.kind() === 'quote');
+  /** Un brouillon rouvert passe en facture depuis sa fiche ; un événement n'attend qu'un devis. */
+  protected readonly canSwitch = computed(
+    () => this.id() === undefined && this.forEvent() === null,
+  );
   protected readonly pageTitle = computed(() =>
     this.isQuote()
       ? this.id() === undefined

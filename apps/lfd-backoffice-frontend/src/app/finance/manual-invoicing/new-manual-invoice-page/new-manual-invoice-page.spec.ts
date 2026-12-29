@@ -198,6 +198,27 @@ describe('NewManualInvoicePage', () => {
     expect(host(fixture).querySelector<HTMLButtonElement>('[data-issue]')?.disabled).toBe(true);
   });
 
+  /** Demandé par Hugo le 2026-12-29 : passer de l'un à l'autre sans rien ressaisir. */
+  it('bascule de la facture au devis en gardant la saisie', async () => {
+    const api = new FakeApi();
+    const fixture = await render(api);
+    await fill(fixture);
+    await afterPreview(fixture);
+    expect(host(fixture).querySelector('[data-issue]')).not.toBeNull();
+
+    fixture.debugElement
+      .query(By.css('[data-kind-switch]'))
+      .triggerEventHandler('valueChange', 'quote');
+    await settle(fixture);
+
+    expect(host(fixture).querySelector('[data-issue]')).toBeNull();
+    expect(host(fixture).querySelector<HTMLButtonElement>('[data-quote-save]')?.disabled).toBe(
+      false,
+    );
+    expect(host(fixture).querySelector('[data-calculation-ttc]')?.textContent).toContain('17,57');
+    expect(host(fixture).textContent).toContain('Nouveau devis');
+  });
+
   it('propose de réessayer quand les listes sont illisibles', async () => {
     const fixture = await render(new FakeApi(), () =>
       Promise.reject(new HttpErrorResponse({ status: 500 })),
@@ -234,5 +255,6 @@ describe('NewManualInvoicePage', () => {
       kind: 'person',
     });
     expect(host(fixture).textContent).toContain('Jeanne Martin · particulier');
+    expect(host(fixture).querySelector('[data-kind-switch]')).toBeNull();
   });
 });

@@ -26,6 +26,16 @@
     }
   </p>
 
+  @if (canSwitch()) {
+    <fold-view-toggle
+      pageActions
+      ariaLabel="Devis ou facture"
+      data-kind-switch
+      [options]="kinds"
+      [(value)]="kind"
+    />
+  }
+
   @switch (loadState()) {
     @case ('loading') {
       <fold-loading message="Lecture des entités et des articles…" />
@@ -40,122 +50,127 @@
       </fold-empty-state>
     }
     @case ('ready') {
-      <div class="nmi-stack">
-        @if (forEvent(); as event) {
-          <fold-callout variant="info" data-for-event>
-            Le devis de l’événement « {{ event.eventName }} », pour {{ event.customerName }} : un
-            groupe par commande, à remplir. Il sera rattaché à l’événement à l’enregistrement.
-          </fold-callout>
-        }
-        <fold-card>
-          <fold-element-title variant="title" title="Qui facture, à qui" />
-          <div class="nmi-section">
-            <div class="nmi-grid">
-              <fold-listbox
-                label="Entité"
-                required
-                placeholder="Choisir l'entité"
-                [options]="entityOptions()"
-                [(value)]="legalEntityId"
+      <fold-aside-layout keepSideRail asideRightLabel="Aperçu">
+        <div class="nmi-stack">
+          @if (forEvent(); as event) {
+            <fold-callout variant="info" data-for-event>
+              Le devis de l’événement « {{ event.eventName }} », pour {{ event.customerName }} : un
+              groupe par commande, à remplir. Il sera rattaché à l’événement à l’enregistrement.
+            </fold-callout>
+          }
+          <fold-card>
+            <fold-element-title variant="title" title="Qui facture, à qui" />
+            <div class="nmi-section">
+              <div class="nmi-grid">
+                <fold-listbox
+                  label="Entité"
+                  required
+                  placeholder="Choisir l'entité"
+                  [options]="entityOptions()"
+                  [(value)]="legalEntityId"
+                />
+              </div>
+              @if (settingsError(); as message) {
+                <fold-callout appearance="inset" variant="warning">{{ message }}</fold-callout>
+              }
+              <app-manual-invoice-buyer
+                [(buyer)]="buyer"
+                [legalEntityId]="legalEntityId()"
+                [canCompanies]="canCompanies()"
+                [knownOneOff]="knownOneOff()"
               />
             </div>
-            @if (settingsError(); as message) {
-              <fold-callout appearance="inset" variant="warning">{{ message }}</fold-callout>
-            }
-            <app-manual-invoice-buyer
-              [(buyer)]="buyer"
-              [legalEntityId]="legalEntityId()"
-              [canCompanies]="canCompanies()"
-              [knownOneOff]="knownOneOff()"
-            />
-          </div>
-        </fold-card>
+          </fold-card>
 
-        <fold-card>
-          <fold-element-title variant="title" title="Les lignes" />
-          @if (pricingHidden()) {
-            <fold-callout appearance="inset" variant="info" data-pricing-hidden>
-              Les articles du catalogue se proposent au tarif du client, que vos droits ne montrent
-              pas&nbsp;: saisissez les lignes à la main, ou demandez l'accès à la tarification.
-            </fold-callout>
-          } @else if (pricedBuyer() === null) {
-            <fold-callout appearance="inset" variant="info" data-buyer-first>
-              Choisissez d'abord l'acheteur pour prendre un article du catalogue à son prix. Une
-              ligne libre se saisit tout de suite.
-            </fold-callout>
+          <fold-card>
+            <fold-element-title variant="title" title="Les lignes" />
+            @if (pricingHidden()) {
+              <fold-callout appearance="inset" variant="info" data-pricing-hidden>
+                Les articles du catalogue se proposent au tarif du client, que vos droits ne
+                montrent pas&nbsp;: saisissez les lignes à la main, ou demandez l'accès à la
+                tarification.
+              </fold-callout>
+            } @else if (pricedBuyer() === null) {
+              <fold-callout appearance="inset" variant="info" data-buyer-first>
+                Choisissez d'abord l'acheteur pour prendre un article du catalogue à son prix. Une
+                ligne libre se saisit tout de suite.
+              </fold-callout>
+            }
+            @if (pricesError(); as message) {
+              <fold-callout appearance="inset" variant="alert" announce data-prices-error>
+                {{ message }}
+              </fold-callout>
+            }
+            <app-manual-invoice-entries
+              [(entries)]="entries"
+              [articles]="activityArticles()"
+              [rates]="rates()"
+              [buyer]="pricedBuyer()"
+            />
+          </fold-card>
+
+          @if (!offered()) {
+            <app-manual-invoice-adjustments
+              [(documentDiscount)]="documentDiscount"
+              [(delivery)]="delivery"
+              [(fees)]="fees"
+              [rates]="rates()"
+            />
           }
-          @if (pricesError(); as message) {
-            <fold-callout appearance="inset" variant="alert" announce data-prices-error>
+
+          <app-manual-invoice-settlement
+            [(paymentChoice)]="paymentChoice"
+            [(dueOn)]="dueOn"
+            [(deliveredOn)]="deliveredOn"
+            [(deliveredUntil)]="deliveredUntil"
+            [(deliveryAddress)]="deliveryAddress"
+            [(validUntil)]="validUntil"
+            [quote]="isQuote()"
+            [onAccount]="buyerIsCompany()"
+            [offered]="offered()"
+            [dueDays]="dueDays()"
+            [validityDays]="validityDays()"
+          />
+        </div>
+
+        <div asideRight class="nmi-stack" data-preview-rail>
+          <app-manual-invoice-preview-card [preview]="preview()" />
+
+          @if (issueError(); as message) {
+            <fold-callout appearance="inset" variant="alert" announce data-issue-error>
               {{ message }}
             </fold-callout>
+          } @else if (preview().state === 'ready' && missing(); as problem) {
+            <fold-callout appearance="inset" variant="info">{{ problem }}</fold-callout>
           }
-          <app-manual-invoice-entries
-            [(entries)]="entries"
-            [articles]="activityArticles()"
-            [rates]="rates()"
-            [buyer]="pricedBuyer()"
-          />
-        </fold-card>
 
-        @if (!offered()) {
-          <app-manual-invoice-adjustments
-            [(documentDiscount)]="documentDiscount"
-            [(delivery)]="delivery"
-            [(fees)]="fees"
-            [rates]="rates()"
-          />
-        }
-
-        <app-manual-invoice-settlement
-          [(paymentChoice)]="paymentChoice"
-          [(dueOn)]="dueOn"
-          [(deliveredOn)]="deliveredOn"
-          [(deliveredUntil)]="deliveredUntil"
-          [(deliveryAddress)]="deliveryAddress"
-          [(validUntil)]="validUntil"
-          [quote]="isQuote()"
-          [onAccount]="buyerIsCompany()"
-          [offered]="offered()"
-          [dueDays]="dueDays()"
-          [validityDays]="validityDays()"
-        />
-
-        <app-manual-invoice-preview-card [preview]="preview()" />
-
-        @if (issueError(); as message) {
-          <fold-callout appearance="inset" variant="alert" announce data-issue-error>
-            {{ message }}
-          </fold-callout>
-        } @else if (preview().state === 'ready' && missing(); as problem) {
-          <fold-callout appearance="inset" variant="info">{{ problem }}</fold-callout>
-        }
-
-        <div class="nmi-row">
-          @if (isQuote()) {
-            <button
-              foldButton
-              icon="receipt"
-              data-quote-save
-              [disabled]="!canIssue()"
-              [loading]="issuing()"
-              (click)="emit()"
-            >
-              Enregistrer le brouillon
-            </button>
-          } @else {
-            <fold-inline-confirm
-              message="Une facture émise ne se retire pas : elle reçoit son numéro, et seul un avoir la corrige."
-              [labels]="{ confirm: 'Émettre' }"
-              [loading]="issuing()"
-              (confirmed)="emit()"
-            >
-              <button foldButton icon="receipt" data-issue [disabled]="!canIssue()">
-                Émettre la facture
+          <div class="nmi-row">
+            @if (isQuote()) {
+              <button
+                foldButton
+                icon="receipt"
+                data-quote-save
+                [disabled]="!canIssue()"
+                [loading]="issuing()"
+                (click)="emit()"
+              >
+                Enregistrer le brouillon
               </button>
-            </fold-inline-confirm>
-          }
+            } @else {
+              <fold-inline-confirm
+                message="Une facture émise ne se retire pas : elle reçoit son numéro, et seul un avoir la corrige."
+                [labels]="{ confirm: 'Émettre' }"
+                [loading]="issuing()"
+                (confirmed)="emit()"
+              >
+                <button foldButton icon="receipt" data-issue [disabled]="!canIssue()">
+                  Émettre la facture
+                </button>
+              </fold-inline-confirm>
+            }
+          </div>
         </div>
-      </div>
+      </fold-aside-layout>
     }
   }
 </fold-page-layout>

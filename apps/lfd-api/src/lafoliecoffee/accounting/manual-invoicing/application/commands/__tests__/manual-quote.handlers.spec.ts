@@ -7,7 +7,6 @@ import {
   ManualQuoteExpiredError,
   ManualQuoteNotDraftError,
   ManualQuoteNoticeNoRecipientError,
-  ManualQuoteStillDraftError,
 } from "../../../domain/errors/manual-quote-errors.js";
 import { OnAccountWithoutCompanyError } from "../../../domain/errors/manual-invoice-issuance-errors.js";
 import { MANUAL_QUOTE_NOTICE_REQUESTED } from "../../../domain/events/manual-quote-notice-requested.fact.js";
@@ -200,13 +199,17 @@ describe("le devis libre — ses gestes", () => {
     expect(w.invoices.inserted).toHaveLength(1);
   });
 
-  it("refuse de facturer un brouillon", async () => {
+  it("passe un brouillon en facture, sans l'envoyer", async () => {
     const w = quoteWorld();
     const id = await w.create.execute(new CreateManualQuoteCommand(payload(), STAFF, key()));
 
-    await expect(
-      w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key())),
-    ).rejects.toBeInstanceOf(ManualQuoteStillDraftError);
+    const invoiceId = await w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key()));
+
+    expect(w.quotes.rows.get(id)).toMatchObject({
+      state: "invoiced",
+      invoiceId,
+      noticeRequestedAt: null,
+    });
   });
 
   it("refuse de facturer un devis expiré, sans prendre de numéro de facture", async () => {

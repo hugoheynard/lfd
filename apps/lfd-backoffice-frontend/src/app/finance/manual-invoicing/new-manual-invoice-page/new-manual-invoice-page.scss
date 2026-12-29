@@ -15,3 +15,10 @@
 .nmi-row {
   display: flex;
 }
+
+// L'aperçu est un tableau de montants : le rail par défaut (300px) le tasse.
+fold-aside-layout {
+  --fold-aside-layout-side-width: minmax(20rem, 28rem);
+  --fold-aside-layout-max: none;
+  --fold-aside-layout-pad: 0;
+}

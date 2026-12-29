@@ -7,16 +7,26 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { BillableArticleView } from '@lfd/backoffice-contracts';
+import type { BillableArticleSource, BillableArticleView } from '@lfd/backoffice-contracts';
 import { FoldCalloutComponent, FoldComboboxComponent } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { BillableArticlesService, type BillableBuyer } from '../billable-articles.service';
 
+/** Le catalogue d'où vient l'article, dit dans chaque proposition. */
+const SOURCE_LABELS: Readonly<Record<BillableArticleSource, string>> = {
+  folie_coffee: 'La Folie Coffee',
+};
+
+/** « Pain au chocolat — VIE-002-1 (La Folie Coffee) » */
+function optionLabel(label: string, reference: string, source: BillableArticleSource): string {
+  return `${label} — ${reference} (${SOURCE_LABELS[source]})`;
+}
+
 /**
- * **Prendre un article du catalogue La Folie Coffee**, parmi ceux proposés à
- * l'acheteur (`plan-articles-de-la-facture-libre.md`, § 2.7). Il ne rend que
+ * **Prendre un article d'un catalogue**, parmi ceux proposés à l'acheteur
+ * (`plan-articles-de-la-facture-libre.md`, § 2.7). Il ne rend que
  * l'article : son prix dépend aussi de la quantité, et la page le demande.
  */
 @Component({
@@ -45,12 +55,15 @@ export class CatalogueArticlePicker {
   protected readonly options = computed(() => {
     const options = this.found().map((article) => ({
       value: article.reference,
-      label: `${article.label} — ${article.reference}`,
+      label: optionLabel(article.label, article.reference, article.source),
     }));
     const reference = this.reference();
     return reference === null || options.some(({ value }) => value === reference)
       ? options
-      : [{ value: reference, label: `${this.label()} — ${reference}` }, ...options];
+      : [
+          { value: reference, label: optionLabel(this.label(), reference, 'folie_coffee') },
+          ...options,
+        ];
   });
 
   protected async search(term: string): Promise<void> {

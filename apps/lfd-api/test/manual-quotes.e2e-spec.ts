@@ -176,6 +176,21 @@ describe("le cycle d'un devis libre", () => {
     });
   });
 
+  it("un brouillon passe en facture d'un geste, aux mêmes montants, sans e-mail de devis", async () => {
+    const entityId = await setUpEntity(staff);
+    const id = await createQuote(entityId);
+    const draft = await detail(id);
+
+    await invoice(id).expect(201);
+    await ctx.drain();
+
+    await expect(detail(id)).resolves.toMatchObject({
+      state: "invoiced",
+      totalTtcCents: draft.totalTtcCents,
+    });
+    expect(quoteMails()).toHaveLength(0);
+  });
+
   it("ne facture jamais deux fois un devis (409), rien de plus n'est émis", async () => {
     const entityId = await setUpEntity(staff);
     const id = await createQuote(entityId);

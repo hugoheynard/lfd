@@ -830,6 +830,9 @@ tables `manual_quote` et `manual_quote_counter` (migration
   l'émission d'une facture, code compris) ; le devis garde ensuite un client
   ou un ponctuel existant. « Au compte » est refusé pour un ponctuel dès le
   devis. La société d'un devis ne change pas (son numéro porte son préfixe).
+- **Un brouillon passe en facture** par le même geste, sans être envoyé (décidé
+  par Hugo le 2026-12-29) : `sent_at` prend l'instant du geste, aucun e-mail de
+  devis ne part. Un brouillon ne se refuse pas.
 - **Le moyen** n'a pas d'échéance : elle se calcule le jour de la
   facturation, au délai de l'entité (ou de la forme publique au compte).
 - **La validité** : saisie, sinon `quoteValidityDays` de l'entité comptés du

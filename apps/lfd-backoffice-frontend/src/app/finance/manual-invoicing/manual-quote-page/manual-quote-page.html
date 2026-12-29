@@ -103,6 +103,16 @@
                 >
                   <button foldButton icon="mail" data-quote-send>Envoyer le devis</button>
                 </fold-inline-confirm>
+                <fold-inline-confirm
+                  message="Le brouillon devient une facture, aux mêmes montants. Elle reçoit son numéro et ne se retire plus ; le devis n'est pas envoyé."
+                  [labels]="{ confirm: 'Passer en facture' }"
+                  [loading]="busy() === 'invoice'"
+                  (confirmed)="derive('invoice')"
+                >
+                  <button foldButton emphasis="outline" icon="receipt" data-draft-invoice>
+                    Passer en facture
+                  </button>
+                </fold-inline-confirm>
               </div>
             </fold-card>
           }

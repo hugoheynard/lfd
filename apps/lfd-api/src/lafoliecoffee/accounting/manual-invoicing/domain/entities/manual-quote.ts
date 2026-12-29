@@ -238,24 +238,40 @@ export class ManualQuote {
 
   /**
    * Juge que le devis peut être facturé, AVANT que la facture ne prenne son
-   * numéro : un refus ne coûte alors aucun rang.
+   * numéro : un refus ne coûte alors aucun rang. Un brouillon passe en facture
+   * sans être envoyé (décidé par Hugo le 2026-12-29).
    *
-   * @throws {ManualQuoteStillDraftError} @throws {ManualQuoteClosedError}
-   * @throws {ManualQuoteExpiredError}
+   * @throws {ManualQuoteClosedError} @throws {ManualQuoteExpiredError}
    */
   assertInvoiceable(today: string): void {
-    this.assertOpen(today);
+    const { state, number, validUntil } = this.state;
+    if (state !== "draft") {
+      this.assertOpen(today);
+      return;
+    }
+    if (validUntil < today) {
+      throw new ManualQuoteExpiredError(number, validUntil);
+    }
   }
 
   /**
    * Facturé : la facture émise de ses montants, une seule (`invoice_id` unique).
+   * D'un brouillon, `sentAt` prend l'instant du geste — la base ne l'admet
+   * absent que d'un brouillon (`manual_quote_sent_once`) — et aucun e-mail de
+   * devis n'est demandé.
    *
-   * @throws {ManualQuoteStillDraftError} @throws {ManualQuoteClosedError}
-   * @throws {ManualQuoteExpiredError}
+   * @throws {ManualQuoteClosedError} @throws {ManualQuoteExpiredError}
    */
   markInvoiced(invoiceId: string, at: Date, today: string): void {
-    this.assertOpen(today);
-    this.state = { ...this.state, state: "invoiced", invoiceId, closedAt: at, updatedAt: at };
+    this.assertInvoiceable(today);
+    this.state = {
+      ...this.state,
+      state: "invoiced",
+      invoiceId,
+      sentAt: this.state.sentAt ?? at,
+      closedAt: at,
+      updatedAt: at,
+    };
   }
 
   private assertDraft(): void {

@@ -36,7 +36,9 @@ const INVOICE_GESTURE = "accounting.manual-quote.invoice";
  * facturé ; `invoice_id` unique tient la même règle en base. Un devis expiré
  * se refuse avant le numéro.
  *
- * @throws {ManualQuoteNotFoundError} @throws {ManualQuoteStillDraftError}
+ * Un brouillon passe en facture par le même geste, sans être envoyé.
+ *
+ * @throws {ManualQuoteNotFoundError}
  * @throws {ManualQuoteClosedError} @throws {ManualQuoteExpiredError}
  * @throws les refus de l'acheteur, du moyen et de l'émission, nommés.
  */

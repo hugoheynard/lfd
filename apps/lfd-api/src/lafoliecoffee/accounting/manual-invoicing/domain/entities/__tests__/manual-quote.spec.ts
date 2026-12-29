@@ -96,10 +96,22 @@ describe("ManualQuote", () => {
     expect(quote.toState().state).toBe("sent");
   });
 
-  it("ne se facture ni ne se refuse expiré, ni brouillon", () => {
+  it("ne se facture ni ne se refuse expiré ; un brouillon ne se refuse pas", () => {
     expect(() => sent().markInvoiced("inv_1", AT, AFTER)).toThrow(ManualQuoteExpiredError);
     expect(() => sent().decline("Trop cher", AT, AFTER)).toThrow(ManualQuoteExpiredError);
-    expect(() => draft().assertInvoiceable(TODAY)).toThrow(ManualQuoteStillDraftError);
+    expect(() => draft().decline("Trop cher", AT, TODAY)).toThrow(ManualQuoteStillDraftError);
+  });
+
+  it("passe du brouillon à la facture sans être envoyé, sauf expiré", () => {
+    const quote = draft();
+    quote.markInvoiced("inv_1", AT, TODAY);
+    expect(quote.toState()).toMatchObject({
+      state: "invoiced",
+      invoiceId: "inv_1",
+      sentAt: AT,
+      noticeRequestedAt: null,
+    });
+    expect(() => draft().assertInvoiceable(AFTER)).toThrow(ManualQuoteExpiredError);
   });
 
   it("facturé, il garde sa facture et ne se quitte plus", () => {
