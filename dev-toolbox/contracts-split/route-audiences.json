@@ -67,5 +67,9 @@
   "packages/contracts/shop/src/shop-gifts.ts": {
     "audiences": ["shop"],
     "route": "GET /shop/gifts et GET /shop/gifts/mine — l'offre cadeau en boutique (plan-cadeaux-de-commande.md, lot 2)"
+  },
+  "packages/contracts/backoffice/src/billable-articles.ts": {
+    "audiences": ["backoffice"],
+    "route": "POST /admin/accounting/manual-invoices/articles/{company,one-off}/{search,prices} — la saisie de la facture libre (plan-articles-de-la-facture-libre.md, écran au lot A3)"
   }
 }

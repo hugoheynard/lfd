@@ -45,13 +45,14 @@ Panier, Passation, Back-office, Suggestions. `caller` est **obligatoire** sur `L
 un appelant neuf ne compile pas sans se nommer. Qui dit quoi (vérifié le
 2026-10-15) :
 
-| `caller`      | Appelant                                                                                                                                                                  |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shelf`       | `ShopCataloguePricing` — vitrine publique et rayon reconnu                                                                                                                |
-| `cart`        | `ShopCartQuoting` (panier boutique) et `OrderDrafting.quote` (devis pro)                                                                                                  |
-| `checkout`    | `OrderDrafting.draft` — client, boutique et saisie de l'équipe                                                                                                            |
-| `back-office` | `PriceProjectionQuery` (projection de l'écran de tarification)                                                                                                            |
-| `suggestions` | `ShopCataloguePricing.pricedItems` — habitudes, suggestions du staff, « souvent pris avec » (depuis le 2026-11-02 ; avant, chacune tarifait le rayon ENTIER sous `shelf`) |
+| `caller`         | Appelant                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shelf`          | `ShopCataloguePricing` — vitrine publique et rayon reconnu                                                                                                                |
+| `cart`           | `ShopCartQuoting` (panier boutique) et `OrderDrafting.quote` (devis pro)                                                                                                  |
+| `checkout`       | `OrderDrafting.draft` — client, boutique et saisie de l'équipe                                                                                                            |
+| `back-office`    | `PriceProjectionQuery` (projection de l'écran de tarification)                                                                                                            |
+| `suggestions`    | `ShopCataloguePricing.pricedItems` — habitudes, suggestions du staff, « souvent pris avec » (depuis le 2026-11-02 ; avant, chacune tarifait le rayon ENTIER sous `shelf`) |
+| `manual-invoice` | `FolieCoffeeBillableArticles` — un article du catalogue dans une facture libre ou son devis                                                                               |
 
 L'`audience` se déduit comme partout : sans société, `public` ; sinon `pro`.
 

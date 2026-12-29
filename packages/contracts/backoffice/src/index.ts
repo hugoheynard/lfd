@@ -2520,6 +2520,25 @@ export type {
 } from "./auto-invoicing.js";
 
 export type { HolderTransferredView } from "./holder-transfer.js";
+export {
+  BILLABLE_ARTICLE_SOURCES,
+  billableOneOffBuyerSchema,
+  priceCompanyArticlesPayloadSchema,
+  priceOneOffArticlesPayloadSchema,
+  searchCompanyArticlesPayloadSchema,
+  searchOneOffArticlesPayloadSchema,
+  type BillableArticlePricesView,
+  type BillableArticleSource,
+  type BillableArticlesView,
+  type BillableArticleView,
+  type BillableOneOffBuyer,
+  type PriceCompanyArticlesPayload,
+  type PricedBillableArticleView,
+  type PriceOneOffArticlesPayload,
+  type SearchCompanyArticlesPayload,
+  type SearchOneOffArticlesPayload,
+  type UnpricedBillableArticleView,
+} from "./billable-articles.js";
 export type { ManualInvoicingCreatedView } from "./manual-invoices.js";
 export {
   creditManualInvoicePayloadSchema,

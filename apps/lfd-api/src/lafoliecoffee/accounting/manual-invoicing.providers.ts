@@ -13,6 +13,12 @@ import { SendManualInvoiceNoticeHandler } from "./manual-invoicing/application/c
 import { ManualCreditNoteNotice } from "./manual-invoicing/application/manual-credit-note-notice.js";
 import { ManualInvoiceNoticeStatus } from "./manual-invoicing/application/manual-invoice-notice-status.js";
 import { GetManualInvoiceDocumentHandler } from "./manual-invoicing/application/queries/get-manual-invoice-document.handler.js";
+import { PriceBillableArticlesHandler } from "./manual-invoicing/application/queries/price-billable-articles.handler.js";
+import { SearchBillableArticlesHandler } from "./manual-invoicing/application/queries/search-billable-articles.handler.js";
+import { BillableBuyers } from "./manual-invoicing/application/billable-buyers.js";
+import { AdminBillableArticlesController } from "./manual-invoicing/http/admin-billable-articles.controller.js";
+import { BillableArticles } from "./manual-invoicing/domain/ports/billable-articles.js";
+import { FolieCoffeeBillableArticles } from "./manual-invoicing/infrastructure/folie-coffee-billable-articles.js";
 import { ManualInvoiceBuyers } from "./manual-invoicing/application/manual-invoice-buyers.js";
 import { ManualInvoiceEmission } from "./manual-invoicing/application/manual-invoice-emission.js";
 import { ManualInvoicePreparation } from "./manual-invoicing/application/manual-invoice-preparation.js";
@@ -96,6 +102,10 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   { provide: ManualInvoicePieces, useClass: PrismaManualInvoicePieces },
   { provide: ManualInvoiceSettingsReader, useClass: PrismaManualInvoiceSettingsReader },
   { provide: ManualInvoiceSettingsRepository, useClass: PrismaManualInvoiceSettingsRepository },
+  { provide: BillableArticles, useClass: FolieCoffeeBillableArticles },
+  BillableBuyers,
+  SearchBillableArticlesHandler,
+  PriceBillableArticlesHandler,
   ManualInvoiceBuyers,
   ManualInvoiceTerms,
   ManualInvoicePreparation,
@@ -125,6 +135,7 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
 /** L'émission, l'avoir, la liste et l'aperçu ; le référentiel et les réglages. */
 export const MANUAL_INVOICING_CONTROLLERS: readonly Type[] = [
   AdminManualInvoicesController,
+  AdminBillableArticlesController,
   AdminOneOffBuyersController,
   AdminAccountingActivitiesController,
   AdminManualInvoiceArticlesController,

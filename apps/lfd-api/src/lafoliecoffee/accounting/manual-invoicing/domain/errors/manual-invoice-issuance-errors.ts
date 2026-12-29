@@ -149,3 +149,23 @@ export class OneOffBuyerNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/** Une société résiliée ou supprimée ne se tarife plus ; elle se facture encore. */
+export class ClosedBuyerNotPriceableError extends BusinessError {
+  constructor(companyId: string) {
+    super(
+      "accounting.manual_invoice.closed_buyer_not_priceable",
+      `Le compte du client ${companyId} est fermé : ses prix ne se calculent plus. Saisir les lignes à la main.`,
+    );
+  }
+}
+
+/** L'acheteur ponctuel dont on demande les prix n'existe pas. */
+export class BillableBuyerNotFoundError extends ResourceNotFoundError {
+  constructor(oneOffBuyerId: string) {
+    super(
+      "accounting.manual_invoice.one_off_buyer_not_found",
+      `L'acheteur ponctuel ${oneOffBuyerId} est introuvable : le rechercher à nouveau, ou le saisir sur place.`,
+    );
+  }
+}

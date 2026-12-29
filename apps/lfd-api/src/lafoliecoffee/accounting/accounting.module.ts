@@ -51,6 +51,8 @@ import { INVOICE_NOTICE_HOLD_PROVIDERS } from "./invoice-notice-hold.providers.j
 import { Module } from "@nestjs/common";
 
 import { BrandModule } from "../../platform/brand/brand.module.js";
+import { CatalogModule } from "../catalog/catalog.module.js";
+import { PricerModule } from "../pricing/pricer.module.js";
 import { OrdersModule } from "../orders/orders.module.js";
 import { DeliveryNotesModule } from "../delivery-notes/delivery-notes.module.js";
 import { CancelCollectionBatchHandler } from "./application/commands/cancel-collection-batch.handler.js";
@@ -267,7 +269,16 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   // `AccountModule` publie qui est un de nos restaurants ; il n'importe pas la
   // comptabilité non plus.
   // `BrandModule` porte le logo du reçu d'une vente à un particulier.
-  imports: [AccountModule, BrandModule, CompanySnapshotModule, OrdersModule, DeliveryNotesModule],
+  imports: [
+    AccountModule,
+    BrandModule,
+    CompanySnapshotModule,
+    OrdersModule,
+    DeliveryNotesModule,
+    // Les articles du catalogue dans la facture libre, au prix de l'acheteur.
+    CatalogModule,
+    PricerModule,
+  ],
   controllers: [
     AdminCollectionReturnsController,
     // Trois surfaces de l'application sur l'adresse des entités, à côté de

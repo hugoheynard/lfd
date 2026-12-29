@@ -42,6 +42,7 @@ export const PRICING = [
   "OrderRevising",
   "OrderDrafting",
   "ShopCartQuoting",
+  "BillableArticles",
 ];
 
 /**
