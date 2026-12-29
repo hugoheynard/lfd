@@ -2,9 +2,14 @@ import { instantToLocal } from "@lfd/contracts";
 
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { EventNotFoundError } from "../../../domain/errors/event-errors.js";
-import type { EventRecord } from "../../../domain/ports/event.reader.js";
-import { KnownArticles, KnownQuotes } from "../../commands/__tests__/commerce-doubles.js";
+import type { EventOrderDetailRecord, EventRecord } from "../../../domain/ports/event.reader.js";
+import {
+  KnownArticles,
+  KnownLinkedOrders,
+  KnownQuotes,
+} from "../../commands/__tests__/commerce-doubles.js";
 import { RecordingEventReader } from "../../commands/__tests__/event-doubles.js";
+import { linkedOrder } from "../../../../supply-order/application/__tests__/supply-doubles.js";
 import { GetEventHandler } from "../get-event.handler.js";
 import { GetEventQuery } from "../get-event.query.js";
 import { ListEventArticlesHandler } from "../list-event-articles.handler.js";
@@ -50,15 +55,50 @@ describe("GetEventHandler", () => {
     const quotes = new KnownQuotes([{ ...quote, companyId: "c_1" }]);
     const { quoteId: _quoteId, ...detail } = record;
     await expect(
-      new GetEventHandler(reader, quotes).execute(new GetEventQuery("evt_1")),
+      new GetEventHandler(reader, quotes, new KnownLinkedOrders()).execute(
+        new GetEventQuery("evt_1"),
+      ),
     ).resolves.toEqual({ ...detail, quote });
+  });
+
+  it("🔴 dit où en sont les commandes de l'atelier, en UNE lecture pour tout l'événement", async () => {
+    const order = (id: string, orderId: string | null): EventOrderDetailRecord => ({
+      id,
+      name: "Buffet",
+      day: "2026-12-05",
+      time: null,
+      fulfillment: { method: "delivery", address: null },
+      lines: [],
+      linesRevision: 0,
+      purchaseOrders: [],
+      supplyLink:
+        orderId === null ? null : { orderId, purchaseOrderId: "bon_1", purchaseOrderVersion: 2 },
+    });
+    const orders = [order("o1", "ord_1"), order("o2", null), order("o3", "ord_3")];
+    const reader = new RecordingEventReader([], new Map([["evt_1", { ...record, orders }]]));
+    const cancelled = linkedOrder({ orderId: "ord_3", orderNumber: "LFC-3", state: "cancelled" });
+    const linked = new KnownLinkedOrders([linkedOrder(), cancelled]);
+
+    const view = await new GetEventHandler(reader, new KnownQuotes(), linked).execute(
+      new GetEventQuery("evt_1"),
+    );
+
+    const bon = { purchaseOrderId: "bon_1", purchaseOrderVersion: 2 };
+    expect(view.orders.map(({ supplyOrder }) => supplyOrder)).toEqual([
+      { ...linkedOrder(), ...bon },
+      null,
+      { ...cancelled, ...bon },
+    ]);
+    expect(linked.asked).toEqual([["ord_1", "ord_3"]]);
   });
 
   it("404 sur un événement inconnu", async () => {
     await expect(
-      new GetEventHandler(new RecordingEventReader(), new KnownQuotes()).execute(
-        new GetEventQuery("absent"),
-      ),
+      new GetEventHandler(
+        new RecordingEventReader(),
+        new KnownQuotes(),
+        new KnownLinkedOrders(),
+      ).execute(new GetEventQuery("absent")),
     ).rejects.toThrow(EventNotFoundError);
   });
 });

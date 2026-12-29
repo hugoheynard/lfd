@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { EventContactView, EventLineView } from "./admin-event-lines.js";
 import type { EventPurchaseOrderView } from "./admin-event-purchase-orders.js";
+import type { EventSupplyOrderView } from "./admin-event-supply.js";
 import type { ManualQuoteState } from "./manual-quotes.js";
 
 /**
@@ -177,6 +178,8 @@ export interface EventOrderView {
   readonly linesRevision: number;
   /** Ses bons, toutes versions : par fournisseur, la plus récente d'abord. */
   readonly purchaseOrders: readonly EventPurchaseOrderView[];
+  /** La dernière commande passée à l'atelier, annulée comprise ; `null` : aucune. */
+  readonly supplyOrder: EventSupplyOrderView | null;
 }
 
 /**

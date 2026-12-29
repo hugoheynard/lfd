@@ -56,6 +56,32 @@ export class EventPickupPointNotFoundError extends ResourceNotFoundError {
   }
 }
 
+/** Ce qu'une commande de l'atelier encore à faire empêche. */
+export type HeldEventGesture = "move_event" | "move_order" | "archive_order" | "archive_event";
+
+const HELD_GESTURES: Readonly<Record<HeldEventGesture, string>> = {
+  move_event: "L'événement n'est pas déplacé",
+  move_order: "La commande n'a pas changé de jour",
+  archive_order: "La commande n'est pas retirée",
+  archive_event: "L'événement n'est pas archivé",
+};
+
+/** L'atelier préparerait pour un jour, ou pour un événement, qui n'est plus le bon. */
+export class EventSupplyOrderOpenError extends BusinessError {
+  constructor(
+    readonly gesture: HeldEventGesture,
+    readonly orderNumbers: readonly string[],
+  ) {
+    const many = orderNumbers.length > 1;
+    super(
+      "events.supply.order_open",
+      `${HELD_GESTURES[gesture]} : l'atelier prépare encore ${orderNumbers.join(", ")}. ` +
+        `Annulez d'abord ${many ? "ces commandes depuis leur fiche" : "cette commande depuis sa fiche"}, ` +
+        "puis recommencez.",
+    );
+  }
+}
+
 /** Un fournisseur prépare encore cette commande : la retirer ne le préviendrait pas. */
 export class EventOrderPurchaseOrderInForceError extends BusinessError {
   constructor(

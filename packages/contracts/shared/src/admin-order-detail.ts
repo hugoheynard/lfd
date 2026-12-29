@@ -169,11 +169,27 @@ export interface AdminOrderView extends OrderView {
    */
   readonly settledOutside?: OutsideSettlementView | null;
   /**
+   * **L'événement d'où vient la commande**, si l'équipe l'a passée depuis un de ses bons.
+   * Absent d'une commande qui n'est pas « facturée hors de l'application ».
+   */
+  readonly eventOrigin?: AdminOrderEventOriginView | null;
+  /**
    * Le reçu de la vente se télécharge-t-il
    * (`GET /admin/orders/:orderId/recu.pdf`) ? Absent quand la commande n'est
    * pas celle d'un particulier, ou d'un serveur plus ancien.
    */
   readonly receiptAvailable?: boolean;
+}
+
+/**
+ * L'événement, son organisateur et le bon. La forme d'`OrderEventOriginView`
+ * (`@lfd/backoffice-contracts`), que ce paquet ne peut pas importer.
+ */
+export interface AdminOrderEventOriginView {
+  readonly eventId: string;
+  readonly eventName: string;
+  readonly organizerName: string | null;
+  readonly purchaseOrderNumber: string;
 }
 
 /** Une commande déclarée non retirée, telle que la fiche la raconte. */

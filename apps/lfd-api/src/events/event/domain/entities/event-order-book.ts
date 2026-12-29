@@ -2,6 +2,8 @@ import {
   EventOrderDayOutsideError,
   EventOrderNotFoundError,
   EventOrderPurchaseOrderInForceError,
+  EventSupplyOrderOpenError,
+  type HeldEventGesture,
 } from "../errors/event-order-errors.js";
 import type { EventDate } from "../value-objects/event-date.js";
 import type { EventPeriod } from "../value-objects/event-period.js";
@@ -18,6 +20,22 @@ export interface EventGesture {
 export interface LivePurchaseOrder {
   readonly number: string;
   readonly supplierName: string;
+}
+
+/** Une commande passée à l'atelier, encore à faire ou à remettre. */
+export interface OpenSupplyOrder {
+  readonly eventOrderId: string;
+  readonly orderNumber: string;
+}
+
+/** @throws {EventSupplyOrderOpenError} l'atelier en prépare au moins une. */
+export function assertNoneOpen(gesture: HeldEventGesture, open: readonly OpenSupplyOrder[]): void {
+  if (open.length > 0) {
+    throw new EventSupplyOrderOpenError(
+      gesture,
+      open.map(({ orderNumber }) => orderNumber),
+    );
+  }
 }
 
 /**
@@ -68,10 +86,20 @@ export class EventOrderBook {
   /**
    * @throws {EventOrderNotFoundError} inconnue ici, ou retirée.
    * @throws {EventOrderDayOutsideError} le jour n'est pas de l'événement.
+   * @throws {EventSupplyOrderOpenError} elle changerait de jour, et l'atelier la prépare.
    */
-  revise(id: string, details: EventOrderDetails, gesture: EventGesture, period: EventPeriod): void {
+  revise(
+    id: string,
+    details: EventOrderDetails,
+    gesture: EventGesture,
+    period: EventPeriod,
+    open: readonly OpenSupplyOrder[],
+  ): void {
     const order = this.findActive(id);
     assertInside(details.day, period);
+    if (!details.day.equals(order.day)) {
+      assertNoneOpen("move_order", openOf(id, open));
+    }
     order.revise(details, gesture.by, gesture.at);
     this.touched.add(order);
   }
@@ -86,16 +114,20 @@ export class EventOrderBook {
    *
    * @throws {EventOrderNotFoundError} elle n'est pas de cet événement.
    * @throws {EventOrderPurchaseOrderInForceError} un fournisseur la prépare encore.
+   * @throws {EventSupplyOrderOpenError} son bon est annulé, mais pas la commande de l'atelier.
    */
-  archive(id: string, gesture: EventGesture, inForce: readonly LivePurchaseOrder[]): void {
-    const order = this.find(id);
-    if (order === undefined) {
-      throw new EventOrderNotFoundError(id);
-    }
+  archive(
+    id: string,
+    gesture: EventGesture,
+    inForce: readonly LivePurchaseOrder[],
+    open: readonly OpenSupplyOrder[],
+  ): void {
+    const order = this.held(id);
     if (order.isActive) {
       if (inForce.length > 0) {
         throw new EventOrderPurchaseOrderInForceError(order.name, inForce);
       }
+      assertNoneOpen("archive_order", openOf(id, open));
       order.archive(gesture.by, gesture.at);
       this.touched.add(order);
     }
@@ -123,6 +155,15 @@ export class EventOrderBook {
     }
   }
 
+  /** Retirée comprise. @throws {EventOrderNotFoundError} elle n'est pas de cet événement. */
+  held(id: string): EventOrder {
+    const order = this.find(id);
+    if (order === undefined) {
+      throw new EventOrderNotFoundError(id);
+    }
+    return order;
+  }
+
   /** @throws {EventOrderNotFoundError} inconnue ici, ou retirée. */
   findActive(id: string): EventOrder {
     const order = this.find(id);
@@ -135,6 +176,10 @@ export class EventOrderBook {
   private find(id: string): EventOrder | undefined {
     return this.orders.find((order) => order.id === id);
   }
+}
+
+function openOf(id: string, open: readonly OpenSupplyOrder[]): readonly OpenSupplyOrder[] {
+  return open.filter(({ eventOrderId }) => eventOrderId === id);
 }
 
 function assertInside(day: EventDate, period: EventPeriod): void {

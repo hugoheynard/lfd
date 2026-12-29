@@ -44,6 +44,16 @@ export const counterParticularSettlementSchema = z.discriminatedUnion("venue", [
     /** La référence que l'application donne à la commande ; facultative, se complète plus tard. */
     orderReference: z.string().nullable().optional(),
   }),
+  /**
+   * « Facturée hors de l'application » : la commande d'un événement, que son
+   * organisateur facture. Elle n'existe qu'avec le bon de l'atelier, auquel elle se
+   * rattache dans la même transaction (`evenements/plan-bons-de-commande.md`, § 5.3).
+   */
+  z.strictObject({
+    venue: z.literal("billed_outside"),
+    eventId: z.string().trim().min(1, "événement requis"),
+    eventPurchaseOrderId: z.string().trim().min(1, "bon de commande requis"),
+  }),
 ]);
 export type CounterParticularSettlement = z.infer<typeof counterParticularSettlementSchema>;
 

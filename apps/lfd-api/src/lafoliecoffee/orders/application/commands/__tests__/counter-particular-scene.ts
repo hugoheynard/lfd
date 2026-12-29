@@ -1,3 +1,8 @@
+import {
+  EventPurchaseOrders,
+  type EventSupplyPlacement,
+  type EventSupplyRequest,
+} from "../../../../../events/channels/commerce/index.js";
 import { InMemoryOfferedOptionGroups } from "../../../../catalog/infrastructure/in-memory-offered-option-groups.js";
 import { ProposedThirdPartyApps } from "../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
 import type { CounterFichePromotionBuyer } from "../../services/counter-fiche-promotion-buyer.js";
@@ -237,6 +242,23 @@ export function counterPayload(
   };
 }
 
+/** Les bons des événements : il note chaque geste, et refuse celui qu'on lui dit. */
+export class RecordingPurchaseOrders extends EventPurchaseOrders {
+  readonly judged: EventSupplyRequest[] = [];
+  readonly attached: EventSupplyPlacement[] = [];
+  refusal: { readonly on: "judge" | "attach"; readonly error: Error } | null = null;
+
+  judge(request: EventSupplyRequest): Promise<void> {
+    this.judged.push(request);
+    return this.refusal?.on === "judge" ? Promise.reject(this.refusal.error) : Promise.resolve();
+  }
+
+  attach(placement: EventSupplyPlacement): Promise<void> {
+    this.attached.push(placement);
+    return this.refusal?.on === "attach" ? Promise.reject(this.refusal.error) : Promise.resolve();
+  }
+}
+
 /** Les deux passations sans société, l'estimation, et tout ce qu'ils ont touché. */
 export function counterScene(
   promotionBuyers: CounterFichePromotionBuyer = counterFichePromotionBuyer(),
@@ -250,6 +272,7 @@ export function counterScene(
     [DISABLED]: "disabled",
   });
   const composition = drafting();
+  const purchaseOrders = new RecordingPurchaseOrders();
   const thirdPartyApps = new ProposedThirdPartyApps(LISTED_APPS);
   const handler = new PlaceParticularOrderAtCounterHandler(
     particulars,
@@ -262,6 +285,7 @@ export function counterScene(
     new CustomerCancellationDeadline(new FixedCancellationSettings()),
     thirdPartyApps,
     promotionBuyers,
+    purchaseOrders,
   );
   // La commande offerte à un particulier : le même mur, la même composition.
   const offerer = new PlaceOfferedParticularOrderHandler(
@@ -286,6 +310,7 @@ export function counterScene(
     cutoffNotice,
     thirdPartyApps,
     promotionBuyers,
+    purchaseOrders,
   );
   const offerEstimator = new EstimateOfferedParticularOrderHandler(
     particulars,
@@ -293,5 +318,14 @@ export function counterScene(
     cutoffNotice,
     promotionBuyers,
   );
-  return { handler, offerer, estimator, offerEstimator, placed, published, durable };
+  return {
+    handler,
+    offerer,
+    estimator,
+    offerEstimator,
+    placed,
+    published,
+    durable,
+    purchaseOrders,
+  };
 }

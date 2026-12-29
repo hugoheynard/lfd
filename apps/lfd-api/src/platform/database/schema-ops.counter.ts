@@ -442,6 +442,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   EventPurchaseOrder: "events",
   EventPurchaseOrderCounter: "events",
   EventSupplier: "events",
+  EventSupplyOrder: "events",
   FunctionSheet: "events",
   // Le plan de table, dans son bloc `src/seating/`.
   LegalText: "legal_texts",

@@ -15,8 +15,9 @@ export const PARTICULAR_COUNTER_PLACEMENT_GESTURE = "orders.place-particular-at-
  * clé renvoyée sur un panier corrigé après un succès est refusée (409) ; après
  * un refus, elle est rendue et le renvoi corrigé repasse. Le total vu n'y
  * entre pas, comme pour les autres passations. Le règlement choisi y entre,
- * application tierce comprise (`appId` ou nom d'« Autre ») : la même clé
- * renvoyée avec un autre mode est un autre panier.
+ * application tierce comprise (`appId` ou nom d'« Autre »), et l'événement et son bon
+ * pour une commande facturée hors de l'application : la même clé renvoyée avec un autre
+ * mode, ou un autre bon, est un autre geste.
  */
 export function particularCounterPlacementIntent(
   staffUserId: string,

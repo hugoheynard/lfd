@@ -14,7 +14,13 @@ import {
 import { moveEventContents } from "./event-contents-days.js";
 import { EventCustomerFile } from "./event-customer-file.js";
 import type { EventLinesEdit } from "./event-line-book.js";
-import { EventOrderBook, type EventGesture, type LivePurchaseOrder } from "./event-order-book.js";
+import {
+  assertNoneOpen,
+  EventOrderBook,
+  type EventGesture,
+  type LivePurchaseOrder,
+  type OpenSupplyOrder,
+} from "./event-order-book.js";
 import type { EventOrder, EventOrderDetails } from "./event-order.js";
 import { EventOrganizer, type OrganizingEntity } from "./event-organizer.js";
 import type {
@@ -195,13 +201,19 @@ export class Event {
 
   /**
    * Change les jours ; ses commandes et ses fiches suivent {@link moveEventContents}.
+   * L'allonger ou le raccourcir laisse à chaque commande son jour : `open` ne l'empêche pas.
    *
    * @throws {EventArchivedError} l'événement est archivé.
+   * @throws {EventSupplyOrderOpenError} ses commandes changeraient de jour, et l'atelier en
+   *   prépare une.
    */
-  reschedule(period: EventPeriod, at: Date): void {
+  reschedule(period: EventPeriod, at: Date, open: readonly OpenSupplyOrder[] = []): void {
     this.assertLive();
     if (period.equals(this.currentPeriod)) {
       return;
+    }
+    if (period.hasSameLengthAs(this.currentPeriod)) {
+      assertNoneOpen("move_event", open);
     }
     moveEventContents(this.currentPeriod, period, this.orderBook, this.sheetBook);
     this.currentPeriod = period;
@@ -223,9 +235,15 @@ export class Event {
     this.touched = gesture.at;
   }
 
-  reviseOrder(id: string, details: EventOrderDetails, gesture: EventGesture): void {
+  /** Les autres refus sont ceux de {@link EventOrderBook.revise}. */
+  reviseOrder(
+    id: string,
+    details: EventOrderDetails,
+    gesture: EventGesture,
+    open: readonly OpenSupplyOrder[] = [],
+  ): void {
     this.assertLive();
-    this.orderBook.revise(id, details, gesture, this.currentPeriod);
+    this.orderBook.revise(id, details, gesture, this.currentPeriod, open);
     this.touched = gesture.at;
   }
 
@@ -253,10 +271,20 @@ export class Event {
     return this.orderBook.findActive(id);
   }
 
+  /** Une commande de l'événement, retirée comprise. Refus : {@link EventOrderBook.held}. */
+  heldOrder(id: string): EventOrder {
+    return this.orderBook.held(id);
+  }
+
   /** Les refus sont ceux de {@link EventOrderBook.archive}. */
-  archiveOrder(id: string, gesture: EventGesture, inForce: readonly LivePurchaseOrder[]): void {
+  archiveOrder(
+    id: string,
+    gesture: EventGesture,
+    inForce: readonly LivePurchaseOrder[],
+    open: readonly OpenSupplyOrder[] = [],
+  ): void {
     this.assertLive();
-    this.orderBook.archive(id, gesture, inForce);
+    this.orderBook.archive(id, gesture, inForce, open);
     this.touched = gesture.at;
   }
 
@@ -331,9 +359,14 @@ export class Event {
     }
   }
 
-  /** Archiver un événement archivé ne change rien. */
-  archive(at: Date): void {
+  /**
+   * Archiver un événement archivé ne change rien.
+   *
+   * @throws {EventSupplyOrderOpenError} l'atelier prépare encore une de ses commandes.
+   */
+  archive(at: Date, open: readonly OpenSupplyOrder[] = []): void {
     if (this.archived === null) {
+      assertNoneOpen("archive_event", open);
       this.archived = at;
       this.touched = at;
     }

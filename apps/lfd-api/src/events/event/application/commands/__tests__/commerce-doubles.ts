@@ -3,6 +3,8 @@ import {
   EventArticles,
   type EventCustomer,
   EventCustomers,
+  type EventLinkedOrder,
+  EventLinkedOrders,
   EventPickupPoints,
   type EventQuote,
   EventQuotes,
@@ -41,6 +43,20 @@ export class KnownCustomers extends EventCustomers {
 
   find(companyId: string): Promise<EventCustomer | null> {
     return Promise.resolve(this.known.get(companyId) ?? null);
+  }
+}
+
+/** Les commandes de l'atelier que le commerce connaît ; il note chaque lecture. */
+export class KnownLinkedOrders extends EventLinkedOrders {
+  readonly asked: (readonly string[])[] = [];
+
+  constructor(private readonly known: readonly EventLinkedOrder[] = []) {
+    super();
+  }
+
+  find(orderIds: readonly string[]): Promise<readonly EventLinkedOrder[]> {
+    this.asked.push(orderIds);
+    return Promise.resolve(this.known.filter(({ orderId }) => orderIds.includes(orderId)));
   }
 }
 

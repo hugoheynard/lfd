@@ -102,6 +102,7 @@ import type { IntendedSettlement } from "../value-objects/intended-settlement.js
 import type { OutsideSettlement } from "../value-objects/outside-settlement.js";
 import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 import type { ThirdPartySettlement } from "../value-objects/third-party-settlement.js";
+import { BilledOutsideOrderOfferedError } from "../errors/event-order-errors.js";
 import { ShopTillOrderShapeError } from "../errors/shop-till-order-errors.js";
 import {
   InvoiceSeparationPayerOnQuoteError,
@@ -695,6 +696,7 @@ export class Order {
    *
    * @throws {ShopTillOrderShapeError} société, saisie hors comptoir, ou règlement déjà décidé.
    * @throws {ShopTillOrderNotPickupError} une livraison, à payer au retrait.
+   * @throws {BilledOutsideOrderOfferedError} offerte, et facturée hors de l'application.
    */
   settleOutsideUs(settlement: OutsideSettlement): void {
     if (
@@ -706,6 +708,9 @@ export class Order {
       throw new ShopTillOrderShapeError();
     }
     ensureShopTillPickup(this.fulfillment.method, settlement.venue);
+    if (settlement.venue === "billed_outside" && this.offerValue !== null) {
+      throw new BilledOutsideOrderOfferedError();
+    }
     this.payment = { status: "not_required", intentId: null };
     this.settlementVenueValue = settlement.venue;
     this.thirdPartyValue = settlement.venue === "third_party_app" ? settlement.app : null;

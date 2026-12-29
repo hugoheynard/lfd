@@ -3,6 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { EventPickupPoints } from "../../../channels/commerce/index.js";
+import { OpenSupplyOrders } from "../../../supply-order/application/services/open-supply-orders.js";
 import { EventNotFoundError } from "../../domain/errors/event-errors.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { orderDetailsFrom } from "./event-order-request.js";
@@ -20,6 +21,7 @@ export class ReviseEventOrderHandler implements ICommandHandler<ReviseEventOrder
   constructor(
     private readonly events: EventRepository,
     private readonly pickupPoints: EventPickupPoints,
+    private readonly supplyOrders: OpenSupplyOrders,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
   ) {}
@@ -32,7 +34,8 @@ export class ReviseEventOrderHandler implements ICommandHandler<ReviseEventOrder
       if (event === null) {
         throw new EventNotFoundError(command.eventId);
       }
-      event.reviseOrder(command.orderId, details, gesture);
+      const open = await this.supplyOrders.ofEvent(event.id);
+      event.reviseOrder(command.orderId, details, gesture, open);
       await this.events.save(event);
     });
   }

@@ -44,7 +44,7 @@ import {
 } from "../src/platform/database/client/client.js";
 import { Clock } from "../src/platform/time/clock.js";
 import { SystemClock } from "../src/platform/time/system-clock.js";
-import { billOutside } from "./billed-outside-order.js";
+import { billedOutside, issueWorkshopOrder } from "./billed-outside-order.js";
 import { staffWithRole } from "./delivery-driver-scene.js";
 import { declareBins, depart, loadBin } from "./delivery-loading-scene.js";
 import {
@@ -352,10 +352,7 @@ describe("le taux de commandes sans rattrapage", () => {
   );
 
   it("🔴 une commande facturée hors de l'application ne fait pas échouer le taux : son règlement", async () => {
-    await billOutside(
-      ctx,
-      await particularOrder({ venue: "third_party_app", appName: "Ailleurs" }),
-    );
+    await particularOrder(billedOutside(await issueWorkshopOrder(ctx, yesterday())));
 
     const view = await flowRate(addDays(today(), -7), addDays(today(), 1));
 

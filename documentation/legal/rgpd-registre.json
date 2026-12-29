@@ -1213,6 +1213,24 @@
       "information": false
     },
     {
+      "colonne": "events.supply_order.placed_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a passé la commande de l'atelier depuis un bon (`evenements/plan-bons-de-commande.md`, § 5.3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
+      "colonne": "events.supply_order.released_by",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a repassé une commande annulée, ce qui referme le lien de l'ancienne (`evenements/plan-bons-de-commande.md`, § 5.3).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "events.function_sheet.uploaded_by",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -90,6 +90,11 @@ export class PrismaEventReader extends EventReader {
               include: { supplier: { select: { name: true } } },
               orderBy: [{ supplierId: "asc" }, { version: "desc" }],
             },
+            supplyOrders: {
+              include: { purchaseOrder: { select: { version: true } } },
+              orderBy: [{ placedAt: "desc" }, { id: "desc" }],
+              take: 1,
+            },
           },
           orderBy: [
             { serviceDay: "asc" },

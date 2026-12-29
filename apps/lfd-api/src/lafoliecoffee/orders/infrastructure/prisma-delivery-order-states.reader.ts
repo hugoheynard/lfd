@@ -6,15 +6,13 @@ import {
 } from "../../../delivery/channels/commerce/index.js";
 import { OrderStatus } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { orderLifeStateOf } from "./order-life-state.js";
 
 /**
  * **Où en est la commande d'un arrêt**, rendu par le commerce à la porte
  * (`a-la-porte.md`, AP-D2). Lu par identifiant — la livraison ne connaît
  * une commande que par lui — sans montant ni adresse.
- *
- * `handed_over` : le retrait recopié par le commerce (`handed_over_at`, posé
- * par `markFulfilled`), ou le statut `fulfilled` — l'un sans l'autre ne se
- * produit pas, mais l'un ou l'autre suffit à dire que ce n'est plus à remettre.
+ * L'état est celui que tout bloc voisin reçoit ({@link orderLifeStateOf}).
  */
 @Injectable()
 export class PrismaDeliveryOrderStatesReader extends DeliveryOrderStatesReader {
@@ -30,7 +28,11 @@ export class PrismaDeliveryOrderStatesReader extends DeliveryOrderStatesReader {
       where: { id: { in: [...orderIds] } },
       select: { id: true, status: true, handedOverAt: true },
     });
-    return rows.map((row) => ({ orderId: row.id, state: stateOf(row), ready: isReady(row) }));
+    return rows.map((row) => ({
+      orderId: row.id,
+      state: orderLifeStateOf(row),
+      ready: isReady(row),
+    }));
   }
 }
 
@@ -49,14 +51,4 @@ function isReady(row: {
     return false;
   }
   return row.handedOverAt !== null || READY_STATUSES.has(row.status);
-}
-
-function stateOf(row: {
-  readonly status: OrderStatus;
-  readonly handedOverAt: Date | null;
-}): DeliveryOrderState["state"] {
-  if (row.handedOverAt !== null || row.status === OrderStatus.fulfilled) {
-    return "handed_over";
-  }
-  return row.status === OrderStatus.cancelled ? "cancelled" : "open";
 }

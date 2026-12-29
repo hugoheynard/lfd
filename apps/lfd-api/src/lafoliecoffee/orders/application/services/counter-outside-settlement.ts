@@ -25,6 +25,9 @@ type ThirdPartyEntry = Extract<CounterParticularSettlement, { venue: "third_part
  * proposée : le rapport par application lirait sinon la même sur deux
  * lignes. Le value object juge ensuite nom et référence.
  *
+ * `billed_outside` ne rend que son lieu : le bon de l'événement se juge et se rattache
+ * à part (`event-supply-binding.ts`).
+ *
  * @throws {ThirdPartyAppNotProposedError} l'application choisie est archivée ou inconnue.
  * @throws {ThirdPartyAppListedError} le nom d'« Autre » est dans la liste.
  * @throws {InvalidThirdPartyAppNameError} @throws {InvalidThirdPartyOrderReferenceError}
@@ -39,6 +42,7 @@ export async function counterOutsideSettlementOf(
   switch (settlement.venue) {
     case "shop_till":
     case "shop_till_prepaid":
+    case "billed_outside":
       return { venue: settlement.venue };
     case "third_party_app":
       return { venue: settlement.venue, app: await thirdPartySettlementOf(settlement, apps) };

@@ -7,6 +7,7 @@ import type {
 } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
+import { EventOrderOrigins } from "../../../../events/channels/commerce/index.js";
 import { OrderInscriptionReader } from "../../../../production/channels/commerce/index.js";
 import {
   StaffAuthorDirectory,
@@ -94,6 +95,8 @@ import { trailStaffIdsOf, trailViewOf } from "./admin-order-trail.view.js";
  * Et ses rattrapages (`le-pointage-et-les-rattrapages.md`) : le complément
  * qu'elle est, ou ceux qu'elle a reçus et les corrections de son livré — et
  * le fil de tous ses rattrapages, que la comptabilité publie.
+ *
+ * Et l'événement d'où elle vient, si elle est partie d'un de ses bons.
  */
 @QueryHandler(GetAdminOrderQuery)
 export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, AdminOrderView> {
@@ -120,6 +123,7 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
     private readonly adjustments: OrderAdjustmentsReading,
     private readonly adjustmentTrail: OrderAdjustmentTrailReader,
     private readonly retailSales: OrderRetailSaleReader,
+    private readonly eventOrigins: EventOrderOrigins,
   ) {}
 
   async execute(query: GetAdminOrderQuery): Promise<AdminOrderView> {
@@ -201,6 +205,10 @@ export class GetAdminOrderHandler implements IQueryHandler<GetAdminOrderQuery, A
       // Seule la commande d'un particulier a un reçu : la lecture ne se fait que pour elle.
       ...(owned.clientele === "public"
         ? { receiptAvailable: await this.retailSales.hasRetailSale(query.orderId) }
+        : {}),
+      // Seul ce lieu part du bon d'un événement : les autres fiches ne le demandent pas.
+      ...(owned.settledOutside?.venue === "billed_outside"
+        ? { eventOrigin: await this.eventOrigins.originOf(query.orderId) }
         : {}),
       ...(reviews === null ? {} : { review: reviewStateOf(reviews, staffAuthors) }),
       ...(overrides === null

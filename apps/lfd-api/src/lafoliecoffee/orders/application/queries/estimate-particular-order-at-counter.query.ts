@@ -12,5 +12,7 @@ export class EstimateParticularOrderAtCounterQuery {
     readonly payload: CounterParticularOrderEstimatePayload,
     /** Le droit d'offrir (`b2b_offer_order:write`), lu en base par la porte. */
     readonly mayOfferDelivery: boolean = false,
+    /** Le droit d'écrire les événements (`events:write`), lu en base par la porte. */
+    readonly mayOrderForEvent: boolean = false,
   ) {}
 }

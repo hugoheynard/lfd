@@ -88,8 +88,8 @@ const CHANGED = () => ({
   lines: [{ sku: OUTSIDE_SKU, quantity: 7 }],
 });
 
-describe("aucune passation ne la crée", () => {
-  it("🔴 le comptoir refuse le lieu, au devis comme à la commande (400)", async () => {
+describe("elle n'existe qu'avec un bon", () => {
+  it("🔴 le comptoir refuse le lieu sans bon, au devis comme à la commande (400)", async () => {
     const { placedByUserId } = await rowOf();
     const basket = {
       buyerUserId: placedByUserId,

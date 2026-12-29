@@ -17,7 +17,7 @@ import { ConvertLoyaltyPointsCommand } from "../src/lafoliecoffee/loyalty/applic
 import { CardRefunds } from "../src/payment/channels/requests/index.js";
 import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
 import { E2E_CARD_ACCOUNT } from "./card-payments.js";
-import { billOutside } from "./billed-outside-order.js";
+import { billedOutside, issueWorkshopOrder } from "./billed-outside-order.js";
 import { daysAgo, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import { createUser } from "./factories.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
@@ -347,9 +347,11 @@ describe("ce qui ne s'enregistre pas", () => {
     async (venue) => {
       await started();
       const settlement =
-        venue === "shop_till"
-          ? { venue }
-          : { venue: "third_party_app", appName: "Une application de passage" };
+        venue === "billed_outside"
+          ? billedOutside(await issueWorkshopOrder(ctx, serviceDay()))
+          : venue === "shop_till"
+            ? { venue }
+            : { venue, appName: "Une application de passage" };
       const basket = {
         buyerUserId: (await createUser(ctx.prisma, { auth0Sub: `auth0|${venue}` })).id,
         settlement,
@@ -371,10 +373,6 @@ describe("ce qui ne s'enregistre pas", () => {
           .send({ ...basket, expectedTotalCents: seen.amounts?.totalCents })
           .expect(201),
       );
-      // Aucune passation ne crée encore ce lieu : l'aide de test le pose.
-      if (venue === "billed_outside") {
-        await billOutside(ctx, id);
-      }
       const row = await ctx.prisma.order.findUniqueOrThrow({ where: { id } });
       await deliver(ctx, row);
       expect(await saleOf(ctx, id)).toBeNull();

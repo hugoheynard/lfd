@@ -1,5 +1,6 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
+import { EventPurchaseOrders } from "../../../../events/channels/commerce/index.js";
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { CounterFichePromotionBuyer } from "../services/counter-fiche-promotion-buyer.js";
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
@@ -12,7 +13,11 @@ import { OrderRepository } from "../../domain/ports/order.repository.js";
 import { ensureMayOffer } from "../services/order-offering.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
 import { ShopTillParticularPlacement } from "../services/shop-till-particular-placement.js";
-import { ORDINARY_STAFF_PLACEMENT } from "../services/staff-order-placement.js";
+import {
+  ensureMayOrderForEvent,
+  eventSupplyBinding,
+  eventSupplyOf,
+} from "../services/event-supply-binding.js";
 import {
   PARTICULAR_COUNTER_PLACEMENT_REPLAY,
   particularCounterPlacementIntent,
@@ -33,6 +38,10 @@ import {
  * que la transformation d'un reliquat de particulier partage. Aucune intention de paiement, aucun
  * lien, aucun bon de fidélité. L'accusé de commande part par le fait durable
  * `CommerceOrderPlacedFact`, comme pour toute commande décidée à la passation.
+ *
+ * Partie du bon d'un événement (`billed_outside`), elle est jugée avant d'être composée,
+ * puis rattachée au bon dans sa transaction : un refus de l'événement ne laisse aucune
+ * commande.
  */
 @CommandHandler(PlaceParticularOrderAtCounterCommand)
 export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
@@ -52,6 +61,7 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
     cancellationDeadline: CustomerCancellationDeadline,
     thirdPartyApps: ThirdPartyAppChoices,
     promotionBuyers: CounterFichePromotionBuyer,
+    private readonly purchaseOrders: EventPurchaseOrders,
   ) {
     this.placement = new ShopTillParticularPlacement({
       particulars,
@@ -72,6 +82,7 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
    * la commande déjà notée ; un refus levé avant l'écriture rend la clé.
    *
    * @throws {OfferNotPermittedError} la livraison offerte sans le droit d'offrir.
+   * @throws {EventOrderNotPermittedError} la commande d'un événement sans le droit de l'écrire.
    * @throws {GestureInFlightError} la même clé est encore en vol.
    * @throws {IntentKeyReusedError} la clé a déjà noté un autre panier.
    */
@@ -80,16 +91,22 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
   ): Promise<PlaceParticularOrderAtCounterResult> {
     // Avant l'intention : un refus de droit ne consomme pas la clé de l'écran.
     ensureMayOffer(command.payload.offerDelivery === true, command.mayOfferDelivery);
+    const supply = eventSupplyOf(command.payload);
+    ensureMayOrderForEvent(supply, command.mayOrderForEvent);
     return this.intents.runSealed(
       particularCounterPlacementIntent(command.staffUserId, command.intentKey, command.payload),
       PARTICULAR_COUNTER_PLACEMENT_REPLAY,
-      (seal) =>
-        this.placement.place(
+      async (seal) => {
+        if (supply !== null) {
+          await this.purchaseOrders.judge(supply);
+        }
+        return this.placement.place(
           { staffUserId: command.staffUserId, payload: command.payload },
           PLACEMENT_POLICY,
-          ORDINARY_STAFF_PLACEMENT,
+          eventSupplyBinding(this.purchaseOrders, supply, command.staffUserId),
           seal,
-        ),
+        );
+      },
     );
   }
 }

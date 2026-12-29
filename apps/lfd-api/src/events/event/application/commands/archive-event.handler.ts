@@ -2,13 +2,15 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
 import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
+import { OpenSupplyOrders } from "../../../supply-order/application/services/open-supply-orders.js";
 import { EventNotFoundError } from "../../domain/errors/event-errors.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
 import { ArchiveEventCommand } from "./archive-event.command.js";
 
 /**
  * **Archiver un événement.** Rien n'est effacé : l'événement et ses fiches
- * restent en base, hors de la table. Rejoué, l'archivage garde son premier
+ * restent en base, hors de la table. Une commande que l'atelier prépare encore le
+ * retient. Rejoué, l'archivage garde son premier
  * instant.
  *
  * @sans-journal le bloc des événements n'a pas de journal : un événement ne
@@ -18,6 +20,7 @@ import { ArchiveEventCommand } from "./archive-event.command.js";
 export class ArchiveEventHandler implements ICommandHandler<ArchiveEventCommand, void> {
   constructor(
     private readonly events: EventRepository,
+    private readonly supplyOrders: OpenSupplyOrders,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
   ) {}
@@ -29,7 +32,7 @@ export class ArchiveEventHandler implements ICommandHandler<ArchiveEventCommand,
       if (event === null) {
         throw new EventNotFoundError(command.eventId);
       }
-      event.archive(at);
+      event.archive(at, await this.supplyOrders.ofEvent(event.id));
       await this.events.save(event);
     });
   }

@@ -1,6 +1,7 @@
-import { Module } from "@nestjs/common";
+import { Global, Module } from "@nestjs/common";
 
 import { BrandModule } from "../platform/brand/brand.module.js";
+import { EventOrderOrigins, EventPurchaseOrders } from "./channels/commerce/index.js";
 import { AddEventOrderHandler } from "./event/application/commands/add-event-order.handler.js";
 import { ArchiveEventOrderHandler } from "./event/application/commands/archive-event-order.handler.js";
 import { ArchiveEventHandler } from "./event/application/commands/archive-event.handler.js";
@@ -57,12 +58,27 @@ import { EventSupplierListing } from "./supplier/domain/ports/event-supplier-lis
 import { AdminEventSuppliersController } from "./supplier/http/admin-event-suppliers.controller.js";
 import { PrismaEventSupplierListRepository } from "./supplier/infrastructure/prisma-event-supplier-list.repository.js";
 import { PrismaEventSupplierListing } from "./supplier/infrastructure/prisma-event-supplier-listing.js";
+import { GetSupplyDraftHandler } from "./supply-order/application/queries/get-supply-draft.handler.js";
+import { OpenSupplyOrders } from "./supply-order/application/services/open-supply-orders.js";
+import { SuppliedPurchaseOrders } from "./supply-order/application/services/supplied-purchase-orders.js";
+import { SupplySubjects } from "./supply-order/application/services/supply-subjects.js";
+import { LiveSupplyLinks } from "./supply-order/domain/ports/live-supply-links.js";
+import { SupplyOrderFileRepository } from "./supply-order/domain/ports/supply-order-file.repository.js";
+import { AdminEventSupplyController } from "./supply-order/http/admin-event-supply.controller.js";
+import { PrismaEventOrderOrigins } from "./supply-order/infrastructure/prisma-event-order-origins.js";
+import { PrismaLiveSupplyLinks } from "./supply-order/infrastructure/prisma-live-supply-links.js";
+import { PrismaSupplyOrderFileRepository } from "./supply-order/infrastructure/prisma-supply-order-file.repository.js";
 
 /**
  * **Le bloc des événements** : l'événement, son client, ses commandes et leurs
- * lignes, ses fournisseurs, leurs bons de commande et ses fiches de fonction, dans le
- * schéma `events` (`documentation/evenements/les-evenements.md`). Il n'importe que le socle et la plateforme ; seule la racine l'importe.
+ * lignes, ses fournisseurs, leurs bons de commande, la commande de l'atelier et ses
+ * fiches de fonction, dans le schéma `events` (`documentation/evenements/les-evenements.md`).
+ * Il n'importe que le socle et la plateforme ; seule la racine l'importe.
+ *
+ * **Global** : le commerce n'importe que le canal, jamais ce module, et y trouve les
+ * deux ports que le bloc publie.
  */
+@Global()
 @Module({
   imports: [BrandModule],
   controllers: [
@@ -74,6 +90,7 @@ import { PrismaEventSupplierListing } from "./supplier/infrastructure/prisma-eve
     AdminEventFunctionSheetsController,
     AdminEventPurchaseOrdersController,
     AdminEventPurchaseOrderSpecimenController,
+    AdminEventSupplyController,
   ],
   providers: [
     DeclareEventHandler,
@@ -114,6 +131,14 @@ import { PrismaEventSupplierListing } from "./supplier/infrastructure/prisma-eve
     { provide: PurchaseOrderRecipients, useClass: PrismaPurchaseOrderRecipients },
     { provide: LivePurchaseOrders, useClass: PrismaLivePurchaseOrders },
     { provide: PurchaseOrderReader, useClass: PrismaPurchaseOrderReader },
+    GetSupplyDraftHandler,
+    SupplySubjects,
+    OpenSupplyOrders,
+    { provide: SupplyOrderFileRepository, useClass: PrismaSupplyOrderFileRepository },
+    { provide: LiveSupplyLinks, useClass: PrismaLiveSupplyLinks },
+    { provide: EventPurchaseOrders, useClass: SuppliedPurchaseOrders },
+    { provide: EventOrderOrigins, useClass: PrismaEventOrderOrigins },
   ],
+  exports: [EventPurchaseOrders, EventOrderOrigins],
 })
 export class EventsBlockModule {}

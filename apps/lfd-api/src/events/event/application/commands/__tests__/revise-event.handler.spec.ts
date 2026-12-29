@@ -1,3 +1,7 @@
+import {
+  linkedOrder,
+  supplyOrders,
+} from "../../../../supply-order/application/__tests__/supply-doubles.js";
 import { KnownSuppliers } from "../../../../supplier/application/__tests__/known-suppliers.js";
 import type { EventSupplierState } from "../../../../supplier/domain/entities/event-supplier.js";
 import { EventSupplierNotFoundError } from "../../../../supplier/domain/errors/event-supplier-errors.js";
@@ -9,6 +13,7 @@ import {
   InvalidEventNameError,
 } from "../../../domain/errors/event-errors.js";
 import { AT, declaredEvent } from "../../../domain/entities/__tests__/event-fixtures.js";
+import { EventSupplyOrderOpenError } from "../../../domain/errors/event-order-errors.js";
 import { ReviseEventCommand } from "../revise-event.command.js";
 import { ReviseEventHandler } from "../revise-event.handler.js";
 import { ambient, InMemoryEventRepository } from "./event-doubles.js";
@@ -29,7 +34,7 @@ const FORMER = { ...HOTEL, id: "ancien", name: "Ancien", archivedAt: AT };
 const organizedBy = (organizerId: string | null, eventId = "evt_1") =>
   new ReviseEventCommand(eventId, null, null, null, null, organizerId);
 
-function setup(start?: string, end?: string) {
+function setup(start?: string, end?: string, open = supplyOrders()) {
   const events = new InMemoryEventRepository();
   const event = declaredEvent(undefined, start, end);
   events.saved.set(event.id, event);
@@ -37,7 +42,7 @@ function setup(start?: string, end?: string) {
   return {
     events,
     event,
-    handler: new ReviseEventHandler(events, new KnownSuppliers([HOTEL, FORMER]), clock, uow),
+    handler: new ReviseEventHandler(events, new KnownSuppliers([HOTEL, FORMER]), open, clock, uow),
   };
 }
 
@@ -132,5 +137,17 @@ describe("ReviseEventHandler", () => {
     await handler.execute(new ReviseEventCommand(event.id, null, null, null, "internal"));
     expect(event.purpose.kind).toBe("internal");
     expect(event.isRescheduled).toBe(false);
+  });
+
+  it("🔴 l'atelier prépare une commande : pas de déplacement, mais un nom ou un jour de plus passent", async () => {
+    const open = supplyOrders([{ eventOrderId: "o1", orderId: "ord_1" }], [linkedOrder()]);
+    const { events, event, handler } = setup(undefined, undefined, open);
+    const refused = handler.execute(new ReviseEventCommand(event.id, null, "2026-12-06", null));
+    await expect(refused).rejects.toThrow(EventSupplyOrderOpenError);
+    await expect(refused).rejects.toThrow(/LFC-1/u);
+    expect(events.saves).toBe(0);
+
+    await handler.execute(new ReviseEventCommand(event.id, "Mariage", null, "2026-12-06"));
+    expect([event.name.value, event.period.end.value]).toEqual(["Mariage", "2026-12-06"]);
   });
 });

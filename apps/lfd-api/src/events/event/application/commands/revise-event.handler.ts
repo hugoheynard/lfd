@@ -4,6 +4,7 @@ import { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import { EventSupplierNotFoundError } from "../../../supplier/domain/errors/event-supplier-errors.js";
 import { EventSupplierListing } from "../../../supplier/domain/ports/event-supplier-listing.js";
+import { OpenSupplyOrders } from "../../../supply-order/application/services/open-supply-orders.js";
 import type { OrganizingEntity } from "../../domain/entities/event-organizer.js";
 import { EventNotFoundError } from "../../domain/errors/event-errors.js";
 import { EventRepository } from "../../domain/ports/event.repository.js";
@@ -24,6 +25,7 @@ export class ReviseEventHandler implements ICommandHandler<ReviseEventCommand, v
   constructor(
     private readonly events: EventRepository,
     private readonly suppliers: EventSupplierListing,
+    private readonly supplyOrders: OpenSupplyOrders,
     private readonly clock: Clock,
     private readonly uow: UnitOfWork,
   ) {}
@@ -47,7 +49,8 @@ export class ReviseEventHandler implements ICommandHandler<ReviseEventCommand, v
       if (command.organizerId !== undefined) {
         event.setOrganizer(await this.entity(command.organizerId), at);
       }
-      event.reschedule(revisedPeriod(event.period, start, end), at);
+      const open = await this.supplyOrders.ofEvent(event.id);
+      event.reschedule(revisedPeriod(event.period, start, end), at, open);
       await this.events.save(event);
     });
   }

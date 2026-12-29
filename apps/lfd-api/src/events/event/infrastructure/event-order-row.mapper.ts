@@ -1,4 +1,3 @@
-import type { EventOrderView } from "@lfd/backoffice-contracts";
 import { billingAddressPayloadSchema } from "@lfd/contracts";
 
 import {
@@ -7,6 +6,7 @@ import {
 } from "../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../platform/database/json-columns.js";
 import type { EventOrderRecord, EventOrderState } from "../domain/entities/event-order.js";
+import type { EventOrderDetailRecord } from "../domain/ports/event.reader.js";
 import { EventDate } from "../domain/value-objects/event-date.js";
 import type { HeldFulfillment } from "../domain/value-objects/event-fulfillment.js";
 import {
@@ -48,14 +48,32 @@ export interface EventOrderSetting {
   readonly organizerName: string | null;
 }
 
+interface SupplyLinkRow {
+  readonly orderId: string;
+  readonly purchaseOrderId: string;
+  readonly purchaseOrder: { readonly version: number };
+}
+
+function supplyLinkFromRow(row: SupplyLinkRow | undefined): EventOrderDetailRecord["supplyLink"] {
+  return row === undefined
+    ? null
+    : {
+        orderId: row.orderId,
+        purchaseOrderId: row.purchaseOrderId,
+        purchaseOrderVersion: row.purchaseOrder.version,
+      };
+}
+
 /** Ligne → ce que la lecture sert, sans rejouer de règle. */
 export function eventOrderViewFromRow(
   row: EventOrderRow & {
     readonly lines: readonly EventLineViewRow[];
     readonly purchaseOrders: readonly PurchaseOrderViewRow[];
+    /** Le dernier lien vers l'atelier, ou rien. */
+    readonly supplyOrders: readonly SupplyLinkRow[];
   },
   setting: EventOrderSetting,
-): EventOrderView {
+): EventOrderDetailRecord {
   const day = EventDate.fromUtcDate(row.serviceDay);
   const fulfillment = fulfillmentFromRow(row);
   const order = { name: row.name, day, time: row.serviceTime, fulfillment };
@@ -76,6 +94,7 @@ export function eventOrderViewFromRow(
       orderSavedAt: row.updatedAt,
       lines: row.lines.map(eventLineStateFromRow),
     }),
+    supplyLink: supplyLinkFromRow(row.supplyOrders[0]),
   };
 }
 

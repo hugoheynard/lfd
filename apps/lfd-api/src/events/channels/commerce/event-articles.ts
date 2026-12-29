@@ -8,8 +8,8 @@ export interface EventArticle {
 
 /**
  * **Les produits que l'équipe peut commander à l'atelier** — déclaré ici,
- * implémenté par le catalogue du commerce, avec la vue de la saisie de l'équipe.
- * Sans prix : une ligne d'événement n'en porte pas.
+ * implémenté par le catalogue du commerce : le rayon public, celui que vend la commande
+ * de particulier qui part du bon. Sans prix : une ligne d'événement n'en porte pas.
  */
 export abstract class EventArticles {
   /** Tous, dans l'ordre du catalogue. */

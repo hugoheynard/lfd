@@ -1,6 +1,7 @@
 import type { BillingAddressPayload } from "@lfd/contracts";
 import { millicentsFromCents } from "@lfd/money";
 
+import { BilledOutsideOrderOfferedError } from "../../errors/event-order-errors.js";
 import {
   ShopTillOrderNotPickupError,
   ShopTillOrderShapeError,
@@ -111,6 +112,41 @@ describe("Order — le lieu de règlement", () => {
       expect(state.thirdPartyAppName).toBeNull();
       expect(state.thirdPartyOrderReference).toBeNull();
       expect(order.settlementRegime).toBe("shop_till");
+    });
+
+    it("facturée hors de l'application : livrable, not_required, sans application", () => {
+      const delivery = {
+        method: "delivery",
+        deliveryZoneId: "zone_1",
+        deliveryAddress: SHOP,
+        deliveryAddressId: null,
+        pickupAddress: null,
+      } as const;
+      const order = Order.draft(
+        draftFrom(PERSONAL, { ...AT_COUNTER, fulfillment: delivery }),
+        undefined,
+        "counter",
+      );
+      order.settleOutsideUs({ venue: "billed_outside" });
+
+      expect(order.toPersistence()).toMatchObject({
+        paymentStatus: "not_required",
+        settlementVenue: "billed_outside",
+        thirdPartyAppName: null,
+      });
+    });
+
+    it("🔴 offerte, elle ne se facture pas aussi hors de l'application", () => {
+      const offer = { nature: "goodwill", note: "Un geste", notifyCustomer: false } as const;
+      const order = Order.draft(
+        draftFrom(PERSONAL, { ...AT_COUNTER, offer }),
+        undefined,
+        "counter",
+      );
+
+      expect(() => {
+        order.settleOutsideUs({ venue: "billed_outside" });
+      }).toThrow(BilledOutsideOrderOfferedError);
     });
 
     it("prépayée en boutique : not_required, son lieu, son régime, sans application", () => {

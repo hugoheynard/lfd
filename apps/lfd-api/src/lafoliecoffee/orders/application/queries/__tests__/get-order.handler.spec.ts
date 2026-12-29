@@ -19,6 +19,8 @@ import type {
 import { OrderAccessReader } from "../../../domain/ports/order-access.reader.js";
 import type { OrderRole } from "../../../domain/ports/order-guard.reader.js";
 import { OrderReader, type OwnedOrder } from "../../../domain/ports/order.reader.js";
+import type { OrderEventOriginView } from "@lfd/backoffice-contracts";
+import { EventOrderOrigins } from "../../../../../events/channels/commerce/index.js";
 import { OrderInscriptionReader } from "../../../../../production/channels/commerce/index.js";
 import type { CancellationSubject } from "../../../cancellation/domain/ports/cancellation-subject.reader.js";
 import {
@@ -333,6 +335,21 @@ class FixedOrderBackorders extends OrderBackorderReader {
   }
 }
 
+/** L'origine d'une commande d'événement ; il note ce qu'on lui demande. */
+class RecordedEventOrigins extends EventOrderOrigins {
+  readonly asked: string[] = [];
+
+  override originOf(orderId: string): Promise<OrderEventOriginView> {
+    this.asked.push(orderId);
+    return Promise.resolve({
+      eventId: "evt_1",
+      eventName: "Réveillon",
+      organizerName: "Restaurant",
+      purchaseOrderNumber: "BC-2026-0001",
+    });
+  }
+}
+
 /** Le détail staff, avec ce que l'annulation lit d'elle (par défaut : annulable). */
 function adminHandler(
   owned: OwnedOrder | null,
@@ -357,6 +374,7 @@ function adminHandler(
   adjustments: OrderAdjustmentsReading = adjustmentsReading(),
   adjustmentTrail: OrderAdjustmentTrailReader = new NoOrderAdjustmentTrail(),
   retailSales: RecordedRetailSales = new RecordedRetailSales(),
+  eventOrigins: EventOrderOrigins = new RecordedEventOrigins(),
 ): GetAdminOrderHandler {
   const subjects = new FixedSubjects(subject, others);
   const inscriptions = new FixedInscription(inscribedDay);
@@ -395,6 +413,7 @@ function adminHandler(
     adjustments,
     adjustmentTrail,
     retailSales,
+    eventOrigins,
   );
 }
 
@@ -429,6 +448,29 @@ const REST_BY_DEFAULT = [
 ] as const;
 
 describe("GetAdminOrderHandler", () => {
+  it.each([
+    ["billed_outside", ["ord_1"]],
+    ["shop_till_prepaid", []],
+  ] as const)(
+    "l'événement d'origine ne se demande que pour son lieu (%s)",
+    async (venue, asked) => {
+      const origins = new RecordedEventOrigins();
+      const owned = ofCompany("cmp_1");
+      const handler = adminHandler(
+        { ...owned, settledOutside: { venue } },
+        { customer: CUSTOMER, company: COMPANY, placedByStaffId: null },
+        ...REST_BY_DEFAULT,
+        undefined,
+        origins,
+      );
+
+      const view = await handler.execute(new GetAdminOrderQuery("ord_1", false));
+
+      expect(origins.asked).toEqual(asked);
+      expect(view.eventOrigin?.eventName).toBe(asked.length === 0 ? undefined : "Réveillon");
+    },
+  );
+
   it("nomme l'équipe dans la trace, et garde le client tel que le lecteur le situe", async () => {
     const trail: AdminOrderAuthor["trail"] = {
       placedBy: { kind: "staff", staffId: null },

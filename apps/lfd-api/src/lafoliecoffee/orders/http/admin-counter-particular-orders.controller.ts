@@ -35,7 +35,8 @@ import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js
  *
  * Ses routes à elle, distinctes de la saisie pro (§ 2 : ne pas mélanger les
  * deux saisies), sous le même droit (`b2b_place_order:write`) et la surface
- * du comptoir, comme la recherche des particuliers.
+ * du comptoir, comme la recherche des particuliers. Une commande partie du bon d'un
+ * événement demande en plus `events:write`.
  */
 @Controller("admin/counter/particular-orders")
 @AdminSurface("b2b_counter")
@@ -92,6 +93,7 @@ export class AdminCounterParticularOrdersController {
         staffUserId,
         payload,
         hasStaffPermission(permissions, "b2b_offer_order:write"),
+        hasStaffPermission(permissions, "events:write"),
       ),
     );
   }
@@ -118,6 +120,7 @@ export class AdminCounterParticularOrdersController {
         payload,
         intentKey,
         hasStaffPermission(permissions, "b2b_offer_order:write"),
+        hasStaffPermission(permissions, "events:write"),
       ),
     );
     return { id: placed.id, orderNumber: placed.orderNumber, totalCents: placed.totalCents };

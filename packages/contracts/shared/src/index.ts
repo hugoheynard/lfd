@@ -487,6 +487,7 @@ export type {
   AdminOrderTrailView,
   AdminOrderPlacedByView,
   AdminOrderEntryOrigin,
+  AdminOrderEventOriginView,
   AdminOrderOfferView,
   AdminOrderShortfall,
   AdminOrderShortfallDecision,

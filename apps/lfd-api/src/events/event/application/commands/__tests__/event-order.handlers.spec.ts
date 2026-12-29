@@ -1,10 +1,15 @@
+import {
+  linkedOrder,
+  supplyOrders,
+} from "../../../../supply-order/application/__tests__/supply-doubles.js";
 import { KnownLivePurchaseOrders } from "../../../../purchase-order/application/commands/__tests__/purchase-order-doubles.js";
-import { AT, declaredEvent } from "../../../domain/entities/__tests__/event-fixtures.js";
+import { AT, declaredEvent, period } from "../../../domain/entities/__tests__/event-fixtures.js";
 import { EventNotFoundError } from "../../../domain/errors/event-errors.js";
 import {
   EventCustomerMissingError,
   EventOrderPurchaseOrderInForceError,
   EventPickupPointNotFoundError,
+  EventSupplyOrderOpenError,
 } from "../../../domain/errors/event-order-errors.js";
 import {
   ADDRESS,
@@ -41,8 +46,14 @@ function setup(options: { readonly withCustomer: boolean } = { withCustomer: tru
     event,
     points,
     add: new AddEventOrderHandler(events, points, ids, clock, uow, intents),
-    revise: new ReviseEventOrderHandler(events, points, clock, uow),
-    archive: new ArchiveEventOrderHandler(events, new KnownLivePurchaseOrders(), clock, uow),
+    revise: new ReviseEventOrderHandler(events, points, supplyOrders(), clock, uow),
+    archive: new ArchiveEventOrderHandler(
+      events,
+      new KnownLivePurchaseOrders(),
+      supplyOrders(),
+      clock,
+      uow,
+    ),
   };
 }
 
@@ -118,12 +129,33 @@ describe("ReviseEventOrderHandler / ArchiveEventOrderHandler", () => {
     const id = await add.execute(adding());
     const { clock, uow } = ambient();
     const live = new KnownLivePurchaseOrders([{ number: "BC-2026-0001", supplierName: "LFC" }]);
-    const removal = new ArchiveEventOrderHandler(events, live, clock, uow).execute(
+    const removal = new ArchiveEventOrderHandler(events, live, supplyOrders(), clock, uow).execute(
       new ArchiveEventOrderCommand("evt_1", id, "staff_3"),
     );
     await expect(removal).rejects.toThrow(EventOrderPurchaseOrderInForceError);
     await expect(removal).rejects.toThrow(/BC-2026-0001 \(LFC\)/u);
     expect(event.activeOrders).toHaveLength(1);
+  });
+
+  it("🔴 l'atelier la prépare : ni autre jour ni retrait, mais l'heure change", async () => {
+    const { events, event, points, add } = setup();
+    event.reschedule(period("2026-12-05", "2026-12-06"), AT);
+    const id = await add.execute(adding());
+    const open = supplyOrders([{ eventOrderId: id, orderId: "ord_1" }], [linkedOrder()]);
+    const { clock, uow } = ambient();
+    const revise = new ReviseEventOrderHandler(events, points, open, clock, uow);
+    const none = new KnownLivePurchaseOrders();
+    const archive = new ArchiveEventOrderHandler(events, none, open, clock, uow);
+    const revising = (over: Partial<EventOrderRequest>) =>
+      revise.execute(new ReviseEventOrderCommand("evt_1", id, { ...COCKTAIL, ...over }, "staff_3"));
+
+    await expect(revising({ day: "2026-12-06" })).rejects.toThrow(EventSupplyOrderOpenError);
+    await expect(
+      archive.execute(new ArchiveEventOrderCommand("evt_1", id, "staff_3")),
+    ).rejects.toThrow(/LFC-1/u);
+    await revising({ time: "19:00" });
+    expect(event.activeOrders[0]?.snapshot).toMatchObject({ time: "19:00" });
+    expect(event.activeOrders[0]?.day.value).toBe("2026-12-05");
   });
 
   it("404 sur un événement inconnu", async () => {

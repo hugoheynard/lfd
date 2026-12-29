@@ -3,8 +3,10 @@ import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 import { CounterFichePromotionBuyer } from "../services/counter-fiche-promotion-buyer.js";
 
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
+import { EventPurchaseOrders } from "../../../../events/channels/commerce/index.js";
 import { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-snapshot-scope.js";
+import { ensureMayOrderForEvent, eventSupplyOf } from "../services/event-supply-binding.js";
 import { counterOutsideSettlementOf } from "../services/counter-outside-settlement.js";
 import { prepareCounterParticularOrder } from "../services/counter-particular-order-preparation.js";
 import { OrderCutoffNotice } from "../services/order-cutoff-notice.service.js";
@@ -21,7 +23,7 @@ import { EstimateParticularOrderAtCounterQuery } from "./estimate-particular-ord
  *
  * Un refus de la composition revient comme `refusal`, avec les mots de la
  * passation ; la fiche choisie qui n'est pas un particulier reste une erreur,
- * comme à la passation ; le règlement choisi est jugé de même. Aucun avertissement : ni vitrine (la commande est
+ * comme à la passation ; le règlement choisi et le bon de l'événement sont jugés de même. Aucun avertissement : ni vitrine (la commande est
  * fabriquée), ni crédit (rien ne se règle chez nous).
  */
 @QueryHandler(EstimateParticularOrderAtCounterQuery)
@@ -35,14 +37,20 @@ export class EstimateParticularOrderAtCounterHandler implements IQueryHandler<
     private readonly cutoffNotice: OrderCutoffNotice,
     private readonly thirdPartyApps: ThirdPartyAppChoices,
     private readonly promotionBuyers: CounterFichePromotionBuyer,
+    private readonly purchaseOrders: EventPurchaseOrders,
   ) {}
 
   /** Le catalogue lu dans l'instantané : l'estimation chiffre, la passation fait foi. */
   async execute(query: EstimateParticularOrderAtCounterQuery): Promise<AdminOrderEstimateView> {
     ensureMayOffer(query.payload.offerDelivery === true, query.mayOfferDelivery);
+    const supply = eventSupplyOf(query.payload);
+    ensureMayOrderForEvent(supply, query.mayOrderForEvent);
     // Le règlement est jugé comme à la passation : un nom d'application refusé
     // l'est dès l'estimation, avant que l'équipe ne valide.
     await counterOutsideSettlementOf(query.payload.settlement, this.thirdPartyApps);
+    if (supply !== null) {
+      await this.purchaseOrders.judge(supply);
+    }
     return withCatalogueSnapshot(() =>
       estimateParticularOrder(
         () =>

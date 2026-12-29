@@ -2288,6 +2288,14 @@ export type {
   EventPurchaseOrderView,
   IssueEventPurchaseOrderPayload,
 } from "./admin-event-purchase-orders.js";
+export type {
+  EventSupplyDraftView,
+  EventSupplyLeftOutView,
+  EventSupplyLineView,
+  EventSupplyOrderState,
+  EventSupplyOrderView,
+  OrderEventOriginView,
+} from "./admin-event-supply.js";
 export {
   EVENT_FUNCTION_SHEET_DAY_FIELD,
   EVENT_FUNCTION_SHEET_FIELD,

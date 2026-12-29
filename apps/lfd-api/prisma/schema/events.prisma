@@ -135,6 +135,7 @@ model EventOrder {
 
   lines          EventLine[]
   purchaseOrders EventPurchaseOrder[]
+  supplyOrders   EventSupplyOrder[]
 
   @@index([eventId])
   @@map("event_order")
@@ -178,6 +179,7 @@ model EventSupplier {
   lines          EventLine[]
   purchaseOrders EventPurchaseOrder[]
   organized      Event[]
+  supplyOrders   EventSupplyOrder[]
 
   @@map("supplier")
   @@schema("events")
@@ -240,6 +242,8 @@ model EventPurchaseOrder {
   closedBy          String?       @map("closed_by")
   closedAt          DateTime?     @map("closed_at") @db.Timestamptz(6)
 
+  supplyOrders EventSupplyOrder[]
+
   /// Un seul bon en vigueur par couple : index partiel posé en SQL.
   @@unique([orderId, supplierId, version])
   @@unique([number, version])
@@ -254,5 +258,32 @@ model EventPurchaseOrderCounter {
   lastRank Int @map("last_rank")
 
   @@map("purchase_order_counter")
+  @@schema("events")
+}
+
+/// **La commande passée à l'atelier** depuis un bon. Un seul lien en vigueur par
+/// commande de l'événement et par fournisseur, toutes versions du bon confondues : une
+/// version de plus ne fait pas produire deux fois. Le lien se referme quand sa commande
+/// est annulée et qu'une autre la remplace.
+model EventSupplyOrder {
+  id              String             @id
+  eventOrderId    String             @map("event_order_id")
+  eventOrder      EventOrder         @relation(fields: [eventOrderId], references: [id], onDelete: Restrict)
+  supplierId      String             @map("supplier_id")
+  supplier        EventSupplier      @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseOrderId String             @map("purchase_order_id")
+  purchaseOrder   EventPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  /// La commande du commerce — OPAQUE.
+  orderId         String             @unique @map("order_id")
+  placedBy        String             @map("placed_by")
+  placedAt        DateTime           @map("placed_at") @db.Timestamptz(6)
+  releasedBy      String?            @map("released_by")
+  releasedAt      DateTime?          @map("released_at") @db.Timestamptz(6)
+
+  /// L'unicité du lien en vigueur : index partiel `supply_order_live_key`, posé en SQL.
+  @@index([eventOrderId, supplierId])
+  @@index([supplierId])
+  @@index([purchaseOrderId])
+  @@map("supply_order")
   @@schema("events")
 }
