@@ -1,10 +1,10 @@
 <fold-card>
-  <fold-element-title
-    variant="title"
-    title="Transformer en facture"
-    subtitle="Aux montants du devis, au centime"
-  />
   <div class="mqc-stack">
+    <fold-element-title
+      variant="title"
+      title="Transformer en facture"
+      subtitle="Aux montants du devis, au centime"
+    />
     <app-manual-quote-signed canWrite [quote]="quote()" (changed)="changed.emit()" />
     @if (canClassify()) {
       <app-ledger-choice-cards

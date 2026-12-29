@@ -53,6 +53,8 @@ export class ManualQuoteSigned {
   /** Un exemplaire vient d'être joint : relire le devis. */
   readonly changed = output();
 
+  /** Un exemplaire est joint, et on en dépose un autre. */
+  protected readonly replacing = signal(false);
   protected readonly depositing = signal(false);
   protected readonly reading = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -70,6 +72,7 @@ export class ManualQuoteSigned {
     try {
       await this.api.attachSigned(id, file, this.intents.keyFor(subject));
       this.intents.done(subject);
+      this.replacing.set(false);
       this.notify.success('Devis signé joint.');
       this.changed.emit();
     } catch (caught) {

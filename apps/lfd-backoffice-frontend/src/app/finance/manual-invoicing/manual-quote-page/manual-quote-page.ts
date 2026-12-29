@@ -11,7 +11,9 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import type { ManualQuoteDetailView } from '@lfd/backoffice-contracts';
 import {
+  FoldAsideLayoutComponent,
   FoldBackLinkComponent,
+  FoldBadgeComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
@@ -37,7 +39,11 @@ import { BUYER_KIND_LABELS, parisDateTime } from '../manual-invoice-format';
 import { ManualQuoteConversion } from '../manual-quote-conversion/manual-quote-conversion';
 import { ManualQuoteSigned } from '../manual-quote-signed/manual-quote-signed';
 import { ManualQuotesService } from '../manual-quotes.service';
-import { QUOTE_NOTICE_LABELS, QUOTE_STATE_LABELS } from '../manual-quote-format';
+import {
+  QUOTE_NOTICE_LABELS,
+  QUOTE_STATE_LABELS,
+  QUOTE_STATE_VARIANTS,
+} from '../manual-quote-format';
 
 type PageState = 'loading' | 'not-found' | 'error' | 'ready';
 type Gesture = 'send' | 'notice' | 'decline' | 'invoice' | 'duplicate';
@@ -54,7 +60,9 @@ type Gesture = 'send' | 'notice' | 'decline' | 'invoice' | 'duplicate';
   selector: 'app-manual-quote-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FoldAsideLayoutComponent,
     FoldBackLinkComponent,
+    FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
@@ -99,6 +107,7 @@ export class ManualQuotePage {
   protected readonly isOpen = computed(() => this.quote()?.state === 'sent');
 
   protected readonly states = QUOTE_STATE_LABELS;
+  protected readonly stateVariants = QUOTE_STATE_VARIANTS;
   protected readonly notices = QUOTE_NOTICE_LABELS;
   protected readonly buyerKinds = BUYER_KIND_LABELS;
   protected readonly euros = euros;

@@ -4,7 +4,7 @@
       <fold-field label="Devis signé" data-signed-name>{{ signed.fileName }}</fold-field>
       <fold-field label="Joint le">{{ dateTime(signed.receivedAt) }}</fold-field>
     </fold-field-list>
-    <div>
+    <div class="mqs-row">
       <button
         foldButton
         emphasis="outline"
@@ -13,11 +13,22 @@
         [loading]="reading()"
         (click)="download(signed.fileName)"
       >
-        Télécharger le devis signé
+        Télécharger
       </button>
+      @if (canWrite() && !replacing()) {
+        <button
+          foldButton
+          emphasis="outline"
+          icon="upload"
+          data-signed-replace
+          (click)="replacing.set(true)"
+        >
+          Remplacer
+        </button>
+      }
     </div>
   }
-  @if (canWrite()) {
+  @if (canWrite() && (quote().signed === null || replacing())) {
     <fold-file-dropzone
       data-signed-deposit
       accept="application/pdf,image/jpeg,image/png,image/heic,.pdf,.jpg,.jpeg,.png,.heic"
@@ -25,7 +36,7 @@
       [label]="
         quote().signed === null
           ? 'Joindre le devis signé (facultatif)'
-          : 'Le remplacer par un autre'
+          : 'Déposer le nouvel exemplaire'
       "
       [hint]="
         quote().state === 'draft'

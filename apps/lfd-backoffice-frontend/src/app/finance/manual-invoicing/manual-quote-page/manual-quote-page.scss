@@ -1,7 +1,15 @@
-.mqp-stack {
+.mqp-stack,
+.mqp-card {
   display: flex;
   flex-direction: column;
+}
+
+.mqp-stack {
   gap: var(--fold-space-md);
+}
+
+.mqp-card {
+  gap: var(--fold-space-sm);
 }
 
 .mqp-actions {
@@ -9,4 +17,11 @@
   flex-wrap: wrap;
   gap: var(--fold-space-sm);
   align-items: flex-end;
+}
+
+// Le rail porte des gestes et des choix : 300px les tasseraient.
+fold-aside-layout {
+  --fold-aside-layout-side-width: minmax(22rem, 28rem);
+  --fold-aside-layout-max: none;
+  --fold-aside-layout-pad: 0;
 }
