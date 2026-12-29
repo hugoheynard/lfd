@@ -53,47 +53,45 @@
         <button foldButton emphasis="outline" (click)="clearFilters()">Retirer les filtres</button>
       </fold-empty-state>
     } @else {
-      <fold-card>
-        <fold-data-table
-          caption="Devis et factures libres"
-          narrowLayout="cards"
-          zebra
-          [columns]="columns"
-          [rows]="rows()"
-          [rowKey]="rowKey"
-        >
-          <ng-template foldCell="quote" let-row>
-            @if (row.quote; as quote) {
-              <a [routerLink]="['/finance/devis', quote.id]">{{ quote.number }}</a>
-            } @else {
-              —
-            }
-          </ng-template>
-          <ng-template foldCell="invoice" let-row>
-            @if (row.invoice; as invoice) {
-              <span class="mdp-cell">
-                <a [routerLink]="['/finance/factures-libres', invoice.id]">{{ invoice.number }}</a>
-                @if (row.creditNotes.length > 0) {
-                  <span class="mdp-muted">Avoir : {{ row.creditNotes.join(', ') }}</span>
-                }
-              </span>
-            } @else {
-              —
-            }
-          </ng-template>
-          <ng-template foldCell="state" let-row>{{ stateLabel(row) }}</ng-template>
-          <ng-template foldCell="date" let-row>{{ day(row.date) }}</ng-template>
-          <ng-template foldCell="buyer" let-row>
+      <fold-data-table
+        caption="Devis et factures libres"
+        narrowLayout="cards"
+        zebra
+        [columns]="columns"
+        [rows]="rows()"
+        [rowKey]="rowKey"
+      >
+        <ng-template foldCell="quote" let-row>
+          @if (row.quote; as quote) {
+            <a [routerLink]="['/finance/devis', quote.id]">{{ quote.number }}</a>
+          } @else {
+            —
+          }
+        </ng-template>
+        <ng-template foldCell="invoice" let-row>
+          @if (row.invoice; as invoice) {
             <span class="mdp-cell">
-              <span>{{ row.buyerName }}</span>
-              <span class="mdp-muted">{{ kindLabel(row) }}</span>
+              <a [routerLink]="['/finance/factures-libres', invoice.id]">{{ invoice.number }}</a>
+              @if (row.creditNotes.length > 0) {
+                <span class="mdp-muted">Avoir : {{ row.creditNotes.join(', ') }}</span>
+              }
             </span>
-          </ng-template>
-          <ng-template foldCell="entity" let-row>{{ row.entity.name }}</ng-template>
-          <ng-template foldCell="ledger" let-row>{{ row.ledger }}</ng-template>
-          <ng-template foldCell="total" let-row>{{ euros(row.totalTtcCents) }}</ng-template>
-        </fold-data-table>
-      </fold-card>
+          } @else {
+            —
+          }
+        </ng-template>
+        <ng-template foldCell="state" let-row>{{ stateLabel(row) }}</ng-template>
+        <ng-template foldCell="date" let-row>{{ day(row.date) }}</ng-template>
+        <ng-template foldCell="buyer" let-row>
+          <span class="mdp-cell">
+            <span>{{ row.buyerName }}</span>
+            <span class="mdp-muted">{{ kindLabel(row) }}</span>
+          </span>
+        </ng-template>
+        <ng-template foldCell="entity" let-row>{{ row.entity.name }}</ng-template>
+        <ng-template foldCell="ledger" let-row>{{ row.ledger }}</ng-template>
+        <ng-template foldCell="total" let-row>{{ euros(row.totalTtcCents) }}</ng-template>
+      </fold-data-table>
     }
   </div>
 </fold-page-layout>
