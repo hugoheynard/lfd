@@ -1,4 +1,7 @@
-<fold-page-layout [title]="fromBon() ? 'Commander à l’atelier' : 'Nouvelle commande particulier'">
+<fold-page-layout
+  class="layout"
+  [title]="fromBon() ? 'Commander à l’atelier' : 'Nouvelle commande particulier'"
+>
   @if (fromBon()) {
     <fold-back-link
       pageEyebrow
@@ -119,7 +122,7 @@
                 (quantityChange)="cart.setQuantity($event.product.id, $event.quantity)"
               />
               <app-particular-cart
-                class="col"
+                class="col cart"
                 [cart]="cart"
                 [pickups]="pickups()"
                 [(pickupId)]="pickupId"

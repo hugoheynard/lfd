@@ -2,11 +2,24 @@
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-lg);
-  /* La page occupe la hauteur disponible : chaque colonne défile pour elle-même,
-     sinon le panier sort de l'écran dès que le catalogue est long. */
-  height: 100%;
-  min-height: 0;
   padding: var(--fold-space-xl);
+}
+
+/* En large, la page occupe la hauteur disponible : chaque colonne défile pour
+   elle-même, sinon le panier sort de l'écran dès que le catalogue est long. Base
+   zéro : la coquille grandit avec la hauteur que la page annonce, et tout
+   défilerait d'un bloc. L'hôte ne défile que sous le plancher des colonnes. En
+   étroit, la page défile et la barre du panier reste collée en bas. */
+@media (min-width: 1280px) {
+  :host {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .nc-columns {
+    grid-template-rows: minmax(0, 1fr);
+  }
 }
 
 .nc-head {

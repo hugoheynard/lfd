@@ -20,6 +20,59 @@
   min-width: 0;
 }
 
+/* En large, la page tient dans l'écran et chaque colonne défile pour elle-même,
+   comme la saisie d'un pro (`nouvelle-commande-page.scss`) : le panier reste à
+   droite, les filtres restent au-dessus des articles. En étroit, la page défile. */
+@media (min-width: 1280px) {
+  :host {
+    display: flex;
+    flex-direction: column;
+    /* Base zéro : la coquille grandit avec la hauteur que la page annonce, et tout
+       défilerait d'un bloc. L'hôte ne défile que sous le plancher des colonnes. */
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .layout {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* Le corps du layout fold grandit avec son contenu : sans lui donner la hauteur
+     restante, aucune colonne n'a de borne où défiler. */
+  .layout ::ng-deep > .page-body {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .page {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .columns {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    /* Le résumé d'un bon prend de la hauteur : sous ce plancher, la page défile
+       plutôt que de tasser le panier. */
+    min-height: 34rem;
+  }
+
+  .col {
+    min-height: 0;
+    padding: var(--fold-space-lg);
+    border: 1px solid var(--fold-color-border);
+    border-radius: var(--fold-radius-md);
+    background: var(--fold-color-surface-card);
+  }
+
+  .cart {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
