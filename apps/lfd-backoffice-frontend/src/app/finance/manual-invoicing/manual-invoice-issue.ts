@@ -129,7 +129,7 @@ export function buyerOf(draft: BuyerDraft): Translated<ManualInvoiceBuyerPayload
         : { ok: true, value: { kind: 'company', companyId: draft.companyId } };
     case 'one_off_existing':
       return draft.oneOffBuyerId === null
-        ? { ok: false, problem: "Choisissez l'acheteur déjà saisi." }
+        ? { ok: false, problem: "Choisissez l'acheteur sans compte, ou saisissez-en un nouveau." }
         : { ok: true, value: { kind: 'one_off_existing', oneOffBuyerId: draft.oneOffBuyerId } };
     case 'one_off_new':
       return newBuyerOf(draft.newBuyer);

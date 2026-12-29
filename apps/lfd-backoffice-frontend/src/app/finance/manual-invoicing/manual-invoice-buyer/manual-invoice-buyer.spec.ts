@@ -10,7 +10,7 @@ import { ManualInvoicesService } from '../manual-invoices.service';
 import { ManualInvoiceBuyer } from './manual-invoice-buyer';
 
 /**
- * Sans `b2b_companies:read`, pas de « client existant » ; un ponctuel se
+ * Sans `b2b_companies:read`, pas de « client avec compte » ; un ponctuel se
  * cherche dans l'entité choisie ; un particulier n'a ni SIREN ni TVA.
  */
 
@@ -137,7 +137,7 @@ describe('ManualInvoiceBuyer', () => {
 
   /**
    * Régression : en modifiant un brouillon de devis à acheteur ponctuel, la
-   * liste « Acheteur déjà saisi » restait muette jusqu'à une recherche.
+   * liste « Déjà facturé, sans compte » restait muette jusqu'à une recherche.
    */
   it('affiche d’emblée le ponctuel déjà choisi, sans recherche', async () => {
     const { fixture, searches } = await render('one_off_existing', false);

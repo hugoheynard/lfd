@@ -255,7 +255,7 @@ describe('NewManualInvoicePage', () => {
 
   /**
    * Régression : en modifiant un brouillon de devis à acheteur ponctuel, la
-   * liste « Acheteur déjà saisi » ne montrait son nom qu'après une recherche.
+   * liste « Déjà facturé, sans compte » ne montrait son nom qu'après une recherche.
    */
   it('nomme d’emblée l’acheteur ponctuel du brouillon rouvert', async () => {
     const fixture = await render(new FakeApi(), undefined, {

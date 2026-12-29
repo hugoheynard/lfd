@@ -35,10 +35,10 @@ import {
 } from '../manual-invoice-issue';
 import { ManualInvoicesService } from '../manual-invoices.service';
 
-const COMPANY_MODE: FoldViewToggleOption = { value: 'company', label: 'Client existant' };
+const COMPANY_MODE: FoldViewToggleOption = { value: 'company', label: 'Client avec compte' };
 const ONE_OFF_MODES: readonly FoldViewToggleOption[] = [
-  { value: 'one_off_existing', label: 'Acheteur déjà saisi' },
-  { value: 'one_off_new', label: 'Nouvel acheteur' },
+  { value: 'one_off_existing', label: 'Déjà facturé, sans compte' },
+  { value: 'one_off_new', label: 'Nouveau, sans compte' },
 ];
 
 /** L'application où ces clients ont leur compte : la liste ne lit que ceux-là. */
@@ -86,7 +86,7 @@ function kindLabel(kind: KnownOneOffBuyer['kind']): string {
  * repris garde la sienne.
  *
  * Les clients sont lus sous `b2b_companies:read` : sans ce droit, le choix
- * « client existant » n'est pas offert. Les ponctuels se cherchent dans
+ * « client avec compte » n'est pas offert. Les ponctuels se cherchent dans
  * l'entité choisie. Le SIREN, la TVA et la forme d'un pro sont jugés par le
  * serveur, qui nomme son refus.
  */
