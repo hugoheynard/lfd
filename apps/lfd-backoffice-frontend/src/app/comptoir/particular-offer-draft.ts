@@ -1,10 +1,9 @@
 import { signal } from '@angular/core';
-import {
-  deliveryOpenTo,
-  type DeliveryAvailabilityView,
-  type FulfillmentMethod,
-  type OrderLineInput,
-  type OrderOfferNature,
+import type {
+  FulfillmentMethod,
+  OrderLineInput,
+  OrderOfferNature,
+  WindowMode,
 } from '@lfd/contracts';
 import type {
   AdminOrderEstimateNotice,
@@ -33,20 +32,18 @@ import {
 const TIME_HHMM = /^([01]\d|2[0-3]):[0-5]\d$/u;
 
 /**
- * Pourquoi une offerte ne peut pas être livrée, en clair — `null` quand elle
- * le peut. Le réglage général des particuliers en décide, comme au serveur
- * (`CartAdjustments.deliveryRoute`). Un réglage non lu (`null`) ne propose pas
+ * Pourquoi l'équipe ne peut pas livrer un particulier, en clair — `null` quand
+ * elle le peut. Le réglage « Équipe, pour un particulier » en décide, comme au
+ * serveur (`CartAdjustments.deliveryRoute`). Non lu (`null`), il ne propose pas
  * la livraison, et se dit tel : jamais « fermée », qu'on n'en sait rien.
  */
-export function offerDeliveryClosedReasonOf(
-  settings: Pick<DeliveryAvailabilityView, 'openToB2b' | 'openToB2c'> | null,
-): string | null {
-  if (settings === null) {
+export function particularDeliveryClosedReasonOf(open: boolean | null): string | null {
+  if (open === null) {
     return 'Le réglage de la livraison n’a pas pu être lu : seul le retrait est proposé. Rechargez la page pour réessayer.';
   }
-  return deliveryOpenTo(settings, 'b2c')
+  return open
     ? null
-    : 'La livraison n’est pas proposée aux particuliers (Réglages › Commandes › Qui commande).';
+    : 'La livraison d’un particulier n’est pas ouverte à l’équipe (Réglages › Commandes › Qui commande).';
 }
 
 /** L'adresse dictée : rue, code postal, ville — le pays est la France. */
@@ -74,9 +71,13 @@ export class ParticularOfferDraft {
   readonly method = signal<FulfillmentMethod>('pickup');
   readonly address = signal<DictatedAddress>(EMPTY_ADDRESS);
   readonly deliveryWindow = signal<TypedWindow>(EMPTY_WINDOW);
+  /** Le mode du réglage : une tranche, ou une heure limite seule. Le client suivant le garde. */
+  readonly windowMode = signal<WindowMode>('slot');
   readonly nature = signal<OrderOfferNature | null>(null);
   readonly note = signal('');
   readonly notifyCustomer = signal(false);
+  /** « Offrir la livraison » d'une commande déjà réglée (Hugo, 2026-12-29). */
+  readonly offerDelivery = signal(false);
 
   /** Le client suivant : rien de l'offre précédente ne reste. */
   clear(): void {
@@ -87,6 +88,7 @@ export class ParticularOfferDraft {
     this.nature.set(null);
     this.note.set('');
     this.notifyCustomer.set(false);
+    this.offerDelivery.set(false);
   }
 }
 
@@ -95,6 +97,8 @@ export interface ParticularOfferChoice {
   readonly method: FulfillmentMethod;
   readonly address: DictatedAddress;
   readonly deliveryWindow: TypedWindow;
+  /** Absent : une tranche. */
+  readonly windowMode?: WindowMode;
   readonly nature: OrderOfferNature | null;
   readonly note: string;
   readonly notifyCustomer: boolean;
@@ -105,6 +109,7 @@ export function offerChoiceOf(draft: ParticularOfferDraft): ParticularOfferChoic
     method: draft.method(),
     address: draft.address(),
     deliveryWindow: draft.deliveryWindow(),
+    windowMode: draft.windowMode(),
     nature: draft.nature(),
     note: draft.note(),
     notifyCustomer: draft.notifyCustomer(),
@@ -117,7 +122,13 @@ function isAddressComplete(address: DictatedAddress): boolean {
   );
 }
 
-function isWindowComplete(window: TypedWindow): boolean {
+function isWindowComplete({
+  deliveryWindow: window,
+  windowMode,
+}: Pick<ParticularDeliveryChoice, 'deliveryWindow' | 'windowMode'>): boolean {
+  if (windowMode === 'deadline') {
+    return TIME_HHMM.test(window.end);
+  }
   return TIME_HHMM.test(window.start) && TIME_HHMM.test(window.end) && window.start < window.end;
 }
 
@@ -137,33 +148,70 @@ export function offeredParticularEstimatePayloadOf(
     const pickup = particularEstimatePayloadOf(choice, lines);
     return pickup === null ? null : { ...pickup, ...withReason };
   }
+  const delivered = deliveredPayloadOf(choice, offer, lines);
+  return delivered === null ? null : { ...delivered, ...withReason };
+}
+
+/** Une livraison dictée au comptoir : l'adresse et la tranche. */
+export type ParticularDeliveryChoice = Pick<
+  ParticularOfferChoice,
+  'address' | 'deliveryWindow' | 'windowMode'
+>;
+
+/** Le corps d'une commande livrée à l'adresse dictée, ou `null` tant qu'elle est incomplète. */
+function deliveredPayloadOf(
+  choice: ParticularOrderChoice,
+  delivery: ParticularDeliveryChoice,
+  lines: readonly OrderLineInput[],
+): CounterParticularOrderEstimatePayload | null {
   if (
     lines.length === 0 ||
     choice.requestedDate === '' ||
-    !isAddressComplete(offer.address) ||
-    !isWindowComplete(offer.deliveryWindow)
+    !isAddressComplete(delivery.address) ||
+    !isWindowComplete(delivery)
   ) {
     return null;
   }
   return {
     buyerUserId: choice.buyerUserId,
-    ...withReason,
     fulfillmentMethod: 'delivery',
     deliveryAddress: {
       label: '',
-      ligne1: offer.address.ligne1.trim(),
+      ligne1: delivery.address.ligne1.trim(),
       ligne2: '',
-      codePostal: offer.address.codePostal.trim(),
-      ville: offer.address.ville.trim(),
+      codePostal: delivery.address.codePostal.trim(),
+      ville: delivery.address.ville.trim(),
       pays: DELIVERY_COUNTRY,
     },
     deliveryAddressId: null,
     pickupAddressId: null,
     requestedDeliveryDate: choice.requestedDate,
-    requestedWindow: { start: offer.deliveryWindow.start, end: offer.deliveryWindow.end },
+    requestedWindow: {
+      // À échéance, le serveur refuse une heure de début.
+      start: delivery.windowMode === 'deadline' ? null : delivery.deliveryWindow.start,
+      end: delivery.deliveryWindow.end,
+    },
     note: choice.note,
     lines: [...lines],
   };
+}
+
+/** Une commande déjà réglée, à livrer : son adresse, et si sa livraison est offerte. */
+export interface SettledDeliveryChoice extends ParticularDeliveryChoice {
+  readonly offerDelivery: boolean;
+}
+
+/** Ce qui empêche de livrer une commande déjà réglée, refus du devis compris. */
+export function settledDeliveryBlockersOf(input: {
+  readonly delivery: ParticularDeliveryChoice;
+  readonly empty: boolean;
+  readonly requestedDate: string;
+  readonly refusal: AdminOrderEstimateNotice | null;
+}): readonly string[] {
+  return [
+    ...deliveryBlockersOf(input.delivery, input.empty, input.requestedDate),
+    ...(input.refusal === null ? [] : [input.refusal.message]),
+  ];
 }
 
 /** Ce qui empêche d'offrir, dit en clair : l'acheminement, puis le motif, puis le refus. */
@@ -189,7 +237,7 @@ export function offeredParticularBlockersOf(input: {
 }
 
 function deliveryBlockersOf(
-  offer: ParticularOfferChoice,
+  offer: ParticularDeliveryChoice,
   empty: boolean,
   requestedDate: string,
 ): readonly string[] {
@@ -200,8 +248,12 @@ function deliveryBlockersOf(
   if (!isAddressComplete(offer.address)) {
     blockers.push('Adresse de livraison à compléter : rue, code postal et ville.');
   }
-  if (!isWindowComplete(offer.deliveryWindow)) {
-    blockers.push('Créneau de livraison à saisir : de quelle heure à quelle heure.');
+  if (!isWindowComplete(offer)) {
+    blockers.push(
+      offer.windowMode === 'deadline'
+        ? 'Heure limite de livraison à saisir.'
+        : 'Créneau de livraison à saisir : de quelle heure à quelle heure.',
+    );
   }
   if (requestedDate === '') {
     blockers.push('Jour de livraison à choisir.');
@@ -222,10 +274,21 @@ export function particularEstimateBodyOf(
   choice: ParticularOrderChoice,
   offer: ParticularOfferChoice | null,
   lines: readonly OrderLineInput[],
+  // Une commande déjà réglée, à livrer ; `null` : elle se retire.
+  delivery: SettledDeliveryChoice | null = null,
 ): ParticularEstimateBody | null {
   if (offer !== null) {
     const payload = offeredParticularEstimatePayloadOf(choice, offer, lines);
     return payload === null ? null : { offered: true, payload };
+  }
+  if (delivery !== null) {
+    const delivered = deliveredPayloadOf(choice, delivery, lines);
+    return delivered === null
+      ? null
+      : {
+          offered: false,
+          payload: delivery.offerDelivery ? { ...delivered, offerDelivery: true } : delivered,
+        };
   }
   const payload = particularEstimatePayloadOf(choice, lines);
   return payload === null ? null : { offered: false, payload };

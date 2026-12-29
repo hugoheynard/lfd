@@ -1,12 +1,16 @@
 import {
   adminOrderRevisionPayloadSchema,
   type AdminOrderRevisionPayload,
-  orderRevisionQuotePayloadSchema,
+  adminOrderRevisionQuotePayloadSchema,
+  type AdminOrderRevisionQuotePayload,
   type OrderRevisedResponse,
-  type OrderRevisionQuotePayload,
   type OrderRevisionQuoteView,
 } from "@lfd/contracts";
-import { type OrderRevisionEntryView, type StaffPermission } from "@lfd/backoffice-contracts";
+import {
+  hasStaffPermission,
+  type OrderRevisionEntryView,
+  type StaffPermission,
+} from "@lfd/backoffice-contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
@@ -20,6 +24,7 @@ import { ZodBody } from "../../../../platform/shared/http/zod-body.pipe.js";
 import {
   ReviseOrderCommand,
   type ReviseOrderResult,
+  type RevisionDeliveryOffer,
 } from "../application/commands/revise-order.command.js";
 import { ListOrderRevisionsQuery } from "../application/queries/list-order-revisions.query.js";
 import { QuoteOrderRevisionQuery } from "../application/queries/quote-order-revision.query.js";
@@ -74,15 +79,18 @@ export class AdminOrderRevisionsController {
   async quote(
     @Param("id") id: string,
     @StaffUserId() staffUserId: string,
-    @Body(new ZodBody(orderRevisionQuotePayloadSchema)) payload: OrderRevisionQuotePayload,
+    @Body(new ZodBody(adminOrderRevisionQuotePayloadSchema))
+    payload: AdminOrderRevisionQuotePayload,
     @StaffPermissions() permissions: readonly StaffPermission[],
   ): Promise<OrderRevisionQuoteView> {
+    const { offerDelivery, ...content } = payload;
     return this.queries.execute<QuoteOrderRevisionQuery, OrderRevisionQuoteView>(
       new QuoteOrderRevisionQuery(
         id,
         { kind: "staff", staffId: staffUserId },
-        payload,
+        content,
         mayExceedItemLimits(permissions),
+        deliveryOfferOf(offerDelivery, permissions),
       ),
     );
   }
@@ -100,7 +108,13 @@ export class AdminOrderRevisionsController {
     @Body(new ZodBody(adminOrderRevisionPayloadSchema)) payload: AdminOrderRevisionPayload,
     @StaffPermissions() permissions: readonly StaffPermission[],
   ): Promise<OrderRevisedResponse> {
-    const { expectedRevision, expectedTotalCents, itemLimitOverrideReason, ...content } = payload;
+    const {
+      expectedRevision,
+      expectedTotalCents,
+      itemLimitOverrideReason,
+      offerDelivery,
+      ...content
+    } = payload;
     return this.commands.execute<ReviseOrderCommand, ReviseOrderResult>(
       new ReviseOrderCommand(
         id,
@@ -113,7 +127,19 @@ export class AdminOrderRevisionsController {
           exceedItemLimits: mayExceedItemLimits(permissions),
           overrideReason: itemLimitOverrideReason,
         },
+        deliveryOfferOf(offerDelivery, permissions),
       ),
     );
   }
+}
+
+/** Ce que l'équipe offre, avec son droit d'offrir lu dans ses permissions en base. */
+function deliveryOfferOf(
+  offerDelivery: true | undefined,
+  permissions: readonly StaffPermission[],
+): RevisionDeliveryOffer {
+  return {
+    offered: offerDelivery === true,
+    mayOffer: hasStaffPermission(permissions, "b2b_offer_order:write"),
+  };
 }

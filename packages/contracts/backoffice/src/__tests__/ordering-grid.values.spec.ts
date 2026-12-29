@@ -51,14 +51,11 @@ describe("orderingGridOf — tout ouvert", () => {
     }
   });
 
-  it("garde la livraison du particulier noté par l'équipe fermée par le code, sauf offerte", () => {
+  it("livre un particulier noté par l'équipe, sauf une commande à payer au retrait", () => {
     const cell = all.scheduled_delivery.particular_staff;
 
-    expect(cell.state).toBe("code");
-    expect(kinds(cell.reasons)).toEqual([
-      "shop_till_pickup_only:closes",
-      "offered_may_deliver:conditions",
-    ]);
+    expect(cell.state).toBe("conditional");
+    expect(kinds(cell.reasons)).toEqual(["delivery:opens", "shop_till_pickup_only:conditions"]);
   });
 
   it("n'offre jamais la vitrine au particulier noté par l'équipe", () => {
@@ -112,14 +109,21 @@ describe("orderingGridOf — chaque réglage fermé tour à tour", () => {
     expect(past.scheduled_pickup.particular_online.state).toBe("open");
   });
 
-  it("④ fermé aux particuliers ferme leur livraison et retire l'exception de l'offerte", () => {
+  it("④ fermé aux particuliers ferme leur livraison, à l'équipe aussi tant qu'elle n'a pas la sienne", () => {
     const closed = grid({ delivery: { openToB2b: true, openToB2c: false } });
 
     expect(closed.scheduled_delivery.particular_online.state).toBe("closed");
-    expect(kinds(closed.scheduled_delivery.particular_staff.reasons)).toEqual([
-      "shop_till_pickup_only:closes",
-    ]);
+    expect(kinds(closed.scheduled_delivery.particular_staff.reasons)).toEqual(["delivery:closes"]);
     expect(closed.scheduled_delivery.pro_commercial.state).toBe("open");
+  });
+
+  it("④ ouvert à l'équipe seule laisse la livraison fermée au particulier en ligne", () => {
+    const staffOnly = grid({
+      delivery: { openToB2b: true, openToB2c: false, openToB2cStaff: true },
+    });
+
+    expect(staffOnly.scheduled_delivery.particular_online.state).toBe("closed");
+    expect(staffOnly.scheduled_delivery.particular_staff.state).toBe("conditional");
   });
 
   it("④ fermé aux pros ferme la livraison de l'équipe aussi : elle y est tenue", () => {

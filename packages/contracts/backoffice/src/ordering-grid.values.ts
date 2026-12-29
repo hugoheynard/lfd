@@ -81,8 +81,7 @@ export type OrderingGridReason =
     }
   | { readonly kind: "same_day"; readonly effect: OrderingGridEffect; readonly door: SameDayDoor }
   | { readonly kind: "same_day_selection"; readonly effect: "conditions" }
-  | { readonly kind: "shop_till_pickup_only"; readonly effect: "closes" }
-  | { readonly kind: "offered_may_deliver"; readonly effect: "conditions" }
+  | { readonly kind: "shop_till_pickup_only"; readonly effect: "conditions" }
   | { readonly kind: "no_shelf_for_particular"; readonly effect: "closes" }
   | { readonly kind: "shelf_online"; readonly effect: "conditions" }
   | { readonly kind: "shelf_staff"; readonly effect: "conditions" }
@@ -176,7 +175,10 @@ export interface OrderingGridInputs {
     OrderOpeningView,
     "ordersOpenToB2b" | "ordersOpenToB2c" | "firstServiceDayB2b" | "firstServiceDayB2c"
   > | null;
-  readonly delivery: Pick<DeliveryAvailabilityView, "openToB2b" | "openToB2c"> | null;
+  readonly delivery: Pick<
+    DeliveryAvailabilityView,
+    "openToB2b" | "openToB2c" | "openToB2cStaff"
+  > | null;
   readonly sameDay:
     | (SameDayDoorSettings & {
         /** Les particuliers en ligne ne commandent pour aujourd'hui que cette sélection. */
@@ -275,8 +277,8 @@ function reasonsOf(
       return [...openingReasons(traits, inputs), pickupReason(traits.audience, inputs)];
     case "scheduled_delivery":
       return column === "particular_staff"
-        ? [{ kind: "shop_till_pickup_only", effect: "closes" }, ...offeredDelivery(inputs)]
-        : [...openingReasons(traits, inputs), deliveryReason(traits.audience, inputs)];
+        ? staffParticularDelivery(inputs)
+        : [...openingReasons(traits, inputs), deliveryReason(traits, inputs)];
     case "today_shelf":
       return shelfReasons(column, traits, inputs);
     case "today_made":
@@ -360,7 +362,7 @@ function clientOpeningReasons(
 }
 
 function deliveryReason(
-  audience: CustomerAudience,
+  traits: Pick<ColumnTraits, "audience" | "online">,
   inputs: OrderingGridInputs,
 ): OrderingGridReason {
   if (inputs.delivery === null) {
@@ -368,15 +370,21 @@ function deliveryReason(
   }
   return {
     kind: "delivery",
-    effect: deliveryOpenTo(inputs.delivery, audience) ? "opens" : "closes",
+    effect: deliveryOpenTo(inputs.delivery, traits.audience, traits.online ? "customer" : "staff")
+      ? "opens"
+      : "closes",
   };
 }
 
-/** L'offerte au particulier se livre, et ④ la juge : une condition, jamais une ouverture. */
-function offeredDelivery(inputs: OrderingGridInputs): readonly OrderingGridReason[] {
-  return inputs.delivery !== null && deliveryOpenTo(inputs.delivery, "b2c")
-    ? [{ kind: "offered_may_deliver", effect: "conditions" }]
-    : [];
+/**
+ * L'équipe livre un particulier selon son propre réglage ④ (Hugo, 2026-12-29),
+ * sauf une commande à payer au retrait : personne n'encaisse à la porte.
+ */
+function staffParticularDelivery(inputs: OrderingGridInputs): readonly OrderingGridReason[] {
+  const delivery = deliveryReason({ audience: "b2c", online: false }, inputs);
+  return delivery.effect === "closes"
+    ? [delivery]
+    : [delivery, { kind: "shop_till_pickup_only", effect: "conditions" }];
 }
 
 function pickupReason(audience: CustomerAudience, inputs: OrderingGridInputs): OrderingGridReason {
@@ -445,7 +453,7 @@ function recurringReasons(
   }
   // Un panier se livre OU se retire : une voie fermée ne ferme rien tant que
   // l'autre reste praticable ; les deux fermées, les deux se disent.
-  const ways = [deliveryReason(traits.audience, inputs), pickupReason(traits.audience, inputs)];
+  const ways = [deliveryReason(traits, inputs), pickupReason(traits.audience, inputs)];
   const reachable = ways.filter((way) => way.effect !== "closes");
   return [
     ...openingReasons(traits, inputs),
@@ -473,7 +481,6 @@ function stateOf(reasons: readonly OrderingGridReason[]): OrderingGridState {
 }
 
 const CODE_KINDS: readonly OrderingGridReason["kind"][] = [
-  "shop_till_pickup_only",
   "public_payer",
   "no_shelf_for_particular",
 ];

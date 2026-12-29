@@ -31,7 +31,7 @@ flowchart TB
 |                                    | Particulier en ligne | Particulier par l'équipe | Pro en ligne | Pro par le commercial | Pro au comptoir |
 | ---------------------------------- | -------------------- | ------------------------ | ------------ | --------------------- | --------------- |
 | **Programmée, retrait**            | ① ② ⑤                | ⑤                        | ① ② ⑤        | ⑤                     | ⑤               |
-| **Programmée, livraison**          | ① ② ④                | fermé (sauf offerte)     | ① ② ④        | ④                     | ④               |
+| **Programmée, livraison**          | ① ② ④                | ④ équipe, déjà réglée    | ① ② ④        | ④                     | ④               |
 | **Aujourd'hui, sur stock**         | ⑥, stock, créneau    | fermé                    | ⑥, stock     | toujours, stock       | toujours, ⑧     |
 | **Aujourd'hui, à produire**        | ⑥, heure limite      | ⑥ « pros »               | ⑥            | ⑥ « pros »            | ⑥ « pros »      |
 | **Panier récurrent, par échéance** | —                    | —                        | ① ② ④ ⑤      | —                     | —               |
@@ -42,17 +42,17 @@ lu », jamais « fermé ».
 
 **Les réglages**, numérotés partout de la même façon :
 
-| #   | Réglage                                                                         | Où il se règle               |
-| --- | ------------------------------------------------------------------------------- | ---------------------------- |
-| ①   | La boutique ouverte aux pros, aux particuliers                                  | ici                          |
-| ①   | Ce que voient les particuliers : tout, ou une opération                         | ici                          |
-| ②   | Le premier jour commandable, par clientèle                                      | ici                          |
-| ③   | Les exemptions à la fermeture (une société, une adresse)                        | ici                          |
-| ④   | La livraison proposée aux pros, aux particuliers                                | ici                          |
-| ⑤   | Le retrait d'un point, par clientèle                                            | la page du site (montré ici) |
-| ⑥   | Le jour même : particuliers (tout, ou une sélection), pros, pros en ligne aussi | ici                          |
-| ⑦   | Le pro sans crédit sur la vitrine ; la tenue d'un lien                          | ici                          |
-| ⑧   | Vendre au comptoir sans le stock reçu, par point                                | ici                          |
+| #   | Réglage                                                                             | Où il se règle               |
+| --- | ----------------------------------------------------------------------------------- | ---------------------------- |
+| ①   | La boutique ouverte aux pros, aux particuliers                                      | ici                          |
+| ①   | Ce que voient les particuliers : tout, ou une opération                             | ici                          |
+| ②   | Le premier jour commandable, par clientèle                                          | ici                          |
+| ③   | Les exemptions à la fermeture (une société, une adresse)                            | ici                          |
+| ④   | La livraison proposée aux pros, aux particuliers, et à l'équipe pour un particulier | ici                          |
+| ⑤   | Le retrait d'un point, par clientèle                                                | la page du site (montré ici) |
+| ⑥   | Le jour même : particuliers (tout, ou une sélection), pros, pros en ligne aussi     | ici                          |
+| ⑦   | Le pro sans crédit sur la vitrine ; la tenue d'un lien                              | ici                          |
+| ⑧   | Vendre au comptoir sans le stock reçu, par point                                    | ici                          |
 
 **Voir pour un client** : on choisit une société ou un particulier, et la
 grille se recalcule pour lui — ses seules colonnes, sa clientèle, son
@@ -97,7 +97,8 @@ Les règles que la grille applique, ouvertes dans le code le 2026-11-29 :
 - **① ② ne retiennent que le client en ligne** ; la saisie de l'équipe passe
   outre (décidé par Hugo le 2026-11-23, `OrderIntake`).
 - **④ et ⑤ retiennent tout le monde**, équipe comprise
-  (`cart-adjustments.service.ts`).
+  (`cart-adjustments.service.ts`) ; pour un particulier, l'équipe a sa propre
+  case ④ (décidé par Hugo le 2026-12-29).
 - **⑥ par porte** : `sameDayDoorOf` range toute saisie de l'équipe à la porte
   `counter`, société ou non, donc ⑥ « pros » — y compris la commande du jour
   à produire d'un particulier noté par l'équipe (`OrderDrafting.ensureDayOpen`).
@@ -202,10 +203,10 @@ décide seul, et que rien ne règle.
   au compte (`ensureCounterSettlement`) ; le particulier noté par l'équipe à la
   caisse de la boutique (`shop_till`,
   [`commande-particulier-reglee-en-boutique.md`](commande-particulier-reglee-en-boutique.md)).
-- **Le particulier noté par l'équipe ne se livre pas**
-  (`ensureShopTillPickup`) et n'a pas de vitrine — **sauf la commande
-  offerte**, qui se livre à une adresse dictée et que ④ juge
-  ([`la-commande-offerte.md`](la-commande-offerte.md)).
+- **Le particulier noté par l'équipe se livre** à une adresse dictée, si ④ est
+  ouvert à l'équipe et que la commande est **déjà réglée** ou offerte
+  ([`la-commande-offerte.md`](la-commande-offerte.md)). **À payer au retrait,
+  elle se retire** (`ensureShopTillPickup`). Il n'a pas de vitrine.
 - **Le reliquat transformé** prend la case de l'équipe, au prix d'origine,
   port offert (`backorderPolicyOf`).
 - **Le restaurant maison** commande par tous les chemins, et chaque commande

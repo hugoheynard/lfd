@@ -117,6 +117,10 @@ que l'acheteur l'a lu). Le franco se juge sur le panier **commandé** : un dépa
 incomplet ne le fait pas perdre, et le bon de livraison facture donc un frais
 nul.
 
+**L'équipe peut aussi l'offrir à la main**, sur une commande de particulier
+(Hugo, 2026-12-29) : c'est définitif, et jamais rejugé
+([`livraison-par-clientele.md`](clientele/livraison-par-clientele.md)).
+
 Quand la commande est **modifiée** (révisée), la livraison offerte est
 **rejugée** (Hugo, 2026-11-05) : si le panier repasse sous le seuil, le frais
 revient et le total monte.

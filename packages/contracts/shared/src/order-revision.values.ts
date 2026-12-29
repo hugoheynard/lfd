@@ -17,6 +17,7 @@ export const ORDER_REVISION_CHANGES = [
   "contact",
   "signature",
   "note",
+  "delivery_offered",
 ] as const;
 export type OrderRevisionChange = (typeof ORDER_REVISION_CHANGES)[number];
 

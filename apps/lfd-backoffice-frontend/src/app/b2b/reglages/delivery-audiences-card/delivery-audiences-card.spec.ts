@@ -39,6 +39,7 @@ class FakeSettings {
       ...this.current,
       openToB2b: patch.openToB2b ?? this.current.openToB2b,
       openToB2c: patch.openToB2c ?? this.current.openToB2c,
+      openToB2cStaff: patch.openToB2cStaff ?? this.current.openToB2cStaff,
       updatedBy: 'Hugo',
     };
     return Promise.resolve();
@@ -128,9 +129,23 @@ describe('DeliveryAudiencesCard', () => {
 
     expect(api.patches).toEqual([]);
     expect(row(fixture, 'b2c').textContent).toContain(
-      'La livraison ne sera plus proposée aux particuliers.',
+      'La livraison ne sera plus proposée aux particuliers dans la boutique.',
     );
-    expect(row(fixture, 'b2c').textContent).toContain('même saisie par l’équipe');
+  });
+
+  it('ouvre à l’équipe seule : la boutique reste fermée aux particuliers', async () => {
+    const closed = { ...OPEN, openToB2c: false };
+    const api = new FakeSettings(closed);
+    const { fixture } = mount(api, closed);
+    // Sans réglage à elle, l'équipe suit celui des particuliers.
+    expect(row(fixture, 'b2c-staff').textContent).toContain('Fermée');
+
+    propose(fixture, 'b2c-staff').click();
+    await settle(fixture);
+
+    expect(api.patches).toEqual([{ openToB2cStaff: true }]);
+    expect(row(fixture, 'b2c-staff').textContent).toContain('Proposée');
+    expect(row(fixture, 'b2c').textContent).toContain('Fermée');
   });
 
   it('confirmée, n’envoie que cette clientèle, relit et rend le réglage', async () => {

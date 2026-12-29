@@ -5,17 +5,19 @@
 La boutique sert deux **clientèles** : les **pros** (une société agit) et les
 **particuliers** (un visiteur, ou une personne dans son espace perso). L'équipe
 décide, dans E-commerce LFC › Réglages › Livraison, à laquelle des deux la
-livraison est proposée : deux cases, **B2B** et **B2C**, enregistrées par un
-bouton, avec un avertissement avant de retirer une clientèle.
+livraison est proposée : **les pros**, **les particuliers**, et **l'équipe pour
+un particulier**, avec un avertissement avant de fermer.
 
 - Une clientèle fermée ne voit plus la porte du coursier : la carte « On vous
   l'apporte » reste à sa place, grisée, marquée « Bientôt ».
 - Si une demande passe quand même (un écran resté ouvert, un appel direct), le
   serveur la refuse, au devis comme à la commande : « La livraison n'est pas
   proposée pour cet espace. Choisissez le retrait. »
-- L'équipe qui saisit une commande suit la même règle que le client (Hugo,
-  2026-09-15 : « même règle pour tous ») : « Coursier » est grisé quand la
-  livraison est fermée à la clientèle de la société.
+- **Pour un pro**, l'équipe suit la même règle que le client : « Coursier » est
+  grisé quand la livraison est fermée aux pros.
+- **Pour un particulier**, l'équipe a sa propre case (Hugo, 2026-12-29) : elle
+  peut livrer pendant que la boutique reste fermée. Tant que personne ne l'a
+  réglée, elle suit celle des particuliers.
 - Ce réglage est **la seule clé** de la livraison : il n'y a pas de seconde
   clé pour les particuliers (Hugo, 2026-10-09 : deux réglages pour une même
   porte se contredisaient).
@@ -32,6 +34,28 @@ flowchart LR
   D -->|ouverte| OK["la porte du coursier, le devis, la commande"]
   D -->|fermée| NO["porte grisée, refus 409 au serveur"]
 ```
+
+### La livraison d'un particulier par l'équipe
+
+Au comptoir ou en modifiant une commande (Hugo, 2026-12-29) :
+
+```mermaid
+flowchart LR
+  M["L'équipe saisit ou modifie"] --> O{"Livraison ouverte<br/>à l'équipe ?"}
+  O -->|non| R1["Refus"]
+  O -->|oui| P{"À payer au retrait ?"}
+  P -->|oui| R2["Elle se retire"]
+  P -->|non| F{"Offrir la livraison ?"}
+  F -->|non| Z["Frais de la zone"]
+  F -->|oui| G["Frais à 0 €"]
+```
+
+- **Déjà réglée** (application tierce, prépaiement boutique) ou **offerte**, elle
+  se livre. À payer au retrait, non : personne n'encaisse à la porte.
+- **Les frais de la zone s'appliquent**, sauf si l'équipe coche « Offrir la
+  livraison ». Il faut le droit d'offrir une commande, et **c'est définitif**.
+- Sur une commande réglée ailleurs, l'écart de total n'est ni encaissé ni facturé
+  chez nous : il se règle là où elle a été payée.
 
 ## Partie 2 — technique
 
@@ -81,6 +105,27 @@ message, sans condition : aucun chemin qui le lève ne connaît les
 rattachements, donc aucun ne pourrait composer « basculez sur votre
 société ». Le devis de la boutique montre ce refus au lieu de garder
 l'ancien décompte.
+
+### Qui demande : le client ou l'équipe
+
+`deliveryOpenTo(réglage, clientèle, demandeur)` ; le demandeur par défaut est le
+client, la règle la plus fermée. `delivery_settings.open_to_b2c_staff` à `NULL` =
+l'équipe suit `open_to_b2c`. La route publique ne sert pas ce champ ; le comptoir
+lit sa seule réponse par `GET admin/counter/particular-orders/delivery`.
+
+- **À la saisie**, l'équipe est `placedByStaffId`.
+- **À la modification**, c'est l'**auteur**, jamais la personne qui a saisi la
+  commande ni `rulesOf` : le devis d'une demande du client suit les règles de
+  l'équipe, et lui ouvrirait la livraison. Une livraison déjà convenue, à la même
+  adresse, n'est pas rejugée : le client peut corriger sa note.
+
+### « Offrir la livraison »
+
+`offerDelivery` sur la saisie du comptoir et sur la modification de l'équipe, sous
+`b2b_offer_order:write`. Elle pose `orders.delivery_offered` : le seuil du franco
+vaut 0, le barème reste figé. Sans effet sur un retrait. Le déclencheur
+`orders_delivery_offered_frozen` n'admet que `false` vers `true`, dans l'écriture
+qui augmente `revision` ; la révision le nomme `delivery_offered`.
 
 ### Les écrans
 

@@ -113,12 +113,14 @@ describe("UpdateDeliveryAvailabilityHandler", () => {
     expect(events.traced[0]?.journalFact().payload).toEqual({
       openToB2b: false,
       openToB2c: true,
+      openToB2cStaff: null,
       windowMode: "deadline",
       deliveryMarginMinutes: null,
       pickupMarginMinutes: null,
       previous: {
         openToB2b: true,
         openToB2c: true,
+        openToB2cStaff: null,
         windowMode: "deadline",
         deliveryMarginMinutes: null,
         pickupMarginMinutes: null,

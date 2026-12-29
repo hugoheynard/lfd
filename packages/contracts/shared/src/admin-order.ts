@@ -289,6 +289,12 @@ export const adminPlaceOrderPayloadSchema = z
 export type AdminPlaceOrderPayload = z.infer<typeof adminPlaceOrderPayloadSchema>;
 
 /**
+ * « Offrir la livraison » (Hugo, 2026-12-29) : le frais de la zone à 0 €. Sans
+ * effet sur un retrait, et définitif : une livraison offerte ne se retire pas.
+ */
+const offerDeliverySchema = z.literal(true).optional();
+
+/**
  * **La modification d'une commande par l'équipe** : la commande voulue, la
  * révision qu'elle corrige et le total vu — la forme de
  * `orderRevisionPayloadSchema` —, plus le motif d'un dépassement de limite de
@@ -303,10 +309,21 @@ export const adminOrderRevisionPayloadSchema = z
     ...orderContentShape,
     expectedTotalCents: expectedTotalCentsSchema,
     itemLimitOverrideReason: itemLimitOverrideReasonSchema.optional(),
+    offerDelivery: offerDeliverySchema,
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())
   .refine(hasPickupPointWhenPickedUp, pickupPointIssue());
 export type AdminOrderRevisionPayload = z.infer<typeof adminOrderRevisionPayloadSchema>;
+
+/**
+ * Le devis de cette modification. À part de celui du client
+ * (`orderRevisionQuotePayloadSchema`), qui n'offre rien.
+ */
+export const adminOrderRevisionQuotePayloadSchema = z
+  .object({ ...orderContentShape, offerDelivery: offerDeliverySchema })
+  .refine(hasAddressWhenDelivered, deliveryAddressIssue())
+  .refine(hasPickupPointWhenPickedUp, pickupPointIssue());
+export type AdminOrderRevisionQuotePayload = z.infer<typeof adminOrderRevisionQuotePayloadSchema>;
 
 /**
  * **Ce que l'estimation de la saisie reçoit** (`POST /admin/orders/estimate`)

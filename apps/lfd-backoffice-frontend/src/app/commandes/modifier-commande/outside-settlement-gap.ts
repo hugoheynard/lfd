@@ -4,7 +4,7 @@ import type { SettlementRegime } from '@lfd/contracts';
 /** Où l'écart d'une commande prépayée hors de chez nous se règle. */
 const WHERE_PREPAID: Partial<Readonly<Record<SettlementRegime, string>>> = {
   shop_till_prepaid: 'à la caisse de la boutique',
-  third_party_app: 'dans l’application',
+  third_party_app: 'dans l’application ou sur la facture externe',
 };
 
 /**

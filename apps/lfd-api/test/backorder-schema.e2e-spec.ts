@@ -321,12 +321,35 @@ describe("orders.delivery_offered — le port offert durable", () => {
     ).rejects.toThrow(/orders_delivery_offered_waives_fee/u);
   });
 
-  it("refuse de poser le drapeau après la passation", async () => {
+  it("admet de poser le drapeau dans l'écriture qui augmente la révision", async () => {
+    const origin = await placedOrder();
+
+    const row = await ctx.prisma.order.update({
+      where: { id: origin.id },
+      data: { deliveryOffered: true, revision: { increment: 1 } },
+      select: { deliveryOffered: true },
+    });
+    expect(row.deliveryOffered).toBe(true);
+  });
+
+  it("refuse de le retirer, même en révisant", async () => {
+    const origin = await placedOrder();
+    const id = await copyOf(origin.id, "8", { delivery_offered: true, delivery_fee_cents: 0 });
+
+    await expect(
+      ctx.prisma.order.update({
+        where: { id },
+        data: { deliveryOffered: false, revision: { increment: 1 } },
+      }),
+    ).rejects.toThrow(/ne se retire pas/u);
+  });
+
+  it("refuse de poser le drapeau hors d'une révision", async () => {
     const origin = await placedOrder();
 
     await expect(
       ctx.prisma.order.update({ where: { id: origin.id }, data: { deliveryOffered: true } }),
-    ).rejects.toThrow(/figé à la passation/u);
+    ).rejects.toThrow(/ne se retire pas/u);
   });
 
   it("refuse de retirer le drapeau d'une commande qui le porte", async () => {
@@ -335,7 +358,7 @@ describe("orders.delivery_offered — le port offert durable", () => {
 
     await expect(
       ctx.prisma.order.update({ where: { id }, data: { deliveryOffered: false } }),
-    ).rejects.toThrow(/figé à la passation/u);
+    ).rejects.toThrow(/ne se retire pas/u);
   });
 
   it("laisse passer un save qui réécrit la même valeur", async () => {

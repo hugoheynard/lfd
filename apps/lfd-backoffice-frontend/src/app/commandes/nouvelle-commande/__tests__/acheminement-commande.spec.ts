@@ -343,7 +343,9 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
       const fixture = mountWith(CLOSED_TO_PUBLIC, 'b2c');
 
       expect(courierDisabled(fixture)).toBe(true);
-      expect(fixture.nativeElement.textContent).toContain('Ce compte n’est pas actif');
+      expect(fixture.nativeElement.textContent).toContain(
+        'Ce client suit les règles des particuliers',
+      );
     });
 
     it('🔴 un brouillon repris en coursier ne part pas quand la livraison est fermée', () => {

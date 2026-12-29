@@ -39,6 +39,7 @@ import { ParticularDeliveryFields } from '../particular-delivery-fields/particul
 import {
   offerChoiceOf,
   offeredParticularBlockersOf,
+  settledDeliveryBlockersOf,
   type ParticularOfferDraft,
 } from '../particular-offer-draft';
 import { particularBlockersOf, particularSlotsOf } from '../particular-order-draft';
@@ -61,7 +62,8 @@ export const OFFERED_MENTION = 'Offerte : ni facturée, ni prélevée, ni régl�
  * **Le panier d'une commande particulier** — le point, le jour, le créneau, la
  * note, les lignes et le devis (`commande-particulier-reglee-en-boutique.md`, § 5).
  *
- * Retrait seulement. Le mode de règlement se choisit parmi des lieux hors de
+ * À payer au retrait, elle se retire ; déjà réglée, elle se livre aussi, aux frais
+ * de la zone ou livraison offerte (Hugo, 2026-12-29). Le mode de règlement se choisit parmi des lieux hors de
  * chez nous (`commande-particulier-reglee-en-boutique.md`, § 8.1) : la mention dit où.
  * Les montants sont ceux du devis, rendus par la règle de toute commande
  * (`orderTotalRows`) avec le régime `shop_till` — TVA et TTC, jamais recalculés.
@@ -109,7 +111,12 @@ export class ParticularCart {
   readonly submitting = input(false);
   /** L'offre en cours de saisie ; `null` sans le droit d'offrir. */
   readonly offer = input<ParticularOfferDraft | null>(null);
-  /** Pourquoi une offerte ne peut pas être livrée ; `null` quand elle le peut. */
+  /**
+   * L'acheminement en cours de saisie, partagé avec l'offre : une commande déjà
+   * réglée se livre aussi (Hugo, 2026-12-29). `null` : celui de l'offre seule.
+   */
+  readonly route = input<ParticularOfferDraft | null>(null);
+  /** Pourquoi la livraison n'est pas possible ; `null` quand elle l'est. */
   readonly deliveryClosedReason = input<string | null>(null);
   /**
    * Le mode de règlement (`commande-particulier-reglee-en-boutique.md`, § 8.1) ;
@@ -121,16 +128,25 @@ export class ParticularCart {
 
   /** « Offrir cette commande » est coché. */
   protected readonly offering = computed(() => this.offer()?.offering() ?? false);
-  /** Livrée : seulement une offerte, à une adresse dictée. */
-  protected readonly delivered = computed(
-    () => this.offering() && this.offer()?.method() === 'delivery',
-  );
   private readonly settlementChoice = computed(() => {
     const draft = this.settlement();
     return draft === null ? null : settlementChoiceOf(draft);
   });
   /** Le mode choisi ; `shop_till` sans choix à l'écran. */
   protected readonly settlementMode = computed(() => this.settlementChoice()?.mode ?? 'shop_till');
+  protected readonly routeDraft = computed(() => this.route() ?? this.offer());
+  /** Le mode d'acheminement se choisit : offerte, ou déjà réglée — jamais à payer au retrait. */
+  protected readonly canDeliver = computed(
+    () => this.routeDraft() !== null && (this.offering() || this.settlementMode() !== 'shop_till'),
+  );
+  /** Livrée, à une adresse dictée. */
+  protected readonly delivered = computed(
+    () => this.canDeliver() && this.routeDraft()?.method() === 'delivery',
+  );
+  /** « Offrir la livraison » : sur une commande déjà réglée, avec le droit d'offrir. */
+  protected readonly canOfferDelivery = computed(
+    () => this.delivered() && !this.offering() && this.offer() !== null,
+  );
   protected readonly mention = computed(() => {
     if (this.offering()) {
       return OFFERED_MENTION;
@@ -192,7 +208,12 @@ export class ParticularCart {
       });
     }
     return orderTotalRows({
-      ...estimateTotalsSource(amounts, 'link', 'pickup', this.pickup()),
+      ...estimateTotalsSource(
+        amounts,
+        'link',
+        this.delivered() ? 'delivery' : 'pickup',
+        this.delivered() ? null : this.pickup(),
+      ),
       settlement: 'shop_till',
     });
   });
@@ -221,6 +242,13 @@ export class ParticularCart {
       return offeredParticularBlockersOf({ ...facts, offer: offerChoiceOf(offer) });
     }
     const choice = this.settlementChoice();
+    const route = this.routeDraft();
+    if (this.delivered() && route !== null) {
+      return [
+        ...(choice === null ? [] : settlementBlockersOf(choice)),
+        ...settledDeliveryBlockersOf({ ...facts, delivery: offerChoiceOf(route) }),
+      ];
+    }
     return [
       ...(choice === null ? [] : settlementBlockersOf(choice)),
       ...particularBlockersOf(facts),
@@ -250,7 +278,12 @@ export class ParticularCart {
   }
 
   protected onMethod(value: string): void {
-    this.offer()?.method.set(value === 'delivery' ? 'delivery' : 'pickup');
+    this.routeDraft()?.method.set(value === 'delivery' ? 'delivery' : 'pickup');
+    this.confirming.set(false);
+  }
+
+  protected onOfferDelivery(checked: boolean): void {
+    this.routeDraft()?.offerDelivery.set(checked);
     this.confirming.set(false);
   }
 

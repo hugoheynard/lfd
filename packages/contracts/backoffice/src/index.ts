@@ -1577,6 +1577,7 @@ export type {
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
   CounterParticularPlacedOrderResponse,
+  CounterParticularDeliveryView,
   CounterParticularSettlement,
   CounterThirdPartyReferencePayload,
 } from "./counter-particular-order.js";

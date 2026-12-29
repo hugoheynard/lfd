@@ -15,6 +15,8 @@ export class PlaceParticularOrderAtCounterCommand {
     readonly payload: CounterParticularOrderPayload,
     /** La clé d'intention de l'écran (en-tête `Idempotency-Key`). */
     readonly intentKey: string,
+    /** Le droit d'offrir (`b2b_offer_order:write`), lu en base par la porte. */
+    readonly mayOfferDelivery: boolean = false,
   ) {}
 }
 

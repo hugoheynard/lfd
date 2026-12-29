@@ -141,6 +141,7 @@ function requestOf(ask: SupplementPricingAsk): PricingRequest {
     frozenAudience: frozenAudienceOf(origin),
     frozenDeliveryFee: frozenDeliveryFeeOf(origin),
     offeredDelivery: true,
+    deliveryRequester: "staff",
     negotiated: { payerCompanyId: origin.billedCompanyId, day: ask.serviceDay },
   };
 }

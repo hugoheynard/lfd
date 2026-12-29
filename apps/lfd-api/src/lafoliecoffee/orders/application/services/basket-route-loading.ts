@@ -1,4 +1,10 @@
-import type { CartAdjustment, PickupAddressView, PickupSnapshot, WindowMode } from "@lfd/contracts";
+import type {
+  CartAdjustment,
+  DeliveryRequester,
+  PickupAddressView,
+  PickupSnapshot,
+  WindowMode,
+} from "@lfd/contracts";
 
 import { AppError } from "../../../../platform/shared/errors/app-error.js";
 import type { LoadedDeliveryFeePromotions } from "../../domain/services/free-delivery-candidates.js";
@@ -87,9 +93,10 @@ export async function loadDeliveryZone(
   adjustments: CartAdjustments,
   codePostal: string,
   buyer: PickupBuyer,
+  requester: DeliveryRequester,
 ): Promise<Attempt<LoadedDeliveryZone>> {
   const delivery = await refusalOrValue(() =>
-    adjustments.deliveryRoute(codePostal, buyer.audience),
+    adjustments.deliveryRoute(codePostal, buyer.audience, requester),
   );
   if ("refusal" in delivery) {
     return delivery;

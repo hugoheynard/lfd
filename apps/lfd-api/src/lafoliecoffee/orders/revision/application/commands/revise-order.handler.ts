@@ -1,5 +1,7 @@
 import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 
+import { ensureMayOffer } from "../../../application/services/order-offering.js";
+
 import { UnitOfWork } from "../../../../../platform/database/unit-of-work.js";
 import { IdGenerator } from "../../../../../platform/id/id-generator.js";
 import { Clock } from "../../../../../platform/time/clock.js";
@@ -89,6 +91,7 @@ export class ReviseOrderHandler implements ICommandHandler<ReviseOrderCommand, R
   ) {}
 
   async execute(command: ReviseOrderCommand): Promise<ReviseOrderResult> {
+    ensureMayOffer(command.deliveryOffer.offered, command.deliveryOffer.mayOffer);
     const current = await this.wall.find(command.orderId, command.actor);
     ensureExpected(current, command.expectedRevision);
     const scope = await this.revising.ensureRevisable(current, command.actor.kind, "revise");
@@ -97,6 +100,7 @@ export class ReviseOrderHandler implements ICommandHandler<ReviseOrderCommand, R
       // M1 juge à l'horloge (plan S2, R6).
       decidedAt: this.clock.now(),
       exceedItemLimits: command.itemLimits.exceedItemLimits,
+      offerDelivery: command.deliveryOffer.offered,
     });
     const { revision } = recomposed;
     const reason = justifyItemLimitOverrides(

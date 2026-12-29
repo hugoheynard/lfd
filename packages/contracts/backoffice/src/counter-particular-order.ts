@@ -8,7 +8,7 @@ import {
   orderContentShape,
   pickupPointIssue,
 } from "@lfd/contracts";
-import { hasWindowWhenPickedUp, pickupWindowIssue } from "@lfd/contracts";
+import { hasWindowWhenPickedUp, pickupWindowIssue, type WindowMode } from "@lfd/contracts";
 
 /**
  * Contrat de fil de la **commande d'un particulier notée au comptoir**, à
@@ -23,7 +23,7 @@ import { hasWindowWhenPickedUp, pickupWindowIssue } from "@lfd/contracts";
  * forme ; longueurs et blancs sont jugés par le domaine. Ni société, ni
  * origine de saisie, ni marque d'approvisionnement : le serveur les pose. L'acheminement
  * reste au contrat parce que c'est la forme commune des paniers ; le domaine
- * refuse toute livraison, en la nommant.
+ * refuse la livraison d'une commande à payer au retrait, en la nommant.
  */
 /** Le règlement hors de chez nous choisi à la saisie du comptoir. */
 export const counterParticularSettlementSchema = z.discriminatedUnion("venue", [
@@ -52,6 +52,8 @@ const counterParticularOrderEntryShape = {
   buyerUserId: z.string().trim().min(1, "client requis"),
   /** Absent : à la caisse de la boutique, au retrait — ce que l'écran d'avant envoie. */
   settlement: counterParticularSettlementSchema.optional(),
+  /** « Offrir la livraison » (Hugo, 2026-12-29) : le frais de la zone à 0 €. Sans effet sur un retrait. */
+  offerDelivery: z.literal(true).optional(),
   ...orderContentShape,
 };
 
@@ -75,6 +77,16 @@ export const counterParticularOrderPayloadSchema = z
   .refine(hasPickupPointWhenPickedUp, pickupPointIssue())
   .refine(hasWindowWhenPickedUp, pickupWindowIssue());
 export type CounterParticularOrderPayload = z.infer<typeof counterParticularOrderPayloadSchema>;
+
+/**
+ * L'équipe peut-elle livrer un particulier ? — ce que le comptoir lit, sans le
+ * droit de lire les réglages.
+ */
+export interface CounterParticularDeliveryView {
+  readonly open: boolean;
+  /** Une tranche, ou une heure limite seule : ce que la saisie doit demander. */
+  readonly windowMode: WindowMode;
+}
 
 /** La référence que l'application tierce donne à la commande, notée après coup. */
 export const counterThirdPartyReferencePayloadSchema = z.strictObject({

@@ -1,15 +1,10 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import {
-  DEFAULT_DELIVERY_AVAILABILITY,
-  NO_PICKUP_DISCOUNTS,
-  type CatalogItemView,
-  type DeliveryAvailabilityView,
-  type PickupAddressView,
-} from '@lfd/contracts';
+import { NO_PICKUP_DISCOUNTS, type CatalogItemView, type PickupAddressView } from '@lfd/contracts';
 import {
   type AdminOrderEstimateView,
   type CounterParticularCard,
+  type CounterParticularDeliveryView,
   type CustomerShelfPricesView,
   type StaffPermission,
 } from '@lfd/backoffice-contracts';
@@ -17,7 +12,6 @@ import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { DeliveryAvailabilityService } from '../../b2b/reglages/delivery-availability.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CounterParticularsService } from '../counter-particulars.service';
@@ -107,8 +101,8 @@ const SHELF: CustomerShelfPricesView = {
 function mount(
   granted: readonly StaffPermission[] = ['handover_counter:read'],
   shelfPrices: () => Promise<CustomerShelfPricesView> = () => Promise.resolve(SHELF),
-  readPublic: () => Promise<DeliveryAvailabilityView> = () =>
-    Promise.resolve(DEFAULT_DELIVERY_AVAILABILITY),
+  delivery: () => Promise<CounterParticularDeliveryView> = () =>
+    Promise.resolve({ open: true, windowMode: 'slot' }),
 ) {
   const place = vi.fn(() => Promise.resolve({ id: 'o1', orderNumber: 'CMD-1', totalCents: 528 }));
   const estimate = vi.fn(() => of(ESTIMATE));
@@ -122,7 +116,7 @@ function mount(
       provideRouter([]),
       {
         provide: CounterParticularsService,
-        useValue: { place, estimate, shelfPrices, search: vi.fn() },
+        useValue: { place, estimate, shelfPrices, delivery, search: vi.fn() },
       },
       {
         provide: OfferedParticularOrdersService,
@@ -133,7 +127,6 @@ function mount(
         provide: PickupAddressesService,
         useValue: { list: () => Promise.resolve([point('a'), point('b'), point('pro', false)]) },
       },
-      { provide: DeliveryAvailabilityService, useValue: { readPublic } },
       { provide: ThirdPartyAppsService, useValue: { list: () => Promise.resolve([]) } },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
     ],
@@ -253,6 +246,73 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
   });
 });
 
+describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 2026-12-29)', () => {
+  async function delivering(granted: readonly StaffPermission[]) {
+    const mounted = mount(granted);
+    await settle(mounted.fixture);
+    const page = mounted.fixture.componentInstance;
+    page['choose'](JEANNE);
+    page['cart'].add({ sku: 'S1', name: 'Buffet', unitPriceMillicents: 100_000 }, 1);
+    page['settlementDraft'].mode.set('shop_till_prepaid');
+    page['offerDraft'].method.set('delivery');
+    page['offerDraft'].address.set({ ligne1: '1 rue', codePostal: '73150', ville: 'Val' });
+    page['offerDraft'].deliveryWindow.set({ start: '17:30', end: '18:30' });
+    return { ...mounted, page };
+  }
+
+  it('part en livraison à l’adresse dictée, livraison offerte si elle est cochée', async () => {
+    const { page } = await delivering(['b2b_offer_order:write']);
+    expect(page['request']()?.payload).toMatchObject({
+      offered: false,
+      payload: {
+        fulfillmentMethod: 'delivery',
+        pickupAddressId: null,
+        settlement: { venue: 'shop_till_prepaid' },
+      },
+    });
+    expect(page['request']()?.payload.payload).not.toHaveProperty('offerDelivery');
+
+    page['offerDraft'].offerDelivery.set(true);
+    expect(page['request']()?.payload.payload).toHaveProperty('offerDelivery', true);
+  });
+
+  it('sans le droit d’offrir, livre sans pouvoir offrir la livraison', async () => {
+    const { fixture, page } = await delivering([]);
+    page['offerDraft'].offerDelivery.set(true);
+    fixture.detectChanges();
+
+    expect(page['request']()?.payload.payload).not.toHaveProperty('offerDelivery');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-delivery-street]')).not.toBeNull();
+    expect(el.querySelector('[data-offer-delivery]')).toBeNull();
+  });
+
+  /** Régression : le comptoir envoyait une heure de début que le mode « échéance » refuse. */
+  it('à échéance, ne demande et n’envoie que l’heure limite', async () => {
+    const { fixture, page } = await delivering([]);
+    page['offerDraft'].windowMode.set('deadline');
+    page['offerDraft'].deliveryWindow.set({ start: '', end: '18:30' });
+    fixture.detectChanges();
+
+    expect(page['request']()?.payload.payload).toMatchObject({
+      requestedWindow: { start: null, end: '18:30' },
+    });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-delivery-start]')).toBeNull();
+    expect(el.querySelector('[data-delivery-end]')).not.toBeNull();
+  });
+
+  it('à payer au retrait, elle reste un retrait', async () => {
+    const { fixture, page } = await delivering([]);
+    page['settlementDraft'].mode.set('shop_till');
+    page['window'].set({ start: '08:00', end: '09:00' });
+    fixture.detectChanges();
+
+    expect(page['request']()?.payload.payload).toMatchObject({ fulfillmentMethod: 'pickup' });
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-offer-method]')).toBeNull();
+  });
+});
+
 describe('ParticularOrderPage — offrir la commande (O7c)', () => {
   it('sans le droit d’offrir, la saisie n’en propose rien', async () => {
     const { fixture } = mount();
@@ -270,15 +330,16 @@ describe('ParticularOrderPage — offrir la commande (O7c)', () => {
    */
   it('ne propose la livraison que si le réglage l’ouvre aux particuliers', async () => {
     const rights = ['b2b_offer_order:write'] as const;
-    const closed = { ...DEFAULT_DELIVERY_AVAILABILITY, openToB2c: false };
-    const readPublic = vi.fn(() => Promise.resolve<DeliveryAvailabilityView>(closed));
-    const { fixture } = mount(rights, undefined, readPublic);
+    const delivery = vi.fn(() =>
+      Promise.resolve<CounterParticularDeliveryView>({ open: false, windowMode: 'slot' }),
+    );
+    const { fixture } = mount(rights, undefined, delivery);
     await settle(fixture);
     const page = fixture.componentInstance;
-    expect(page['deliveryClosedReason']()).toContain('pas proposée aux particuliers');
+    expect(page['deliveryClosedReason']()).toContain('pas ouverte à l’équipe');
 
     // Rouverte entre deux clients : le suivant la retrouve.
-    readPublic.mockResolvedValue(DEFAULT_DELIVERY_AVAILABILITY);
+    delivery.mockResolvedValue({ open: true, windowMode: 'slot' });
     page['next']();
     await settle(fixture);
     expect(page['deliveryClosedReason']()).toBeNull();

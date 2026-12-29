@@ -401,6 +401,7 @@ export const ORDER_REVISION_CHANGE = domain('ce qu’une modification a changé'
   contact: 'Contact',
   signature: 'Signature',
   note: 'Note',
+  delivery_offered: 'Livraison offerte',
 });
 
 /** Le sort d'un pro sans crédit au comptoir, pour aujourd'hui (`order_cutoff_settings.updated`, lot L3). */

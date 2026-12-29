@@ -27,6 +27,8 @@ export const deliveryAvailabilityPatchSchema = z
   .object({
     openToB2b: z.boolean().optional(),
     openToB2c: z.boolean().optional(),
+    /** L'équipe, pour un particulier ; `null` : elle suit de nouveau `openToB2c`. */
+    openToB2cStaff: z.boolean().nullable().optional(),
     /** Créneau ou échéance, par défaut pour toute adresse qui hérite (CA-D2). */
     windowMode: z.enum(WINDOW_MODES).optional(),
     /**
@@ -38,6 +40,6 @@ export const deliveryAvailabilityPatchSchema = z
   })
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message:
-      "au moins un réglage à changer : openToB2b, openToB2c, windowMode, deliveryMarginMinutes ou pickupMarginMinutes",
+      "au moins un réglage à changer : openToB2b, openToB2c, openToB2cStaff, windowMode, deliveryMarginMinutes ou pickupMarginMinutes",
   });
 export type DeliveryAvailabilityPatch = z.infer<typeof deliveryAvailabilityPatchSchema>;

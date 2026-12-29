@@ -1,16 +1,16 @@
 import type { FulfillmentMethod } from "@lfd/contracts";
 
 import {
-  isSettledOutsideUs,
+  collectsAtHandover,
   type SettlementVenue,
 } from "../../../domain/value-objects/settlement-venue.js";
 import { ShopTillOrderRevisedToDeliveryError } from "../errors/shop-till-revision.error.js";
 
 /**
- * Une commande réglée hors de chez nous reste un retrait à chaque
- * révision — l'image, côté modification, de la garde de la passation
- * (`ensureShopTillPickup`). Jugée sur la composition révisée, par l'équipe
- * comme par le client.
+ * Une commande **à payer au retrait** reste un retrait à chaque révision :
+ * personne n'encaisse à la porte. Déjà réglée ailleurs — application tierce,
+ * prépaiement en boutique —, elle peut passer en livraison (décidé par Hugo le
+ * 2026-12-29). Jugée sur la composition révisée.
  *
  * @throws {ShopTillOrderRevisedToDeliveryError} la révision demande une livraison.
  */
@@ -18,7 +18,7 @@ export function ensureShopTillStaysPickup(
   order: { readonly settlementVenue: SettlementVenue | null },
   revisedMethod: FulfillmentMethod,
 ): void {
-  if (isSettledOutsideUs(order.settlementVenue) && revisedMethod !== "pickup") {
+  if (collectsAtHandover(order.settlementVenue) && revisedMethod !== "pickup") {
     throw new ShopTillOrderRevisedToDeliveryError();
   }
 }

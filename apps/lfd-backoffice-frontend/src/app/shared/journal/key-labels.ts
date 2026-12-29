@@ -311,6 +311,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   offMenu: 'Article hors carte',
   openToB2b: 'Ouverte aux professionnels',
   openToB2c: 'Ouverte aux particuliers',
+  openToB2cStaff: 'Ouverte à l’équipe pour un particulier',
   options: 'Options',
   order: 'Ordre',
   // L'opération qui ouvre droit à un cadeau (`order_gift_offer.*`), par sa clé.

@@ -26,13 +26,15 @@
   />
 </div>
 <div class="row">
-  <fold-time
-    label="Livré à partir de"
-    required
-    [value]="window().start"
-    (valueChange)="onBound('start', $event)"
-    data-delivery-start
-  />
+  @if (windowMode() === 'slot') {
+    <fold-time
+      label="Livré à partir de"
+      required
+      [value]="window().start"
+      (valueChange)="onBound('start', $event)"
+      data-delivery-start
+    />
+  }
   <fold-time
     label="Livré avant"
     required

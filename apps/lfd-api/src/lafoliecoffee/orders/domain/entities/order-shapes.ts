@@ -383,7 +383,7 @@ export interface OrderToPlace {
   readonly thirdPartyOrderReference: string | null;
   /** Le règlement voulu à la passation, `null` sinon (cf. `IntendedSettlement`). */
   readonly intendedSettlement: IntendedSettlement | null;
-  /** Le port offert d'une commande issue d'un reliquat, figé à la passation. */
+  /** Le port offert d'une commande issue d'un reliquat, ou posé par l'équipe ; il ne se retire pas. */
   readonly deliveryOffered: boolean;
   readonly stripePaymentIntentId: string | null;
   /** Les CGV figées (cf. {@link DraftOrderInput.salesTerms}). */

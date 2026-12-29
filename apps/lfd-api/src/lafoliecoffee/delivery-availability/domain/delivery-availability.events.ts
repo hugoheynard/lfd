@@ -37,12 +37,14 @@ export class DeliveryAvailabilityUpdatedEvent implements JournaledEvent {
       payload: {
         openToB2b: this.settings.openToB2b,
         openToB2c: this.settings.openToB2c,
+        openToB2cStaff: this.settings.openToB2cStaff,
         windowMode: this.settings.windowMode,
         deliveryMarginMinutes: this.settings.deliveryMarginMinutes,
         pickupMarginMinutes: this.settings.pickupMarginMinutes,
         previous: {
           openToB2b: this.previous.openToB2b,
           openToB2c: this.previous.openToB2c,
+          openToB2cStaff: this.previous.openToB2cStaff ?? null,
           windowMode: this.previous.windowMode,
           deliveryMarginMinutes: this.previous.deliveryMarginMinutes ?? null,
           pickupMarginMinutes: this.previous.pickupMarginMinutes ?? null,

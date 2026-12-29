@@ -52,7 +52,7 @@ flowchart LR
   N --> C{"Deux cartes"}
   C -->|"Commande pro"| P["Saisie pro, inchangée"]
   C -->|"Commande particulier"| Q["Choisir ou créer LA personne"]
-  Q --> S["Rayon du particulier, retrait seulement"]
+  Q --> S["Rayon du particulier, retrait, ou livraison si déjà réglée"]
   S --> O["Commande, à régler en boutique"]
   O --> F["Plan du fournil"]
   F --> R{"Retrait au comptoir"}
@@ -177,8 +177,8 @@ de commande (`settlementDecidedAtPlacement`), le prélèvement
   d'encaissé, rien à facturer. L'e-mail dit « Rien ne vous sera facturé ».
 - **La révision** : l'équipe garde la révision des quantités après l'arrêt du
   plan, comme pour une commande au compte ; une révision vers une livraison
-  est refusée (`orders.revision.shop_till_delivery`), par le service puis par
-  l'agrégat.
+  est refusée à `shop_till` (`orders.revision.shop_till_delivery`), par le
+  service puis par l'agrégat, et permise à une commande déjà réglée.
 - **Le chiffre d'affaires web ne la compte pas** (Hugo, 2026-11-20) :
   `REVENUE_SETTLEMENT_VENUE = null` (`revenue-scope.ts`), écrit « le lieu est
   nul » et non « ≠ `shop_till` » à cause du `NULL`, traduit une fois par
@@ -240,8 +240,11 @@ réservé à une société, ni promotion des pros ne l'atteignent (e2e
   même pour une fiche invitée (`orders_buyer_kind_guest_shape` interdit `guest`
   avec un auteur de l'équipe) : une promotion « invités seulement » ne
   l'atteint pas.
-- **Retrait seulement** (`orders.shop_till.not_pickup`), au point choisi ; par
-  défaut celui du comptoir (Hugo, 2026-11-20). Un membre de société est refusé
+- **À payer au retrait, retrait seulement** (`orders.shop_till.not_pickup`), au
+  point choisi ; par défaut celui du comptoir (Hugo, 2026-11-20). **Déjà réglée,
+  elle se livre aussi**, à une adresse dictée (Hugo, 2026-12-29) :
+  [`livraison-par-clientele.md`](../../livraisons/clientele/livraison-par-clientele.md),
+  « La livraison d'un particulier par l'équipe ». Un membre de société est refusé
   comme acheteur (409).
 - Les **gestes du comptoir** sont ceux de la saisie pro : créneau jugé côté
   équipe, jour même par la porte du comptoir, plan arrêté → hors plan. Aucune
@@ -269,7 +272,7 @@ lui (Hugo, 2026-11-20).
   (clé d'intention, `b2b_place_order:write`), sur la fiche commande
   (`commandes/order-no-show/`) et au rail du retrait
   (`handover-shop/handover-no-show/`). L'agrégat `OrderNoShow` refuse hors
-  d'un lieu hors système (`isSettledOutsideUs`), une commande annulée, retirée (même en partie), déjà déclarée,
+  d'un lieu hors système (`isSettledOutsideUs`), une livraison, une commande annulée, retirée (même en partie), déjà déclarée,
   ou **avant la fin du créneau** — sans créneau, 23:59 le jour du retrait.
   Pas d'automate : un client en retard d'un jour vient encore chercher son
   pain.
@@ -328,10 +331,10 @@ lu avec le sens « l'argent est à prendre au retrait », et un « déjà payé 
 
 On ne compare pas un lieu à une valeur ; on lui pose une question nommée :
 
-- `isSettledOutsideUs(venue)` — vrai pour les trois : retrait seulement, révision
+- `isSettledOutsideUs(venue)` — vrai pour les trois : révision
   après l'arrêt, hors CA web et fidélité, no-show permis ;
 - `collectsAtHandover(venue)` — `shop_till` seul : le montant à encaisser au
-  comptoir (`settleAtShopTill`) ;
+  comptoir (`settleAtShopTill`), et donc le retrait seulement ;
 - `customerMailsAllowed(venue)` — faux pour `third_party_app` (§ 8.7).
 
 `settlementRegimeOf` rend un régime par lieu (`regimeOfVenue`, `switch`

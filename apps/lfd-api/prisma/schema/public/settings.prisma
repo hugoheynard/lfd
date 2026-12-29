@@ -329,6 +329,9 @@ model DeliveryAvailability {
 
   openToB2b Boolean @map("open_to_b2b")
   openToB2c Boolean @map("open_to_b2c")
+  /// L'équipe peut-elle livrer un particulier (Hugo, 2026-12-29) ? `NULL` =
+  /// jamais réglé : elle suit `open_to_b2c`.
+  openToB2cStaff Boolean? @map("open_to_b2c_staff")
 
   /// **Créneau ou échéance** : comment une livraison se demande, pour toute
   /// adresse qui ne le surcharge pas (`delivery_specs.windowMode`). Défaut

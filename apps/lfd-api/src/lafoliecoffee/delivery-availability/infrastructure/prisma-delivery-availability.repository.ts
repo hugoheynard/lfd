@@ -21,6 +21,7 @@ export class PrismaDeliveryAvailabilityRepository extends DeliveryAvailabilityRe
     const row = {
       openToB2b: settings.openToB2b,
       openToB2c: settings.openToB2c,
+      openToB2cStaff: settings.openToB2cStaff,
       windowMode: settings.windowMode,
       deliveryMarginMinutes: settings.deliveryMarginMinutes,
       pickupMarginMinutes: settings.pickupMarginMinutes,

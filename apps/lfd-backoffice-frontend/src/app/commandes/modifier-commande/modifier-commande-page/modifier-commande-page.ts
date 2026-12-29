@@ -23,7 +23,7 @@ import {
   type DeliveryAvailabilityView,
   type DeliveryZoneView,
   type OrderRevisionChange,
-  type OrderRevisionQuotePayload,
+  type AdminOrderRevisionQuotePayload,
   type OrderRevisionQuoteView,
   type PickupAddressView,
 } from '@lfd/contracts';
@@ -37,6 +37,7 @@ import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
+  FoldCheckboxComponent,
   FoldDateComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
@@ -46,6 +47,8 @@ import {
   FoldPageLayoutComponent,
   FoldTextareaComponent,
 } from 'fold-ng';
+
+import { PermissionsStore } from '../../../auth/permissions.store';
 
 import { NotifyService } from '../../../notify.service';
 import { DeliveryZonesService } from '../../../b2b/reglages/delivery-zones.service';
@@ -146,6 +149,7 @@ interface QuotedRevision {
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
+    FoldCheckboxComponent,
     FoldDateComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
@@ -170,6 +174,7 @@ export class ModifierCommandePage {
   private readonly pickupsService = inject(PickupAddressesService);
   private readonly zonesService = inject(DeliveryZonesService);
   private readonly notify = inject(NotifyService);
+  private readonly permissions = inject(PermissionsStore);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -215,6 +220,17 @@ export class ModifierCommandePage {
   );
   protected readonly source = signal<SourceKind>('catalogue');
   protected readonly fulfillment = signal<FulfillmentChoice>(NO_FULFILLMENT);
+
+  /** « Offrir la livraison » est coché (Hugo, 2026-12-29). */
+  protected readonly offerDelivery = signal(false);
+  /** Le choix ne paraît qu'en livraison, avec le droit d'offrir. */
+  protected readonly canOfferDelivery = computed(
+    () => this.fulfillment().method === 'delivery' && this.permissions.can('b2b_offer_order:write'),
+  );
+  /** Ce qui part : la case cochée, et encore à l'écran. */
+  protected readonly offersDelivery = computed(
+    () => this.canOfferDelivery() && this.offerDelivery(),
+  );
 
   protected readonly quoting = signal(false);
   protected readonly submitting = signal(false);
@@ -304,12 +320,12 @@ export class ModifierCommandePage {
   });
 
   /** La commande voulue, telle qu'elle partirait — `null` tant qu'elle est incomplète. */
-  protected readonly content = computed<OrderRevisionQuotePayload | null>(() => {
+  protected readonly content = computed<AdminOrderRevisionQuotePayload | null>(() => {
     const order = this.order();
     if (order === null || this.blockers().length > 0) {
       return null;
     }
-    return revisionContentOf(
+    const content = revisionContentOf(
       order,
       {
         fulfillment: this.fulfillment(),
@@ -319,6 +335,7 @@ export class ModifierCommandePage {
       },
       this.cart.lines(),
     );
+    return this.offersDelivery() ? { ...content, offerDelivery: true } : content;
   });
 
   /** Le devis, seulement s'il chiffre encore la commande voulue. */
@@ -466,6 +483,7 @@ export class ModifierCommandePage {
     // Un motif vaut pour la modification en cours, jamais après une relecture.
     this.draft.itemLimitOverriding.set(false);
     this.draft.itemLimitReason.set('');
+    this.offerDelivery.set(false);
     try {
       const order = await this.orders.byId(id);
       const companyId = order.companyId;

@@ -43,6 +43,40 @@ describe("DeliveryAvailability.pose", () => {
   });
 });
 
+describe("DeliveryAvailability.pose — l'équipe, pour un particulier", () => {
+  const pose = (
+    openToB2cStaff: boolean | null | undefined,
+    patch: Parameters<typeof DeliveryAvailability.pose>[0]["patch"],
+  ) =>
+    DeliveryAvailability.pose({
+      current: { ...OPEN, openToB2cStaff },
+      patch,
+      at: AT,
+      author: AUTHOR,
+    });
+
+  it("s'ouvre à l'équipe sans rouvrir au client", () => {
+    const settings = DeliveryAvailability.pose({
+      current: { ...OPEN, openToB2c: false },
+      patch: { openToB2cStaff: true },
+      at: AT,
+      author: AUTHOR,
+    });
+
+    expect([settings.openToB2c, settings.openToB2cStaff]).toEqual([false, true]);
+    expect(settings.changes({ ...OPEN, openToB2c: false })).toBe(true);
+  });
+
+  it("reste tel quel quand le patch n'en dit rien", () => {
+    expect(pose(true, { openToB2c: false }).openToB2cStaff).toBe(true);
+    expect(pose(undefined, { openToB2c: false }).openToB2cStaff).toBeNull();
+  });
+
+  it("suit de nouveau le client quand le patch l'efface", () => {
+    expect(pose(true, { openToB2cStaff: null }).openToB2cStaff).toBeNull();
+  });
+});
+
 describe("DeliveryAvailabilityUpdatedEvent", () => {
   /** Un patch ne touche qu'une case : relire le fait sans l'état remplacé ne dit pas ce qui a changé. */
   it("emporte l'état posé ET l'état remplacé, sous le préfixe rangé au journal", () => {
@@ -60,12 +94,14 @@ describe("DeliveryAvailabilityUpdatedEvent", () => {
     expect(fact.payload).toEqual({
       openToB2b: true,
       openToB2c: false,
+      openToB2cStaff: null,
       windowMode: "slot",
       deliveryMarginMinutes: null,
       pickupMarginMinutes: null,
       previous: {
         openToB2b: true,
         openToB2c: true,
+        openToB2cStaff: null,
         windowMode: "slot",
         deliveryMarginMinutes: null,
         pickupMarginMinutes: null,

@@ -23,6 +23,7 @@ export class PrismaDeliveryAvailabilityReader extends DeliveryAvailabilityReader
       select: {
         openToB2b: true,
         openToB2c: true,
+        openToB2cStaff: true,
         windowMode: true,
         deliveryMarginMinutes: true,
         pickupMarginMinutes: true,
@@ -36,6 +37,7 @@ export class PrismaDeliveryAvailabilityReader extends DeliveryAvailabilityReader
     return {
       openToB2b: row.openToB2b,
       openToB2c: row.openToB2c,
+      openToB2cStaff: row.openToB2cStaff,
       windowMode: row.windowMode,
       deliveryMarginMinutes: row.deliveryMarginMinutes,
       pickupMarginMinutes: row.pickupMarginMinutes,

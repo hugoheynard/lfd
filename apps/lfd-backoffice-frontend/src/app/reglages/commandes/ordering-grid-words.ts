@@ -128,7 +128,6 @@ function marksOf(reason: OrderingGridReason): readonly string[] {
     case 'exemption':
       return ['③'];
     case 'delivery':
-    case 'offered_may_deliver':
       return ['④'];
     case 'pickup_points':
       return ['⑤'];
@@ -179,6 +178,11 @@ export function reasonPhrase(
     case 'exemption':
       return 'une exemption le couvre (③)';
     case 'delivery':
+      if (column === 'particular_staff') {
+        return reason.effect === 'closes'
+          ? 'l’équipe ne livre pas les particuliers (④)'
+          : 'l’équipe peut livrer les particuliers (④)';
+      }
       return reason.effect === 'closes'
         ? `la livraison n’est pas proposée aux ${people} (④)`
         : `la livraison est proposée aux ${people} (④)`;
@@ -189,9 +193,7 @@ export function reasonPhrase(
     case 'same_day_selection':
       return 'pour les opérations et les articles choisis seulement (⑥)';
     case 'shop_till_pickup_only':
-      return 'la commande d’un particulier notée par l’équipe se retire à la boutique, elle ne se livre pas';
-    case 'offered_may_deliver':
-      return 'seule une commande offerte peut se livrer, et la livraison aux particuliers la juge (④)';
+      return 'une commande à payer au retrait ne se livre pas';
     case 'no_shelf_for_particular':
       return 'la commande d’un particulier notée par l’équipe n’a pas de vitrine';
     case 'shelf_online':

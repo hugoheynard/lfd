@@ -111,11 +111,11 @@ describe('reasonPhrase — chaque kind', () => {
 
   it('les règles du code', () => {
     expect(
-      reasonPhrase({ kind: 'shop_till_pickup_only', effect: 'closes' }, 'particular_staff'),
+      reasonPhrase({ kind: 'shop_till_pickup_only', effect: 'conditions' }, 'particular_staff'),
     ).toContain('ne se livre pas');
-    expect(
-      reasonPhrase({ kind: 'offered_may_deliver', effect: 'conditions' }, 'particular_staff'),
-    ).toContain('seule une commande offerte peut se livrer');
+    expect(reasonPhrase({ kind: 'delivery', effect: 'closes' }, 'particular_staff')).toContain(
+      'l’équipe ne livre pas les particuliers',
+    );
     expect(
       reasonPhrase({ kind: 'no_shelf_for_particular', effect: 'closes' }, 'particular_staff'),
     ).toContain('n’a pas de vitrine');
@@ -183,8 +183,8 @@ describe('settingMarks', () => {
       settingMarks(
         cell(
           'code',
-          { kind: 'shop_till_pickup_only', effect: 'closes' },
-          { kind: 'offered_may_deliver', effect: 'conditions' },
+          { kind: 'shop_till_pickup_only', effect: 'conditions' },
+          { kind: 'delivery', effect: 'opens' },
         ),
       ),
     ).toEqual(['code', '④']);

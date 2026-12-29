@@ -21,6 +21,7 @@ const REVISED_COLUMNS = {
   deliveryFeeCents: true,
   deliveryFeeTtcCents: true,
   deliveryFeeAdjustment: true,
+  deliveryOffered: true,
   lateFeeCents: true,
   lateFeeAdjustment: true,
   deliveryVatMode: true,

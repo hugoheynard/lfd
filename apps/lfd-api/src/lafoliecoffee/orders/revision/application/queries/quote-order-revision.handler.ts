@@ -8,6 +8,7 @@ import { isQuantitiesOnly } from "../../domain/services/revision-after-arrest.js
 import { OrderRevising } from "../services/order-revising.service.js";
 import { quoteViewOf } from "../services/revision-quote-view.js";
 import { RevisionWall } from "../services/revision-wall.js";
+import { ensureMayOffer } from "../../../application/services/order-offering.js";
 import { QuoteOrderRevisionQuery } from "./quote-order-revision.query.js";
 import {
   closedLimitViewOf,
@@ -44,6 +45,7 @@ export class QuoteOrderRevisionHandler implements IQueryHandler<
   }
 
   private async answer(query: QuoteOrderRevisionQuery): Promise<OrderRevisionQuoteView> {
+    ensureMayOffer(query.deliveryOffer.offered, query.deliveryOffer.mayOffer);
     const current = await this.wall.find(query.orderId, query.actor);
     const scope = await this.revising.ensureRevisable(current, query.actor.kind, "revise");
     // Le devis rend les refus de prix au lieu de les lever (plan des remises
@@ -52,6 +54,7 @@ export class QuoteOrderRevisionHandler implements IQueryHandler<
       requireChange: false,
       decidedAt: this.clock.now(),
       exceedItemLimits: query.exceedItemLimits,
+      offerDelivery: query.deliveryOffer.offered,
     });
     if (scope === "quantities" && !isQuantitiesOnly(current.lines, quoted.revision, current.gift)) {
       throw new QuantitiesOnlyAfterArrestError(current.orderId);

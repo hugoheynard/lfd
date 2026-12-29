@@ -406,12 +406,18 @@ export class Order {
     current: RevisableOrder,
     input: PricedDraftInput,
     by: RevisionActor["kind"] = "customer",
+    offersDelivery = false,
   ): RecomposedRevision {
     // M1 (plan S1, R5 bis) : comme la commande, ou une baisse carte rendue —
     // le règlement remonte jusqu'au handler, seule source du montant à rendre.
     // Une hausse carte passe par un projet de complément. `by` ne change que
     // la raison d'un refus (plan S2, R15 : l'équipe n'augmente pas une carte).
-    return ensureSettlementExpected(current, Order.recompose(current, input), M1_SETTLEMENTS, by);
+    return ensureSettlementExpected(
+      current,
+      Order.recompose(current, input, offersDelivery),
+      M1_SETTLEMENTS,
+      by,
+    );
   }
 
   /**
@@ -435,7 +441,12 @@ export class Order {
    * règlement : elle rend la révision ET son règlement (plan S2, R2 bis) — le
    * tri se fait sur le nouveau total, après la composition, jamais avant.
    */
-  static recompose(current: RevisableOrder, request: PricedDraftInput): RecomposedRevision {
+  static recompose(
+    current: RevisableOrder,
+    request: PricedDraftInput,
+    // L'équipe offre la livraison par cette révision (Hugo, 2026-12-29).
+    offersDelivery = false,
+  ): RecomposedRevision {
     // Chiffrée dans la méthode RELUE sur la commande (plan du centime, § 5).
     const { input, notes } = draftInputOf(request, current.vatMethod);
     ensureNoShortfallDecision(current);
@@ -467,8 +478,8 @@ export class Order {
       }),
     );
     // Le port offert est une propriété de la commande (décision 14 du plan du
-    // reliquat) : la recomposition le rejuge, et la base refuse de le changer.
-    if (current.deliveryOffered) {
+    // reliquat) : la recomposition le rejuge, et la base refuse de le retirer.
+    if (current.deliveryOffered || offersDelivery) {
       revised.offerDelivery();
     }
     // Le règlement de la commande n'est jamais réécrit par la révision
@@ -677,13 +688,13 @@ export class Order {
    * (`not_required`), et le lieu dit où l'argent est pris — à la caisse de la
    * boutique au retrait, déjà à la caisse de la boutique, ou par une
    * application tierce (`commande-particulier-reglee-en-boutique.md`, § 8.1–8.2).
-   * Seulement pour un particulier, saisi par l'équipe au comptoir, en
-   * retrait — image des CHECK `orders_shop_till_shape` et
+   * Seulement pour un particulier, saisi par l'équipe au comptoir, et en
+   * retrait quand l'argent s'y prend — image des CHECK `orders_shop_till_shape` et
    * `orders_third_party_shape` — et seulement tant que le règlement n'est pas
    * décidé : la base fige ensuite le lieu et l'application.
    *
    * @throws {ShopTillOrderShapeError} société, saisie hors comptoir, ou règlement déjà décidé.
-   * @throws {ShopTillOrderNotPickupError} une livraison.
+   * @throws {ShopTillOrderNotPickupError} une livraison, à payer au retrait.
    */
   settleOutsideUs(settlement: OutsideSettlement): void {
     if (
@@ -694,7 +705,7 @@ export class Order {
     ) {
       throw new ShopTillOrderShapeError();
     }
-    ensureShopTillPickup(this.fulfillment.method);
+    ensureShopTillPickup(this.fulfillment.method, settlement.venue);
     this.payment = { status: "not_required", intentId: null };
     this.settlementVenueValue = settlement.venue;
     this.thirdPartyValue = settlement.venue === "third_party_app" ? settlement.app : null;

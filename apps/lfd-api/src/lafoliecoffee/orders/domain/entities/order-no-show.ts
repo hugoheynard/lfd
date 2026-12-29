@@ -37,6 +37,8 @@ export interface OrderNoShowSnapshot {
   readonly windowEnd: string | null;
   /** « Le client n'est pas venu » : posé avec le statut `no_show`. */
   readonly declared: NoShowTrace | null;
+  /** Une livraison : c'est la tournée qui dit que le client était absent. */
+  readonly delivered?: boolean;
   /** « Prévenir le client » : l'e-mail DEMANDÉ, jamais attesté reçu. */
   readonly noticeRequested: NoShowTrace | null;
 }
@@ -51,6 +53,7 @@ export interface OrderNoShowSnapshot {
  * - **réglée hors de chez nous seulement** (`isSettledOutsideUs`) : une
  *   commande réglée chez nous a son propre sort (annulation, remboursement) ;
  *   la base le tient aussi (CHECK). Un prépayé non retiré n'est pas remboursé ;
+ * - **un retrait** : sur une livraison, l'absence se note à la porte ;
  * - **une commande ouverte** : ni brouillon, ni annulée, ni retirée — même en
  *   partie —, ni déjà déclarée ;
  * - **pas avant la fin du créneau de retrait** : tant qu'il court, le client
@@ -130,6 +133,11 @@ export class OrderNoShow {
     if (!isSettledOutsideUs(settlementVenue)) {
       throw new NoShowRefusedError(
         `La commande ${reference} ne se règle pas à la caisse de la boutique ni par une application tierce : « Le client n'est pas venu » ne vaut que pour les commandes réglées hors de notre système. Pour une autre commande, voyez l'annulation.`,
+      );
+    }
+    if (this.state.delivered === true) {
+      throw new NoShowRefusedError(
+        `La commande ${reference} est une livraison : le client n'avait pas à venir la chercher. Une absence à la porte se note sur la tournée.`,
       );
     }
     if (status === "cancelled") {

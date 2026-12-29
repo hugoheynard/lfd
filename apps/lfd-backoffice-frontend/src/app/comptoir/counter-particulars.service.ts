@@ -7,6 +7,7 @@ import type {
   AdminOrderEstimateView,
   CounterParticularCard,
   CounterParticularCreatePayload,
+  CounterParticularDeliveryView,
   CounterParticularEmailPayload,
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
@@ -68,6 +69,13 @@ export class CounterParticularsService {
   shelfPrices(): Promise<CustomerShelfPricesView> {
     return firstValueFrom(
       this.http.get<CustomerShelfPricesView>(`${PARTICULAR_ORDERS}/shelf-prices`),
+    );
+  }
+
+  /** L'équipe peut-elle livrer un particulier, et à la tranche ou à l'heure limite. */
+  delivery(): Promise<CounterParticularDeliveryView> {
+    return firstValueFrom(
+      this.http.get<CounterParticularDeliveryView>(`${PARTICULAR_ORDERS}/delivery`),
     );
   }
 

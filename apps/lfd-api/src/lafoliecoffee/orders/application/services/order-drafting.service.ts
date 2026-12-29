@@ -289,6 +289,7 @@ export class OrderDrafting {
       frozenAudience: null,
       frozenDeliveryFee: null,
       offeredDelivery: policy.offeredDelivery,
+      deliveryRequester: parties.placedByStaffId === null ? "customer" : "staff",
       negotiated: { payerCompanyId: billedCompanyId, day: content.requestedDeliveryDate },
     });
     // APRÈS le chargement : un panier qu'on ne sait pas charger est refusé pour

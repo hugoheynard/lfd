@@ -140,7 +140,7 @@ describe("Order — le lieu de règlement", () => {
     });
 
     it.each([PREPAID, THIRD_PARTY])(
-      "la même forme est exigée pour $venue : pas de livraison",
+      "déjà réglée par $venue, elle se livre (Hugo, 2026-12-29)",
       (mode) => {
         const order = Order.draft(
           draftFrom(PERSONAL, {
@@ -156,7 +156,13 @@ describe("Order — le lieu de règlement", () => {
           undefined,
           "counter",
         );
-        expect(() => order.settleOutsideUs(mode)).toThrow(ShopTillOrderNotPickupError);
+        order.settleOutsideUs(mode);
+
+        expect(order.toPersistence()).toMatchObject({
+          fulfillmentMethod: "delivery",
+          paymentStatus: "not_required",
+          settlementVenue: mode.venue,
+        });
       },
     );
 
@@ -199,7 +205,7 @@ describe("Order — le lieu de règlement", () => {
       expect(() => order.settleOutsideUs(SHOP_TILL)).toThrow(ShopTillOrderShapeError);
     });
 
-    it("refuse une livraison", () => {
+    it("refuse une livraison à payer au retrait", () => {
       const order = Order.draft(
         draftFrom(PERSONAL, {
           ...AT_COUNTER,

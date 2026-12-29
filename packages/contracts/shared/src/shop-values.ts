@@ -16,6 +16,7 @@ export {
   DEFAULT_DELIVERY_AVAILABILITY,
   DELIVERY_CLOSED_FOR_AUDIENCE,
   deliveryOpenTo,
+  type DeliveryRequester,
   ADDRESS_WINDOW_MODES,
   type AddressWindowMode,
   exactWindowOf,

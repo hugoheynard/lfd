@@ -5,15 +5,14 @@ import {
 } from "../../../../platform/shared/errors/app-error.js";
 
 /**
- * Une commande à régler à la caisse de la boutique se **retire** : la saisie
- * particulier du comptoir ne propose pas la livraison
- * (`commande-particulier-reglee-en-boutique.md`, § 5).
+ * Une commande à payer au retrait ne se livre pas : personne n'encaisse à la
+ * porte (`commande-particulier-reglee-en-boutique.md`, § 5).
  */
 export class ShopTillOrderNotPickupError extends DomainError {
   constructor() {
     super(
       "orders.shop_till.not_pickup",
-      "Une commande de particulier notée au comptoir se retire en boutique : la livraison n'est pas proposée sur cette saisie. Choisissez un point de retrait.",
+      "Cette commande se paie à la caisse au retrait : elle ne peut pas être livrée. Choisissez un point de retrait, ou un règlement déjà fait (prépaiement boutique ou application tierce).",
     );
   }
 }

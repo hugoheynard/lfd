@@ -7,7 +7,8 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { CustomerAudience, DeliveryAvailabilityView } from '@lfd/contracts';
+import { deliveryOpenTo, type DeliveryAvailabilityView } from '@lfd/contracts';
+import type { DeliveryAvailabilityPatch } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
@@ -21,10 +22,13 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { SettingRow } from '../../../reglages/commandes/setting-row/setting-row';
 import { DeliveryAvailabilityService } from '../delivery-availability.service';
 
+/** À qui une ligne ouvre la livraison : une clientèle, ou l'équipe pour un particulier. */
+type DeliveryOpeningKey = 'b2b' | 'b2c' | 'b2c-staff';
+
 /** Ce que la carte dit d'une clientèle : fermée, et ce que chaque bascule ferait. */
 const WORDS: Readonly<
   Record<
-    CustomerAudience,
+    DeliveryOpeningKey,
     {
       readonly label: string;
       readonly closed: string;
@@ -44,14 +48,21 @@ const WORDS: Readonly<
     label: 'Particuliers ④',
     closed: 'Les particuliers ne peuvent plus choisir la livraison.',
     close:
-      'La livraison ne sera plus proposée aux particuliers. Une commande en livraison pas encore validée sera refusée, même saisie par l’équipe. Les commandes déjà passées ne changent pas.',
-    open: 'Les particuliers pourront de nouveau choisir la livraison.',
+      'La livraison ne sera plus proposée aux particuliers dans la boutique. Une commande en livraison pas encore validée sera refusée. Les commandes déjà passées ne changent pas.',
+    open: 'Les particuliers pourront de nouveau choisir la livraison dans la boutique.',
+  },
+  'b2c-staff': {
+    label: 'Équipe, pour un particulier ④',
+    closed: 'L’équipe ne peut pas livrer un particulier.',
+    close:
+      'L’équipe ne pourra plus saisir ni passer en livraison la commande d’un particulier. Les commandes déjà passées ne changent pas.',
+    open: 'L’équipe pourra livrer un particulier, sans ouvrir la livraison dans la boutique.',
   },
 };
 
 /** Une ligne : une clientèle, son état servi, et ce que la bascule ferait. */
 interface AudienceRow {
-  readonly audience: CustomerAudience;
+  readonly audience: DeliveryOpeningKey;
   readonly label: string;
   readonly open: boolean;
   readonly closed: string;
@@ -65,8 +76,9 @@ interface AudienceRow {
  * zones garde le mode de fenêtre, les marges et les frais.
  *
  * Chaque bascule passe par une confirmation qui dit ce qu'elle retire : un clic
- * de travers retirerait un service à toute une clientèle (Hugo, 2026-09-15). Le
- * serveur refuse ensuite une livraison fermée (409), équipe comprise. Après un
+ * de travers retirerait un service à toute une clientèle (Hugo, 2026-09-15).
+ * L'équipe a sa propre ligne pour un particulier (Hugo, 2026-12-29). Le serveur
+ * refuse ensuite une livraison fermée (409). Après un
  * envoi accepté, la carte relit et rend le réglage (`changed`) ; un refus reste
  * dans la carte, sans rien appliquer.
  */
@@ -95,13 +107,13 @@ export class DeliveryAudiencesCard {
 
   protected readonly canWrite = computed(() => this.permissions.can('delivery_availability:write'));
   /** La clientèle dont l'envoi est en vol ; `null` au repos. */
-  protected readonly saving = signal<CustomerAudience | null>(null);
+  protected readonly saving = signal<DeliveryOpeningKey | null>(null);
   /** Le dernier refus, en clair ; `null` quand le dernier envoi a abouti. */
   protected readonly failure = signal<string | null>(null);
 
   protected readonly rows = computed<readonly AudienceRow[]>(() => {
-    const { openToB2b, openToB2c } = this.settings();
-    const row = (audience: CustomerAudience, open: boolean): AudienceRow => {
+    const settings = this.settings();
+    const row = (audience: DeliveryOpeningKey, open: boolean): AudienceRow => {
       const words = WORDS[audience];
       return {
         audience,
@@ -111,7 +123,12 @@ export class DeliveryAudiencesCard {
         effect: open ? words.close : words.open,
       };
     };
-    return [row('b2b', openToB2b), row('b2c', openToB2c)];
+    return [
+      row('b2b', settings.openToB2b),
+      row('b2c', settings.openToB2c),
+      // Tant que l'équipe n'a pas le sien, elle suit celui des particuliers.
+      row('b2c-staff', deliveryOpenTo(settings, 'b2c', 'staff')),
+    ];
   });
 
   /** Bascule une clientèle, relit et rend le réglage. */
@@ -122,9 +139,7 @@ export class DeliveryAudiencesCard {
     this.saving.set(row.audience);
     this.failure.set(null);
     try {
-      await this.service.update(
-        row.audience === 'b2b' ? { openToB2b: !row.open } : { openToB2c: !row.open },
-      );
+      await this.service.update(patchOf(row.audience, !row.open));
       this.changed.emit(await this.service.read());
     } catch (error) {
       this.failure.set(
@@ -133,5 +148,16 @@ export class DeliveryAudiencesCard {
     } finally {
       this.saving.set(null);
     }
+  }
+}
+
+function patchOf(key: DeliveryOpeningKey, open: boolean): DeliveryAvailabilityPatch {
+  switch (key) {
+    case 'b2b':
+      return { openToB2b: open };
+    case 'b2c':
+      return { openToB2c: open };
+    case 'b2c-staff':
+      return { openToB2cStaff: open };
   }
 }

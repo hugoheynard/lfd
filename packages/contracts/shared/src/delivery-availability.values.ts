@@ -68,6 +68,12 @@ export interface DeliveryAvailabilityView {
   readonly openToB2b: boolean;
   readonly openToB2c: boolean;
   /**
+   * L'équipe peut-elle livrer un particulier (Hugo, 2026-12-29) ? Absent ou
+   * `null` = jamais réglé : elle suit `openToB2c`. Réservé au back-office : la
+   * route publique ne le sert pas.
+   */
+  readonly openToB2cStaff?: boolean | null | undefined;
+  /**
    * Comment une livraison se demande par défaut — créneau ou échéance (CA-D2).
    * Une adresse peut le surcharger (`DeliverySpecs.windowMode`).
    */
@@ -115,12 +121,26 @@ export const DEFAULT_DELIVERY_AVAILABILITY: DeliveryAvailabilityView = {
   updatedBy: null,
 };
 
-/** La livraison est-elle proposée à cette clientèle ? */
+/** Qui demande la livraison : le client lui-même, ou l'équipe pour lui. */
+export type DeliveryRequester = "customer" | "staff";
+
+/**
+ * La livraison est-elle proposée à cette clientèle, par celui qui la demande ?
+ * L'équipe a son propre réglage pour un particulier (Hugo, 2026-12-29) ; sans
+ * lui, et pour un pro, elle suit celui du client. Le demandeur par défaut est
+ * le client : un appelant qui l'oublie n'ouvre rien.
+ */
 export function deliveryOpenTo(
-  settings: Pick<DeliveryAvailabilityView, "openToB2b" | "openToB2c">,
+  settings: Pick<DeliveryAvailabilityView, "openToB2b" | "openToB2c" | "openToB2cStaff">,
   audience: CustomerAudience,
+  requester: DeliveryRequester = "customer",
 ): boolean {
-  return audience === "b2b" ? settings.openToB2b : settings.openToB2c;
+  if (audience === "b2b") {
+    return settings.openToB2b;
+  }
+  return requester === "staff"
+    ? (settings.openToB2cStaff ?? settings.openToB2c)
+    : settings.openToB2c;
 }
 
 /**

@@ -88,8 +88,8 @@ export interface RevisableOrder {
    */
   readonly intendedSettlement: IntendedSettlement | null;
   /**
-   * Le port offert, figé à la passation d'une commande issue d'un reliquat :
-   * la révision force le seuil du franco à 0, quelle que soit la zone.
+   * Le port offert — reliquat, ou geste de l'équipe — ne se retire pas : la
+   * révision force le seuil du franco à 0, quelle que soit la zone.
    */
   readonly deliveryOffered: boolean;
   /** Le HT de la composition écrite (`orderPretaxCents`), relu pour l'ancien HT de l'e-mail. */
@@ -370,6 +370,7 @@ function changesOf(order: RevisableOrder, state: OrderToPlace): RevisionChange[]
     ["contact", !sameValue(order.agreed.contact.value, state.agreed.contact.value)],
     ["signature", order.agreed.signatureRequired.value !== state.agreed.signatureRequired.value],
     ["note", order.note !== state.note],
+    ["delivery_offered", order.deliveryOffered !== state.deliveryOffered],
   ];
   return candidates.filter(([, changed]) => changed).map(([change]) => change);
 }

@@ -125,8 +125,24 @@
                   [preferredPickupId]="preferredPickupId()"
                   [draft]="draft"
                   [canKeepAddress]="false"
+                  [deliveryOffered]="offersDelivery()"
                   (choiceChange)="fulfillment.set($event)"
                 />
+
+                @if (canOfferDelivery()) {
+                  <fold-checkbox
+                    label="Offrir la livraison"
+                    [checked]="offerDelivery()"
+                    (checkedChange)="offerDelivery.set($event)"
+                    data-offer-delivery
+                  />
+                  @if (offerDelivery()) {
+                    <fold-callout variant="warning" data-offer-delivery-final>
+                      Une fois la modification validée, la livraison reste offerte sur cette
+                      commande : elle ne pourra plus être facturée.
+                    </fold-callout>
+                  }
+                }
 
                 <fold-date
                   [label]="dateLabel()"

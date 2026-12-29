@@ -4,17 +4,22 @@ import {
   counterParticularOrderEstimatePayloadSchema,
   type CounterParticularOrderPayload,
   counterParticularOrderPayloadSchema,
+  type CounterParticularDeliveryView,
   type CounterParticularPlacedOrderResponse,
   type CustomerShelfPricesView,
+  hasStaffPermission,
+  type StaffPermission,
 } from "@lfd/backoffice-contracts";
+import { deliveryOpenTo, type DeliveryAvailabilityView } from "@lfd/contracts";
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 
 import { AdminSurface, RequirePermission } from "../../../platform/auth/admin-surface.decorator.js";
-import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
+import { StaffPermissions, StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody } from "../../../platform/shared/http/zod-body.pipe.js";
+import { GetDeliveryAvailabilityQuery } from "../../delivery-availability/application/queries/get-delivery-availability.query.js";
 import {
   PlaceParticularOrderAtCounterCommand,
   type PlaceParticularOrderAtCounterResult,
@@ -54,6 +59,21 @@ export class AdminCounterParticularOrdersController {
     );
   }
 
+  /** L'équipe peut-elle livrer un particulier — le réglage ④, réduit à sa réponse. */
+  @Get("delivery")
+  @AgentRead("Si l'équipe peut livrer un particulier depuis le comptoir")
+  @RequirePermission("b2b_place_order:write")
+  async delivery(): Promise<CounterParticularDeliveryView> {
+    const settings = await this.queries.execute<
+      GetDeliveryAvailabilityQuery,
+      DeliveryAvailabilityView
+    >(new GetDeliveryAvailabilityQuery());
+    return {
+      open: deliveryOpenTo(settings, "b2c", "staff"),
+      windowMode: settings.windowMode,
+    };
+  }
+
   /** Ce que la commande coûterait, au centime — `POST` : le panier ne tient pas dans une URL. */
   @Post("estimate")
   @RequirePermission("b2b_place_order:write")
@@ -65,9 +85,14 @@ export class AdminCounterParticularOrdersController {
     @StaffUserId() staffUserId: string,
     @Body(new ZodBody(counterParticularOrderEstimatePayloadSchema))
     payload: CounterParticularOrderEstimatePayload,
+    @StaffPermissions() permissions: readonly StaffPermission[],
   ): Promise<AdminOrderEstimateView> {
     return this.queries.execute<EstimateParticularOrderAtCounterQuery, AdminOrderEstimateView>(
-      new EstimateParticularOrderAtCounterQuery(staffUserId, payload),
+      new EstimateParticularOrderAtCounterQuery(
+        staffUserId,
+        payload,
+        hasStaffPermission(permissions, "b2b_offer_order:write"),
+      ),
     );
   }
 
@@ -82,11 +107,19 @@ export class AdminCounterParticularOrdersController {
     @StaffUserId() staffUserId: string,
     @Body(new ZodBody(counterParticularOrderPayloadSchema)) payload: CounterParticularOrderPayload,
     @IntentKey() intentKey: string,
+    @StaffPermissions() permissions: readonly StaffPermission[],
   ): Promise<CounterParticularPlacedOrderResponse> {
     const placed = await this.commands.execute<
       PlaceParticularOrderAtCounterCommand,
       PlaceParticularOrderAtCounterResult
-    >(new PlaceParticularOrderAtCounterCommand(staffUserId, payload, intentKey));
+    >(
+      new PlaceParticularOrderAtCounterCommand(
+        staffUserId,
+        payload,
+        intentKey,
+        hasStaffPermission(permissions, "b2b_offer_order:write"),
+      ),
+    );
     return { id: placed.id, orderNumber: placed.orderNumber, totalCents: placed.totalCents };
   }
 }

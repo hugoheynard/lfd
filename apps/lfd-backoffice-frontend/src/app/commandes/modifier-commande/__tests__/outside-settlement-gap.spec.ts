@@ -13,7 +13,7 @@ describe('outsideSettlementGapOf — l’écart d’une commande prépayée hors
 
   it('application tierce : l’écart se règle dans l’application, en moins', () => {
     expect(text(outsideSettlementGapOf('third_party_app', -150))).toContain(
-      'Écart de 1,50 € à régler dans l’application : 1,50 € à rendre au client.',
+      'Écart de 1,50 € à régler dans l’application ou sur la facture externe : 1,50 € à rendre au client.',
     );
   });
 

@@ -11,6 +11,8 @@ import { productionMargin } from "./production-margin.js";
 export interface DeliveryOpening {
   readonly openToB2b: boolean;
   readonly openToB2c: boolean;
+  /** L'équipe pour un particulier ; absent ou `null` : elle suit `openToB2c`. */
+  readonly openToB2cStaff?: boolean | null | undefined;
   readonly windowMode: WindowMode;
   /**
    * Marges de production, en minutes (plan production par vagues, V0).
@@ -35,6 +37,7 @@ export class DeliveryAvailability {
   private constructor(
     readonly openToB2b: boolean,
     readonly openToB2c: boolean,
+    readonly openToB2cStaff: boolean | null,
     readonly windowMode: WindowMode,
     readonly deliveryMarginMinutes: number | null,
     readonly pickupMarginMinutes: number | null,
@@ -58,6 +61,7 @@ export class DeliveryAvailability {
     return new DeliveryAvailability(
       patch.openToB2b ?? current.openToB2b,
       patch.openToB2c ?? current.openToB2c,
+      patch.openToB2cStaff === undefined ? (current.openToB2cStaff ?? null) : patch.openToB2cStaff,
       patch.windowMode ?? current.windowMode,
       productionMargin(
         "delivery",
@@ -84,6 +88,7 @@ export class DeliveryAvailability {
     return (
       this.openToB2b !== current.openToB2b ||
       this.openToB2c !== current.openToB2c ||
+      this.openToB2cStaff !== (current.openToB2cStaff ?? null) ||
       this.windowMode !== current.windowMode ||
       this.deliveryMarginMinutes !== (current.deliveryMarginMinutes ?? null) ||
       this.pickupMarginMinutes !== (current.pickupMarginMinutes ?? null)

@@ -306,7 +306,9 @@ une seule arithmétique.
 
 **Le port offert est durable.** Colonne `orders.delivery_offered`, posée par
 `Order.offerDelivery()` à la passation issue d'un reliquat — retrait compris
-—, figée par un déclencheur qui refuse un changement de valeur, et tenue par
+—, figée par un déclencheur — elle ne se retire jamais, et ne se pose ensuite que
+par une modification de l'équipe (« Offrir la livraison », Hugo, 2026-12-29) —,
+et tenue par
 un CHECK (port HT et TTC nuls quand elle est vraie). Toute recomposition
 (`OrderRevising` : révision, devis, hausse carte) la relit : une commande
 modifiée vers une autre zone, ou passée du retrait à la livraison, garde son

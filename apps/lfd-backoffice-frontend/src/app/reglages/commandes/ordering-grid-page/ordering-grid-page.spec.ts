@@ -328,7 +328,7 @@ describe('OrderingGridPage — la grille', () => {
       expect(text).toContain(label);
     }
     expect(cellText(fixture, 'scheduled_delivery:pro_online')).toBe('ouvert ① ④');
-    expect(cellText(fixture, 'scheduled_delivery:particular_staff')).toContain('règle du code');
+    expect(cellText(fixture, 'scheduled_delivery:particular_staff')).toContain('sous condition');
     expect(cellText(fixture, 'recurring:particular_online')).toBe('—');
   });
 

@@ -8,6 +8,7 @@ import { withCatalogueSnapshot } from "../../../catalog/application/catalogue-sn
 import { counterOutsideSettlementOf } from "../services/counter-outside-settlement.js";
 import { prepareCounterParticularOrder } from "../services/counter-particular-order-preparation.js";
 import { OrderCutoffNotice } from "../services/order-cutoff-notice.service.js";
+import { ensureMayOffer } from "../services/order-offering.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
 import { estimateParticularOrder } from "../services/particular-order-estimation.js";
 import { EstimateParticularOrderAtCounterQuery } from "./estimate-particular-order-at-counter.query.js";
@@ -38,6 +39,7 @@ export class EstimateParticularOrderAtCounterHandler implements IQueryHandler<
 
   /** Le catalogue lu dans l'instantané : l'estimation chiffre, la passation fait foi. */
   async execute(query: EstimateParticularOrderAtCounterQuery): Promise<AdminOrderEstimateView> {
+    ensureMayOffer(query.payload.offerDelivery === true, query.mayOfferDelivery);
     // Le règlement est jugé comme à la passation : un nom d'application refusé
     // l'est dès l'estimation, avant que l'équipe ne valide.
     await counterOutsideSettlementOf(query.payload.settlement, this.thirdPartyApps);

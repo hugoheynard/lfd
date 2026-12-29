@@ -29,7 +29,8 @@ const CLOSED: ReadonlySet<OrderStatus> = new Set<OrderStatus>([
 ]);
 
 /** La part de la fiche que lisent les deux gestes. */
-export type NoShowSubject = Pick<AdminOrderView, 'id' | 'status' | 'settlement' | 'noShow'>;
+export type NoShowSubject = Pick<AdminOrderView, 'id' | 'status' | 'settlement' | 'noShow'> &
+  Partial<Pick<AdminOrderView, 'fulfillmentMethod'>>;
 
 /** Les lieux de règlement hors de chez nous, où le non-retrait se déclare. */
 const OFF_SYSTEM: ReadonlySet<string> = new Set([
@@ -91,6 +92,7 @@ export class OrderNoShow {
   protected readonly canDeclare = computed(
     () =>
       this.offSystem() &&
+      this.order().fulfillmentMethod !== 'delivery' &&
       this.noShow() === null &&
       !CLOSED.has(this.order().status) &&
       this.permissions.can('b2b_place_order:write'),

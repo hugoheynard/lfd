@@ -26,8 +26,22 @@ export class ReviseOrderCommand {
     readonly expectedTotalCents: number,
     readonly origin: RevisionOrigin,
     readonly itemLimits: RevisionItemLimits = NO_ITEM_LIMIT_OVERRIDE,
+    readonly deliveryOffer: RevisionDeliveryOffer = NO_DELIVERY_OFFER,
   ) {}
 }
+
+/**
+ * **« Offrir la livraison »** en modifiant (décidé par Hugo le 2026-12-29) : ce
+ * que l'équipe coche, et son droit d'offrir (`b2b_offer_order:write`), lu en base
+ * par le contrôleur. Le client, une demande appliquée : ni l'un ni l'autre.
+ */
+export interface RevisionDeliveryOffer {
+  readonly offered: boolean;
+  readonly mayOffer: boolean;
+}
+
+/** Rien d'offert : le client, une demande appliquée. */
+export const NO_DELIVERY_OFFER: RevisionDeliveryOffer = { offered: false, mayOffer: false };
 
 /**
  * **Passer outre la limite d'un produit en modifiant** (plan

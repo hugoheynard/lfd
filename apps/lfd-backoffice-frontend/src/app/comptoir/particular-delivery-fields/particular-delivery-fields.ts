@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import type { WindowMode } from '@lfd/contracts';
 import { FoldInputComponent, FoldTimeComponent } from 'fold-ng';
 
 import {
@@ -9,7 +10,7 @@ import {
 } from '../particular-offer-draft';
 
 /**
- * **L'adresse dictée et la tranche d'une livraison offerte à un particulier**
+ * **L'adresse dictée et la tranche d'une livraison à un particulier**
  * (`la-commande-offerte.md`, § 2.5). Un particulier n'a pas de carnet chez
  * l'équipe : l'adresse se tape, et ne s'enregistre nulle part ailleurs que
  * sur la commande. La desserte et l'ouverture aux particuliers sont jugées
@@ -25,6 +26,8 @@ import {
 export class ParticularDeliveryFields {
   readonly address = model<DictatedAddress>(EMPTY_ADDRESS);
   readonly window = model<TypedWindow>(EMPTY_WINDOW);
+  /** À échéance, seule l'heure limite se demande. */
+  readonly windowMode = input<WindowMode>('slot');
 
   protected onField(field: keyof DictatedAddress, value: string): void {
     this.address.update((address) => ({ ...address, [field]: value }));

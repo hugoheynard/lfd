@@ -3,6 +3,7 @@ import {
   pickupOpenTo,
   preselectedPickupId,
   type CustomerAudience,
+  type DeliveryRequester,
   type LocalMoment,
 } from "@lfd/contracts";
 import type {
@@ -205,6 +206,9 @@ export class CartAdjustments {
   async deliveryRoute(
     codePostal: string,
     audience: CustomerAudience,
+    // L'équipe a son propre réglage pour un particulier (Hugo, 2026-12-29).
+    // Absent : le client, la règle la plus fermée.
+    requester: DeliveryRequester = "customer",
   ): Promise<{
     readonly zone: DeliveryZoneView;
     readonly fee: CartAdjustment;
@@ -213,7 +217,7 @@ export class CartAdjustments {
     readonly globalWindowMode: WindowMode;
   }> {
     const settings = await this.delivery.current();
-    if (!deliveryOpenTo(settings, audience)) {
+    if (!deliveryOpenTo(settings, audience, requester)) {
       throw new DeliveryClosedForAudienceError();
     }
     const priced = await this.zones.zoneFor(codePostal, audience);

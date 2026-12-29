@@ -1,4 +1,5 @@
 import type { RevisionActor } from "../../domain/entities/order-revision.js";
+import { NO_DELIVERY_OFFER, type RevisionDeliveryOffer } from "../commands/revise-order.command.js";
 import type { OrderContent } from "../../../application/services/order-content.js";
 
 /**
@@ -18,5 +19,7 @@ export class QuoteOrderRevisionQuery {
      * dépasserait. Faux pour le client.
      */
     readonly exceedItemLimits: boolean = false,
+    /** « Offrir la livraison », et le droit de l'offrir — cf. la modification. */
+    readonly deliveryOffer: RevisionDeliveryOffer = NO_DELIVERY_OFFER,
   ) {}
 }

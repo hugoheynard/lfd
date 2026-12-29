@@ -20,7 +20,7 @@ import type {
   AdminShortfallLetterPayload,
   OrderRevisedResponse,
   OrderRevisionPayload,
-  OrderRevisionQuotePayload,
+  AdminOrderRevisionQuotePayload,
   OrderRevisionQuoteView,
   BudgetCommitmentRequirementsView,
   CorrectBudgetCommitmentPayload,
@@ -543,7 +543,7 @@ export class AdminOrdersService {
    */
   async quoteRevision(
     id: string,
-    payload: OrderRevisionQuotePayload,
+    payload: AdminOrderRevisionQuotePayload,
   ): Promise<OrderRevisionQuoteView> {
     return firstValueFrom(
       this.http.post<OrderRevisionQuoteView>(

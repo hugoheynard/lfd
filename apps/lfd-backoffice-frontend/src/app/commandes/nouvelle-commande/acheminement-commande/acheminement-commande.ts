@@ -151,7 +151,9 @@ export class AcheminementCommande {
   readonly zones = input.required<readonly DeliveryZoneView[]>();
   /** À quelles clientèles la livraison est proposée. */
   readonly deliveryAvailability =
-    input.required<Pick<DeliveryAvailabilityView, 'openToB2b' | 'openToB2c' | 'windowMode'>>();
+    input.required<
+      Pick<DeliveryAvailabilityView, 'openToB2b' | 'openToB2c' | 'openToB2cStaff' | 'windowMode'>
+    >();
   /** La clientèle de la société : `audienceOf(son statut)`, calculée par la page. */
   readonly audience = input.required<CustomerAudience>();
   /** Le brouillon de l'écran : c'est LUI qui garde le choix, pas ce composant. */
@@ -202,12 +204,12 @@ export class AcheminementCommande {
    * pourquoi « les pros » sont pourtant ouverts.
    */
   protected readonly deliveryClosedReason = computed<string | null>(() => {
-    if (deliveryOpenTo(this.deliveryAvailability(), this.audience())) {
+    if (deliveryOpenTo(this.deliveryAvailability(), this.audience(), 'staff')) {
       return null;
     }
     return this.audience() === 'b2b'
       ? 'La livraison n’est pas proposée aux pros (Réglages › Livraison › Zones de livraison).'
-      : 'Ce compte n’est pas actif : il suit les règles des particuliers, à qui la livraison n’est pas proposée (Réglages › Livraison › Zones de livraison).';
+      : 'Ce client suit les règles des particuliers, que l’équipe ne peut pas livrer (Réglages › Commandes › Qui commande).';
   });
 
   protected readonly methods = computed<readonly FoldViewToggleOption[]>(() => [

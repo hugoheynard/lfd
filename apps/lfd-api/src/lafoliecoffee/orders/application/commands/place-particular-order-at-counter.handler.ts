@@ -9,6 +9,7 @@ import { ParticularStandingReader } from "../../../account/domain/ports/particul
 import { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
 import { OrderRepository } from "../../domain/ports/order.repository.js";
+import { ensureMayOffer } from "../services/order-offering.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
 import { ShopTillParticularPlacement } from "../services/shop-till-particular-placement.js";
 import { ORDINARY_STAFF_PLACEMENT } from "../services/staff-order-placement.js";
@@ -70,12 +71,15 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
    * se scelle dans la transaction qui écrit la commande. Un double clic rend
    * la commande déjà notée ; un refus levé avant l'écriture rend la clé.
    *
+   * @throws {OfferNotPermittedError} la livraison offerte sans le droit d'offrir.
    * @throws {GestureInFlightError} la même clé est encore en vol.
    * @throws {IntentKeyReusedError} la clé a déjà noté un autre panier.
    */
-  execute(
+  async execute(
     command: PlaceParticularOrderAtCounterCommand,
   ): Promise<PlaceParticularOrderAtCounterResult> {
+    // Avant l'intention : un refus de droit ne consomme pas la clé de l'écran.
+    ensureMayOffer(command.payload.offerDelivery === true, command.mayOfferDelivery);
     return this.intents.runSealed(
       particularCounterPlacementIntent(command.staffUserId, command.intentKey, command.payload),
       PARTICULAR_COUNTER_PLACEMENT_REPLAY,

@@ -172,6 +172,8 @@ function revisedColumnsOf(revision: OrderRevisionToSave, at: Date) {
           },
     deliveryFeeCents: state.deliveryFeeCents,
     deliveryFeeAdjustment: state.deliveryFeeAdjustment ?? Prisma.DbNull,
+    // Offerte par cette révision, ou déjà : la base refuse de la retirer.
+    deliveryOffered: state.deliveryOffered,
     // Le franco rejugé (1b) : perdu, ses colonnes repassent à `NULL`.
     ...freeDeliveryColumnsOf(state.freeDelivery),
     lateFeeCents: state.lateFeeCents,

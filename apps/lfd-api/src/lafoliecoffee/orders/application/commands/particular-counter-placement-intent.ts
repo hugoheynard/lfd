@@ -31,6 +31,8 @@ export function particularCounterPlacementIntent(
       payload.buyerUserId,
       orderFingerprint(payload, null),
       payload.settlement ?? null,
+      // Seulement quand elle est offerte : les intentions sans offre gardent leur sujet.
+      ...(payload.offerDelivery === true ? ["delivery_offered"] : []),
     ),
   };
 }

@@ -32,11 +32,11 @@ export interface CounterParticularOrderPreparationPorts {
  * jour même `counter`). Aucune dérogation d'heure limite : elles sont tenues
  * par société, et il n'y en a pas.
  *
- * Dans l'ordre : le retrait seul ; la fiche, un particulier ; la boutique
+ * Dans l'ordre : le retrait seul, si l'argent s'y prend ; la fiche, un particulier ; la boutique
  * ouverte à la clientèle publique et son premier jour commandable ; puis la
  * composition. Rien n'est écrit.
  *
- * @throws {ShopTillOrderNotPickupError} une livraison.
+ * @throws {ShopTillOrderNotPickupError} une livraison, à payer au retrait.
  * @throws {CounterParticularNotFoundError} aucune fiche sous cet identifiant.
  * @throws {CounterBuyerIsCompanyMemberError} la fiche est rattachée à une société.
  * @throws {CounterParticularDisabledError} la fiche est désactivée.
@@ -49,7 +49,8 @@ export async function prepareCounterParticularOrder(
   // `PLACEMENT_POLICY` pour la saisie ; celle du reliquat pour sa transformation.
   policy: DraftPolicy,
 ): Promise<DraftedOrder> {
-  ensureShopTillPickup(payload.fulfillmentMethod);
+  // Sans règlement dit : à la caisse, au retrait — comme `counterOutsideSettlementOf`.
+  ensureShopTillPickup(payload.fulfillmentMethod, payload.settlement?.venue ?? "shop_till");
   await ensureParticular(ports.particulars, payload.buyerUserId);
   // Après le mur : une fiche refusée ne lit pas le réglage.
   const promotionBuyerKind = await ports.promotionBuyers.of(payload.buyerUserId, policy);
@@ -79,6 +80,9 @@ export async function prepareCounterParticularOrder(
     undefined,
     undefined,
     COUNTER_ENTRY,
-    policy,
+    // « Offrir la livraison » : sans objet sur un retrait.
+    payload.offerDelivery === true && payload.fulfillmentMethod === "delivery"
+      ? { ...policy, offeredDelivery: true }
+      : policy,
   );
 }

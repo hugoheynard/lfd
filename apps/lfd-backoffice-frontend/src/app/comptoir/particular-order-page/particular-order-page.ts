@@ -2,12 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
-import type {
-  CatalogItemView,
-  DeliveryAvailabilityView,
-  FulfillmentWindow,
-  PickupAddressView,
-} from '@lfd/contracts';
+import type { CatalogItemView, FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
 import type {
   CounterParticularCard,
   CounterParticularPlacedOrderResponse,
@@ -27,7 +22,6 @@ import {
 import { tap } from 'rxjs';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { DeliveryAvailabilityService } from '../../b2b/reglages/delivery-availability.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CartStore, saleLineOf } from '../../commandes/nouvelle-commande/cart.store';
@@ -49,7 +43,7 @@ import { OfferedParticularOrdersService } from '../offered-particular-orders.ser
 import { ParticularCart } from '../particular-cart/particular-cart';
 import {
   offerChoiceOf,
-  offerDeliveryClosedReasonOf,
+  particularDeliveryClosedReasonOf,
   particularEstimateBodyOf,
   ParticularOfferDraft,
   type ParticularEstimateBody,
@@ -83,8 +77,8 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
  * **Nouvelle commande particulier, au comptoir** — à régler à la caisse de la
  * boutique (`commande-particulier-reglee-en-boutique.md`, § 2, § 3, § 5).
  *
- * D'abord LA personne, choisie à l'écran ; ensuite le panier, au retrait
- * seulement, au prix et aux promotions de son espace — la liste montre son
+ * D'abord LA personne, choisie à l'écran ; ensuite le panier, au retrait — ou en
+ * livraison quand la commande est déjà réglée —, au prix et aux promotions de son espace — la liste montre son
  * rayon public, le serveur les applique, le devis les confirme. Les briques sont celles de la saisie pro :
  * la colonne des articles, le panier, le flux du devis. Le mode de règlement
  * dit OÙ l'argent est ou sera pris, hors de chez nous
@@ -124,7 +118,6 @@ export class ParticularOrderPage {
   private readonly permissions = inject(PermissionsStore);
   private readonly catalogService = inject(AdminCatalogService);
   private readonly pickupsService = inject(PickupAddressesService);
-  private readonly availabilityApi = inject(DeliveryAvailabilityService);
   private readonly router = inject(Router);
   /** D'où l'on vient (`?retour=`) : « Terminer » y ramène. */
   readonly retour = input<string>();
@@ -137,11 +130,12 @@ export class ParticularOrderPage {
   protected readonly offer = computed(() =>
     this.permissions.can('b2b_offer_order:write') ? this.offerDraft : null,
   );
-  private readonly offerDraft = new ParticularOfferDraft();
-  /** Le réglage général de la livraison ; `null` tant qu'il n'est pas lu. */
-  private readonly deliveryAvailability = signal<DeliveryAvailabilityView | null>(null);
+  /** L'acheminement vaut aussi sans le droit d'offrir : une commande déjà réglée se livre. */
+  protected readonly offerDraft = new ParticularOfferDraft();
+  /** L'équipe peut-elle livrer un particulier ; `null` tant que ce n'est pas lu. */
+  private readonly deliveryOpen = signal<boolean | null>(null);
   protected readonly deliveryClosedReason = computed(() =>
-    offerDeliveryClosedReasonOf(this.deliveryAvailability()),
+    particularDeliveryClosedReasonOf(this.deliveryOpen()),
   );
   /** Le mode de règlement : à la caisse au retrait par défaut. */
   protected readonly settlementDraft = new ParticularSettlementDraft();
@@ -173,6 +167,7 @@ export class ParticularOrderPage {
       return null;
     }
     const offer = this.offer();
+    const offering = offer !== null && offer.offering();
     const body = particularEstimateBodyOf(
       {
         buyerUserId: person.id,
@@ -181,8 +176,9 @@ export class ParticularOrderPage {
         window: this.window(),
         note: this.note(),
       },
-      offer !== null && offer.offering() ? offerChoiceOf(offer) : null,
+      offering ? offerChoiceOf(offer) : null,
       this.cart.toPayloadLines(),
+      this.settledDelivery(),
     );
     if (body !== null && !body.offered) {
       // Le règlement part tel que choisi ; incomplet, il ne part pas et le panier retient.
@@ -193,6 +189,18 @@ export class ParticularOrderPage {
     return body === null
       ? null
       : { key: `${String(body.offered)}:${estimateKeyOf(body.payload)}`, payload: body };
+  });
+  /** La livraison d'une commande déjà réglée ; `null` : elle se retire. */
+  private readonly settledDelivery = computed(() => {
+    const route = this.offerDraft;
+    return this.settlementDraft.mode() === 'shop_till' || route.method() !== 'delivery'
+      ? null
+      : {
+          address: route.address(),
+          deliveryWindow: route.deliveryWindow(),
+          windowMode: route.windowMode(),
+          offerDelivery: this.offer() !== null && route.offerDelivery(),
+        };
   });
   /** La clé de la saisie à laquelle le devis affiché répond. */
   private readonly estimatedKey = signal<string | null>(null);
@@ -239,18 +247,16 @@ export class ParticularOrderPage {
   }
 
   /**
-   * Le réglage de la livraison, par la route publique : le comptoir n'a pas le
-   * droit de lire les réglages. Il ne sert qu'à offrir : sans ce droit, rien
-   * n'est lu, et un échec n'empêche pas la saisie.
+   * L'équipe peut-elle livrer un particulier, par la route du comptoir : il n'a
+   * pas le droit de lire les réglages. Un échec n'empêche pas la saisie.
    */
   private async loadDeliveryAvailability(): Promise<void> {
-    if (this.offer() === null) {
-      return;
-    }
     try {
-      this.deliveryAvailability.set(await this.availabilityApi.readPublic());
+      const { open, windowMode } = await this.api.delivery();
+      this.deliveryOpen.set(open);
+      this.offerDraft.windowMode.set(windowMode);
     } catch {
-      this.deliveryAvailability.set(null);
+      this.deliveryOpen.set(null);
     }
   }
 

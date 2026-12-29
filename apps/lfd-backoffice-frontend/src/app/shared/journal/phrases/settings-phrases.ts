@@ -89,8 +89,34 @@ function openings(fact: PhraseFact): readonly Opening[] | null {
   return read.every(
     (entry) => typeof entry.before === 'boolean' && typeof entry.after === 'boolean',
   )
-    ? read.map(({ to, before, after }) => ({ to, before: before === true, after: after === true }))
+    ? [
+        ...read.map(({ to, before, after }) => ({
+          to,
+          before: before === true,
+          after: after === true,
+        })),
+        ...staffOpening(fact, previous),
+      ]
     : null;
+}
+
+/** L'équipe pour un particulier : dite seulement quand le geste l'a changée. */
+function staffOpening(
+  fact: PhraseFact,
+  previous: Readonly<Record<string, unknown>> | null | undefined,
+): readonly Opening[] {
+  const effective = (staff: unknown, customers: unknown): boolean =>
+    typeof staff === 'boolean' ? staff : customers === true;
+  if ((fact.payload['openToB2cStaff'] ?? null) === (previous?.['openToB2cStaff'] ?? null)) {
+    return [];
+  }
+  return [
+    {
+      to: 'à l’équipe pour un particulier',
+      before: effective(previous?.['openToB2cStaff'], previous?.['openToB2c']),
+      after: effective(fact.payload['openToB2cStaff'], fact.payload['openToB2c']),
+    },
+  ];
 }
 
 /** « aux professionnels et aux particuliers ». */
@@ -197,7 +223,7 @@ export const SETTINGS_PHRASES = {
     byActor(
       fact,
       deliveryAvailability(fact),
-      openings(fact) === null ? [] : ['openToB2b', 'openToB2c', 'previous'],
+      openings(fact) === null ? [] : ['openToB2b', 'openToB2c', 'openToB2cStaff', 'previous'],
     ),
   'order_cutoff.created': (fact) =>
     byActor(fact, [text('a posé une heure limite à '), ...cutoffTime(fact)], ['time']),

@@ -4,7 +4,7 @@ import {
   type OrderGiftLine,
 } from "../../../domain/value-objects/gift-line.js";
 import { NO_ORDER_GIFTS, OrderGiftRevising } from "../../../domain/ports/order-gifts.js";
-import type { CustomerAudience } from "@lfd/contracts";
+import type { CustomerAudience, DeliveryRequester } from "@lfd/contracts";
 import type { Instant } from "../../../../../platform/context/request-context.js";
 import { promotionBuyerKindOf } from "../../../domain/value-objects/order-promotion-buyer-kind.js";
 import { Injectable, Logger } from "@nestjs/common";
@@ -350,7 +350,8 @@ export class OrderRevising {
       frozenDeliveryFee: frozenDeliveryFeeOf(order),
       // Le port offert d'une commande issue d'un reliquat (décision 14) : le
       // seuil du franco vaut 0 dans toute zone, même celle d'une autre adresse.
-      offeredDelivery: order.deliveryOffered,
+      offeredDelivery: order.deliveryOffered || offersDelivery(options, content),
+      deliveryRequester: deliveryRequesterOf(order, content, author),
       // Le payeur de la commande et le jour révisé : les lignes nouvelles sont
       // tenues au tarif convenu (QD8).
       negotiated: { payerCompanyId: order.billedCompanyId, day: content.requestedDeliveryDate },
@@ -380,6 +381,7 @@ export class OrderRevising {
       { ...input, gift: await this.revisedGift(gift, order, content) },
       author,
       options,
+      offersDelivery(options, content),
     );
     const itemLimits =
       fromShelf || actor === "customer"
@@ -555,6 +557,42 @@ export interface RevisionOptions {
    * faux — le client, la hausse, une demande appliquée.
    */
   readonly exceedItemLimits?: boolean;
+  /**
+   * L'équipe offre la livraison sur cette commande (Hugo, 2026-12-29). Sans
+   * effet sur un retrait. Absent : le client, la hausse, une demande appliquée.
+   */
+  readonly offerDelivery?: boolean;
+}
+
+/** L'offre ne vaut que pour une livraison : posée sur un retrait, elle y resterait. */
+function offersDelivery(
+  options: RevisionOptions,
+  content: Pick<OrderContent, "fulfillmentMethod">,
+): boolean {
+  return options.offerDelivery === true && content.fulfillmentMethod === "delivery";
+}
+
+/**
+ * **Qui demande la livraison** en révisant : l'AUTEUR, jamais `rulesOf` — le
+ * devis d'une demande du client suit les règles de l'équipe, et lui ouvrirait
+ * une livraison fermée pour lui. Une livraison déjà convenue à la même adresse
+ * n'est plus une demande : le client qui corrige sa note la garde.
+ */
+function deliveryRequesterOf(
+  order: Pick<RevisableOrder, "fulfillment">,
+  content: Pick<OrderContent, "fulfillmentMethod" | "deliveryAddress">,
+  author: RevisionActor,
+): DeliveryRequester {
+  const agreed = order.fulfillment.deliveryAddress ?? null;
+  const wanted = content.deliveryAddress;
+  const kept =
+    order.fulfillment.method === "delivery" &&
+    agreed !== null &&
+    wanted !== null &&
+    agreed.ligne1 === wanted.ligne1 &&
+    agreed.codePostal === wanted.codePostal &&
+    agreed.ville === wanted.ville;
+  return author.kind === "staff" || kept ? "staff" : "customer";
 }
 
 /**
@@ -670,15 +708,16 @@ function recomposedOf(
   input: PricedDraftInput,
   author: RevisionActor,
   options: RevisionOptions,
+  offered: boolean,
 ): RecomposedRevision {
   if (!options.requireChange) {
-    const { revision, settlement } = Order.recompose(order, input);
+    const { revision, settlement } = Order.recompose(order, input, offered);
     return { revision, settlement: settlementBy(settlement, author.kind) };
   }
   if (options.expected === "card_complement") {
     return Order.reviseWithComplement(order, input, author.kind);
   }
-  return Order.revise(order, input, author.kind);
+  return Order.revise(order, input, author.kind, offered);
 }
 
 /** Les articles que la révision ajoute, absents de la commande telle que passée. */

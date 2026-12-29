@@ -320,10 +320,13 @@ const windowModeOfFact = () => z.enum(WINDOW_MODES).optional();
  * la portent pas.
  */
 const marginOfFact = () => z.number().int().nonnegative().nullable().optional();
+/** L'équipe pour un particulier ; `null` = elle suit le client. Absente des faits d'avant. */
+const staffOpeningOfFact = () => z.boolean().nullable().optional();
 const openings = () =>
   payload({
     openToB2b: z.boolean(),
     openToB2c: z.boolean(),
+    openToB2cStaff: staffOpeningOfFact(),
     windowMode: windowModeOfFact(),
     deliveryMarginMinutes: marginOfFact(),
     pickupMarginMinutes: marginOfFact(),
@@ -765,6 +768,7 @@ export const ORDERS_PRODUCTION_FACTS = {
     payload({
       openToB2b: z.boolean(),
       openToB2c: z.boolean(),
+      openToB2cStaff: staffOpeningOfFact(),
       windowMode: windowModeOfFact(),
       deliveryMarginMinutes: marginOfFact(),
       pickupMarginMinutes: marginOfFact(),

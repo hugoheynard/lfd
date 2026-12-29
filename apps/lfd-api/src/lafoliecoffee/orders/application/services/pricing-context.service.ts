@@ -1,4 +1,5 @@
 import type {
+  DeliveryRequester,
   CartAdjustment,
   CustomerAudience,
   DeliveryVatMode,
@@ -105,6 +106,11 @@ export interface PricingRequest {
    * la commande. Obligatoire : un appelant oublié ne compile pas.
    */
   readonly offeredDelivery: boolean;
+  /**
+   * Qui demande la livraison : l'équipe a son propre réglage pour un
+   * particulier (Hugo, 2026-12-29). Absent = le client, la règle la plus fermée.
+   */
+  readonly deliveryRequester?: DeliveryRequester;
   /**
    * Le payeur et le jour de livraison, que le tarif convenu juge (QD8) : la
    * passation y met le payeur qu'elle vient de résoudre, la révision celui
@@ -226,6 +232,7 @@ export class PricingContext {
     const routed = await this.routeOf(request.content, buyer, {
       frozenFee: request.frozenDeliveryFee,
       offeredDelivery: request.offeredDelivery,
+      requester: request.deliveryRequester ?? "customer",
     });
     if ("refusal" in routed) {
       return refused(routed.refusal);
@@ -303,7 +310,12 @@ export class PricingContext {
         ? loaded
         : { value: { route: { method: "pickup" }, promotions: loaded.value.promotions } };
     }
-    const zone = await loadDeliveryZone(this.adjustments, fulfillment.codePostal, buyer);
+    const zone = await loadDeliveryZone(
+      this.adjustments,
+      fulfillment.codePostal,
+      buyer,
+      "customer",
+    );
     if ("refusal" in zone) {
       return zone;
     }
@@ -363,7 +375,12 @@ export class PricingContext {
     {
       frozenFee,
       offeredDelivery,
-    }: { readonly frozenFee: FrozenDeliveryFee | null; readonly offeredDelivery: boolean },
+      requester,
+    }: {
+      readonly frozenFee: FrozenDeliveryFee | null;
+      readonly offeredDelivery: boolean;
+      readonly requester: DeliveryRequester;
+    },
   ): Promise<Attempt<Pick<BasketPricingContext, "route" | "promotions">>> {
     if (content.fulfillmentMethod === "pickup") {
       return this.pickupRouteOf(content, buyer);
@@ -375,7 +392,7 @@ export class PricingContext {
         refusal: new InvalidOrderFulfillmentError("Adresse de livraison requise en coursier."),
       };
     }
-    const zone = await loadDeliveryZone(this.adjustments, address.codePostal, buyer);
+    const zone = await loadDeliveryZone(this.adjustments, address.codePostal, buyer, requester);
     if ("refusal" in zone) {
       return zone;
     }
