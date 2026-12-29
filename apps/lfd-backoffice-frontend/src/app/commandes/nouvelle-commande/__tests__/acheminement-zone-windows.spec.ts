@@ -71,7 +71,7 @@ interface Mounted {
 async function courier(
   answer: DeliveryDayWindowsView | 'failure',
   settings: DeliveryAvailabilityView = SLOT_MODE,
-  address: DeliveryAddressView = STATION,
+  address: DeliveryAddressView | null = STATION,
 ): Promise<Mounted> {
   const asked: { postalCode: string; day: string }[] = [];
   const reader: ZoneDayWindowsReader = (postalCode, day) => {
@@ -85,10 +85,15 @@ async function courier(
   const draft = new DraftStore();
   fixture.componentRef.setInput('draft', draft);
   fixture.componentRef.setInput('pickups', []);
-  fixture.componentRef.setInput('addresses', [address]);
+  fixture.componentRef.setInput('addresses', address === null ? [] : [address]);
   fixture.componentRef.setInput('zones', [ZONE_73]);
   fixture.componentRef.setInput('deliveryAvailability', settings);
-  fixture.componentRef.setInput('audience', 'b2b');
+  // Sans carnet : l'adresse libre d'un particulier.
+  fixture.componentRef.setInput('audience', address === null ? 'b2c' : 'b2b');
+  if (address === null) {
+    fixture.componentRef.setInput('timingChoice', true);
+    draft.address.set({ ligne1: '238 avenue', ligne2: '', codePostal: '73150', ville: 'Val' });
+  }
   let last: FulfillmentChoice | null = null;
   fixture.componentInstance.choiceChange.subscribe((choice) => (last = choice));
   fixture.detectChanges();
@@ -214,5 +219,50 @@ describe('AcheminementCommande — adresse livrée à heure précise', () => {
     expect(root.querySelector('[data-exact-none]')).not.toBeNull();
     expect(root.querySelector('[data-slot-start]')).toBeNull();
     expect(choice().issue).toContain('aucune heure ce jour-là');
+  });
+});
+
+describe('AcheminementCommande — l’adresse libre d’un particulier (Hugo, 2026-12-29)', () => {
+  const free = () => courier(GENERATED, { ...SLOT_MODE, windowMode: 'deadline' }, null);
+
+  it('en échéance, propose celles de la zone et une autre heure', async () => {
+    const { fixture, choice } = await free();
+    const { componentInstance: screen } = fixture;
+
+    expect(screen['deadlineOptions']().at(-1)?.label).toBe('Une autre heure…');
+    screen['onTypedDeadline']('18:30');
+    fixture.detectChanges();
+    expect(choice().window).toEqual({ start: null, end: '18:30' });
+    expect(choice().issue).toBeNull();
+  });
+
+  it('à heure fixe, envoie une fenêtre sans largeur', async () => {
+    const { fixture, choice } = await free();
+    fixture.componentInstance['onTiming']('exact');
+    fixture.detectChanges();
+    expect(choice().issue).toContain('Heure fixe');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-exact-time]'),
+    ).not.toBeNull();
+
+    fixture.componentInstance['onTypedExact']('18:30');
+    fixture.detectChanges();
+    expect(choice().window).toEqual({ start: '18:30', end: '18:30' });
+    expect(choice().issue).toBeNull();
+  });
+
+  it('en créneau, se tape librement, hors de la grille de la zone', async () => {
+    const { fixture, choice } = await free();
+    fixture.componentInstance['onTiming']('slot');
+    fixture.componentInstance['onTypedSlot']('start', '18:00');
+    fixture.componentInstance['onTypedSlot']('end', '18:30');
+    fixture.detectChanges();
+
+    expect(choice().window).toEqual({ start: '18:00', end: '18:30' });
+  });
+
+  it('une adresse de société ne propose pas le choix : son mode est à l’adresse', async () => {
+    const { fixture } = await courier(GENERATED);
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-timing]')).toBeNull();
   });
 });

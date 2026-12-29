@@ -367,7 +367,7 @@ export class OrderRevising {
       parties,
       loaded.context,
       // É12 (Hugo, 2026-11-03) : la règle de la passation, E1 comprise.
-      windowRequesterOf(order.companyId, actor === "staff"),
+      windowRequesterOf(order.companyId, choosesTimeAsStaff(order, content, author)),
       options.decidedAt,
     );
     const input = revisedInputOf(
@@ -573,6 +573,28 @@ function offersDelivery(
   content: Pick<OrderContent, "fulfillmentMethod">,
 ): boolean {
   return options.offerDelivery === true && content.fulfillmentMethod === "delivery";
+}
+
+/**
+ * **Qui choisit l'heure** en révisant : l'AUTEUR, comme pour la livraison — une
+ * demande du client ne prend pas la liberté de l'équipe. Une heure **déjà
+ * convenue** n'est plus une demande : le client qui corrige sa note la garde.
+ */
+function choosesTimeAsStaff(
+  order: Pick<RevisableOrder, "agreed" | "fulfillment">,
+  content: Pick<OrderContent, "requestedWindow">,
+  author: RevisionActor,
+): boolean {
+  const agreed = order.agreed.window.value;
+  const wanted = content.requestedWindow ?? null;
+  return (
+    author.kind === "staff" ||
+    (order.fulfillment.method === "delivery" &&
+      agreed !== null &&
+      wanted !== null &&
+      agreed.start === wanted.start &&
+      agreed.end === wanted.end)
+  );
 }
 
 /**

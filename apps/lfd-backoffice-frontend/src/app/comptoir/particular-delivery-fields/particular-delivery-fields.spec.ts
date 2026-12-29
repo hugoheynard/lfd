@@ -31,4 +31,19 @@ describe('ParticularDeliveryFields — l’adresse dictée d’une livraison off
     expect(el.querySelector('[data-delivery-street]')).not.toBeNull();
     expect(el.querySelector('[data-delivery-end]')).not.toBeNull();
   });
+
+  it('à heure fixe, ne demande qu’une heure, et oublie celle d’avant', () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(ParticularDeliveryFields);
+    fixture.componentInstance.window.set({ start: '17:30', end: '18:30' });
+    fixture.detectChanges();
+
+    fixture.componentInstance['onMode']('exact');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.window()).toEqual({ start: '', end: '', mode: 'exact' });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-delivery-start]')).toBeNull();
+    expect(el.textContent).toContain('Livré à');
+  });
 });

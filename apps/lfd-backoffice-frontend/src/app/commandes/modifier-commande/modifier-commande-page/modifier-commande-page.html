@@ -126,6 +126,7 @@
                   [draft]="draft"
                   [canKeepAddress]="false"
                   [deliveryOffered]="offersDelivery()"
+                  [timingChoice]="order()?.companyId === null"
                   (choiceChange)="fulfillment.set($event)"
                 />
 

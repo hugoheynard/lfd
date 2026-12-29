@@ -1,9 +1,12 @@
 import { signal } from '@angular/core';
-import type {
-  FulfillmentMethod,
-  OrderLineInput,
-  OrderOfferNature,
-  WindowMode,
+import {
+  exactWindowOf,
+  type AddressWindowMode,
+  type FulfillmentMethod,
+  type FulfillmentWindow,
+  type OrderLineInput,
+  type OrderOfferNature,
+  type WindowMode,
 } from '@lfd/contracts';
 import type {
   AdminOrderEstimateNotice,
@@ -57,6 +60,8 @@ export interface DictatedAddress {
 export interface TypedWindow {
   readonly start: string;
   readonly end: string;
+  /** Échéance, créneau ou heure fixe, choisi à la saisie ; absent : le réglage. */
+  readonly mode?: AddressWindowMode;
 }
 
 export const EMPTY_ADDRESS: DictatedAddress = { ligne1: '', codePostal: '', ville: '' };
@@ -126,7 +131,7 @@ function isWindowComplete({
   deliveryWindow: window,
   windowMode,
 }: Pick<ParticularDeliveryChoice, 'deliveryWindow' | 'windowMode'>): boolean {
-  if (windowMode === 'deadline') {
+  if ((window.mode ?? windowMode ?? 'slot') !== 'slot') {
     return TIME_HHMM.test(window.end);
   }
   return TIME_HHMM.test(window.start) && TIME_HHMM.test(window.end) && window.start < window.end;
@@ -186,15 +191,33 @@ function deliveredPayloadOf(
     deliveryAddressId: null,
     pickupAddressId: null,
     requestedDeliveryDate: choice.requestedDate,
-    requestedWindow: {
-      // À échéance, le serveur refuse une heure de début.
-      start: delivery.windowMode === 'deadline' ? null : delivery.deliveryWindow.start,
-      end: delivery.deliveryWindow.end,
-    },
+    requestedWindow: requestedWindowOf(delivery),
     note: choice.note,
     lines: [...lines],
   };
 }
+
+/** L'heure convenue, dans la forme qui dit son mode. */
+function requestedWindowOf({
+  deliveryWindow: { start, end, mode },
+  windowMode,
+}: ParticularDeliveryChoice): FulfillmentWindow {
+  switch (mode ?? windowMode ?? 'slot') {
+    case 'exact':
+      return exactWindowOf(end);
+    case 'deadline':
+      return { start: null, end };
+    case 'slot':
+      return { start, end };
+  }
+}
+
+/** Ce qui manque à l'heure, selon la façon dont elle se convient. */
+const MISSING_TIME: Readonly<Record<AddressWindowMode, string>> = {
+  exact: 'Heure fixe de livraison à saisir.',
+  deadline: 'Heure limite de livraison à saisir.',
+  slot: 'Créneau de livraison à saisir : de quelle heure à quelle heure.',
+};
 
 /** Une commande déjà réglée, à livrer : son adresse, et si sa livraison est offerte. */
 export interface SettledDeliveryChoice extends ParticularDeliveryChoice {
@@ -249,11 +272,7 @@ function deliveryBlockersOf(
     blockers.push('Adresse de livraison à compléter : rue, code postal et ville.');
   }
   if (!isWindowComplete(offer)) {
-    blockers.push(
-      offer.windowMode === 'deadline'
-        ? 'Heure limite de livraison à saisir.'
-        : 'Créneau de livraison à saisir : de quelle heure à quelle heure.',
-    );
+    blockers.push(MISSING_TIME[offer.deliveryWindow.mode ?? offer.windowMode ?? 'slot']);
   }
   if (requestedDate === '') {
     blockers.push('Jour de livraison à choisir.');

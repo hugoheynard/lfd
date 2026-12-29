@@ -154,8 +154,8 @@ function slotLabel(slot: FulfillmentWindow): string {
  * Un client pro ne demande qu'une fenêtre inscrite sur l'adresse ce jour-là
  * (décision Hugo du 2026-10-12, étendue à la saisie et à la révision de
  * l'équipe le 2026-11-03) ; le particulier reste libre. Dans une zone qui
- * génère ses fenêtres, chacun — pro, particulier, équipe — choisit parmi
- * celles de la zone (D2, Hugo, 2026-12-02) ; le panier récurrent n'arrive pas
+ * génère ses fenêtres, le pro — l'équipe pour lui comprise — et le particulier
+ * choisissent parmi celles de la zone (D2, Hugo, 2026-12-02) ; le panier récurrent n'arrive pas
  * jusqu'ici (D6). Rien de demandé = rien à juger : la préférence reprise vient
  * de la liste.
  */
@@ -213,8 +213,8 @@ export function ensureWindowChosen(
 
 /**
  * Une fenêtre sans largeur n'existe qu'à l'adresse que l'équipe a réglée à
- * heure précise : ni au retrait, ni en créneau, ni pour un particulier libre
- * de l'heure. Le panier récurrent garde la sienne ({@link SUBSCRIPTION_WINDOW}).
+ * heure précise, et sur la livraison d'un particulier où l'équipe la pose
+ * ({@link staffChoosesTime}) : ni au retrait, ni demandée par un client. Le panier récurrent garde la sienne ({@link SUBSCRIPTION_WINDOW}).
  *
  * @throws {ExactWindowNotOfferedError} une heure précise demandée ailleurs.
  */
@@ -229,6 +229,21 @@ function ensureExactOffered(
   if (isExactWindow(window) && !offered) {
     throw new ExactWindowNotOfferedError();
   }
+}
+
+/**
+ * **L'équipe choisit l'heure d'un particulier livré à une adresse libre** —
+ * échéance, créneau ou heure précise (décidé par Hugo le 2026-12-29). Il n'a pas
+ * de carnet où régler un mode : l'heure se convient avec lui, au téléphone ou au
+ * comptoir, et ni le mode global ni la grille de la zone ne la refusent. Une
+ * adresse qui porte son mode garde ses règles, et un pro les siennes.
+ */
+function staffChoosesTime(
+  method: FulfillmentMethod,
+  requestedBy: WindowRequester,
+  address: DeliveryDefaults,
+): boolean {
+  return requestedBy === "staff" && method === "delivery" && address.windowMode == null;
 }
 
 /**
@@ -254,7 +269,10 @@ export function agreeWithWindow(
   const window = ensureWindowChosen(request.method, request.window);
   const defaults = windowsOfDay(addressDefaults, zone);
   const mode = resolveWindowMode(defaults.windowMode, globalMode ?? "deadline");
-  ensureExactOffered(window, request.method, mode, requestedBy);
+  const free = staffChoosesTime(request.method, requestedBy, addressDefaults);
+  if (!free) {
+    ensureExactOffered(window, request.method, mode, requestedBy);
+  }
   const agreed = agreeFulfillment(
     { ...request, window },
     {
@@ -268,6 +286,9 @@ export function agreeWithWindow(
       procedure: defaults.procedure,
     },
   );
+  if (free) {
+    return agreed;
+  }
   ensureDeliveryWindow({
     method: request.method,
     mode,

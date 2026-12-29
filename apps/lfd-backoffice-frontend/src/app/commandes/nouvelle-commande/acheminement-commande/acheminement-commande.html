@@ -117,6 +117,16 @@
   <!-- L'heure de livraison (CA3, CA1b) : une livraison ne part plus sans
        fenêtre CHOISIE (2026-10-14). En échéance, on n'envoie aucun début ; en
        créneau, on choisit parmi ceux du carnet, ou on le tape s'il n'en a pas. -->
+  @if (freeTiming()) {
+    <fold-view-toggle
+      activeStyle="accent"
+      ariaLabel="Comment l'heure est convenue"
+      [options]="timingOptions"
+      [value]="windowMode()"
+      (valueChange)="onTiming($event)"
+      data-timing
+    />
+  }
   @if (windowMode() === 'deadline') {
     <fold-listbox
       label="Échéance de livraison"
@@ -147,6 +157,14 @@
       [value]="bookSlotChoice()"
       (selectionChange)="onBookSlot($event)"
       data-book-slot
+    />
+  } @else if (freeTiming() && windowMode() === 'exact') {
+    <fold-time
+      label="Livré à"
+      required
+      [value]="typedExact()"
+      (valueChange)="onTypedExact($event)"
+      data-exact-time
     />
   } @else if (windowMode() === 'exact') {
     <p class="ach-line" data-exact-none>

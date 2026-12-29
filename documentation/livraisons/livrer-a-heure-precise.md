@@ -30,6 +30,11 @@ jour par jour. Le client voit ses heures dans « Mon compte », avec la phrase
 « Ces heures se règlent avec votre commercial » ; le reste de l'adresse lui
 reste ouvert.
 
+**Pour un particulier**, il n'y a pas de fiche où la régler : l'équipe choisit
+**échéance, créneau ou heure fixe** sur la commande, à la saisie au comptoir comme
+en la modifiant (décidé par Hugo le 2026-12-29). Elle n'est pas tenue aux heures de
+la zone. Le client, lui, ne peut pas la demander, mais garde celle qui est convenue.
+
 ## 2. La technique
 
 **La forme.** Une heure précise est une fenêtre **sans largeur** :
@@ -50,7 +55,10 @@ de retrait la refusent.
 - une adresse `exact` n'admet que ses heures, pour le client comme pour
   l'équipe (`orders.fulfillment.exact_time_not_registered`, 409) ;
 - une fenêtre sans largeur est refusée partout ailleurs — retrait, créneau,
-  échéance, particulier (`orders.fulfillment.exact_not_offered`, 400) ;
+  échéance, client particulier (`orders.fulfillment.exact_not_offered`, 400) ;
+- l'équipe livrant un particulier à une adresse libre choisit son mode
+  (`staffChoosesTime`) : ni le mode global, ni la grille de la zone ne la refusent.
+  En révision, c'est l'auteur du geste qui compte (`choosesTimeAsStaff`) ;
 - dans une zone qui génère ses fenêtres, l'adresse **garde ses heures** ;
 - un panier récurrent garde la fenêtre choisie à son ouverture, comme les
   autres.

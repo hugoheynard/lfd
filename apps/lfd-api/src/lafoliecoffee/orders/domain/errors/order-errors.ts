@@ -586,7 +586,7 @@ export class ExactWindowNotOfferedError extends DomainError {
   constructor() {
     super(
       "orders.fulfillment.exact_not_offered",
-      "La livraison à heure précise se règle sur l'adresse du client, par l'équipe : " +
+      "La livraison à heure précise se décide avec notre équipe : " +
         "choisissez un créneau ou une heure limite, puis validez de nouveau la commande.",
     );
   }

@@ -29,6 +29,7 @@ import {
   deadlinesFor,
   deliveryOpenTo,
   exactWindowOf,
+  isExactWindow,
   pickupSlots,
   preselectedPickupId,
   resolveWindowMode,
@@ -56,6 +57,21 @@ const SHELF_ENTRY = 'shelf';
 
 /** Comment l'heure d'un retrait sur stock se pose. */
 type ShelfTiming = 'slot' | 'from';
+
+/** Les trois façons de convenir d'une heure, sur une adresse libre. */
+const TIMING_OPTIONS: readonly FoldViewToggleOption[] = [
+  { value: 'deadline', label: 'Échéance' },
+  { value: 'slot', label: 'Créneau' },
+  { value: 'exact', label: 'Heure fixe' },
+];
+
+/** Le mode qu'une heure déjà convenue dit d'elle-même. */
+function timingOf(window: FulfillmentWindow): AddressWindowMode {
+  if (window.start === null) {
+    return 'deadline';
+  }
+  return isExactWindow(window) ? 'exact' : 'slot';
+}
 
 /** L'option « une autre heure » de la liste d'échéances : jamais une heure `HH:mm`. */
 const OTHER_DEADLINE = '__other__';
@@ -190,6 +206,11 @@ export class AcheminementCommande {
    * offerte ». Faux par défaut : la saisie ordinaire montre le barème.
    */
   readonly deliveryOffered = input(false);
+  /**
+   * L'équipe choisit échéance, créneau ou heure fixe : l'adresse libre d'un
+   * particulier (Hugo, 2026-12-29). Pour une société, le mode est à l'adresse.
+   */
+  readonly timingChoice = input(false);
   readonly choiceChange = output<FulfillmentChoice>();
 
   protected readonly method = computed(() => this.draft().method());
@@ -525,9 +546,47 @@ export class AcheminementCommande {
   );
 
   /** Créneau, échéance ou heure précise : celui de l'adresse, sinon le réglage général. */
-  protected readonly windowMode = computed<AddressWindowMode>(() =>
-    resolveWindowMode(this.bookEntry()?.specs.windowMode, this.deliveryAvailability().windowMode),
+  protected readonly windowMode = computed<AddressWindowMode>(() => {
+    const ruled = resolveWindowMode(
+      this.bookEntry()?.specs.windowMode,
+      this.deliveryAvailability().windowMode,
+    );
+    if (!this.freeTiming()) {
+      return ruled;
+    }
+    const window = this.draft().window();
+    return this.chosenTiming() ?? (window === null ? ruled : timingOf(window));
+  });
+
+  /** Le mode se choisit ici : l'équipe, sur une adresse hors carnet. */
+  protected readonly freeTiming = computed(
+    () => this.timingChoice() && this.isCourier() && this.bookEntry() === null,
   );
+  /** Le mode cliqué ; `null` : celui de l'heure reprise, sinon le réglage. */
+  private readonly chosenTiming = signal<AddressWindowMode | null>(null);
+  protected readonly timingOptions = TIMING_OPTIONS;
+
+  /** Un autre mode change ce que l'heure veut dire : elle se retape. */
+  protected onTiming(value: string): void {
+    if (value !== 'deadline' && value !== 'slot' && value !== 'exact') {
+      return;
+    }
+    this.chosenTiming.set(value);
+    this.otherDeadlineOpen.set(false);
+    this.slotDraft.set({ start: '', end: '' });
+    this.draft().window.set(null);
+  }
+
+  /** L'heure fixe tapée, ou `''`. */
+  protected readonly typedExact = computed(() => {
+    const window = this.draft().window();
+    return window !== null && isExactWindow(window) ? window.end : '';
+  });
+
+  protected onTypedExact(time: string): void {
+    this.chosenTiming.set('exact');
+    this.draft().window.set(TIME_HHMM.test(time) ? exactWindowOf(time) : null);
+  }
 
   private readonly deliveryDay = computed(() => {
     const date = this.draft().requestedDate();
@@ -559,7 +618,8 @@ export class AcheminementCommande {
    * Sauf à heure précise : l'adresse garde ses heures.
    */
   protected readonly zoneGrid = computed<GeneratedDayWindows | null>(() => {
-    if (this.windowMode() === 'exact') {
+    // Mode choisi par l'équipe : la grille ne propose plus que ses échéances.
+    if (this.windowMode() === 'exact' || (this.freeTiming() && this.windowMode() === 'slot')) {
       return null;
     }
     const asked = this.zoneDayAsked();
@@ -659,7 +719,7 @@ export class AcheminementCommande {
 
   /** « Une autre heure » s'ajoute-t-elle aux échéances ? Ni en zone générée, ni pour un pro sur stock. */
   private readonly otherDeadlineOffered = computed(
-    () => this.zoneGrid() === null && this.freeTimeAllowed(),
+    () => (this.zoneGrid() === null || this.freeTiming()) && this.freeTimeAllowed(),
   );
 
   /**
@@ -760,7 +820,7 @@ export class AcheminementCommande {
   private scheduledCourierWindow(): { window: FulfillmentWindow | null; issue: string | null } {
     const window = this.draft().window();
     const grid = this.zoneGrid();
-    if (grid !== null) {
+    if (grid !== null && !this.freeTiming()) {
       return this.zoneGridWindow(window, grid);
     }
     const listed =
@@ -783,6 +843,11 @@ export class AcheminementCommande {
       };
     }
     if (this.windowMode() === 'exact') {
+      if (this.freeTiming()) {
+        return this.typedExact() === ''
+          ? { window: null, issue: 'Heure fixe de livraison à saisir.' }
+          : { window, issue: null };
+      }
       return this.exactWindow(window);
     }
     // Même le seul créneau du carnet se choisit : le serveur ne le reprend

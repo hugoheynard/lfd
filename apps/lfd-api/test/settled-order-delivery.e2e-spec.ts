@@ -219,6 +219,33 @@ describe("à la modification", () => {
     });
   });
 
+  it("à heure fixe, posée par l'équipe ; le client ne peut pas la demander", async () => {
+    const id = await pickedUp();
+    const exact = { start: "18:30", end: "18:30" };
+    await revise(id, { ...content(DELIVERY()), requestedWindow: exact });
+
+    const row = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id },
+      select: { fulfillment: true },
+    });
+    expect(row.fulfillment).toMatchObject({ window: { value: exact } });
+
+    await openTo({ openToB2c: true });
+    const asked = { ...content(DELIVERY()), requestedWindow: { start: "19:00", end: "19:00" } };
+    const refused = await ctx
+      .asSub(PARTICULAR_SUB)
+      .post(`/orders/${id}/revisions/quote`)
+      .send(asked)
+      .expect(400);
+    expect(refused.body).toMatchObject({ code: "orders.fulfillment.exact_not_offered" });
+    // Corriger sa note garde l'heure déjà convenue.
+    await ctx
+      .asSub(PARTICULAR_SUB)
+      .post(`/orders/${id}/revisions/quote`)
+      .send({ ...asked, requestedWindow: exact, note: "Interphone Neveux" })
+      .expect(200);
+  });
+
   it("n'offre rien sur un retrait : la commande ne garde aucune livraison offerte", async () => {
     const id = await pickedUp();
 

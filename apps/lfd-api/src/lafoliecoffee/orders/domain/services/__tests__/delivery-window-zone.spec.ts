@@ -98,10 +98,11 @@ describe("le juge, en zone générée", () => {
     ).toEqual({ start: null, end: "07:00" });
   });
 
-  it("juge aussi l'équipe sur une commande sans société", () => {
-    expect(() => agree(INSCRIBED, "staff", "slot", NO_DELIVERY_DEFAULTS)).toThrow(
+  it("juge le particulier, pas l'équipe qui livre pour lui (Hugo, 2026-12-29)", () => {
+    expect(() => agree(INSCRIBED, "individual", "slot", NO_DELIVERY_DEFAULTS)).toThrow(
       SlotNotRegisteredError,
     );
+    expect(agree(INSCRIBED, "staff", "slot", NO_DELIVERY_DEFAULTS).window.value).toEqual(INSCRIBED);
   });
 
   it("honore le créneau d'un panier récurrent hors de la grille (D6)", () => {

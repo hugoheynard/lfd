@@ -45,7 +45,9 @@ Les décisions de Hugo (2026-12-02) :
 
 - **Une zone générée remplace** les fenêtres de l'adresse, pour le pro comme
   pour le particulier ; l'équipe qui saisit pour un pro passe par la même
-  règle. Hors de toute zone, rien ne change.
+  règle. Hors de toute zone, rien ne change. **Seule exception** : l'équipe qui
+  livre un particulier à une adresse libre choisit échéance, créneau ou heure
+  fixe (Hugo, 2026-12-29, [`livrer-a-heure-precise.md`](livrer-a-heure-precise.md)).
 - **Rien ne s'efface quand on change de source** : les fenêtres de l'adresse
   dorment tant que la zone est générée, et reviennent telles quelles ; les
   règles d'une zone repassée en `commercial` restent en base.
@@ -119,7 +121,7 @@ des frais a résolue depuis le code postal livré, ce qui couvre le particulier
 sans carnet. En `generated`, ses fenêtres remplacent celles de
 `delivery_specs` ; le juge (`orders/domain/services/delivery-window.ts`)
 juge le requérant **pro, ou tout requérant d'une zone générée** ; un panier
-récurrent reste exempté. La fenêtre préférée suit la même liste : une seule
+récurrent et l'équipe livrant un particulier (`staffChoosesTime`) sont exemptés. La fenêtre préférée suit la même liste : une seule
 échéance générée ce jour-là est proposée d'office, plusieurs ne le sont pas.
 
 ### Les routes
@@ -160,6 +162,4 @@ Contrats : `packages/contracts/shared/src/delivery-zone-windows.ts`,
 
 ## Reste à faire
 
-- **Le comptoir** (`apps/lfd-backoffice-frontend/src/app/comptoir/particular-offer-draft.ts`,
-  la commande d'un particulier livrée) fait encore taper un créneau libre : en
-  zone générée, la passation le refuse s'il n'est pas de la grille.
+- Rien de connu.

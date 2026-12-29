@@ -25,8 +25,16 @@
     data-delivery-city
   />
 </div>
+<fold-view-toggle
+  activeStyle="accent"
+  ariaLabel="Comment l'heure est convenue"
+  [options]="modes"
+  [value]="mode()"
+  (valueChange)="onMode($event)"
+  data-delivery-timing
+/>
 <div class="row">
-  @if (windowMode() === 'slot') {
+  @if (mode() === 'slot') {
     <fold-time
       label="Livré à partir de"
       required
@@ -36,7 +44,7 @@
     />
   }
   <fold-time
-    label="Livré avant"
+    [label]="mode() === 'exact' ? 'Livré à' : 'Livré avant'"
     required
     [value]="window().end"
     (valueChange)="onBound('end', $event)"

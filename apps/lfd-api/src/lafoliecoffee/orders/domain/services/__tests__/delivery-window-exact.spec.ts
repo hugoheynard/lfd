@@ -84,11 +84,29 @@ describe("une heure précise demandée ailleurs", () => {
           { method: "delivery", window: SEVEN },
           NO_DELIVERY_DEFAULTS,
           "deadline",
-          "staff",
+          "individual",
         ),
     ];
     for (const attempt of refused) {
       expect(attempt).toThrow(ExactWindowNotOfferedError);
+    }
+  });
+
+  // Décidé par Hugo le 2026-12-29 : il n'a pas de carnet où régler un mode.
+  it.each([
+    ["une heure précise", { start: "18:30", end: "18:30" }],
+    ["une échéance hors de la grille", { start: null, end: "18:30" }],
+    ["un créneau hors de la grille", { start: "18:00", end: "18:30" }],
+  ])("l'équipe pose %s pour un particulier, même en zone générée", (_label, window) => {
+    for (const mode of ["deadline", "slot"] as const) {
+      const agreed = agreeWithWindow(
+        { method: "delivery", window },
+        NO_DELIVERY_DEFAULTS,
+        mode,
+        "staff",
+        GENERATED,
+      );
+      expect(agreed.window).toEqual({ value: window, source: "override" });
     }
   });
 
