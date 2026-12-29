@@ -168,7 +168,7 @@ function documentDiscountOf(discount: DraftDiscount): Translated<ManualAmountPay
 function lineOf(rank: number, line: DraftLine): Translated<ManualLinePayload> {
   const name = lineName(rank, line);
   if (line.label.trim() === '') {
-    return { ok: false, problem: `${name} : l'intitulé manque.` };
+    return { ok: false, problem: `${name} : choisissez un article, ou tapez son intitulé.` };
   }
   const quantityThousandths = thousandthsOf(line.quantity);
   if (quantityThousandths === null) {
