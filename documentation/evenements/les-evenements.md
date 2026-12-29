@@ -2,9 +2,9 @@
 
 > ✅ **Doc d'état. En production depuis le 2026-11-25** ; les événements de
 > plusieurs jours, le client (§ 7), les commandes (§ 8), le devis et la procédure
-> (§ 9) y sont aussi (constaté le 2026-12-28). Le client sans compte, les
-> fournisseurs, les lignes (§ 10) et les bons (§ 11) sont sur `dev`. Mise en service : accorder la
-> ressource `events` à l'écran `/admin/staff-roles`.
+> (§ 9), le client sans compte, les entités du groupe et les lignes (§ 10), les bons
+> (§ 11) aussi, constaté le 2026-12-29. Mise en service : accorder la ressource
+> `events` à l'écran `/admin/staff-roles`, et créer les entités du groupe.
 
 # Partie 1 — En simple
 
@@ -310,7 +310,7 @@ flowchart LR
 
 ## 10. Le client sans compte, les fournisseurs et les lignes
 
-> 🟦 **Sur `dev` depuis le 2026-12-28**, non déployé : le lot E1 de
+> ✅ **En production depuis le 2026-12-29** : le lot E1 de
 > [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
 
 L'événement dit **quoi, combien et qui le fournit**. Aucun prix, et rien ne part
@@ -326,7 +326,7 @@ encore au fournil.
   à ressaisir pour émettre un bon. Remplacé par un client enregistré, seules les
   commandes retirées la perdent. C'est, avec l'annulation d'un bon, le seul geste
   admis sur un événement archivé. Aucune durée de
-  conservation n'est décidée : elle l'est avant la mise en production.
+  conservation n'est décidée : rien ne s'efface tout seul (à fixer, Q5 du plan).
 - **Les entités du groupe** (`EventSupplierList`, l'écran « Entités du groupe ») : elles
   fournissent, organisent, ou les deux. Un atelier (`workshop`) au plus en
   vigueur, et d'autres entités (`external`). Nom unique, archivés compris ; nature
@@ -357,7 +357,7 @@ fournisseurs sont à `/evenements/fournisseurs`, depuis la table des événement
 
 ## 11. Les bons de commande
 
-> 🟦 **Sur `dev` depuis le 2026-12-28**, non déployé : le lot E2 de
+> ✅ **En production depuis le 2026-12-29** : le lot E2 de
 > [`plan-bons-de-commande.md`](plan-bons-de-commande.md).
 
 Un **bon** dit à un fournisseur ce qu'il prépare pour une commande de l'événement.

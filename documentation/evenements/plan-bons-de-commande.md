@@ -1,6 +1,6 @@
 # Plan — les lignes d'un événement et ses bons de commande par entité
 
-> 🟦 **E1, E2 et l'organisateur sont bâtis, sur `dev`** (2026-12-28, demandés par Hugo) : leur état
+> ✅ **E1, E2 et l'organisateur sont en production depuis le 2026-12-29** (2026-12-28, demandés par Hugo) : leur état
 > est dans [`les-evenements.md`](les-evenements.md), § 10 et § 11. **Reste E3** (§ 5). Relu par
 > `vitruve` le même jour : deux objections bloquantes et six sérieuses, traitées
 > dans le texte (§ 9). Il
