@@ -16,6 +16,7 @@ import type {
 import { TicketingKeysUpkeep } from "../src/folie-event/ticketing/keys/domain/ports/ticketing-keys-upkeep.js";
 import { TicketSigner } from "../src/folie-event/ticketing/keys/domain/ticket-signer.js";
 import { TicketingKeySource } from "../src/folie-event/ticketing/keys/infrastructure/ticketing-key-source.js";
+import { StaffAccessCache } from "../src/staff/permissions/staff-access-cache.port.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import {
@@ -98,6 +99,9 @@ async function allowMarie(action: "read" | "write"): Promise<void> {
   await ctx.prisma.staffPermissionOverride.create({
     data: { staffUserId: marie.id, resource: "folie_event_keys", action, effect: "allow" },
   });
+  // Écrit en base, sans le geste qui vide le cache des accès : son signal arrive après
+  // coup, et la requête suivante pouvait le devancer (403 au lieu de 200, en CI).
+  ctx.app.get(StaffAccessCache).forgetAll();
 }
 
 /** Une inscription à une soirée en ligne : son billet, son lien. */
