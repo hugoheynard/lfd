@@ -16,6 +16,7 @@ const SETTLEMENTS = {
   shopTill: "Commande à régler à la caisse de la boutique",
   shopTillPrepaid: "Commande déjà réglée à la caisse de la boutique",
   thirdPartyApp: "Commande réglée par une application tierce",
+  billedOutside: "Commande facturée hors de l'application",
   offered: "Commande offerte",
   inHouse: "Commande interne d'un de nos restaurants",
 };

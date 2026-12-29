@@ -126,6 +126,8 @@ const FR: OrderCancelCopy = {
       'Le bon utilisé sur cette commande a déjà resservi : contactez-nous pour l’annuler.',
     account_required: 'Connectez-vous pour gérer cette commande.',
     account_disabled: 'Contactez la boutique pour gérer cette commande.',
+    billed_by_organizer:
+      'Cette commande est facturée par l’organisateur de votre événement : adressez-vous à lui.',
     not_allowed: 'Cette commande ne peut pas être annulée depuis votre compte.',
   },
   tooLateUndated: 'Il est trop tard pour annuler en ligne. Contactez-nous.',
@@ -195,6 +197,8 @@ const EN: OrderCancelCopy = {
       'The voucher used on this order has already been used again: contact us to cancel it.',
     account_required: 'Sign in to manage this order.',
     account_disabled: 'Contact the shop to manage this order.',
+    billed_by_organizer:
+      'This order is invoiced by the organiser of your event: please contact them.',
     not_allowed: 'This order cannot be cancelled from your account.',
   },
   tooLateUndated: 'It is too late to cancel online. Contact us.',
@@ -264,6 +268,8 @@ const IT: OrderCancelCopy = {
       'Il buono usato su questo ordine è già stato riutilizzato: contattateci per annullarlo.',
     account_required: 'Accedete per gestire questo ordine.',
     account_disabled: 'Contattate il negozio per gestire questo ordine.',
+    billed_by_organizer:
+      'Questo ordine è fatturato dall’organizzatore del vostro evento: rivolgetevi a lui.',
     not_allowed: 'Questo ordine non può essere annullato dal vostro account.',
   },
   tooLateUndated: 'È troppo tardi per annullare online. Contattateci.',

@@ -308,11 +308,11 @@ export interface HandoverOrder {
 /**
  * **Le client est-il prévenu ?** — la question que pose chaque e-mail
  * automatique d'une commande avant de partir : ni une offerte qui ne le
- * prévient pas, ni une commande réglée par une application tierce
- * (`customerMailsAllowed`). Les gestes de l'équipe (rappel de retrait,
+ * prévient pas, ni une commande dont un autre tient la relation — une
+ * application tierce, l'organisateur d'un événement (`customerMailsAllowed`). Les gestes de l'équipe (rappel de retrait,
  * avertissement de retard, avis de non-présentation, lettre du départ
  * incomplet) ne posent que la seconde question, dans leur agrégat :
- * quelqu'un a décidé d'écrire, mais pas au client d'une application.
+ * quelqu'un a décidé d'écrire, mais pas au client d'un autre.
  */
 export function isCustomerNotified(
   order: Pick<OwnedOrder, "customerNotified" | "settlementVenue">,

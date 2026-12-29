@@ -37,6 +37,7 @@ import {
   type RevisionScope,
 } from "../../domain/services/revision-after-arrest.js";
 import {
+  organizerBlockOf,
   revisabilityOf,
   standingBlockOf,
   type RevisionPurpose,
@@ -137,6 +138,7 @@ export class OrderRevising {
    * @throws {OrderNotRevisableError} la commande ne se modifie plus.
    * @throws {CardOrderNotRevisableError} la commande se règle par carte (selon le chemin).
    * @throws {OrderWithoutSalesTermsError} une commande d'avant les CGV figées.
+   * @throws {OrderBilledByOrganizerError} le client, sur une commande que l'organisateur facture.
    */
   async ensureRevisable(
     order: RevisableOrder,
@@ -224,7 +226,8 @@ export class OrderRevising {
         order.offer !== undefined,
         order.intendedSettlement,
       );
-    const block = standingBlockOf(
+    const organizer = organizerBlockOf(decision, actorKind, order.settlementVenue);
+    const standing = standingBlockOf(
       quantities ? { cancellable: true, regime: "account" } : decision,
       {
         paymentStatus: order.paymentStatus,
@@ -233,7 +236,7 @@ export class OrderRevising {
       },
       purpose,
     );
-    return { block, scope: quantities ? "quantities" : "full" };
+    return { block: organizer ?? standing, scope: quantities ? "quantities" : "full" };
   }
 
   /**

@@ -77,6 +77,7 @@ export class OrderThirdPartySettlementCard {
     switch (outside.venue) {
       case 'shop_till':
       case 'shop_till_prepaid':
+      case 'billed_outside':
         return null;
       case 'third_party_app':
         return { appName: outside.appName, orderReference: outside.orderReference };

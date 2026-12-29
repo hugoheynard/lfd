@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2315 textes
+## Sommaire — 2319 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -40,8 +40,8 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Le cadre — bandeaux et erreurs générales](#espace-chrome) | `chrome` | 72 |
 | [La navigation](#espace-nav) | `nav` | 19 |
 | [La colonne d’accompagnement](#espace-aside) | `aside` | 4 |
-| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 324 |
-| [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 57 |
+| [Mes commandes (récapitulatif compris)](#espace-orders) | `orders` | 327 |
+| [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 58 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 25 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
 | [Mon compte (factures comprises)](#espace-account) | `account` | 548 |
@@ -55,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2315** |
+| **Total** | | **2319** |
 
 ## Le parcours de commande
 
@@ -1180,7 +1180,7 @@ Source : `fr.ts · en.ts · it.ts` · 4 textes.
 
 ### Mes commandes (récapitulatif compris) — `orders`
 
-Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 324 textes.
+Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/order-change-request.copy.ts` · 327 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1285,6 +1285,7 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.revision.refusedTooLateUntil` | L’heure limite est passée : il était possible de la modifier jusqu’au {when}. Contactez-nous. | The deadline has passed: the order could be changed until {when}. Contact us. | L’orario limite è passato: era possibile modificarlo fino al {when}. Contattaci. | `{when}` |
 | `orders.revision.refusedAccounting` | Cette commande est déjà facturée : elle ne se modifie plus en ligne. Contactez-nous. | This order has already been invoiced: it can no longer be changed online. Contact us. | Questo ordine è già stato fatturato: non si può più modificare online. Contattaci. |  |
 | `orders.revision.refusedPaymentInProgress` | Un remboursement est en cours sur cette commande : réessayez dans quelques minutes. | A refund is in progress on this order: try again in a few minutes. | Un rimborso è in corso su questo ordine: riprova tra qualche minuto. |  |
+| `orders.revision.refusedByOrganizer` | Cette commande est facturée par l’organisateur de votre événement : adressez-vous à lui. | This order is invoiced by the organiser of your event: please contact them. | Questo ordine è fatturato dall’organizzatore del vostro evento: rivolgetevi a lui. |  |
 | `orders.revision.refusedUnavailable` | Cette commande ne peut pas être modifiée en ligne. Contactez-nous. | This order cannot be changed online. Contact us. | Questo ordine non si può modificare online. Contattaci. |  |
 | `orders.revision.reviseKicker` | Commande {reference} | Order {reference} | Ordine {reference} | `{reference}` |
 | `orders.revision.reviseTitle` | Modifier ma commande | Change my order | Modifica il mio ordine |  |
@@ -1417,6 +1418,8 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 | `orders.payShopTillPrepaidNote` | à la caisse de la boutique, rien à régler au retrait | at the shop till, nothing to pay on collection | alla cassa del negozio, nulla da pagare al ritiro |  |
 | `orders.payThirdPartyApp` | Réglée par une application | Paid through an app | Pagato tramite un’app |  |
 | `orders.payThirdPartyAppNote` | dans l’application où vous l’avez passée | in the app you ordered with | nell’app con cui hai ordinato |  |
+| `orders.payBilledOutside` | Facturée hors de l’application | Invoiced outside the app | Fatturato fuori dall’app |  |
+| `orders.payBilledOutsideNote` | par l’organisateur de votre événement | by the organiser of your event | dall’organizzatore del vostro evento |  |
 | `orders.payOffline` | Réglée hors ligne | Paid offline | Pagato offline |  |
 | `orders.payOfflineNote` | hors de notre site | outside our website | fuori dal nostro sito |  |
 | `orders.payInHouse` | Commande interne | Internal order | Ordine interno |  |
@@ -1513,7 +1516,7 @@ Source : `screens/orders.copy.ts · screens/order-summary.copy.ts · screens/ord
 
 ### Annuler une commande — Mes commandes et la page invité — `orderCancel`
 
-Source : `screens/order-cancel.copy.ts` · 57 textes.
+Source : `screens/order-cancel.copy.ts` · 58 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -1556,6 +1559,7 @@ Source : `screens/order-cancel.copy.ts` · 57 textes.
 | `orderCancel.refusals.voucher_reused` | Le bon utilisé sur cette commande a déjà resservi : contactez-nous pour l’annuler. | The voucher used on this order has already been used again: contact us to cancel it. | Il buono usato su questo ordine è già stato riutilizzato: contattateci per annullarlo. |  |
 | `orderCancel.refusals.account_required` | Connectez-vous pour gérer cette commande. | Sign in to manage this order. | Accedete per gestire questo ordine. |  |
 | `orderCancel.refusals.account_disabled` | Contactez la boutique pour gérer cette commande. | Contact the shop to manage this order. | Contattate il negozio per gestire questo ordine. |  |
+| `orderCancel.refusals.billed_by_organizer` | Cette commande est facturée par l’organisateur de votre événement : adressez-vous à lui. | This order is invoiced by the organiser of your event: please contact them. | Questo ordine è fatturato dall’organizzatore del vostro evento: rivolgetevi a lui. |  |
 | `orderCancel.refusals.not_allowed` | Cette commande ne peut pas être annulée depuis votre compte. | This order cannot be cancelled from your account. | Questo ordine non può essere annullato dal vostro account. |  |
 | `orderCancel.tooLateUndated` | Il est trop tard pour annuler en ligne. Contactez-nous. | It is too late to cancel online. Contact us. | È troppo tardi per annullare online. Contattateci. |  |
 | `orderCancel.refusedFallback` | La commande n’a pas pu être annulée. Réessayez dans un instant. | The order could not be cancelled. Try again in a moment. | L’ordine non ha potuto essere annullato. Riprovate tra un istante. |  |

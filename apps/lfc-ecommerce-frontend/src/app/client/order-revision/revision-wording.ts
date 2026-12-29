@@ -66,6 +66,8 @@ export function reviseOfferOf(
       return refused(copy.refusedAccounting);
     case 'payment_in_progress':
       return refused(copy.refusedPaymentInProgress);
+    case 'billed_by_organizer':
+      return refused(copy.refusedByOrganizer);
     case 'unavailable':
       return refused(copy.refusedUnavailable);
   }

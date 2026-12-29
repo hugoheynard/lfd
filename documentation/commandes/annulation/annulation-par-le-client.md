@@ -325,6 +325,7 @@ en code `orders.customer_cancel.<refus>` et en phrase écrite pour un client
 | `invoiced`                                | tout refus du compte (facturée, en lot, rejet…) |
 | `voucher_reused`                          | reliquat du bon engagé ou annulé                |
 | `account_required`, `account_disabled`    | lien d'une fiche qui a un compte, ou désactivée |
+| `billed_by_organizer`                     | facturée par l'organisateur d'un événement      |
 
 Aucune phrase client ne cite le motif staff, une autre commande par son
 numéro, ni le fournil comme acteur.

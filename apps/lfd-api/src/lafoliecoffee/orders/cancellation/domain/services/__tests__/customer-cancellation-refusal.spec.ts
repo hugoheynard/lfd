@@ -1,6 +1,8 @@
 import {
   CUSTOMER_REFUSAL_PHRASES,
   customerRefusalOf,
+  settledElsewherePhraseOf,
+  settledElsewhereRefusalOf,
   tooLatePhraseOf,
 } from "../customer-cancellation-refusal.js";
 import { guestLinkExpiresAt, guestLinkIsLive } from "../guest-cancellation-link.js";
@@ -63,5 +65,21 @@ describe("la borne du lien d'invité (C6.4, Q-C6.9)", () => {
 
   it("compte depuis la passation sans date", () => {
     expect(guestLinkExpiresAt(null, placedAt)).toEqual(new Date("2030-04-10T10:00:00.000Z"));
+  });
+});
+
+describe("réglée ailleurs, annulée ailleurs", () => {
+  it("🔴 facturée par l'organisateur : la phrase et son propre code", () => {
+    expect(settledElsewherePhraseOf("billed_outside")).toBe(
+      "Cette commande est facturée par l'organisateur de votre événement : adressez-vous à lui.",
+    );
+    expect(settledElsewhereRefusalOf("billed_outside")).toBe("billed_by_organizer");
+  });
+
+  it("les lieux déjà réglés gardent `not_allowed` ; les autres s'annulent en ligne", () => {
+    expect(settledElsewhereRefusalOf("shop_till_prepaid")).toBe("not_allowed");
+    expect(settledElsewhereRefusalOf("third_party_app")).toBe("not_allowed");
+    expect(settledElsewhereRefusalOf("shop_till")).toBeNull();
+    expect(settledElsewhereRefusalOf(null)).toBeNull();
   });
 });

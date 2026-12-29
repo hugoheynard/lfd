@@ -43,6 +43,7 @@ export const GLOSSARY_ORDER_CANCEL: Readonly<Record<string, string>> = {
   voucher_reused: 'Refus : reste du bon déjà utilisé',
   account_required: 'Refus : connexion demandée',
   account_disabled: 'Refus : compte désactivé',
+  billed_by_organizer: 'Refus : facturée par l’organisateur',
   not_allowed: 'Refus : pas autorisé',
   refusedFallback: 'Refus — texte par défaut',
   loadFailed: 'Échec de lecture',

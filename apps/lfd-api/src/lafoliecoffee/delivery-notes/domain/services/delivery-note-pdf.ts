@@ -27,6 +27,7 @@ import {
 } from "../../../orders/domain/services/order-sheet-pdf-format.js";
 import {
   PICKUP_DISCOUNT_EXCLUDED_NOTE,
+  isPricedPaper,
   unbilledNoteOf,
   PRETAX_ONLY_NOTE,
   totalRows,
@@ -289,7 +290,7 @@ function pricedColumns(note: ClientNote): Columns {
   };
 }
 
-/** Les colonnes d'un BL interne : le SKU et la quantité, aucun montant. */
+/** Les colonnes d'un BL sans prix (`isPricedPaper`) : le SKU et la quantité, aucun montant. */
 function quantityColumns(note: ClientNote): Columns {
   return {
     skuRight: note.variant === "pro" ? RIGHT : null,
@@ -299,7 +300,7 @@ function quantityColumns(note: ClientNote): Columns {
   };
 }
 
-/** Sous le tableau d'un BL interne, la seule mention « sans facturation ». */
+/** Sous le tableau d'un BL sans prix, la seule mention de `unbilledNoteOf`. */
 function unbilledMention(doc: Doc, note: ClientNote, top: number): number {
   const unbilled = unbilledNoteOf(note.money.settlement);
   if (unbilled === null) {
@@ -357,29 +358,28 @@ export async function renderClientNotePdf(
   replacingCeilingCents: number | null = null,
   heading?: NoteAdjustmentHeading,
 ): Promise<Buffer> {
-  // Une commande interne ne se chiffre pas : ni prix, ni totaux, seulement
-  // les quantités et la mention « sans facturation » (décidé par Hugo le
-  // 2026-11-26, restaurants-maison.md).
-  const inHouse = note.money.settlement === "in_house";
-  const excluded = !inHouse && note.lines.some((line) => line.pickupDiscountEligible === false);
+  // Interne ou facturée hors de l'application : ni prix, ni totaux, seulement
+  // les quantités et la mention.
+  const priced = isPricedPaper(note.money.settlement);
+  const excluded = priced && note.lines.some((line) => line.pickupDiscountEligible === false);
   return render(
     new Date(note.issuedAt),
     `Bon de livraison ${note.number}`,
     (doc) => {
-      // Une commande interne ne se chiffre pas : aucune remise à dire.
-      const ceiling = inHouse ? null : replacingCeilingCents;
+      // Un papier sans prix n'a aucune remise à dire.
+      const ceiling = priced ? replacingCeilingCents : null;
       const tail = undeliveredSpace(doc, undelivered, replacing, ceiling);
       const paper: Paper = { note, art, tail };
       // La tête d'un rattrapage, sous l'en-tête de la première page seulement.
       const head = adjustmentHeadingMention(doc, heading, noteHeader(doc, note, art.logo));
       const top = noteParties(doc, note, head);
-      const columns = inHouse ? quantityColumns(note) : pricedColumns(note);
+      const columns = priced ? pricedColumns(note) : quantityColumns(note);
       const rows = table(doc, paper, columns, top);
       const end = undeliveredMention(doc, undelivered, rows, replacing, ceiling);
       noteFooter(
         doc,
         note,
-        noteRemark(doc, note, inHouse ? unbilledMention(doc, note, end) : totals(doc, note, end)),
+        noteRemark(doc, note, priced ? totals(doc, note, end) : unbilledMention(doc, note, end)),
         excluded ? [PICKUP_DISCOUNT_EXCLUDED_NOTE] : [],
       );
       noteFolios(doc, note);

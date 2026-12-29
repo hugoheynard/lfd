@@ -1,6 +1,7 @@
 import type { CustomerCancellationRefusal } from "@lfd/contracts";
 
 import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
+import { BILLED_BY_ORGANIZER_PHRASE } from "../../../domain/services/billed-by-organizer.js";
 import type { CancellationBlock } from "./order-cancellation.js";
 
 /**
@@ -32,16 +33,17 @@ export const CUSTOMER_REFUSAL_PHRASES: Readonly<Record<CustomerCancellationRefus
     "Le bon utilisé sur cette commande a déjà resservi : contactez-nous pour l'annuler.",
   account_required: "Connectez-vous pour gérer cette commande.",
   account_disabled: "Cette commande ne peut pas être gérée en ligne. Contactez la boutique.",
+  billed_by_organizer: BILLED_BY_ORGANIZER_PHRASE,
   not_allowed:
     "Cette commande ne peut pas être annulée depuis votre compte. Contactez la boutique.",
 };
 
 /**
- * **Réglée ailleurs, annulée par la boutique** (décidé par Hugo le
- * 2026-12-18) : une commande prépayée à la caisse de la boutique ou par une
- * application tierce ne s'annule pas depuis l'espace du client — le
- * remboursement se fait là où l'argent a été pris, et seule l'équipe sait le
- * dire. La phrase du refus, ou `null` si le client peut annuler lui-même.
+ * **Réglée ailleurs, annulée ailleurs** (décidé par Hugo le 2026-12-18) : une
+ * commande prépayée à la caisse de la boutique ou par une application tierce ne
+ * s'annule pas depuis l'espace du client — le remboursement se fait là où
+ * l'argent a été pris, et seule l'équipe sait le dire. Facturée hors de
+ * l'application, elle se demande à l'organisateur de l'événement. La phrase du refus, ou `null` si le client peut annuler lui-même.
  */
 export function settledElsewherePhraseOf(venue: SettlementVenue | null): string | null {
   switch (venue) {
@@ -49,10 +51,34 @@ export function settledElsewherePhraseOf(venue: SettlementVenue | null): string 
       return "Cette commande a été réglée à la boutique : l'annulation se demande à la boutique.";
     case "third_party_app":
       return "Cette commande a été réglée par une application : l'annulation se demande à la boutique.";
+    case "billed_outside":
+      return BILLED_BY_ORGANIZER_PHRASE;
     case "shop_till":
     case null:
       return null;
   }
+}
+
+/**
+ * Le code du même refus. L'organisateur d'un événement a le sien : l'espace
+ * client doit dire à qui s'adresser, là où `not_allowed` retire le bouton sans
+ * un mot.
+ */
+export function settledElsewhereRefusalOf(
+  venue: SettlementVenue | null,
+): CustomerCancellationRefusal | null {
+  if (settledElsewherePhraseOf(venue) === null) {
+    return null;
+  }
+  return venue === "billed_outside" ? "billed_by_organizer" : "not_allowed";
+}
+
+/**
+ * La commande est finie — annulée ou retirée : cela se dit avant de renvoyer à
+ * l'organisateur, qui n'y peut plus rien.
+ */
+export function isClosedBlock(block: CancellationBlock): boolean {
+  return block.kind === "already_cancelled" || block.kind === "fulfilled";
 }
 
 const SHORT_DAY = new Intl.DateTimeFormat("fr-FR", {

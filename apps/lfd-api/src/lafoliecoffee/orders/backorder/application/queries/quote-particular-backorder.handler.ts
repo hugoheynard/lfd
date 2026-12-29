@@ -15,6 +15,7 @@ import {
 import { estimateParticularOrder } from "../../../application/services/particular-order-estimation.js";
 import { BackorderRepository } from "../../domain/ports/backorder.repository.js";
 import { BackorderReplayReader } from "../../domain/ports/backorder-replay.reader.js";
+import { ensureBackorderVenue } from "../../domain/services/backorder-settlement.js";
 import { backorderPricingOf } from "../backorder-placement.js";
 import {
   loadParticularBackorder,
@@ -49,10 +50,12 @@ export class QuoteParticularBackorderHandler implements IQueryHandler<
    * @throws {BackorderNotFoundError} reliquat inconnu.
    * @throws {CompanyBackorderNeedsStaffEntryError} reliquat d'une société.
    * @throws {BackorderClosedError} déjà transformé ou abandonné.
+   * @throws {BackorderBilledOutsideError} la caisse, pour une origine facturée hors de l'application.
    */
   async execute(query: QuoteParticularBackorderQuery): Promise<AdminOrderEstimateView> {
     const backorder = await loadParticularBackorder(this.backorders, query.backorderId);
     const { origin, policy } = await backorderPricingOf(this.replays, backorder);
+    ensureBackorderVenue(origin.settlementVenue, query.payload.venue);
     const entry = particularBackorderQuoteEntryOf(
       backorder,
       query.payload,

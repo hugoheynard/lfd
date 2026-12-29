@@ -249,14 +249,13 @@ paiement**. Il hérite de la famille `isSettledOutsideUs` : aucune facture, aucu
 prélèvement, hors du chiffre d'affaires web, de la fidélité et de l'export comptable,
 révisable après l'arrêt.
 
-| Question nommée              | Réponse pour `billed_outside`                                        |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `collectsAtHandover`         | non                                                                  |
-| `customerMailsAllowed`       | non : l'organisateur tient la relation avec le client                |
-| `allowsDelivery` (**neuve**) | oui, et elle seule ; les trois autres restent au retrait             |
-| `allowsNoShow` (**neuve**)   | non : une commande non remise s'annule, seul geste qui rouvre le bon |
-| en ligne, par le client      | ni annulation ni modification : « adressez-vous à l'organisateur »   |
-| libellé partout              | « Facturée hors de l'application »                                   |
+| Question nommée            | Réponse pour `billed_outside`                                        |
+| -------------------------- | -------------------------------------------------------------------- |
+| `collectsAtHandover`       | non                                                                  |
+| `customerMailsAllowed`     | non : l'organisateur tient la relation avec le client                |
+| `allowsNoShow` (**neuve**) | non : une commande non remise s'annule, seul geste qui rouvre le bon |
+| en ligne, par le client    | ni annulation ni modification : « adressez-vous à l'organisateur »   |
+| libellé partout            | « Facturée hors de l'application »                                   |
 
 - **Le bon de livraison ne dit aucun prix** : quantités seules, comme une commande
   interne, avec sa mention. La cliente lirait sinon nos montants à côté de la facture de
@@ -270,17 +269,20 @@ révisable après l'arrêt.
   côté écran ; le message du déclencheur, qui dit « déjà réglée ».
 - **Il n'existe qu'avec un bon** : la passation le refuse sans `eventPurchaseOrderId`, et
   refuse un bon avec un autre lieu. L'écran ordinaire ne le propose pas.
-- **La livraison** se compose déjà pour un particulier (la commande offerte le fait) :
-  zone, créneau et **réglage « Livraison B2C »** sont jugés pareil : fermé, il refuse, pour
-  l'équipe aussi (« même règle pour tous », Hugo, 2026-09-15). `ensureShopTillPickup` et
-  `ensureShopTillStaysPickup` interrogent `allowsDelivery`. Les frais de livraison
-  comptent dans la valeur de la commande, que personne ne réclame ici.
+- **La livraison** suit la règle commune : seul un lieu qui encaisse au retrait la refuse
+  (`collectsAtHandover`). L'équipe livre un particulier selon son propre réglage, frais de
+  la zone ou offerts
+  ([`livraison-par-clientele.md`](../livraisons/clientele/livraison-par-clientele.md)).
+- **Jamais offerte et facturée ailleurs à la fois** : l'offre primerait à la lecture, et le
+  papier porterait des prix. La passation le refuse.
 - **En base** : la valeur d'enum seule dans sa migration, puis le déclencheur.
   `orders_shop_till_shape` ne change pas : ces commandes sont saisies au comptoir, par un
   particulier. Une valeur d'enum ne se retire pas.
 - 🔴 **Deux déploiements.** Un code qui ne connaît pas la valeur échoue sur toute requête
   qui la rencontre : la liste du jour, le fournil, les tournées. Le premier déploiement
-  apporte la valeur et tous ses lecteurs ; le bouton « Commander » vient au suivant. Un
+  apporte la valeur et tous ses lecteurs ; le bouton « Commander » vient au suivant. **Le premier est
+  bâti (E3a, 2026-12-29)** : son état est au § 9 de
+  [`commande-particulier-reglee-en-boutique.md`](../commandes/passation/commande-particulier-reglee-en-boutique.md). Un
   retour arrière ne descend alors jamais sous le premier.
 
 ### 5.2 Les deux noms
@@ -388,5 +390,5 @@ la commande LFC restant alors saisie à la main.
 - **E3, le 2026-12-28** : trois bloquants (le taux des rattrapages, les prix sur le bon de
   livraison, la note promise au colisage) et douze sérieux, traités au § 5. Retirés
   comme superflus : les noms figés sur la commande, l'écart des quantités, le no-show.
-- **À vérifier avant la mise en production d'E3** : le réglage « Livraison B2C » et les
-  zones desservies.
+- **À vérifier avant la mise en production d'E3b** : la livraison d'un particulier ouverte
+  à l'équipe, et les zones desservies.

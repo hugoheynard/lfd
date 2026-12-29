@@ -79,6 +79,15 @@ describe('OrderReviseSection', () => {
     expect(el.querySelector('[data-refusal]')?.textContent).toContain('annulez-la et recommandez');
   });
 
+  it('facturée par l’organisateur : à qui s’adresser, sans bouton ni demande', async () => {
+    const el = await mount({ revisable: false, code: 'billed_by_organizer', until: null });
+    expect(el.querySelector('[data-revise]')).toBeNull();
+    expect(el.querySelector('[data-request-change]')).toBeNull();
+    expect(el.querySelector('[data-refusal]')?.textContent).toContain(
+      'facturée par l’organisateur de votre événement : adressez-vous à lui',
+    );
+  });
+
   const TOO_LATE: OrderRevisability = {
     revisable: false,
     code: 'too_late',

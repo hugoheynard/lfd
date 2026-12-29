@@ -26,6 +26,10 @@ export function sheetSettlementOf(
       return { kind: "prepaid", label: "Prépayé boutique" };
     case "third_party_app":
       return outside?.venue === "third_party_app" ? thirdPartySettlementOf(outside) : null;
+    case "billed_outside":
+      // Rien à encaisser, et rien n'est dit du paiement : comme une commande au
+      // compte. Le genre est tenu par le CHECK `production_order_sheet_settlement_shape`.
+      return { kind: "account", label: "Facturée hors de l'application" };
     case "paid":
       return { kind: "online", label: "Payé en ligne" };
     case "account":

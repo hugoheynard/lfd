@@ -23,6 +23,7 @@ function row(overrides: Partial<BackorderViewRow> = {}): BackorderViewRow {
   return {
     ...base,
     originOrder: {
+      settlementVenue: null,
       orderNumber: "ORD-1",
       company: { raisonSociale: "Boulangerie Durand SARL", enseigne: "Chez Durand" },
       placedBy: { firstName: "Marie", lastName: "Durand", email: "marie@example.test" },
@@ -139,5 +140,18 @@ describe("backorderViewOf", () => {
       convertedOrder: null,
       closedAt: CREATED_AT.toISOString(),
     });
+  });
+});
+
+describe("backorderViewOf — l'origine facturée hors de l'application", () => {
+  it("dit que le reliquat ne peut qu'être offert ; sinon, le champ est absent", () => {
+    const outside = row();
+    const view = backorderViewOf({
+      ...outside,
+      originOrder: { ...outside.originOrder, settlementVenue: "billed_outside" },
+    });
+
+    expect(view.offeredOnly).toBe(true);
+    expect(backorderViewOf(row())).not.toHaveProperty("offeredOnly");
   });
 });

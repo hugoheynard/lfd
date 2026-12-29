@@ -20,7 +20,8 @@ import type { DeliveryVatMode } from "./order-delivery-vat.js";
 import type { LateFeeAdjustment } from "./order-late-fee.js";
 import type { SettlementRegime } from "./order-sheet.js";
 import type { OrderCutoffStatus } from "./order-cutoff.js";
-import { exposedHandoverToken } from "./order-settlement.values.js";
+import { withoutAmounts } from "./customer-order-unpriced.js";
+import { customerReadsAmounts, exposedHandoverToken } from "./order-settlement.values.js";
 import { contentLocales, salesTermsDocuments } from "./platform-content.defaults.js";
 import { societyConsentAnswerSchema } from "./marketing-consent.js";
 import { budgetCommitmentPayloadSchema, type BudgetCommitmentView } from "./budget-commitment.js";
@@ -1432,8 +1433,17 @@ export interface CustomerOrderView {
  *
  * Même geste que {@link toCustomerQuote}, sur l'autre moitié du cycle : le devis
  * était rétréci depuis le 2026-09-09, la commande **passée** ne l'était pas.
+ *
+ * Une commande facturée hors de l'application perd en plus ses montants
+ * ({@link withoutAmounts}) : décidé ici, au serveur, pour la liste comme pour
+ * le détail.
  */
 export function toCustomerOrder(view: OrderView): CustomerOrderView {
+  const order = narrowedOrder(view);
+  return customerReadsAmounts(view.settlement) ? order : withoutAmounts(order);
+}
+
+function narrowedOrder(view: OrderView): CustomerOrderView {
   return {
     id: view.id,
     orderNumber: view.orderNumber,

@@ -18,6 +18,8 @@ export interface OrderSettlementCopy {
   readonly shopTillPrepaid: string;
   /** Réglée par une application tierce. */
   readonly thirdPartyApp: string;
+  /** Facturée hors de l'application, sans rien dire du paiement. */
+  readonly billedOutside: string;
   /** Offerte par l'équipe : rien n'est dû, rien ne sera facturé. */
   readonly offered: string;
   /** Une commande interne d'un de nos restaurants : ni facturée, ni encaissée. */

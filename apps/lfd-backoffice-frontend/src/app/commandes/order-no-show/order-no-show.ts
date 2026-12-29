@@ -32,7 +32,10 @@ const CLOSED: ReadonlySet<OrderStatus> = new Set<OrderStatus>([
 export type NoShowSubject = Pick<AdminOrderView, 'id' | 'status' | 'settlement' | 'noShow'> &
   Partial<Pick<AdminOrderView, 'fulfillmentMethod'>>;
 
-/** Les lieux de règlement hors de chez nous, où le non-retrait se déclare. */
+/**
+ * Les lieux de règlement où le non-retrait se déclare. `billed_outside` n'y est
+ * pas : une commande facturée hors de l'application et non remise s'annule.
+ */
 const OFF_SYSTEM: ReadonlySet<string> = new Set([
   'shop_till',
   'shop_till_prepaid',

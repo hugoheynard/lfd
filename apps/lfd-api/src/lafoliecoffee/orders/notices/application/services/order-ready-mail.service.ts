@@ -71,7 +71,7 @@ export class OrderReadyMail {
     if (!isCustomerNotified(owned) && options.reminder !== true) {
       return false;
     }
-    // Une application tierce tient la relation : pas même le rappel de l'équipe.
+    // Une application tierce ou un organisateur tient la relation : pas même le rappel de l'équipe.
     if (!customerMailsAllowed(owned.settlementVenue ?? null)) {
       return false;
     }

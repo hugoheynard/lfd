@@ -13,7 +13,8 @@ import {
 import type { CustomerCancellationSubject } from "../../domain/ports/customer-cancellation-subject.reader.js";
 import {
   customerRefusalOf,
-  settledElsewherePhraseOf,
+  isClosedBlock,
+  settledElsewhereRefusalOf,
 } from "../../domain/services/customer-cancellation-refusal.js";
 import type { CancellableRegime } from "../../domain/services/order-cancellation.js";
 import { CancellationPreview } from "./cancellation-preview.js";
@@ -56,21 +57,25 @@ export class CustomerCancellability {
     // Plan A1 : l'autorisation du geste, lue au réglage, et le bac fermé au
     // colisage (lot A1.3) — « prête » plutôt qu'un bouton que le geste refuserait.
     const decision = await this.preview.decisionOf(staffSubject, inscribedDay);
+    const elsewhere = settledElsewhereRefusalOf(subject.settlementVenue);
+    // L'organisateur se dit avant tout refus qui enverrait le client chez nous.
+    if (
+      elsewhere === "billed_by_organizer" &&
+      (decision.cancellable || !isClosedBlock(decision.block))
+    ) {
+      return refused(elsewhere);
+    }
     if (!decision.cancellable) {
       return refused(customerRefusalOf(decision.block) ?? "not_allowed");
     }
     if (allowed !== true) {
       return refused(allowed);
     }
-    // Prépayée à la caisse de la boutique : le contrat de l'espace client n'a
-    // pas de mot pour « remboursée à la caisse » — l'annulation se demande à
-    // l'équipe, qui sait la dire.
-    // Une application tierce aussi : elle rembourse elle-même, et c'est la
-    // boutique qui annule (`settledElsewherePhraseOf`, la même règle que le geste).
-    if (
-      decision.regime === "shop_till_prepaid" ||
-      settledElsewherePhraseOf(subject.settlementVenue) !== null
-    ) {
+    // Réglée ailleurs, elle s'annule ailleurs : la même règle que le geste.
+    if (elsewhere !== null) {
+      return refused(elsewhere);
+    }
+    if (decision.regime === "shop_till_prepaid") {
       return refused("not_allowed");
     }
     const applied = await this.policy.windowOf(subject, now);

@@ -1,4 +1,6 @@
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
+import { noCustomerMailReasonOf } from "../services/customer-mail-refusal.js";
+import type { SettlementVenue } from "../value-objects/settlement-venue.js";
 
 /**
  * Les refus de **« Écrire au client »** après un départ incomplet (plan
@@ -17,13 +19,13 @@ export class ShortfallLetterWithoutDecisionError extends BusinessError {
   }
 }
 
-/** Une application tierce tient la relation avec son client : nous ne lui écrivons pas. */
-export class ShortfallLetterToThirdPartyCustomerError extends BusinessError {
-  constructor(reference: string) {
+/** Une application tierce ou un organisateur tient la relation avec le client : nous ne lui écrivons pas. */
+export class ShortfallLetterWithoutOurRelationError extends BusinessError {
+  constructor(reference: string, venue: SettlementVenue | null) {
     super(
       "orders.shortfall_letter.third_party",
-      `La commande ${reference} est réglée par une application tierce : c'est elle qui prévient le client, aucun e-mail ne part de chez nous. ` +
-        "Passez par l'application pour lui annoncer le départ incomplet.",
+      `${noCustomerMailReasonOf(reference, venue)} ` +
+        "Passez par l'application ou l'organisateur pour lui annoncer le départ incomplet.",
     );
   }
 }

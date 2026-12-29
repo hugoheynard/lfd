@@ -115,6 +115,7 @@ export const BACKORDER_VENUE_WORDS: Record<
 export function particularBackorderLoadRefusalOf(
   backorder: AdminBackorderView | null,
   offerForbidden: boolean,
+  venue: BackorderParticularVenue = 'shop_till',
 ): string | null {
   if (backorder === null) {
     return 'Cette commande n’a pas de reliquat.';
@@ -124,6 +125,9 @@ export function particularBackorderLoadRefusalOf(
   }
   if (backorder.company !== null) {
     return 'Le reliquat d’une société se transforme par « Transformer ».';
+  }
+  if (venue === 'shop_till' && backorder.offeredOnly === true) {
+    return 'La commande d’origine est facturée hors de l’application : son reliquat s’offre ou s’abandonne.';
   }
   return offerForbidden ? 'Offrir une commande demande le droit d’offrir.' : null;
 }

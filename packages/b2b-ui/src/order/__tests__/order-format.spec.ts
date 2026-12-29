@@ -104,3 +104,12 @@ describe('isPricedOrder — une commande interne ne montre aucun prix', () => {
     }
   });
 });
+
+describe('settlementStatusLabel — facturée hors de l’application', () => {
+  it('dit où elle se facture, jamais « réglée » ni « à régler »', () => {
+    const order = { paymentStatus: 'not_required', settlement: 'billed_outside' } as const;
+
+    expect(settlementStatusLabel(order)).toBe('Facturée hors de l’application');
+    expect(settlementStatusVariant(order)).toBe('neutral');
+  });
+});

@@ -22,8 +22,8 @@ describe("ensureShopTillStaysPickup", () => {
     ).not.toThrow();
   });
 
-  it.each(["shop_till_prepaid", "third_party_app"] as const)(
-    "laisse passer en livraison une commande déjà réglée (%s)",
+  it.each(["shop_till_prepaid", "third_party_app", "billed_outside"] as const)(
+    "laisse passer en livraison une commande que personne n'encaisse à la porte (%s)",
     (settlementVenue) => {
       expect(() => ensureShopTillStaysPickup({ settlementVenue }, "delivery")).not.toThrow();
     },

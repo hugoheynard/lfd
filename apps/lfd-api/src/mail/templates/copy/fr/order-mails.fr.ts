@@ -22,6 +22,7 @@ export const ORDER_MAILS_FR: OrderMailsCopy = {
       shopTill: "À régler en boutique",
       shopTillPrepaid: "Réglée en boutique",
       thirdPartyApp: "Réglée par une application",
+      billedOutside: "Facturée hors de l'application",
       offered: "Offerte",
       inHouse: "Commande interne — sans facturation",
     },

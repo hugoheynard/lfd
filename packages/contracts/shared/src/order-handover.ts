@@ -159,7 +159,9 @@ export interface ShopTillSettlementView {
  * - `shop_till` — à encaisser à la caisse de la boutique, au retrait ;
  * - `shop_till_prepaid` — déjà réglée à la caisse de la boutique ;
  * - `third_party_app` — réglée par une application tierce : son nom figé à la
- *   passation, et sa référence, `null` tant qu'elle n'est pas notée.
+ *   passation, et sa référence, `null` tant qu'elle n'est pas notée ;
+ * - `billed_outside` — facturée hors de l'application : rien à encaisser, et
+ *   rien ne dit si elle est payée.
  *
  * Une union discriminée : un écran qui la lit par `switch` sur `venue`
  * apprend à la compilation qu'un mode de plus existe.
@@ -171,7 +173,8 @@ export type OutsideSettlementView =
       readonly venue: "third_party_app";
       readonly appName: string;
       readonly orderReference: string | null;
-    };
+    }
+  | { readonly venue: "billed_outside" };
 
 /**
  * **La file du comptoir**, pour un jour de service.

@@ -203,3 +203,23 @@ describe("le BL d'une commande interne", () => {
     expect(text).not.toContain("Non concerné par la remise retrait");
   });
 });
+
+describe("le BL d'une commande facturée hors de l'application", () => {
+  const OUTSIDE_BILLING = {
+    ...PRO_BILLING,
+    money: { ...PRO_BILLING.money, settlement: "billed_outside" as const },
+  };
+
+  it("🔴 ne porte aucun prix ni total, seulement les quantités et la mention", async () => {
+    const note = clientNoteOf(handedOverNote(), HEAD, OUTSIDE_BILLING);
+    const text = pdfText(await renderClientNotePdf(note, DELIVERY_ART));
+
+    expect(text).toContain("BL-1042-1");
+    expect(text).toContain("Pain de campagne");
+    expect(text).toContain("hors de l'application.");
+    expect(text).not.toContain(EURO);
+    expect(text).not.toContain("PU HT");
+    expect(text).not.toContain("Total HT");
+    expect(text).not.toMatch(/réglée|payée|encaisser/iu);
+  });
+});

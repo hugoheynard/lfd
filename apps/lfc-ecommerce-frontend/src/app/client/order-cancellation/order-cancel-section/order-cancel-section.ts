@@ -34,13 +34,20 @@ type SectionState =
 /**
  * Les refus qui se TAISENT dans le tiroir : l'état de la commande les dit déjà
  * (annulée, retirée), ou le bouton disparaît sans phrase (`not_allowed`,
- * contrat). Les autres disent pourquoi, et proposent la boutique.
+ * contrat). `billed_by_organizer` se dit déjà juste au-dessus, à la place du
+ * bouton « Modifier » (`refusedByOrganizer`), et la boutique n'y peut rien : pas
+ * de bouton pour la contacter. Les autres disent pourquoi, et proposent la boutique.
  *
  * `partially_handed_over` n'y est PAS (plan E7 reliquat, L5c) : l'étiquette
  * dit « en partie retirée », mais pas à qui s'adresser pour le reste — la
  * phrase le dit, et le bouton de la boutique l'offre.
  */
-const SILENT = new Set<string>(['already_cancelled', 'fulfilled', 'not_allowed']);
+const SILENT = new Set<string>([
+  'already_cancelled',
+  'fulfilled',
+  'not_allowed',
+  'billed_by_organizer',
+]);
 
 /**
  * **L'annulation dans le tiroir d'une commande** (doc

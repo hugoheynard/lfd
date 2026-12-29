@@ -17,6 +17,7 @@ import { ConvertLoyaltyPointsCommand } from "../src/lafoliecoffee/loyalty/applic
 import { CardRefunds } from "../src/payment/channels/requests/index.js";
 import { UnitOfWork } from "../src/platform/database/unit-of-work.js";
 import { E2E_CARD_ACCOUNT } from "./card-payments.js";
+import { billOutside } from "./billed-outside-order.js";
 import { daysAgo, jsonBody, serviceDay, type E2eContext } from "./e2e-harness.js";
 import { createUser } from "./factories.js";
 import { freshIntent, INTENT_KEY } from "./intent-key.js";
@@ -341,12 +342,14 @@ describe("les remboursements", () => {
 });
 
 describe("ce qui ne s'enregistre pas", () => {
-  it.each([["shop_till"], ["third_party_app"]] as const)(
+  it.each([["shop_till"], ["third_party_app"], ["billed_outside"]] as const)(
     "réglée ailleurs (%s) : ni vente, ni ligne à reprendre",
     async (venue) => {
       await started();
       const settlement =
-        venue === "shop_till" ? { venue } : { venue, appName: "Une application de passage" };
+        venue === "shop_till"
+          ? { venue }
+          : { venue: "third_party_app", appName: "Une application de passage" };
       const basket = {
         buyerUserId: (await createUser(ctx.prisma, { auth0Sub: `auth0|${venue}` })).id,
         settlement,
@@ -368,6 +371,10 @@ describe("ce qui ne s'enregistre pas", () => {
           .send({ ...basket, expectedTotalCents: seen.amounts?.totalCents })
           .expect(201),
       );
+      // Aucune passation ne crée encore ce lieu : l'aide de test le pose.
+      if (venue === "billed_outside") {
+        await billOutside(ctx, id);
+      }
       const row = await ctx.prisma.order.findUniqueOrThrow({ where: { id } });
       await deliver(ctx, row);
       expect(await saleOf(ctx, id)).toBeNull();

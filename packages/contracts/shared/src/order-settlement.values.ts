@@ -6,6 +6,7 @@
  * baril ramène zod dans le bundle initial de la boutique (cf. `shop-values.ts`).
  * Ce fichier n'importe que des types.
  */
+import type { SettlementRegime } from "./order-sheet.js";
 import type { PaymentStatus } from "./order.js";
 
 /**
@@ -37,4 +38,27 @@ export function exposedHandoverToken(view: {
   readonly handoverToken: string | null;
 }): string | null {
   return isSettled(view.paymentStatus) ? view.handoverToken : null;
+}
+
+/**
+ * **Le client lit-il nos montants sur cette commande ?** Non quand elle est
+ * facturée hors de l'application : c'est l'organisateur de l'événement qui la
+ * lui facture, et nos chiffres à côté des siens se contrediraient. Décidé au
+ * serveur : la vue client et sa feuille ne les portent pas.
+ */
+export function customerReadsAmounts(settlement: SettlementRegime): boolean {
+  switch (settlement) {
+    case "billed_outside":
+      return false;
+    case "paid":
+    case "due":
+    case "account":
+    case "free":
+    case "shop_till":
+    case "shop_till_prepaid":
+    case "third_party_app":
+    case "offered":
+    case "in_house":
+      return true;
+  }
 }

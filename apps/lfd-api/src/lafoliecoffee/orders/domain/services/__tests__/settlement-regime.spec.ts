@@ -26,7 +26,7 @@ describe("settlementRegimeOf", () => {
    * Régression : un lieu neuf tombait dans « au compte » (son statut est
    * `not_required`), donc l'annulation disait « rien ne sera facturé ».
    */
-  it.each(["shop_till_prepaid", "third_party_app"] as const)(
+  it.each(["shop_till_prepaid", "third_party_app", "billed_outside"] as const)(
     "🔴 un règlement hors système %s est son propre régime, jamais « au compte »",
     (venue) => {
       expect(settlementRegimeOf("not_required", 1250, venue, false, null)).toBe(venue);

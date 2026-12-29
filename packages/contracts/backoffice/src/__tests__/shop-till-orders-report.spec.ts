@@ -14,6 +14,7 @@ describe("le régime de règlement — à régler en boutique", () => {
       "shop_till",
       "shop_till_prepaid",
       "third_party_app",
+      "billed_outside",
       "offered",
       "in_house",
     ]);

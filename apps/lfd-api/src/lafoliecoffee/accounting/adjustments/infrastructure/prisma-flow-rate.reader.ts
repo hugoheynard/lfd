@@ -43,8 +43,8 @@ const MEASURE_ID = "measure";
  *
  * Le règlement suit `ON_ACCOUNT_ORDER` (`prisma-counter-account-outstanding.reader.ts`,
  * relu le 2026-11-29) : le lieu hors de chez nous d'abord — la caisse de la
- * boutique (`shop_till` et `shop_till_prepaid`, la même caisse), ou
- * l'application tierce —, sinon au compte quand rien n'est dû en ligne
+ * boutique (`shop_till` et `shop_till_prepaid`, la même caisse),
+ * l'application tierce, ou la facture faite hors de l'application —, sinon au compte quand rien n'est dû en ligne
  * (`not_required`), sinon la carte. Chaque lieu est nommé : un lieu inconnu
  * rend `NULL`, que `settlementOf` refuse plutôt que de le ranger au compte.
  */
@@ -56,6 +56,7 @@ function servedOrders(window: DayWindow, openStopOrderIds: readonly string[]): P
                     WHEN 'shop_till' THEN 'shop_till'
                     WHEN 'shop_till_prepaid' THEN 'shop_till'
                     WHEN 'third_party_app' THEN 'third_party_app'
+                    WHEN 'billed_outside' THEN 'billed_outside'
                   END
                 WHEN o."payment_status" = 'not_required' THEN 'account'
                 ELSE 'card' END AS settlement,

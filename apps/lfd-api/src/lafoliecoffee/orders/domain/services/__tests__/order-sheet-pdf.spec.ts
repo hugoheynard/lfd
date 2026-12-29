@@ -250,3 +250,23 @@ describe("la feuille d'une commande interne", () => {
     expect(text).not.toContain("la facture est émise séparément");
   });
 });
+
+describe("la feuille d'une commande facturée hors de l'application", () => {
+  const outside = sheet({
+    variant: "public",
+    money: { ...sheet().money, settlement: "billed_outside" },
+    lines: [{ ...LINE, unitPriceTtcCents: 78, lineTotalTtcCents: 12_480 }],
+  });
+
+  it("🔴 ne porte aucun prix ni total, seulement les quantités et la mention", async () => {
+    const text = pdfText(await renderOrderSheetPdf(outside, ART));
+
+    expect(text).toContain(LINE.productName);
+    expect(text).toContain("160");
+    expect(text).toContain("hors de l'application.");
+    expect(text).not.toContain("\u0080");
+    expect(text).not.toContain("PU TTC");
+    expect(text).not.toContain("Total");
+    expect(text).not.toMatch(/réglée|payée|encaisser/iu);
+  });
+});

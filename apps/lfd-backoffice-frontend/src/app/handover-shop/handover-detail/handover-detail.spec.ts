@@ -398,6 +398,18 @@ describe('HandoverDetail', () => {
     expect(buttonSaying(fixture, 'Le client n’est pas venu')).not.toBeNull();
   });
 
+  it('facturée hors de l’application : rien à encaisser, et pas de « non retirée »', async () => {
+    const handovers = new FakeHandovers();
+    handovers.settledOutside = { venue: 'billed_outside' };
+    const fixture = await render(entry(), { handovers });
+    const element: HTMLElement = fixture.nativeElement;
+
+    const note = element.querySelector('[data-settled-outside]')?.textContent ?? '';
+    expect(note).toContain('Facturée hors de l’application · rien à encaisser');
+    expect(element.querySelector('[data-shop-till]')).toBeNull();
+    expect(element.querySelector('[data-handover-no-show]')).toBeNull();
+  });
+
   it('réglée par une application : son nom et sa référence', async () => {
     const handovers = new FakeHandovers();
     handovers.settledOutside = {

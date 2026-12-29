@@ -1,3 +1,4 @@
+import { customerReadsAmounts } from "@lfd/contracts";
 import type {
   AtelierSheet,
   AtelierSheetLine,
@@ -13,6 +14,7 @@ import type {
   StaffSheetLine,
 } from "@lfd/contracts";
 
+import { unpricedClientLineOf, unpricedMoneyOf } from "./order-sheet-unpriced.js";
 import { orderDiscountLinesOf } from "./order-sheet-discount-lines.js";
 import { frozenPickupDiscountBaseOf } from "./pickup-discount-base.js";
 import { preparedOfMarkedLines } from "./prepared-lines.js";
@@ -343,6 +345,15 @@ function customerPhoneOf(variant: SheetVariant, buyerPhone: string | null): stri
   return trimmed === "" ? null : trimmed;
 }
 
+/** Les lignes et les montants du client, tus au serveur quand il ne doit pas les lire. */
+function clientAmountsOf(order: OrderView): Pick<ClientSheet, "lines" | "money"> {
+  const lines = order.lines.map(clientLineOf);
+  const money = moneyOf(order);
+  return customerReadsAmounts(order.settlement)
+    ? { lines, money }
+    : { lines: lines.map(unpricedClientLineOf), money: unpricedMoneyOf(money) };
+}
+
 /**
  * La feuille du client : son engagement, dans ses mots.
  *
@@ -367,8 +378,7 @@ export function clientSheetOf(
     customer: billedCustomer ?? clientCustomerOf(order),
     variant,
     customerPhone: customerPhoneOf(variant, buyerPhone),
-    lines: order.lines.map(clientLineOf),
-    money: moneyOf(order),
+    ...clientAmountsOf(order),
   };
 }
 

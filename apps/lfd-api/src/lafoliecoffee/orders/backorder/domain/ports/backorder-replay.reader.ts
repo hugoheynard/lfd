@@ -3,6 +3,7 @@ import type { ReplayableOrder } from "../../../domain/services/basket-discount-r
 import type { ExternalOrderNumber } from "../../../domain/value-objects/external-order-number.js";
 import type { OrderGiftLine } from "../../../domain/value-objects/gift-line.js";
 import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line.js";
+import type { SettlementVenue } from "../../../domain/value-objects/settlement-venue.js";
 
 /**
  * **Ce que la commande d'origine porte pour rejouer son prix** (`documentation/commandes/reliquat/reliquat.md`, § 6.3) : ses
@@ -13,6 +14,8 @@ import type { OrderLineSnapshot } from "../../../domain/value-objects/order-line
 export interface BackorderOriginReplay {
   /** Le numéro de la commande d'origine : le libellé du fait au journal. */
   readonly originOrderNumber: string;
+  /** Où l'origine se règle hors de chez nous ; `null` : chez nous. Il borne le règlement du reliquat. */
+  readonly settlementVenue: SettlementVenue | null;
   readonly lines: readonly OrderLineSnapshot[];
   /** Le cadeau rangé à part ; absent : aucun, ou une ligne marquée de `lines`. */
   readonly gift?: OrderGiftLine;

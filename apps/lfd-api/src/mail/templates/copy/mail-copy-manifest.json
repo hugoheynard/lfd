@@ -89,6 +89,11 @@
         "required": [],
         "fr": "Réglée par une application"
       },
+      "totalLabel.billedOutside": {
+        "variables": [],
+        "required": [],
+        "fr": "Facturée hors de l'application"
+      },
       "totalLabel.offered": {
         "variables": [],
         "required": [],

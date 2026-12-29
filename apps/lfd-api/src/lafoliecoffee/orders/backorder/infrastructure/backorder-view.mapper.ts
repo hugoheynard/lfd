@@ -1,6 +1,7 @@
 import type { AdminBackorderView } from "@lfd/contracts";
 
 import type { Prisma } from "../../../../platform/database/client/client.js";
+import { backorderCollectsAtTill } from "../domain/services/backorder-settlement.js";
 import { preparedLinesOf } from "../../domain/services/prepared-lines.js";
 import { PREPARED_GIFT_SELECT, preparedGiftOf } from "../../infrastructure/order-gift.columns.js";
 import { BACKORDER_SELECT, backorderOf } from "./backorder.mapper.js";
@@ -11,6 +12,7 @@ export const BACKORDER_VIEW_SELECT = {
   originOrder: {
     select: {
       orderNumber: true,
+      settlementVenue: true,
       company: { select: { raisonSociale: true, enseigne: true } },
       placedBy: { select: { firstName: true, lastName: true, email: true } },
       lines: { select: { sku: true, productNameSnapshot: true, quantity: true } },
@@ -42,6 +44,7 @@ export function backorderViewOf(row: BackorderViewRow): AdminBackorderView {
     state: state.state,
     createdAt: state.createdAt.toISOString(),
     origin: { orderId: state.originOrderId, orderNumber: origin.orderNumber },
+    ...(backorderCollectsAtTill(origin.settlementVenue) ? {} : { offeredOnly: true as const }),
     company:
       state.companyId === null
         ? null

@@ -51,6 +51,11 @@ describe("cancellationOf — ce qui s'annule", () => {
     ],
     ["remboursée en entier depuis Stripe (lot C4)", state({ paymentStatus: "refunded" }), "paid"],
     [
+      "facturée hors de l'application : rien à rendre chez nous",
+      state({ paymentStatus: "not_required", settlementVenue: "billed_outside" }),
+      "free",
+    ],
+    [
       "commande interne d'un restaurant maison : rien d'engagé au compte",
       state({ paymentStatus: "not_required", totalCents: 0, offered: "in_house" }),
       "free",

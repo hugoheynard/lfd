@@ -25,8 +25,9 @@ const DUE: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(["pending", "fail
  *   partout où l'argent est jugé, et se dit « Commande interne » ;
  * - `shop_till`, `shop_till_prepaid`, `third_party_app` — notée au comptoir
  *   pour un particulier, réglée hors de chez nous : à la caisse de la boutique
- *   au retrait, déjà à la caisse de la boutique, ou par une application tierce.
- *   Son `paymentStatus` est `not_required`, comme une commande au compte :
+ *   au retrait, déjà à la caisse de la boutique, ou par une application tierce ;
+ * - `billed_outside` — facturée hors de l'application, sans rien dire du paiement.
+ *   Le `paymentStatus` de ces quatre-là est `not_required`, comme une commande au compte :
  *   c'est le LIEU (`settlement_venue`, figé en base à la passation) qui la
  *   distingue, il prime sur tout sauf l'offre, et chaque lieu est son régime
  *   ({@link regimeOfVenue}, exhaustif : un lieu de plus ne compile pas tant
@@ -84,6 +85,8 @@ function regimeOfVenue(venue: SettlementVenue): SettlementRegime {
       return "shop_till_prepaid";
     case "third_party_app":
       return "third_party_app";
+    case "billed_outside":
+      return "billed_outside";
   }
 }
 

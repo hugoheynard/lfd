@@ -84,6 +84,8 @@
   "test/basket-discount-vat-split-to-invoice.e2e-spec.ts": 2749,
   "test/basket-report.e2e-spec.ts": 13500,
   "test/billable-amounts.e2e-spec.ts": 6742,
+  "test/billed-outside-readers.e2e-spec.ts": 9000,
+  "test/billed-outside-workshop.e2e-spec.ts": 9000,
   "test/billing-mode-calendar.e2e-spec.ts": 4005,
   "test/billing-mode-entity.e2e-spec.ts": 5140,
   "test/billing-mode-immediate.e2e-spec.ts": 2952,

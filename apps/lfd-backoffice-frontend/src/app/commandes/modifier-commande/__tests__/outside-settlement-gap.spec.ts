@@ -17,6 +17,14 @@ describe('outsideSettlementGapOf — l’écart d’une commande prépayée hors
     );
   });
 
+  it('facturée hors de l’application : l’écart va sur la facture de l’organisateur', () => {
+    const said = text(outsideSettlementGapOf('billed_outside', 320));
+
+    expect(said).toContain('l’écart de 3,20 € en plus est à reporter sur la facture');
+    expect(said).not.toMatch(/régler|paie|rendre/u);
+    expect(outsideSettlementGapOf('billed_outside', 0)).toBeNull();
+  });
+
   it('ne dit rien sans écart, ni pour un régime réglé au retrait ou chez nous', () => {
     expect(outsideSettlementGapOf('third_party_app', 0)).toBeNull();
     expect(outsideSettlementGapOf('shop_till', 320)).toBeNull();

@@ -149,10 +149,12 @@ export class HistoryTable {
         label: copy.colTotal,
         numeric: true,
         // Au compte, le montant est HT et le dit (F5).
-        // Une commande interne ne dit aucun montant : le texte du régime à la place.
+        // Sans montant à dire, le texte du régime à la place.
         value: (order) => {
           if (isUnpriced(order)) {
-            return this.t().done.inHouse;
+            return order.payment === 'billed_outside'
+              ? copy.payBilledOutside
+              : this.t().done.inHouse;
           }
           return order.pretax
             ? `${formatEuro(order.total)} ${copy.totalPretax}`
@@ -223,6 +225,7 @@ export class HistoryTable {
       shop_till: copy.payShopTill,
       shop_till_prepaid: copy.payShopTillPrepaid,
       third_party_app: copy.payThirdPartyApp,
+      billed_outside: copy.payBilledOutside,
       offline: copy.payOffline,
       in_house: copy.payInHouse,
     };

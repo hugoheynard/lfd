@@ -120,8 +120,9 @@ export class OrderDetail {
   protected readonly reportable = computed(() => isFulfilled(this.order()));
 
   /**
-   * Commande interne : aucun montant dans le tiroir — ni remise, ni bon, ni
-   * ticket, ni remboursement. Le règlement dit déjà « Commande interne ».
+   * Commande interne, ou facturée hors de l'application : aucun montant dans le
+   * tiroir — ni remise, ni bon, ni ticket, ni remboursement. Le règlement dit
+   * déjà pourquoi.
    */
   protected readonly unpriced = computed(() => isUnpriced(this.order()));
 
@@ -135,6 +136,7 @@ export class OrderDetail {
       shop_till: copy.payShopTill,
       shop_till_prepaid: copy.payShopTillPrepaid,
       third_party_app: copy.payThirdPartyApp,
+      billed_outside: copy.payBilledOutside,
       offline: copy.payOffline,
       in_house: copy.payInHouse,
     };
@@ -263,6 +265,7 @@ export class OrderDetail {
       shop_till: copy.payShopTillNote,
       shop_till_prepaid: copy.payShopTillPrepaidNote,
       third_party_app: copy.payThirdPartyAppNote,
+      billed_outside: copy.payBilledOutsideNote,
       offline: copy.payOfflineNote,
       in_house: copy.payInHouseNote,
     };

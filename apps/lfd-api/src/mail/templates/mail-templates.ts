@@ -221,6 +221,9 @@ function settlementCopyKeyOf(sheet: ClientSheet): keyof OrderSettlementCopy {
   if (regime === "third_party_app") {
     return "thirdPartyApp";
   }
+  if (regime === "billed_outside") {
+    return "billedOutside";
+  }
   if (regime === "in_house") {
     return "inHouse";
   }

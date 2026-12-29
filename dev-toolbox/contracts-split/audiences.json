@@ -346,6 +346,7 @@
   "packages/contracts/shared/src/customer-audience.ts": "shared",
   "packages/contracts/shared/src/customer-cancellation.ts": "shared",
   "packages/contracts/shared/src/customer-cancellation.values.ts": "shared",
+  "packages/contracts/shared/src/customer-order-unpriced.ts": "shared",
   "packages/contracts/shared/src/customer-sheet.ts": "shared",
   "packages/contracts/shared/src/delivery-availability.values.ts": "shared",
   "packages/contracts/shared/src/delivery-doorstep.ts": "shared",

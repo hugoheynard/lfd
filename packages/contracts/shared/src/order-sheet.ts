@@ -159,7 +159,8 @@ export interface SheetFulfillment {
  * à la caisse de la boutique : notre système ne sait jamais qu'elle est
  * payée ; `shop_till_prepaid` — déjà réglée à la caisse de la boutique,
  * rien à encaisser au retrait ; `third_party_app` — réglée par une application
- * tierce, qui tient la relation avec le client ; `offered` — offerte par l'équipe, avec son motif : rien n'est dû,
+ * tierce, qui tient la relation avec le client ; `billed_outside` — facturée
+ * hors de l'application, sans rien dire du paiement ; `offered` — offerte par l'équipe, avec son motif : rien n'est dû,
  * rien n'est facturé (`la-commande-offerte.md`) ; `in_house` — une commande
  * interne d'un de nos restaurants (offre de nature `in_house`) : un `offered`
  * qui n'a pas d'offrant, dit « Commande interne » partout où l'autre dit
@@ -174,6 +175,7 @@ export const settlementRegimeSchema = z.enum([
   "shop_till",
   "shop_till_prepaid",
   "third_party_app",
+  "billed_outside",
   "offered",
   "in_house",
 ]);

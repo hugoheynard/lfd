@@ -64,8 +64,8 @@ export interface CorrectionGestures {
  * Les régimes admis : au compte, et les commandes offertes ou internes, qui se
  * corrigent sans argent — leur bon reste à zéro, leur valeur offerte suit le
  * livré (`commandes-a-zero-et-offertes.md`, § 5). La carte, la
- * caisse de la boutique et le « sans montant » restent refusés : leur argent se
- * règle ailleurs.
+ * caisse de la boutique, l'application tierce, la facture faite ailleurs et le
+ * « sans montant » restent refusés : leur argent se règle ailleurs.
  */
 const ADMITTED: ReadonlySet<SettlementRegime> = new Set<SettlementRegime>([
   "account",
@@ -84,6 +84,7 @@ const REGIME_WORDS: Readonly<Record<SettlementRegime, string>> = {
   shop_till: "à régler à la caisse de la boutique",
   shop_till_prepaid: "réglée à la caisse de la boutique",
   third_party_app: "réglée par une application tierce",
+  billed_outside: "facturée hors de l'application",
 };
 
 /** La commande n'a pas pu être relue en entier : la lecture a perdu sa commande. */

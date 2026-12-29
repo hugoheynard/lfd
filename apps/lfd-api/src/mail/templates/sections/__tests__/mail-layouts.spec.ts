@@ -48,6 +48,8 @@ const NOT_SHOWN_AS_TEXT = new Set([
   // Les deux lieux réglés d'avance (F0) : aucune commande ne les porte encore.
   "customer.order-placed|totalLabel.shopTillPrepaid",
   "customer.order-placed|totalLabel.thirdPartyApp",
+  // Facturée hors de l'application : aucun e-mail ne part au client (`customerMailsAllowed`).
+  "customer.order-placed|totalLabel.billedOutside",
   // Le libellé d'une commande offerte : `order-placed-mail.spec.ts` le rend.
   "customer.order-placed|totalLabel.offered",
   // Le libellé d'une commande interne : `order-placed-mail.spec.ts` le rend.

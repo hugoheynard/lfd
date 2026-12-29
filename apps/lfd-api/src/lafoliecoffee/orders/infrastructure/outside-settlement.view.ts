@@ -56,5 +56,7 @@ export function outsideSettlementOf(row: OutsideSettlementColumns): OutsideSettl
         appName: row.thirdPartyAppName,
         orderReference: row.thirdPartyOrderReference,
       };
+    case "billed_outside":
+      return { venue: "billed_outside" };
   }
 }

@@ -201,3 +201,16 @@ describe('OrderBackorderCard — le reliquat d’un particulier (décision 13)',
     expect(el(fixture).querySelector('[data-backorder-offered]')).toBeNull();
   });
 });
+
+describe('OrderBackorderCard — l’origine est facturée hors de l’application', () => {
+  it('propose l’offre et l’abandon, jamais la caisse de la boutique', () => {
+    const { fixture } = mount({ ...OPEN, company: null, offeredOnly: true }, [
+      ...ALL,
+      'b2b_offer_order:write',
+    ]);
+
+    expect(el(fixture).querySelector('[data-backorder-shop-till]')).toBeNull();
+    expect(el(fixture).querySelector('[data-backorder-offered]')).not.toBeNull();
+    expect(el(fixture).querySelector('[data-backorder-abandon]')).not.toBeNull();
+  });
+});

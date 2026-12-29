@@ -117,6 +117,17 @@ export class ParticularBackorderNotConvertibleError extends BusinessError {
   }
 }
 
+/** Le reste d'une commande que l'organisateur facture déjà ne s'encaisse pas à la caisse. */
+export class BackorderBilledOutsideError extends BusinessError {
+  constructor() {
+    super(
+      "orders.backorder.billed_outside",
+      "La commande d'origine est facturée hors de l'application : son reliquat ne se règle pas à la caisse de la boutique. " +
+        "Transformez-le en commande offerte, ou abandonnez-le.",
+    );
+  }
+}
+
 /**
  * Un reliquat de pro se transforme par la saisie de l'équipe, avec son
  * règlement : la caisse de la boutique et l'offerte du particulier ne

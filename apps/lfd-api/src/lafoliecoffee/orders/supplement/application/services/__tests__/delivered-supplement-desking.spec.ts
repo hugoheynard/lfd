@@ -121,6 +121,7 @@ describe("DeliveredSupplementDesk — l'aperçu", () => {
       "seule une commande au compte, offerte ou interne reçoit un complément",
     ],
     ["regime_refused", { regime: "shop_till" }, "à régler à la caisse de la boutique"],
+    ["regime_refused", { regime: "billed_outside" }, "facturée hors de l'application"],
     ["no_payer", { billedCompanyId: null }, "voyez avec la comptabilité"],
     ["no_sales_terms", { salesTerms: null }, "voyez avec la comptabilité"],
     ["unsettled", { billableSettled: false, settledOn: null }, "lancez la réconciliation des bons"],

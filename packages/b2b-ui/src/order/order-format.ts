@@ -140,6 +140,9 @@ const SHOP_TILL_PREPAID: Labelled = { label: 'Prépayé en boutique', variant: '
 /** Réglée par une application tierce — son nom viendra avec la commande qui le porte. */
 const THIRD_PARTY_APP: Labelled = { label: 'Prépayé — application tierce', variant: 'neutral' };
 
+/** Facturée par l'organisateur d'un événement : ne dit rien du paiement. */
+const BILLED_OUTSIDE: Labelled = { label: 'Facturée hors de l’application', variant: 'neutral' };
+
 /** Un régime servi par une API plus récente que cet écran : un mot neutre, jamais vide. */
 const UNKNOWN_OFFLINE: Labelled = { label: 'Réglée hors ligne', variant: 'neutral' };
 
@@ -155,6 +158,8 @@ function settlementShownOf(order: SettlementShown): Labelled {
       return SHOP_TILL_PREPAID;
     case 'third_party_app':
       return THIRD_PARTY_APP;
+    case 'billed_outside':
+      return BILLED_OUTSIDE;
     case 'paid':
     case 'due':
     case 'account':

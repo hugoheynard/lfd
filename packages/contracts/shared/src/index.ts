@@ -724,7 +724,11 @@ export {
   toCustomerOrder,
   orderRefundStatusSchema,
 } from "./order.js";
-export { exposedHandoverToken, isSettled } from "./order-settlement.values.js";
+export {
+  customerReadsAmounts,
+  exposedHandoverToken,
+  isSettled,
+} from "./order-settlement.values.js";
 // Modifier une commande passée (voir `documentation/commandes/modification/modifier-une-commande.md`, § 2.2 « Le chemin d'une modification »).
 export {
   ORDER_REVISION_CARD_REFUSALS,

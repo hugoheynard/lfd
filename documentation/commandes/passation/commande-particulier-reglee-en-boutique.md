@@ -25,6 +25,10 @@ L'équipe choisit, à la saisie, **comment la commande se règle** (Hugo,
 | **Prépaiement application tierce**   | une application tierce (Uber Eats…), déjà fait | bâti                         |
 | **Envoyer un lien de paiement**      | nous, par carte, via un lien envoyé par e-mail | **décidé, pas bâti** (grisé) |
 
+Un quatrième lieu, **« Facturée hors de l'application »**, existe pour la
+commande d'un événement que son organisateur facture avec son propre outil. Tout
+le dépôt sait le lire ; **aucun écran ne le propose encore** (§ 9).
+
 Dans les trois premiers, notre système note seulement **où** l'argent a été ou
 sera pris. Une commande d'application tierce garde le nom de l'application et,
 si l'équipe la note, sa référence ; elle **n'écrit jamais au client** :
@@ -272,7 +276,7 @@ lui (Hugo, 2026-11-20).
   (clé d'intention, `b2b_place_order:write`), sur la fiche commande
   (`commandes/order-no-show/`) et au rail du retrait
   (`handover-shop/handover-no-show/`). L'agrégat `OrderNoShow` refuse hors
-  d'un lieu hors système (`isSettledOutsideUs`), une livraison, une commande annulée, retirée (même en partie), déjà déclarée,
+  d'un lieu qui l'admet (`allowsNoShow`), une livraison, une commande annulée, retirée (même en partie), déjà déclarée,
   ou **avant la fin du créneau** — sans créneau, 23:59 le jour du retrait.
   Pas d'automate : un client en retard d'un jour vient encore chercher son
   pain.
@@ -319,23 +323,27 @@ lui (Hugo, 2026-11-20).
 
 ### 8. Les modes de règlement (Hugo, 2026-12-18)
 
-#### 8.1 Le modèle : trois lieux, une seule famille
+#### 8.1 Le modèle : des lieux, une seule famille
 
 `SettlementVenue` (`orders/domain/value-objects/settlement-venue.ts`) est **le
 lieu** du règlement hors de chez nous : `shop_till` (à la caisse, au retrait),
 `shop_till_prepaid` (à la caisse, déjà fait), `third_party_app` (par une
-application tierce, déjà fait). `payment_status` reste `not_required` pour les
-trois. Deux valeurs d'enum plutôt qu'une colonne « moment » : `shop_till` est
+application tierce, déjà fait). Un quatrième, `billed_outside`, ne dit rien du
+paiement (§ 9). `payment_status` reste `not_required` pour tous. Deux valeurs d'enum plutôt qu'une colonne « moment » : `shop_till` est
 lu avec le sens « l'argent est à prendre au retrait », et un « déjà payé » posé
 à côté ferait mentir chaque lecteur qui ne lit pas la seconde colonne.
 
 On ne compare pas un lieu à une valeur ; on lui pose une question nommée :
 
-- `isSettledOutsideUs(venue)` — vrai pour les trois : révision
-  après l'arrêt, hors CA web et fidélité, no-show permis ;
+- `isSettledOutsideUs(venue)` — vrai pour tous : révision
+  après l'arrêt, hors CA web et fidélité ;
 - `collectsAtHandover(venue)` — `shop_till` seul : le montant à encaisser au
   comptoir (`settleAtShopTill`), et donc le retrait seulement ;
-- `customerMailsAllowed(venue)` — faux pour `third_party_app` (§ 8.7).
+- `customerMailsAllowed(venue)` — faux pour `third_party_app` (§ 8.7) et
+  `billed_outside` ;
+- `allowsNoShow(venue)` — vrai pour les trois lieux du comptoir, faux pour
+  `billed_outside` ;
+- `customerRevisesOnline(venue)` — faux pour `billed_outside` seul.
 
 `settlementRegimeOf` rend un régime par lieu (`regimeOfVenue`, `switch`
 exhaustif) : `shop_till`, `shop_till_prepaid`, `third_party_app`. À la saisie,
@@ -483,3 +491,50 @@ plan du fournil doit dire juste. L'argent ne bouge pas chez nous.
   adresse, l'e-mail dit « le remboursement se fait à la caisse de la
   boutique », sans montant — jamais « Rien ne vous sera facturé ».
 - Le reliquat d'un particulier (`BACKORDER_PARTICULAR_VENUES`) ne change pas.
+
+### 9. « Facturée hors de l'application » — `billed_outside`
+
+La commande d'un événement que l'organisateur facture avec son propre outil
+([`plan-bons-de-commande.md`](../../evenements/plan-bons-de-commande.md), § 5).
+Le lieu **ne dit rien du paiement** : jamais « réglée », « payée » ni « à
+encaisser ». Un seul mot partout, « Facturée hors de l'application ».
+
+🔴 **Aucune passation ne le crée.** Le contrat du comptoir le refuse (400), et le
+type que l'agrégat reçoit (`OutsideSettlement`) ne sait pas l'exprimer. Un code
+qui ne connaît pas la valeur échoue sur toute requête qui la rencontre : les
+lecteurs se déploient donc avant le geste qui l'écrit.
+
+```mermaid
+flowchart LR
+  O["Commande facturée ailleurs"] --> F["Fournil, colisage, tournée : comme une autre"]
+  O --> P["Bon et bon de livraison : quantités seules"]
+  O --> C["Client : ni montant, ni e-mail, ni geste en ligne"]
+  O --> A["Notre argent : hors CA, facture, fidélité, VE3"]
+```
+
+| Question                     | Réponse                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| retrait, livraison           | les deux ; rien à encaisser (`collectsAtHandover` : non)                                          |
+| bon, bon de livraison        | aucun prix ni total (`isPricedPaper`), et « Facturée hors de l'application. »                     |
+| e-mails au client            | aucun, relances comprises ; le refus nomme l'organisateur (`noCustomerMailReasonOf`)              |
+| « le client n'est pas venu » | refusé : la commande s'annule                                                                     |
+| annulation par l'équipe      | régime `free`, rien ne bouge chez nous                                                            |
+| le client, en ligne          | ni annulation, ni modification, ni demande : « adressez-vous à lui » (code `billed_by_organizer`) |
+| livré corrigé, supplément    | refusés, comme toute commande dont l'argent se règle ailleurs                                     |
+| reliquat                     | offert ou abandonné, jamais « à régler en boutique » (`orders.backorder.billed_outside`)          |
+| tableau des retraits         | son libellé, sous le genre `account` : rien à encaisser, rien de dit du paiement                  |
+| taux des rattrapages         | son propre règlement, `billed_outside`                                                            |
+| rapport « hors système »     | exclue : aucune caisse ni application ne la prend                                                 |
+| export des ventes            | servie avec `settlementVenue: "billed_outside"`, `countsAsRevenue: false`                         |
+
+**Ce que le client reçoit.** Nos montants à côté de la facture de l'organisateur
+se contrediraient : le serveur ne les envoie pas (`customerReadsAmounts`), dans
+la liste, le détail et la feuille JSON. Le contrat exige des nombres ; ils valent
+**zéro**, parce qu'un champ devenu `null` casserait un écran déjà en ligne. La
+boutique écrit « Facturée hors de l'application » à leur place. L'équipe, elle,
+lit la valeur de la commande.
+
+Les suites : `billed-outside-readers` (passation refusée, espace client, argent)
+et `billed-outside-workshop` (plan, tournée, papiers, reliquat). La commande y
+est fabriquée par `apps/lfd-api/test/billed-outside-order.ts`, **provisoire** tant qu'aucune
+passation ne la crée.

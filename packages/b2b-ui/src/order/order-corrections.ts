@@ -106,15 +106,17 @@ export function correctedLineLabels(
  * la fiche doit le dire à côté du total commandé.
  *
  * Elle parle la langue du pied : en HT pour un pro au compte (le bon ne
- * chiffre pas de TTC, F5), en TTC sinon. `null` sans facturable, ou quand il
- * égale le total de la commande — une seconde ligne identique ferait chercher
- * un écart qui n'existe pas.
+ * chiffre pas de TTC, F5), en TTC sinon. `null` sans facturable, quand il égale
+ * le total de la commande — une seconde ligne identique ferait chercher un écart
+ * qui n'existe pas —, ou quand la commande est facturée hors de l'application :
+ * nous n'en facturons rien.
  */
 export function billedTotalRow(
   order: Pick<CustomerOrderView, 'settlement' | 'totalCents'>,
   billable: AdminOrderBillable | null,
 ): TotalRow | null {
   if (billable === null || billable.totalCents === order.totalCents) return null;
+  if (order.settlement === 'billed_outside') return null;
   if (order.settlement === 'account' && billable.pretaxCents === undefined) return null;
   return order.settlement === 'account' && billable.pretaxCents !== undefined
     ? {

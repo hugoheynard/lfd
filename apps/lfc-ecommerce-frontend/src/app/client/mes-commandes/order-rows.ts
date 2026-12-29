@@ -107,6 +107,8 @@ export interface TrackedOrder {
   readonly pretax: boolean;
   /** Commande interne d'un de nos restaurants : la carte ne montre aucun montant. */
   readonly inHouse: boolean;
+  /** Facturée hors de l'application : le serveur a tu nos montants, la carte dit ses mots. */
+  readonly billedOutside: boolean;
   readonly pieces: number;
   /** L'avancement, de 0 à 100 — le statut, dessiné. */
   readonly percent: number;
@@ -195,6 +197,8 @@ export function originLabelOf(
  *   retrait : jamais « réglée », notre système ne sait pas qu'elle l'est ;
  * - `shop_till_prepaid` — déjà réglée à la caisse de la boutique : rien au retrait ;
  * - `third_party_app` — réglée par une application tierce ;
+ * - `billed_outside` — facturée par l'organisateur d'un événement : rien n'est dit
+ *   du paiement ;
  * - `in_house` — commande interne d'un de nos restaurants : ni facturée, ni réglée ;
  * - `offline` — un régime que cet écran ne connaît pas encore (servi par une API
  *   plus récente) : un mot neutre, jamais « réglée par carte » ni « au compte ».
@@ -214,6 +218,7 @@ export type OrderPayment =
   | 'shop_till'
   | 'shop_till_prepaid'
   | 'third_party_app'
+  | 'billed_outside'
   | 'in_house'
   | 'offline';
 
@@ -445,6 +450,7 @@ export function trackedOf(order: RowSource, copy: RowCopy): TrackedOrder {
     total: amountOf(order) / 100,
     pretax: order.settlement === 'account',
     inHouse: order.settlement === 'in_house',
+    billedOutside: order.settlement === 'billed_outside',
     pieces: piecesOf(order),
     // Le statut, DESSINÉ : quatre étapes, donc un quart par étape franchie —
     // la dernière à moitié tant qu'un reste suit.
@@ -555,6 +561,7 @@ function paymentOf(order: CustomerOrderView): OrderPayment {
     case 'shop_till':
     case 'shop_till_prepaid':
     case 'third_party_app':
+    case 'billed_outside':
     case 'in_house':
       return order.settlement;
     case 'account':
@@ -731,9 +738,10 @@ function hour(iso: string): string {
 /**
  * Une commande interne d'un de nos restaurants ne montre AUCUN montant — ni
  * prix, ni remise, ni total (décidé par Hugo le 2026-11-27) : le bon et la
- * feuille le font déjà au serveur (`isPriced` de `order-sheet-pdf.ts`). Lu
- * sur le régime figé à la passation, comme `paymentOf`.
+ * feuille le font déjà au serveur (`isPricedPaper`). Une commande facturée hors
+ * de l'application non plus : le serveur sert des zéros (`customerReadsAmounts`).
+ * Lu sur le régime figé à la passation, comme `paymentOf`.
  */
 export function isUnpriced(order: { readonly payment: OrderPayment }): boolean {
-  return order.payment === 'in_house';
+  return order.payment === 'in_house' || order.payment === 'billed_outside';
 }

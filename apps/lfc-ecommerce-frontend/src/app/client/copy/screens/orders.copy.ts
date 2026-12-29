@@ -103,6 +103,8 @@ export interface OrderReviseCopy {
   /** Un remboursement attend son issue. */
   readonly refusedPaymentInProgress: string;
   /** Tout autre refus : la boutique propose de nous contacter. */
+  /** L'organisateur de l'événement facture la commande : elle se change avec lui. */
+  readonly refusedByOrganizer: string;
   readonly refusedUnavailable: string;
   /** `{reference}` reçoit le numéro de la commande. */
   readonly reviseKicker: string;
@@ -178,6 +180,8 @@ const ORDER_REVISE_FR: OrderReviseCopy = {
     'Cette commande est déjà facturée : elle ne se modifie plus en ligne. Contactez-nous.',
   refusedPaymentInProgress:
     'Un remboursement est en cours sur cette commande : réessayez dans quelques minutes.',
+  refusedByOrganizer:
+    'Cette commande est facturée par l’organisateur de votre événement : adressez-vous à lui.',
   refusedUnavailable: 'Cette commande ne peut pas être modifiée en ligne. Contactez-nous.',
   reviseKicker: 'Commande {reference}',
   reviseTitle: 'Modifier ma commande',
@@ -278,6 +282,7 @@ const ORDER_REVISE_EN: OrderReviseCopy = {
   refusedAccounting:
     'This order has already been invoiced: it can no longer be changed online. Contact us.',
   refusedPaymentInProgress: 'A refund is in progress on this order: try again in a few minutes.',
+  refusedByOrganizer: 'This order is invoiced by the organiser of your event: please contact them.',
   refusedUnavailable: 'This order cannot be changed online. Contact us.',
   reviseKicker: 'Order {reference}',
   reviseTitle: 'Change my order',
@@ -377,6 +382,8 @@ const ORDER_REVISE_IT: OrderReviseCopy = {
   refusedAccounting:
     'Questo ordine è già stato fatturato: non si può più modificare online. Contattaci.',
   refusedPaymentInProgress: 'Un rimborso è in corso su questo ordine: riprova tra qualche minuto.',
+  refusedByOrganizer:
+    'Questo ordine è fatturato dall’organizzatore del vostro evento: rivolgetevi a lui.',
   refusedUnavailable: 'Questo ordine non si può modificare online. Contattaci.',
   reviseKicker: 'Ordine {reference}',
   reviseTitle: 'Modifica il mio ordine',
@@ -622,6 +629,8 @@ export interface OrdersCopy {
   /** Réglée par une application tierce, qui tient la relation avec le client. */
   readonly payThirdPartyApp: string;
   readonly payThirdPartyAppNote: string;
+  readonly payBilledOutside: string;
+  readonly payBilledOutsideNote: string;
   /** Un règlement que cet écran ne connaît pas encore : un mot neutre, jamais vide. */
   readonly payOffline: string;
   readonly payOfflineNote: string;
@@ -853,6 +862,8 @@ export const ORDERS_FR: OrdersCopy = {
   payShopTillPrepaidNote: 'à la caisse de la boutique, rien à régler au retrait',
   payThirdPartyApp: 'Réglée par une application',
   payThirdPartyAppNote: 'dans l’application où vous l’avez passée',
+  payBilledOutside: 'Facturée hors de l’application',
+  payBilledOutsideNote: 'par l’organisateur de votre événement',
   payOffline: 'Réglée hors ligne',
   payOfflineNote: 'hors de notre site',
   payInHouse: 'Commande interne',
@@ -1034,6 +1045,8 @@ export const ORDERS_EN: OrdersCopy = {
   payShopTillPrepaidNote: 'at the shop till, nothing to pay on collection',
   payThirdPartyApp: 'Paid through an app',
   payThirdPartyAppNote: 'in the app you ordered with',
+  payBilledOutside: 'Invoiced outside the app',
+  payBilledOutsideNote: 'by the organiser of your event',
   payOffline: 'Paid offline',
   payOfflineNote: 'outside our website',
   payInHouse: 'Internal order',
@@ -1215,6 +1228,8 @@ export const ORDERS_IT: OrdersCopy = {
   payShopTillPrepaidNote: 'alla cassa del negozio, nulla da pagare al ritiro',
   payThirdPartyApp: 'Pagato tramite un’app',
   payThirdPartyAppNote: 'nell’app con cui hai ordinato',
+  payBilledOutside: 'Fatturato fuori dall’app',
+  payBilledOutsideNote: 'dall’organizzatore del vostro evento',
   payOffline: 'Pagato offline',
   payOfflineNote: 'fuori dal nostro sito',
   payInHouse: 'Ordine interno',

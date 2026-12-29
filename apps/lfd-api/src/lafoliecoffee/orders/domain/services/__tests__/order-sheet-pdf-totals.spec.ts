@@ -1,9 +1,10 @@
-import type { ClientSheet } from "@lfd/contracts";
+import { settlementRegimeSchema, type ClientSheet } from "@lfd/contracts";
 
 import {
   IN_HOUSE_NOTE,
   OFFERED_NOTE,
   totalRows,
+  isPricedPaper,
   unbilledNoteOf,
 } from "../order-sheet-pdf-totals.js";
 import { LINE, sheet } from "./client-sheet.fixture.js";
@@ -223,5 +224,16 @@ describe("unbilledNoteOf — la mention d'un papier qui ne se facture pas", () =
     expect(unbilledNoteOf("account")).toBeNull();
     expect(unbilledNoteOf("free")).toBeNull();
     expect(unbilledNoteOf("paid")).toBeNull();
+  });
+});
+
+describe("facturée hors de l'application — la mention et l'absence de prix", () => {
+  it("dit « Facturée hors de l'application. », jamais « réglée » ni « offerte »", () => {
+    expect(unbilledNoteOf("billed_outside")).toBe("Facturée hors de l'application.");
+  });
+
+  it("🔴 seules une interne et une facturée ailleurs ne portent aucun montant", () => {
+    const unpriced = settlementRegimeSchema.options.filter((regime) => !isPricedPaper(regime));
+    expect(unpriced).toEqual(["billed_outside", "in_house"]);
   });
 });

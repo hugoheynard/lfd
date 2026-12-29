@@ -46,6 +46,13 @@ describe("sheetSettlementOf — la colonne Règlement du tableau des retraits", 
     );
   });
 
+  it("facturée hors de l'application : le dit, sans rien à encaisser ni « prépayé »", () => {
+    expect(sheetSettlementOf("billed_outside", { venue: "billed_outside" })).toEqual({
+      kind: "account",
+      label: "Facturée hors de l'application",
+    });
+  });
+
   it("encaissée par carte : « Payé en ligne »", () => {
     expect(sheetSettlementOf("paid", null)).toEqual({ kind: "online", label: "Payé en ligne" });
   });

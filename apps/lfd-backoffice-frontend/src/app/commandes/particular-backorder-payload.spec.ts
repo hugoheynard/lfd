@@ -102,3 +102,14 @@ describe('particularBackorderLoadRefusalOf — l’écran ne s’ouvre que sur c
     expect(particularBackorderLoadRefusalOf(OPEN, true)).toContain('droit d’offrir');
   });
 });
+
+describe('particularBackorderLoadRefusalOf — origine facturée hors de l’application', () => {
+  const OUTSIDE = { ...OPEN, offeredOnly: true as const };
+
+  it('refuse la caisse de la boutique, ouvre l’offerte', () => {
+    expect(particularBackorderLoadRefusalOf(OUTSIDE, false, 'shop_till')).toContain(
+      's’offre ou s’abandonne',
+    );
+    expect(particularBackorderLoadRefusalOf(OUTSIDE, false, 'offered')).toBeNull();
+  });
+});

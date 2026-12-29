@@ -41,6 +41,7 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
       select: {
         id: true,
         orderNumber: true,
+        settlementVenue: true,
         discountPromotionId: true,
         discountAdjustment: true,
         discountLabel: true,
@@ -60,6 +61,7 @@ export class PrismaBackorderReplayReader extends BackorderReplayReader {
     }
     return {
       originOrderNumber: row.orderNumber,
+      settlementVenue: row.settlementVenue,
       lines: row.lines.map(revisableLineSnapshotOf),
       ...giftFieldOf(row.gift),
       replayable: {

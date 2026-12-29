@@ -101,7 +101,8 @@
 
 .tag[data-status='ready'],
 .tag[data-payment='account'],
-.tag[data-payment='in_house'] {
+.tag[data-payment='in_house'],
+.tag[data-payment='billed_outside'] {
   background: var(--fold-color-info-surface);
   color: var(--fold-color-info-text);
 }

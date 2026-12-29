@@ -292,3 +292,48 @@ describe("l'engagement budgétaire (plan clients publics, § 6 quater)", () => {
     expect("budgetCommitment" in toCustomerOrder(STAFF_ORDER)).toBe(false);
   });
 });
+
+describe("toCustomerOrder — facturée hors de l'application", () => {
+  const served = toCustomerOrder({
+    ...STAFF_ORDER,
+    paymentStatus: "not_required",
+    settlement: "billed_outside",
+    discountCents: 300,
+    freeDelivery: { waivedCents: 800, waivedTtcCents: 960 },
+  });
+
+  it("🔴 aucun de nos montants ne sort, ni en total, ni en ligne, ni en trace", () => {
+    const amounts = Object.entries(served).filter(
+      ([key, value]) => key.endsWith("Cents") && value !== 0,
+    );
+    expect(amounts).toEqual([]);
+    expect(served.lines).toEqual([
+      {
+        sku: "VIE-001",
+        productName: "Croissant",
+        unitPriceMillicents: 0,
+        vatRate: 5.5,
+        quantity: 12,
+        lineTotalCents: 0,
+        pricing: null,
+        allergens: null,
+      },
+    ]);
+    expect(served).not.toHaveProperty("freeDelivery");
+    expect(served).not.toHaveProperty("ttcByRate");
+  });
+
+  it("garde ce que le client doit savoir : le régime, l'état, le code de retrait", () => {
+    expect(served).toMatchObject({
+      settlement: "billed_outside",
+      status: STAFF_ORDER.status,
+      requestedDeliveryDate: STAFF_ORDER.requestedDeliveryDate,
+      handoverToken: "tok_1",
+    });
+  });
+
+  it("un écran déjà en ligne reçoit les mêmes champs obligatoires", () => {
+    const usual = Object.keys(toCustomerOrder(STAFF_ORDER));
+    expect(usual.filter((key) => !(key in served))).toEqual([]);
+  });
+});

@@ -241,6 +241,7 @@ export class ParticularBackorderConversionPage {
       const refusal = particularBackorderLoadRefusalOf(
         backorder,
         this.chosenVenue() === 'offered' && !this.permissions.can('b2b_offer_order:write'),
+        this.chosenVenue(),
       );
       if (refusal !== null) {
         this.loadError.set(refusal);

@@ -155,11 +155,11 @@ export type CancellableRegime = "free" | "due" | "account" | "paid" | "shop_till
 
 /**
  * Le régime sous lequel l'annulation se lit. Rien n'a été encaissé chez nous
- * pour une commande réglée hors système : à la caisse au retrait ou par une
- * application tierce, elle s'annule comme un total nul (`free`) — rien ne
- * sera facturé ni prélevé, la comptabilité n'a aucun engagement à fermer, et
- * l'application tierce rembourse elle-même, sans e-mail de chez nous
- * (`customerMailsAllowed`). Prépayée à la caisse, elle garde son régime : le
+ * pour une commande réglée hors système : à la caisse au retrait, par une
+ * application tierce, ou facturée hors de l'application, elle s'annule comme un
+ * total nul (`free`) — rien ne sera facturé ni prélevé, la comptabilité n'a
+ * aucun engagement à fermer, et l'application tierce ou l'organisateur règle le
+ * reste lui-même, sans e-mail de chez nous (`customerMailsAllowed`). Prépayée à la caisse, elle garde son régime : le
  * client a payé, et l'e-mail dit que le remboursement se fait à la caisse.
  */
 function cancellableRegimeOf(state: CancellationState): CancellableRegime {
@@ -173,6 +173,7 @@ function cancellableRegimeOf(state: CancellationState): CancellableRegime {
   switch (regime) {
     case "shop_till":
     case "third_party_app":
+    case "billed_outside":
     case "offered":
     case "in_house":
       return "free";

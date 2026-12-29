@@ -60,6 +60,11 @@ describe('OrderNoShow — le client n’est pas venu', () => {
     }
   });
 
+  it('ne se propose pas sur une commande facturée hors de l’application : elle s’annule', () => {
+    const { fixture } = mount({ ...AWAITING, settlement: 'billed_outside' }, COUNTER);
+    expect(el(fixture).textContent).toBe('');
+  });
+
   it('se tait hors de la caisse de la boutique, sur une remise, ou sans le droit', () => {
     expect(el(mount({ ...AWAITING, settlement: 'account' }, COUNTER).fixture).textContent).toBe('');
     expect(

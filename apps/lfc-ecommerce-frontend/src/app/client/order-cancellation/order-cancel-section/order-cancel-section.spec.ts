@@ -87,6 +87,13 @@ describe('OrderCancelSection', () => {
     expect(el.querySelector('[data-contact]')).not.toBeNull();
   });
 
+  it('facturée par l’organisateur : ni bouton, ni phrase répétée, ni contact de la boutique', async () => {
+    const { el } = await mount({ cancellable: false, code: 'billed_by_organizer', until: null });
+    expect(el.querySelector('[data-cancel]')).toBeNull();
+    expect(el.querySelector('[data-refusal]')).toBeNull();
+    expect(el.querySelector('[data-contact]')).toBeNull();
+  });
+
   it('dit jusqu’à quand c’était possible, pour « trop tard »', async () => {
     const { el } = await mount({
       cancellable: false,

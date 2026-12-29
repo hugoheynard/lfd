@@ -34,6 +34,8 @@ export type OrderRevisionChange = (typeof ORDER_REVISION_CHANGES)[number];
  * - `too_late` : l'heure limite de sa date est passée (M4 : la demande) ;
  * - `accounting` : engagée en comptabilité (facturée, prélevée…) ;
  * - `payment_in_progress` : un remboursement attend son issue ;
+ * - `billed_by_organizer` : l'organisateur de l'événement facture la commande
+ *   et en répond ;
  * - `unavailable` : tout le reste (bon déjà resservi, état illisible) — la
  *   boutique propose de nous contacter.
  */
@@ -47,6 +49,7 @@ export const ORDER_REVISION_REFUSALS = [
   "too_late",
   "accounting",
   "payment_in_progress",
+  "billed_by_organizer",
   "unavailable",
 ] as const;
 export type OrderRevisionRefusal = (typeof ORDER_REVISION_REFUSALS)[number];

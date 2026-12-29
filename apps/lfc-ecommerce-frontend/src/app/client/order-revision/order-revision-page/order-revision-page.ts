@@ -20,6 +20,7 @@ import type {
 import { instantToLocal } from '@lfd/contracts';
 // Par le sous-chemin sans zod, comme la passation (`ClientOrders`).
 import {
+  customerReadsAmounts,
   ORDER_TOTAL_CHANGED,
   type OrderRevisionCardRefusal,
   type OrderRevisionQuoteSettlement,
@@ -216,10 +217,14 @@ export class OrderRevisionPage {
   /**
    * Commande interne d'un de nos restaurants : la page ne montre aucun montant
    * — ni prix de ligne, ni total, ni écart (décidé par Hugo le 2026-11-27).
+   * De même quand le serveur a tu nos montants (`customerReadsAmounts`).
    */
   protected readonly unpriced = computed(() => {
     const state = this.state();
-    return state.kind === 'ready' && !isPricedOrder(state.order);
+    return (
+      state.kind === 'ready' &&
+      !(isPricedOrder(state.order) && customerReadsAmounts(state.order.settlement))
+    );
   });
 
   /** L'avertissement de la passation, une fois le devis neuf rendu et différent. */

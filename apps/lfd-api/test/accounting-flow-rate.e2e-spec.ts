@@ -44,6 +44,7 @@ import {
 } from "../src/platform/database/client/client.js";
 import { Clock } from "../src/platform/time/clock.js";
 import { SystemClock } from "../src/platform/time/system-clock.js";
+import { billOutside } from "./billed-outside-order.js";
 import { staffWithRole } from "./delivery-driver-scene.js";
 import { declareBins, depart, loadBin } from "./delivery-loading-scene.js";
 import {
@@ -175,6 +176,18 @@ const COUNTER = "/admin/counter/particular-orders";
  * comme dans `counter-particular-no-show.e2e-spec.ts`.
  */
 async function shopTillNoShow(settlement?: Readonly<Record<string, unknown>>): Promise<string> {
+  const orderId = await particularOrder(settlement);
+  await admin()
+    .post(`${COUNTER}/${orderId}/no-show`)
+    .set(INTENT_KEY, freshIntent())
+    .send({})
+    .expect(204);
+  await ctx.drain();
+  return orderId;
+}
+
+/** Notée au comptoir il y a trois jours pour hier, et pas encore remise. */
+async function particularOrder(settlement?: Readonly<Record<string, unknown>>): Promise<string> {
   const particular = await createUser(ctx.prisma, { auth0Sub: "auth0|taux-particulier" });
   const site = jsonBody<CreatedPickupResponse>(
     await admin()
@@ -215,12 +228,6 @@ async function shopTillNoShow(settlement?: Readonly<Record<string, unknown>>): P
       .expect(201),
   );
   clock.pinned = null;
-  await admin()
-    .post(`${COUNTER}/${placed.id}/no-show`)
-    .set(INTENT_KEY, freshIntent())
-    .send({})
-    .expect(204);
-  await ctx.drain();
   return placed.id;
 }
 
@@ -343,6 +350,21 @@ describe("le taux de commandes sans rattrapage", () => {
       });
     },
   );
+
+  it("🔴 une commande facturée hors de l'application ne fait pas échouer le taux : son règlement", async () => {
+    await billOutside(
+      ctx,
+      await particularOrder({ venue: "third_party_app", appName: "Ailleurs" }),
+    );
+
+    const view = await flowRate(addDays(today(), -7), addDays(today(), 1));
+
+    // Servie hier et pas remise : en souffrance, sous son règlement et nul autre.
+    expect(view).toMatchObject({ served: 1, suffering: 1 });
+    expect(view.detail.bySettlement.filter((row) => row.served > 0)).toEqual([
+      expect.objectContaining({ settlement: "billed_outside", served: 1 }),
+    ]);
+  });
 
   it("🔴 une période qui finit avant le jour de mesure est « non mesurée », sans taux", async () => {
     const view = await flowRate(

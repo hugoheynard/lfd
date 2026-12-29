@@ -309,3 +309,32 @@ describe("le bon de commande et ses remises (plan des promotions, M6)", () => {
     expect(clientSheetOf(order()).money).not.toHaveProperty("discountLines");
   });
 });
+
+describe("la feuille du client d'une commande facturée hors de l'application", () => {
+  it("🔴 aucun montant ne quitte le serveur : la charge est celle d'une commande à zéro", () => {
+    const sheet = clientSheetOf(order({ settlement: "billed_outside" }));
+
+    const amounts = Object.entries(sheet.money).filter(
+      ([, value]) => typeof value === "number" && value !== 0,
+    );
+    expect(amounts).toEqual([]);
+    expect(sheet.lines.map((sold) => sold.quantity)).toEqual(
+      clientSheetOf(order()).lines.map((sold) => sold.quantity),
+    );
+    for (const sold of sheet.lines) {
+      expect(sold).toMatchObject({
+        unitPriceMillicents: 0,
+        lineTotalCents: 0,
+        unitPriceTtcCents: null,
+        lineTotalTtcCents: null,
+        priceLabels: [],
+      });
+    }
+  });
+
+  it("l'équipe, elle, garde la valeur de la commande", () => {
+    expect(staffSheetOf(order({ settlement: "billed_outside" }), CUSTOMER).money.totalCents).toBe(
+      121_974,
+    );
+  });
+});

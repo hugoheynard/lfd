@@ -19,6 +19,7 @@ import type { StaffPlacementBinding } from "../../../application/services/staff-
 import { OrderRepository } from "../../../domain/ports/order.repository.js";
 import { BackorderRepository } from "../../domain/ports/backorder.repository.js";
 import { BackorderReplayReader } from "../../domain/ports/backorder-replay.reader.js";
+import { ensureBackorderVenue } from "../../domain/services/backorder-settlement.js";
 import { backorderClosing } from "../backorder-closing.js";
 import { backorderOriginOf, backorderPricingFrom } from "../backorder-placement.js";
 import {
@@ -100,6 +101,7 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
    * @throws {BackorderNotFoundError} reliquat inconnu.
    * @throws {CompanyBackorderNeedsStaffEntryError} reliquat d'une société.
    * @throws {BackorderClosedError} déjà transformé ou abandonné, sous une autre clé.
+   * @throws {BackorderBilledOutsideError} la caisse, pour une origine facturée hors de l'application.
    * @throws {CounterParticularNotFoundError} l'acheteur n'a pas de fiche.
    * @throws {CounterBuyerIsCompanyMemberError} l'acheteur est rattaché à une société.
    * @throws {CounterParticularDisabledError} l'acheteur est désactivé.
@@ -114,6 +116,7 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
     const backorder = await loadParticularBackorder(this.backorders, command.backorderId);
     // L'origine avant le sceau, sans juger l'état : ses options garnissent la saisie.
     const origin = await backorderOriginOf(this.replays, backorder);
+    ensureBackorderVenue(origin.settlementVenue, command.payload.venue);
     const entry = particularBackorderConvertEntryOf(
       backorder,
       command.payload,

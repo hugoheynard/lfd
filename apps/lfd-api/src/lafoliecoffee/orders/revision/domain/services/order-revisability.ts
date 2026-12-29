@@ -6,6 +6,12 @@ import type {
   CancellationBlock,
   CancellationDecision,
 } from "../../../cancellation/domain/services/order-cancellation.js";
+import { isClosedBlock } from "../../../cancellation/domain/services/customer-cancellation-refusal.js";
+import { BILLED_BY_ORGANIZER_PHRASE } from "../../../domain/services/billed-by-organizer.js";
+import {
+  customerRevisesOnline,
+  type SettlementVenue,
+} from "../../../domain/value-objects/settlement-venue.js";
 import { revisionRefusalOf } from "./order-revision-refusal.js";
 import { settlementRegimeOf } from "../../../domain/services/settlement-regime.js";
 
@@ -30,6 +36,8 @@ export type RevisionBlock =
   | { readonly kind: "card_settled"; readonly unsettled: boolean }
   /** Une commande d'avant les CGV figées n'a pas de quoi être recomposée. */
   | { readonly kind: "without_sales_terms" }
+  /** Client seulement : l'organisateur de l'événement facture la commande et en répond. */
+  | { readonly kind: "billed_by_organizer" }
   /** Client seulement : le plan de la journée est arrêté. */
   | { readonly kind: "plan_closed"; readonly day: string }
   /** Client seulement : l'heure limite de la date est passée (`until` : celle qui l'est). */
@@ -42,10 +50,10 @@ export type RevisionBlock =
    */
   | { readonly kind: "shelf_closed"; readonly reason: string };
 
-/** Les blocages qui valent pour tous, client et équipe — ce que le geste refuse d'emblée. */
+/** Ce que le geste refuse d'emblée, avant toute composition. */
 export type StandingRevisionBlock = Extract<
   RevisionBlock,
-  { readonly kind: "order" | "card_settled" | "without_sales_terms" }
+  { readonly kind: "order" | "card_settled" | "without_sales_terms" | "billed_by_organizer" }
 >;
 
 /**
@@ -97,6 +105,25 @@ export function standingBlockOf(
     }
   }
   return subject.hasSalesTerms ? null : { kind: "without_sales_terms" };
+}
+
+/**
+ * **Client seulement** : la commande que l'organisateur d'un événement facture
+ * se change avec lui. Demandé avant {@link standingBlockOf}, pour qu'aucun de
+ * ses refus n'envoie le client chez nous ; une commande déjà finie garde son
+ * propre mot. `null` : rien à dire.
+ */
+export function organizerBlockOf(
+  decision: CancellationDecision,
+  actorKind: "customer" | "staff",
+  venue: SettlementVenue | null,
+): StandingRevisionBlock | null {
+  if (actorKind === "staff" || customerRevisesOnline(venue)) {
+    return null;
+  }
+  return decision.cancellable || !isClosedBlock(decision.block)
+    ? { kind: "billed_by_organizer" }
+    : null;
 }
 
 /**
@@ -154,6 +181,8 @@ export function revisionBlockReasonOf(block: RevisionBlock): string {
       return CARD_SETTLED_REVISION_REFUSAL;
     case "without_sales_terms":
       return NO_SALES_TERMS_REVISION_REFUSAL;
+    case "billed_by_organizer":
+      return BILLED_BY_ORGANIZER_PHRASE;
     case "plan_closed":
       return "Le plan du fournil est arrêté pour ce jour : la commande ne se modifie plus en ligne.";
     case "past_cutoff":
@@ -172,6 +201,8 @@ export function customerRevisionRefusalOf(block: RevisionBlock): OrderRevisionRe
       return "card_settled";
     case "without_sales_terms":
       return "unavailable";
+    case "billed_by_organizer":
+      return "billed_by_organizer";
     case "plan_closed":
       return "in_preparation";
     case "past_cutoff":

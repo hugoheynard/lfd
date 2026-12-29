@@ -22,6 +22,8 @@ export const GLOSSARY_P: Readonly<Record<string, string>> = {
   payDue: 'Règlement — à régler',
   payDueNote: 'Règlement — à régler, note',
   payHint: 'Règlement — aide',
+  payBilledOutside: 'Règlement — facturée hors de l’application',
+  payBilledOutsideNote: 'Règlement — facturée hors de l’application, note',
   payHintInHouse: 'Règlement — aide (commande interne)',
   payOffline: 'Règlement — hors ligne (valeur inconnue de l’écran)',
   payOfflineNote: 'Règlement — hors ligne, note',

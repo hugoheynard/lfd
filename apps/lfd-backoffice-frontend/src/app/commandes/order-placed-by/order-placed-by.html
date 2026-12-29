@@ -17,9 +17,9 @@
         <fold-link [href]="'tel:' + phone">{{ phone }}</fold-link>
       </p>
     }
-    @if (thirdPartyTellsCustomer()) {
+    @if (tellsCustomer(); as who) {
       <fold-callout appearance="inset" variant="info" data-placed-by-third-party>
-        L’application tierce prévient le client : aucun e-mail ne part de chez nous.
+        {{ who }} prévient le client : aucun e-mail ne part de chez nous.
       </fold-callout>
     }
   </div>

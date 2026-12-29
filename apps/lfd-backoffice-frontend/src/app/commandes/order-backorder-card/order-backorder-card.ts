@@ -62,14 +62,20 @@ export class OrderBackorderCard {
   );
   /** Transformer : un pro, et le droit de passer une commande pour lui. */
   protected readonly canConvert = computed(() => this.mayPlace() && !this.particular());
-  /** Réglée en boutique : un particulier, et le droit de passer une commande. */
-  protected readonly canSettleAtShop = computed(() => this.mayPlace() && this.particular());
+  private readonly mayPlaceForParticular = computed(() => this.mayPlace() && this.particular());
+  /**
+   * Réglée en boutique : un particulier, et le droit de passer une commande.
+   * Jamais quand l'origine est facturée hors de l'application (`offeredOnly`).
+   */
+  protected readonly canSettleAtShop = computed(
+    () => this.mayPlaceForParticular() && this.backorder()?.offeredOnly !== true,
+  );
   /** Offerte : un particulier, et le droit d'offrir en plus. */
   protected readonly canOffer = computed(
-    () => this.canSettleAtShop() && this.permissions.can('b2b_offer_order:write'),
+    () => this.mayPlaceForParticular() && this.permissions.can('b2b_offer_order:write'),
   );
   protected readonly hasGesture = computed(
-    () => this.canConvert() || this.canSettleAtShop() || this.canAbandon(),
+    () => this.canConvert() || this.canSettleAtShop() || this.canOffer() || this.canAbandon(),
   );
   protected readonly canAbandon = computed(
     () => this.open() && this.permissions.can('b2b_orders_shortfall:write'),

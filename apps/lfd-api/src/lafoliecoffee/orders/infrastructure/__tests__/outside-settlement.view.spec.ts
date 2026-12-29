@@ -21,6 +21,12 @@ describe("outsideSettlementOf — le règlement hors système, dans la forme du 
     });
   });
 
+  it("facturée hors de l'application : le mode seul", () => {
+    expect(outsideSettlementOf({ ...row, settlementVenue: "billed_outside" })).toEqual({
+      venue: "billed_outside",
+    });
+  });
+
   it("par une application : son nom, et la référence `null` tant qu'elle n'est pas notée", () => {
     const thirdParty = {
       ...row,

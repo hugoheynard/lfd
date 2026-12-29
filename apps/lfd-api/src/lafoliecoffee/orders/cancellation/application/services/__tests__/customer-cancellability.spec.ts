@@ -169,3 +169,23 @@ describe("CustomerCancellability", () => {
     });
   });
 });
+
+describe("CustomerCancellability — facturée par l'organisateur d'un événement", () => {
+  const venue = { settlementVenue: "billed_outside", paymentStatus: "not_required" } as const;
+  const subject = customerSubject({ serviceDay: SERVICE_DAY, settlementVenue: "billed_outside" });
+
+  it("🔴 renvoie à l'organisateur, même quand le fournil l'a inscrite", async () => {
+    const expected = { cancellable: false, code: "billed_by_organizer", until: null };
+
+    expect(await serviceOf({ order: venue }).of(subject, NOW, true)).toEqual(expected);
+    expect(
+      await serviceOf({ order: venue, inscribed: SERVICE_DAY }).of(subject, NOW, true),
+    ).toEqual(expected);
+  });
+
+  it("déjà annulée, elle le dit : l'organisateur n'y peut plus rien", async () => {
+    const cancelled = serviceOf({ order: { ...venue, status: "cancelled" } });
+
+    expect(await cancelled.of(subject, NOW, true)).toMatchObject({ code: "already_cancelled" });
+  });
+});

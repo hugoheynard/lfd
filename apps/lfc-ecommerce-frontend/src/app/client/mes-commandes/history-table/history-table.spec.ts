@@ -211,6 +211,15 @@ describe('HistoryTable', () => {
     });
   });
 
+  it('facturée hors de l’application : ses mots à la place du total', () => {
+    fixture.componentRef.setInput('orders', [
+      { ...(ROWS[0] as HistoryOrder), payment: 'billed_outside', total: 0 },
+    ]);
+    fixture.detectChanges();
+    const cell = el().querySelector('td.folddt-cell.is-numeric');
+    expect(cell?.textContent?.trim()).toBe('Facturée hors de l’application');
+  });
+
   it('une commande interne ne dit aucun montant dans la colonne du total', () => {
     fixture.componentRef.setInput('orders', [
       { ...(ROWS[0] as HistoryOrder), payment: 'in_house' },

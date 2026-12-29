@@ -57,6 +57,9 @@ export class TrackCard {
     if (order.inHouse) {
       return this.t().orders.payInHouse;
     }
+    if (order.billedOutside) {
+      return this.t().orders.payBilledOutside;
+    }
     const amount = formatEuro(order.total);
     return order.pretax ? `${amount} ${this.t().orders.totalPretax}` : amount;
   });

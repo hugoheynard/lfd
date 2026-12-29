@@ -189,8 +189,8 @@ export class HandoverDetail {
   });
 
   /**
-   * Une commande **déjà réglée** hors de chez nous : la phrase que le comptoir
-   * lit avant de tendre le sac. `null` pour `shop_till` (le montant à encaisser
+   * Une commande qui ne s'encaisse pas au comptoir : la phrase qu'il lit avant
+   * de tendre le sac. `null` pour `shop_till` (le montant à encaisser
    * le dit déjà) et pour toute commande réglée chez nous ou au compte.
    */
   protected readonly prepaidNote = computed<string | null>(() => {
@@ -207,17 +207,22 @@ export class HandoverDetail {
         return `Réglé par ${outside.appName} · ${
           outside.orderReference === null ? 'référence non notée' : `réf. ${outside.orderReference}`
         }`;
+      case 'billed_outside':
+        return 'Facturée hors de l’application · rien à encaisser';
     }
   });
 
   /**
-   * Le non-retrait se déclare au comptoir pour toute commande réglée hors de
-   * notre système (plan des modes de règlement, § 1) : rien n'est attendu chez
-   * nous, le serveur juge l'heure.
+   * Le non-retrait se déclare au comptoir pour une commande réglée hors de
+   * notre système : rien n'est attendu chez nous, le serveur juge l'heure.
+   * Facturée hors de l'application, elle s'annule.
    */
-  protected readonly noShowAllowed = computed<boolean>(
-    () => this.shopTillAmount() !== null || (this.order()?.settledOutside ?? null) !== null,
-  );
+  protected readonly noShowAllowed = computed<boolean>(() => {
+    const outside = this.order()?.settledOutside ?? null;
+    return (
+      outside?.venue !== 'billed_outside' && (this.shopTillAmount() !== null || outside !== null)
+    );
+  });
 
   protected readonly abandoned = computed<readonly PackingAbandonedLine[]>(
     () => this.entry()?.abandonedRemainder ?? [],

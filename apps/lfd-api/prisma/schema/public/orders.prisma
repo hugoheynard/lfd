@@ -112,11 +112,13 @@ enum OrderEntryOrigin {
 /// `orders_shop_till_shape` ; figé à la passation par un déclencheur.
 /// `shop_till_prepaid` : déjà réglée à la caisse de la boutique ;
 /// `third_party_app` : réglée par une application tierce, dont le nom (et la
-/// référence) sont copiés sur la commande (CHECK `orders_third_party_shape`).
+/// référence) sont copiés sur la commande (CHECK `orders_third_party_shape`) ;
+/// `billed_outside` : facturée hors de l'application, sans rien dire du paiement.
 enum SettlementVenue {
   shop_till
   shop_till_prepaid
   third_party_app
+  billed_outside
 
   @@schema("public")
 }

@@ -1,6 +1,6 @@
 import {
   ShortfallCustomerAlreadyNotifiedError,
-  ShortfallLetterToThirdPartyCustomerError,
+  ShortfallLetterWithoutOurRelationError,
 } from "../errors/shortfall-letter-errors.js";
 import { customerMailsAllowed, type SettlementVenue } from "../value-objects/settlement-venue.js";
 
@@ -20,8 +20,8 @@ export interface ShortfallNoticeSnapshot {
  * plan E6d (`documentation/commandes/bon-de-livraison.md`), § 1) — la part de
  * la décision que le geste « Écrire au client » écrit.
  *
- * Ses invariants : **une fois par décision**, et **jamais au client d'une
- * application tierce**, qui tient la relation (`customerMailsAllowed`). L'instant et l'auteur vont
+ * Ses invariants : **une fois par décision**, et **jamais quand un autre tient
+ * la relation** avec le client (`customerMailsAllowed`). L'instant et l'auteur vont
  * ensemble (le CHECK de la table le redit) ; un second envoi est refusé avant
  * de partir, et la clé d'idempotence du courriel absorbe la course.
  */
@@ -42,12 +42,15 @@ export class ShortfallNotice {
   }
 
   /**
-   * @throws {ShortfallLetterToThirdPartyCustomerError} réglée par une application tierce.
+   * @throws {ShortfallLetterWithoutOurRelationError} un autre tient la relation avec le client.
    * @throws {ShortfallCustomerAlreadyNotifiedError} le client a déjà été prévenu.
    */
   notify(at: Date, by: string): void {
     if (!customerMailsAllowed(this.state.settlementVenue)) {
-      throw new ShortfallLetterToThirdPartyCustomerError(this.state.reference);
+      throw new ShortfallLetterWithoutOurRelationError(
+        this.state.reference,
+        this.state.settlementVenue,
+      );
     }
     if (this.state.notifiedAt !== null) {
       throw new ShortfallCustomerAlreadyNotifiedError(this.state.reference);

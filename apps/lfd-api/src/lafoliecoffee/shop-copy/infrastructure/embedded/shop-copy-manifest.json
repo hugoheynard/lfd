@@ -6853,6 +6853,13 @@
           "variables": []
         },
         {
+          "key": "orders.revision.refusedByOrganizer",
+          "fr": "Cette commande est facturée par l’organisateur de votre événement : adressez-vous à lui.",
+          "en": "This order is invoiced by the organiser of your event: please contact them.",
+          "it": "Questo ordine è fatturato dall’organizzatore del vostro evento: rivolgetevi a lui.",
+          "variables": []
+        },
+        {
           "key": "orders.revision.refusedUnavailable",
           "fr": "Cette commande ne peut pas être modifiée en ligne. Contactez-nous.",
           "en": "This order cannot be changed online. Contact us.",
@@ -7771,6 +7778,20 @@
           "variables": []
         },
         {
+          "key": "orders.payBilledOutside",
+          "fr": "Facturée hors de l’application",
+          "en": "Invoiced outside the app",
+          "it": "Fatturato fuori dall’app",
+          "variables": []
+        },
+        {
+          "key": "orders.payBilledOutsideNote",
+          "fr": "par l’organisateur de votre événement",
+          "en": "by the organiser of your event",
+          "it": "dall’organizzatore del vostro evento",
+          "variables": []
+        },
+        {
           "key": "orders.payOffline",
           "fr": "Réglée hors ligne",
           "en": "Paid offline",
@@ -8675,6 +8696,13 @@
           "fr": "Contactez la boutique pour gérer cette commande.",
           "en": "Contact the shop to manage this order.",
           "it": "Contattate il negozio per gestire questo ordine.",
+          "variables": []
+        },
+        {
+          "key": "orderCancel.refusals.billed_by_organizer",
+          "fr": "Cette commande est facturée par l’organisateur de votre événement : adressez-vous à lui.",
+          "en": "This order is invoiced by the organiser of your event: please contact them.",
+          "it": "Questo ordine è fatturato dall’organizzatore del vostro evento: rivolgetevi a lui.",
           "variables": []
         },
         {

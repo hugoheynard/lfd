@@ -111,7 +111,7 @@
             {{ amount }} TTC
           </fold-callout>
         }
-        <!-- Déjà réglée hors de chez nous : rien à encaisser, rien à cocher. -->
+        <!-- Réglée ou facturée ailleurs : rien à encaisser, rien à cocher. -->
         @if (prepaidNote(); as note) {
           <fold-callout appearance="inset" variant="info" icon="info" data-settled-outside>
             {{ note }}

@@ -31,6 +31,7 @@ import {
 } from "./order-sheet-pdf-format.js";
 import {
   PICKUP_DISCOUNT_EXCLUDED_NOTE,
+  isPricedPaper,
   unbilledNoteOf,
   pretaxNoteOf,
   totalRows,
@@ -208,12 +209,9 @@ function showsSku(sheet: ClientSheet): boolean {
   return sheet.variant === "pro";
 }
 
-/**
- * Une commande interne ne se chiffre pas : ni prix, ni totaux, seulement les
- * quantités (décidé par Hugo le 2026-11-26, restaurants-maison.md).
- */
+/** Ni prix, ni totaux, seulement les quantités, quand la règle des papiers le dit. */
 function isPriced(sheet: ClientSheet): boolean {
-  return sheet.money.settlement !== "in_house";
+  return isPricedPaper(sheet.money.settlement);
 }
 
 /** L'annonce du tableau, puis sa barre de titres. */

@@ -62,15 +62,57 @@ export const OFFERED_NOTE = "Commande offerte — sans facturation.";
 export const IN_HOUSE_NOTE = "Commande interne — sans facturation.";
 
 /**
- * La mention d'un papier dont rien ne se facture — offerte ou interne —, ou
- * `null`. Le bon de commande et le bon de livraison la lisent ici, pour dire
- * la même chose.
+ * La mention d'une commande que l'organisateur d'un événement facture avec son
+ * propre outil. Elle ne dit rien du paiement.
+ */
+export const BILLED_OUTSIDE_NOTE = "Facturée hors de l'application.";
+
+/**
+ * La mention d'un papier dont rien ne se facture chez nous — offerte, interne,
+ * ou facturée hors de l'application —, ou `null`. Le bon de commande et le bon
+ * de livraison la lisent ici, pour dire la même chose. Sans `default` : un
+ * régime de plus ne compile pas tant qu'il n'a pas répondu.
  */
 export function unbilledNoteOf(settlement: SheetMoney["settlement"]): string | null {
-  if (settlement === "offered") {
-    return OFFERED_NOTE;
+  switch (settlement) {
+    case "offered":
+      return OFFERED_NOTE;
+    case "in_house":
+      return IN_HOUSE_NOTE;
+    case "billed_outside":
+      return BILLED_OUTSIDE_NOTE;
+    case "paid":
+    case "due":
+    case "account":
+    case "free":
+    case "shop_till":
+    case "shop_till_prepaid":
+    case "third_party_app":
+      return null;
   }
-  return settlement === "in_house" ? IN_HOUSE_NOTE : null;
+}
+
+/**
+ * **Ce papier porte-t-il des montants ?** Non pour une commande interne (décidé
+ * par Hugo le 2026-11-26) ni pour une commande facturée hors de l'application :
+ * son client lirait nos montants à côté de la facture de l'organisateur. Les
+ * quantités seules, et la mention de {@link unbilledNoteOf}.
+ */
+export function isPricedPaper(settlement: SheetMoney["settlement"]): boolean {
+  switch (settlement) {
+    case "in_house":
+    case "billed_outside":
+      return false;
+    case "paid":
+    case "due":
+    case "account":
+    case "free":
+    case "shop_till":
+    case "shop_till_prepaid":
+    case "third_party_app":
+    case "offered":
+      return true;
+  }
 }
 
 /**

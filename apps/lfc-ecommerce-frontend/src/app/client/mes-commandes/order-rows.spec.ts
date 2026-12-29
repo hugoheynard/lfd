@@ -479,3 +479,14 @@ describe('le site et l’auteur d’une commande (plan des commandes des sites, 
     expect(trackedOf(ORDER, COPY).inHouse).toBe(false);
   });
 });
+
+describe('facturée hors de l’application', () => {
+  it('se dit telle, sans montant, dans la liste comme dans le suivi', () => {
+    const order = { ...ORDER, settlement: 'billed_outside' } as const;
+
+    expect(historyRowOf(order, '', COPY).payment).toBe('billed_outside');
+    expect(isUnpriced(historyRowOf(order, '', COPY))).toBe(true);
+    expect(trackedOf(order, COPY).billedOutside).toBe(true);
+    expect(trackedOf(ORDER, COPY).billedOutside).toBe(false);
+  });
+});

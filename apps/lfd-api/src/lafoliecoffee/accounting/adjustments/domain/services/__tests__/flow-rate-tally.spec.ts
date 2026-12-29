@@ -93,6 +93,10 @@ describe("byFulfillmentOf / bySettlementOf", () => {
         settlement: "third_party_app",
         tally: { served: 0, adjusted: 0, suffering: 0, passed: 0, rate: null },
       },
+      {
+        settlement: "billed_outside",
+        tally: { served: 0, adjusted: 0, suffering: 0, passed: 0, rate: null },
+      },
     ]);
   });
 });

@@ -5,6 +5,7 @@ import type { OrderDeadlineVerdict } from "../../../../../order-cutoffs/index.js
 import type { CancellationDecision } from "../../../../cancellation/domain/services/order-cancellation.js";
 import {
   customerRevisionRefusalOf,
+  organizerBlockOf,
   revisabilityOf,
   revisionBlockReasonOf,
   standingBlockOf,
@@ -168,4 +169,38 @@ describe("plan E7 reliquat (L5a) — la commande en partie retirée", () => {
       expect(customerRevisionRefusalOf(blocked)).toBe("partially_handed_over");
     },
   );
+});
+
+describe("organizerBlockOf — facturée par l'organisateur d'un événement", () => {
+  const inscribed: CancellationDecision = {
+    cancellable: false,
+    block: { kind: "inscribed", day: "2026-11-10" },
+  };
+  const cancelled: CancellationDecision = {
+    cancellable: false,
+    block: { kind: "already_cancelled", at: null },
+  };
+
+  it("🔴 le client est renvoyé à l'organisateur, inscrite ou non", () => {
+    const block = { kind: "billed_by_organizer" };
+    expect(organizerBlockOf(OPEN, "customer", "billed_outside")).toEqual(block);
+    expect(organizerBlockOf(inscribed, "customer", "billed_outside")).toEqual(block);
+  });
+
+  it("l'équipe la modifie, et une commande finie garde son propre mot", () => {
+    expect(organizerBlockOf(OPEN, "staff", "billed_outside")).toBeNull();
+    expect(organizerBlockOf(cancelled, "customer", "billed_outside")).toBeNull();
+  });
+
+  it("ne concerne aucun autre lieu", () => {
+    for (const venue of ["shop_till", "shop_till_prepaid", "third_party_app", null] as const) {
+      expect(organizerBlockOf(OPEN, "customer", venue)).toBeNull();
+    }
+  });
+
+  it("dit la même phrase que l'annulation, et un code que la boutique traduit", () => {
+    const block = { kind: "billed_by_organizer" } as const;
+    expect(revisionBlockReasonOf(block)).toContain("adressez-vous à lui");
+    expect(customerRevisionRefusalOf(block)).toBe("billed_by_organizer");
+  });
 });

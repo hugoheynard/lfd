@@ -131,6 +131,7 @@ export function originReplay(
 ): BackorderOriginReplay {
   return {
     originOrderNumber: ORIGIN_NUMBER,
+    settlementVenue: null,
     lines: over.lines ?? [originLine()],
     replayable: {
       activeDiscounts: over.discounts ?? [],

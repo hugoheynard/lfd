@@ -45,6 +45,8 @@ export const CUSTOMER_CANCELLATION_REFUSALS = [
   "voucher_reused",
   "account_required",
   "account_disabled",
+  /** Facturée hors de l'application : l'organisateur de l'événement en répond. */
+  "billed_by_organizer",
   /**
    * La commande se VOIT mais ne s'annule pas depuis ce compte — invitation
    * pas encore acceptée, société suspendue (C6.2, B2). Le bouton disparaît ;

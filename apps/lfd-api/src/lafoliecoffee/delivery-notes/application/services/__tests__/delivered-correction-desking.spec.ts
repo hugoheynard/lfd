@@ -126,6 +126,11 @@ describe("DeliveredCorrectionDesk — l'aperçu", () => {
     ["payée par carte", { settlementRegime: "paid" as const }, "regime_refused"],
     ["en attente de la carte", { settlementRegime: "due" as const }, "regime_refused"],
     ["à régler en boutique", { settlementRegime: "shop_till" as const }, "regime_refused"],
+    [
+      "facturée hors de l'application",
+      { settlementRegime: "billed_outside" as const },
+      "regime_refused",
+    ],
     ["avec une décision de départ", { decided: true }, "departure_decided"],
     ["avec un bon de fidélité", { voucherDiscountCents: 300 }, "voucher"],
     [

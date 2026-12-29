@@ -17,6 +17,7 @@ export const ORDER_MAILS_EN: OrderMailsCopy = {
       shopTill: "To pay at the shop",
       shopTillPrepaid: "Paid at the shop",
       thirdPartyApp: "Paid through an app",
+      billedOutside: "Invoiced outside the app",
       offered: "On the house",
       inHouse: "Internal order — not invoiced",
     },

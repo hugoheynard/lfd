@@ -177,3 +177,17 @@ describe("les relances — une application tierce tient la relation", () => {
     expect(subject.toSnapshot().pickupReminder).not.toBeNull();
   });
 });
+
+describe("les relances — facturée hors de l'application", () => {
+  it("🔴 ni rappel ni avertissement : l'organisateur prévient son client", () => {
+    const ready = nudges({ settlementVenue: "billed_outside" });
+    const late = nudges({ ...NOT_READY, settlementVenue: "billed_outside" });
+
+    expect(() => ready.remindPickup(minutesAfterEnd(15), "staff_karim", 15)).toThrow(
+      /organisateur de l'événement/u,
+    );
+    expect(() => late.warnDelay(minutesAfterEnd(15), "staff_karim", 5)).toThrow(
+      /organisateur de l'événement/u,
+    );
+  });
+});

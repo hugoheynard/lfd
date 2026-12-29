@@ -8,6 +8,7 @@ import {
   PickupReminderTooEarlyError,
 } from "../errors/customer-nudge-errors.js";
 import { ReminderRefusedError } from "../errors/order-errors.js";
+import { noCustomerMailReasonOf } from "../services/customer-mail-refusal.js";
 import { customerMailsAllowed, type SettlementVenue } from "../value-objects/settlement-venue.js";
 
 const MINUTE_MS = 60_000;
@@ -55,8 +56,8 @@ export interface OrderCustomerNudgesSnapshot {
  *   toujours un créneau (CHECK `orders_pickup_has_window`) ;
  * - **un retrait ouvert seulement** : ni livraison, ni brouillon, ni annulée,
  *   ni déjà retirée ;
- * - **jamais au client d'une application tierce** : elle tient la relation
- *   (`customerMailsAllowed`).
+ * - **jamais au client d'une application tierce ni d'un organisateur
+ *   d'événement** : ils tiennent la relation (`customerMailsAllowed`).
  */
 export class OrderCustomerNudges {
   private constructor(private state: OrderCustomerNudgesSnapshot) {}
@@ -138,9 +139,7 @@ export class OrderCustomerNudges {
   private assertOpenPickup(refuse: Refusal): void {
     const { reference, fulfillmentMethod, status, handedOverAt, settlementVenue } = this.state;
     if (!customerMailsAllowed(settlementVenue)) {
-      throw refuse(
-        `La commande ${reference} est réglée par une application tierce : c'est elle qui prévient le client, aucun e-mail ne part de chez nous.`,
-      );
+      throw refuse(noCustomerMailReasonOf(reference, settlementVenue));
     }
     if (fulfillmentMethod !== "pickup") {
       throw refuse(

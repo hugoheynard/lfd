@@ -119,6 +119,7 @@ export const FLOW_RATE_SETTLEMENT_LABELS: Readonly<Record<FlowRateSettlement, st
   card: 'Carte en ligne',
   shop_till: 'En boutique',
   third_party_app: 'Application tierce',
+  billed_outside: 'Facturée hors de l’application',
 };
 
 const SETTLEMENT_LABELS: Readonly<Record<string, string>> = FLOW_RATE_SETTLEMENT_LABELS;

@@ -4,6 +4,7 @@ import {
   TechnicalError,
 } from "../../../../../platform/shared/errors/app-error.js";
 import type { CancellationBlock } from "../../../cancellation/domain/services/order-cancellation.js";
+import { BILLED_BY_ORGANIZER_PHRASE } from "../../../domain/services/billed-by-organizer.js";
 import { voucherEuros } from "../../../cancellation/domain/services/order-cancellation-voucher.js";
 import {
   CARD_SETTLED_REVISION_REFUSAL,
@@ -177,7 +178,11 @@ export class OrderWithoutSalesTermsError extends TechnicalError {
 export function standingRevisionErrorOf(
   orderId: string,
   block: StandingRevisionBlock,
-): OrderNotRevisableError | CardOrderNotRevisableError | OrderWithoutSalesTermsError {
+):
+  | OrderNotRevisableError
+  | CardOrderNotRevisableError
+  | OrderWithoutSalesTermsError
+  | OrderBilledByOrganizerError {
   switch (block.kind) {
     case "order":
       return new OrderNotRevisableError(orderId, block.block);
@@ -185,6 +190,15 @@ export function standingRevisionErrorOf(
       return new CardOrderNotRevisableError(orderId, block.unsettled ? "unsettled" : null);
     case "without_sales_terms":
       return new OrderWithoutSalesTermsError(orderId);
+    case "billed_by_organizer":
+      return new OrderBilledByOrganizerError(orderId);
+  }
+}
+
+/** Le client ne modifie pas en ligne une commande que l'organisateur de l'événement facture. */
+export class OrderBilledByOrganizerError extends BusinessError {
+  constructor(readonly orderId: string) {
+    super("orders.revise.billed_by_organizer", BILLED_BY_ORGANIZER_PHRASE);
   }
 }
 

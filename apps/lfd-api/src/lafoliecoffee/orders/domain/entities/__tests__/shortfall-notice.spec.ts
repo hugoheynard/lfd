@@ -1,7 +1,7 @@
 import { BusinessError } from "../../../../../platform/shared/errors/app-error.js";
 import {
   ShortfallCustomerAlreadyNotifiedError,
-  ShortfallLetterToThirdPartyCustomerError,
+  ShortfallLetterWithoutOurRelationError,
 } from "../../errors/shortfall-letter-errors.js";
 import { ShortfallNotice } from "../shortfall-notice.js";
 
@@ -55,9 +55,18 @@ describe("ShortfallNotice — une application tierce tient la relation", () => {
       ...fresh().toSnapshot(),
       settlementVenue: "third_party_app",
     });
-    expect(() => notice.notify(SENT_AT, "staff_1")).toThrow(
-      ShortfallLetterToThirdPartyCustomerError,
-    );
+    expect(() => notice.notify(SENT_AT, "staff_1")).toThrow(ShortfallLetterWithoutOurRelationError);
+    expect(notice.toSnapshot().notifiedAt).toBeNull();
+  });
+});
+
+describe("ShortfallNotice — facturée hors de l'application", () => {
+  it("🔴 refuse d'écrire au client, en nommant l'organisateur", () => {
+    const notice = ShortfallNotice.fromSnapshot({
+      ...fresh().toSnapshot(),
+      settlementVenue: "billed_outside",
+    });
+    expect(() => notice.notify(SENT_AT, "staff_1")).toThrow(/organisateur de l'événement/u);
     expect(notice.toSnapshot().notifiedAt).toBeNull();
   });
 });

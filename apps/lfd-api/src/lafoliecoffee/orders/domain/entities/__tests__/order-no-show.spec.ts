@@ -186,3 +186,23 @@ describe("« Le client n'est pas venu » — les lieux hors système", () => {
     expect(noShow.toSnapshot().noticeRequested).not.toBeNull();
   });
 });
+
+describe("facturée hors de l'application", () => {
+  it("🔴 ne se déclare jamais non retirée : le refus dit de l'annuler", () => {
+    const noShow = OrderNoShow.fromSnapshot(snapshot({ settlementVenue: "billed_outside" }));
+
+    const attempt = () => noShow.declare(minutesAfter(SLOT_END, 30), "staff_lea", false);
+
+    expect(attempt).toThrow(NoShowRefusedError);
+    expect(attempt).toThrow(/facturée hors de l'application.*annulez-la/u);
+    expect(noShow.toSnapshot().status).toBe("ready");
+  });
+
+  it("aucun e-mail au client : c'est l'organisateur qui le prévient", () => {
+    const noShow = OrderNoShow.fromSnapshot(snapshot({ settlementVenue: "billed_outside" }));
+
+    expect(() => noShow.requestNotice(minutesAfter(SLOT_END, 30), "staff_lea")).toThrow(
+      /organisateur de l'événement/u,
+    );
+  });
+});

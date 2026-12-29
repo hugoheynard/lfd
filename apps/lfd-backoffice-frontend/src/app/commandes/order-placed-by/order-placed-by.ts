@@ -85,11 +85,18 @@ export class OrderPlacedByComponent {
 
   protected readonly lines = computed(() => placedByLines(this.order()));
   /**
-   * Réglée par une application tierce : c'est elle qui tient la relation, et
-   * aucun e-mail ne part de chez nous vers le client
-   * (`commande-particulier-reglee-en-boutique.md`, § 8.7).
+   * Qui prévient le client à notre place : l'application tierce qui a encaissé,
+   * ou l'organisateur de l'événement qui facture. Aucun e-mail ne part alors de
+   * chez nous (`commande-particulier-reglee-en-boutique.md`, § 8.7) ; `null` sinon.
    */
-  protected readonly thirdPartyTellsCustomer = computed(
-    () => this.order().settlement === 'third_party_app',
-  );
+  protected readonly tellsCustomer = computed<string | null>(() => {
+    switch (this.order().settlement) {
+      case 'third_party_app':
+        return 'L’application tierce';
+      case 'billed_outside':
+        return 'L’organisateur de l’événement';
+      default:
+        return null;
+    }
+  });
 }

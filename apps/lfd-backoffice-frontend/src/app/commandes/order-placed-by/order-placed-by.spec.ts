@@ -116,6 +116,14 @@ describe('OrderPlacedByComponent — la carte Contact', () => {
     expect(el.querySelector('[data-placed-by-no-email]')?.textContent).toContain('Pas d’adresse');
   });
 
+  it('facturée hors de l’application : c’est l’organisateur qui prévient le client', () => {
+    expect(
+      render(adminOrder({ settlement: 'billed_outside' })).querySelector(
+        '[data-placed-by-third-party]',
+      )?.textContent,
+    ).toContain('L’organisateur de l’événement prévient le client');
+  });
+
   it('dit que l’application tierce prévient le client, et seulement pour elle', () => {
     expect(
       render(adminOrder({ settlement: 'third_party_app' })).querySelector(

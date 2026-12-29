@@ -1,6 +1,9 @@
+import { ensureShopTillPickup } from "../../services/shop-till-rules.js";
 import {
+  allowsNoShow,
   collectsAtHandover,
   customerMailsAllowed,
+  customerRevisesOnline,
   isSettledOutsideUs,
   SETTLEMENT_VENUES,
 } from "../settlement-venue.js";
@@ -26,5 +29,34 @@ describe("les questions qu'on pose au lieu de règlement", () => {
     expect(customerMailsAllowed("shop_till")).toBe(true);
     expect(customerMailsAllowed("shop_till_prepaid")).toBe(true);
     expect(customerMailsAllowed(null)).toBe(true);
+  });
+});
+
+/** Facturée par l'organisateur d'un événement : le lieu ne dit rien du paiement. */
+describe("billed_outside — facturée hors de l'application", () => {
+  it("rien ne s'encaisse à la remise : elle se livre donc comme elle se retire", () => {
+    expect(collectsAtHandover("billed_outside")).toBe(false);
+    expect(() => ensureShopTillPickup("delivery", "billed_outside")).not.toThrow();
+  });
+
+  it("🔴 aucun e-mail au client, aucune modification par lui", () => {
+    expect(customerMailsAllowed("billed_outside")).toBe(false);
+    expect(customerRevisesOnline("billed_outside")).toBe(false);
+  });
+
+  it("🔴 « non retirée » ne vaut que pour les trois autres lieux", () => {
+    expect(SETTLEMENT_VENUES.filter(allowsNoShow)).toEqual([
+      "shop_till",
+      "shop_till_prepaid",
+      "third_party_app",
+    ]);
+    expect(allowsNoShow(null)).toBe(false);
+  });
+
+  it("les autres lieux laissent le client modifier en ligne", () => {
+    expect(SETTLEMENT_VENUES.filter((venue) => !customerRevisesOnline(venue))).toEqual([
+      "billed_outside",
+    ]);
+    expect(customerRevisesOnline(null)).toBe(true);
   });
 });

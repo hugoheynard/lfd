@@ -38,6 +38,7 @@ export const GLOSSARY_ORDER_REVISION: Readonly<Record<string, string>> = {
   refusedTooLateUntil: 'Ne se modifie plus — heure limite passée, avec l’échéance',
   refusedAccounting: 'Ne se modifie plus — déjà facturée',
   refusedPaymentInProgress: 'Ne se modifie pas — remboursement en cours',
+  refusedByOrganizer: 'Ne se modifie pas en ligne — facturée par l’organisateur',
   refusedUnavailable: 'Ne se modifie pas en ligne — autre raison',
   reviseKicker: 'Surtitre — numéro de la commande',
   reviseTitle: 'Titre de l’écran de modification',

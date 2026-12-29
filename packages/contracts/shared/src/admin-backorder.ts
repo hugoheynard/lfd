@@ -203,6 +203,11 @@ export interface AdminBackorderView {
   readonly createdAt: string;
   /** La commande d'origine. */
   readonly origin: AdminBackorderOrderRef;
+  /**
+   * L'origine est facturée hors de l'application : le reliquat s'offre ou
+   * s'abandonne, il ne se règle pas à la caisse. Absent sinon.
+   */
+  readonly offeredOnly?: true;
   /** La société de l'origine ; `null` pour un particulier. */
   readonly company: { readonly id: string; readonly name: string } | null;
   /** L'acheteur de l'origine, proposé à la transformation. */
