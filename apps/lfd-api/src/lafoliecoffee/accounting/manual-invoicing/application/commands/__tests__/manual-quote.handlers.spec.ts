@@ -7,9 +7,11 @@ import {
   ManualQuoteExpiredError,
   ManualQuoteNotDraftError,
   ManualQuoteNoticeNoRecipientError,
+  ManualQuoteSignedAfterDeclineError,
 } from "../../../domain/errors/manual-quote-errors.js";
 import { OnAccountWithoutCompanyError } from "../../../domain/errors/manual-invoice-issuance-errors.js";
 import { MANUAL_QUOTE_NOTICE_REQUESTED } from "../../../domain/events/manual-quote-notice-requested.fact.js";
+import { AttachSignedManualQuoteCommand } from "../attach-signed-manual-quote.command.js";
 import { CreateManualQuoteCommand } from "../create-manual-quote.command.js";
 import { DeclineManualQuoteCommand } from "../decline-manual-quote.command.js";
 import { DuplicateManualQuoteCommand } from "../duplicate-manual-quote.command.js";
@@ -179,7 +181,9 @@ describe("le devis libre — ses gestes", () => {
     // Le calcul ne doit plus être appelé : un article changé n'y changerait rien.
     w.preparation.prepare = () => Promise.reject(new TypeError("recalcul interdit"));
 
-    const invoiceId = await w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key()));
+    const invoiceId = await w.invoice.execute(
+      new InvoiceManualQuoteCommand(id, null, STAFF, key()),
+    );
 
     const quote = w.quotes.rows.get(id);
     const [invoice] = w.invoices.inserted;
@@ -191,10 +195,10 @@ describe("le devis libre — ses gestes", () => {
   it("refuse de facturer deux fois le même devis", async () => {
     const w = quoteWorld();
     const id = await sentQuote(w);
-    await w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key()));
+    await w.invoice.execute(new InvoiceManualQuoteCommand(id, null, STAFF, key()));
 
     await expect(
-      w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key())),
+      w.invoice.execute(new InvoiceManualQuoteCommand(id, null, STAFF, key())),
     ).rejects.toBeInstanceOf(ManualQuoteClosedError);
     expect(w.invoices.inserted).toHaveLength(1);
   });
@@ -203,7 +207,9 @@ describe("le devis libre — ses gestes", () => {
     const w = quoteWorld();
     const id = await w.create.execute(new CreateManualQuoteCommand(payload(), STAFF, key()));
 
-    const invoiceId = await w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key()));
+    const invoiceId = await w.invoice.execute(
+      new InvoiceManualQuoteCommand(id, null, STAFF, key()),
+    );
 
     expect(w.quotes.rows.get(id)).toMatchObject({
       state: "invoiced",
@@ -218,7 +224,7 @@ describe("le devis libre — ses gestes", () => {
     w.clock.set(new Date(NOW.getTime() + 40 * DAY_MS));
 
     await expect(
-      w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key())),
+      w.invoice.execute(new InvoiceManualQuoteCommand(id, null, STAFF, key())),
     ).rejects.toBeInstanceOf(ManualQuoteExpiredError);
     expect(w.invoices.inserted).toHaveLength(0);
   });
@@ -231,8 +237,42 @@ describe("le devis libre — ses gestes", () => {
 
     expect(w.quotes.rows.get(id)).toMatchObject({ state: "declined", declineReason: "Trop cher" });
     await expect(
-      w.invoice.execute(new InvoiceManualQuoteCommand(id, STAFF, key())),
+      w.invoice.execute(new InvoiceManualQuoteCommand(id, null, STAFF, key())),
     ).rejects.toBeInstanceOf(ManualQuoteClosedError);
+  });
+
+  it("range le devis signé, puis garde l'ancien exemplaire quand on le remplace", async () => {
+    const w = quoteWorld();
+    const id = await sentQuote(w);
+    const pdf = Buffer.from("%PDF-1.4 signé");
+    await w.attachSigned.execute(
+      new AttachSignedManualQuoteCommand(id, "signe.pdf", pdf, STAFF, key()),
+    );
+    await w.attachSigned.execute(
+      new AttachSignedManualQuoteCommand(id, "mieux.pdf", pdf, STAFF, key()),
+    );
+
+    expect(w.kept.objects.size).toBe(2);
+    const signed = w.quotes.rows.get(id)?.signed;
+    expect(signed).toMatchObject({ fileName: "mieux.pdf", contentType: "application/pdf" });
+    expect(signed?.key).toBe(w.kept.saved.at(-1));
+  });
+
+  it("ne range rien d'un devis refusé, ni d'un fichier qui n'est ni PDF ni photo", async () => {
+    const w = quoteWorld();
+    const id = await sentQuote(w);
+    await expect(
+      w.attachSigned.execute(
+        new AttachSignedManualQuoteCommand(id, "devis.pdf", Buffer.from("PK.."), STAFF, key()),
+      ),
+    ).rejects.toMatchObject({ code: "storage.document.invalid" });
+    await w.decline.execute(new DeclineManualQuoteCommand(id, "Trop cher", STAFF, key()));
+    await expect(
+      w.attachSigned.execute(
+        new AttachSignedManualQuoteCommand(id, "a.pdf", Buffer.from("%PDF-"), STAFF, key()),
+      ),
+    ).rejects.toBeInstanceOf(ManualQuoteSignedAfterDeclineError);
+    expect(w.kept.saved).toHaveLength(0);
   });
 
   it("duplique un devis expiré en un brouillon neuf, numéroté et revalidé", async () => {

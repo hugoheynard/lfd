@@ -6,6 +6,7 @@ import {
   ManualQuoteExpiredError,
   ManualQuoteNotDraftError,
   ManualQuoteNoticeAlreadyRequestedError,
+  ManualQuoteSignedAfterDeclineError,
   ManualQuoteStillDraftError,
   ManualQuoteValidityPastError,
 } from "../../errors/manual-quote-errors.js";
@@ -112,6 +113,37 @@ describe("ManualQuote", () => {
       noticeRequestedAt: null,
     });
     expect(() => draft().assertInvoiceable(AFTER)).toThrow(ManualQuoteExpiredError);
+  });
+
+  it("signé, un brouillon se fige sans e-mail ; expiré ou facturé, il reçoit encore le signé", () => {
+    const signed = {
+      key: "k1",
+      fileName: "signe.pdf",
+      contentType: "application/pdf",
+      receivedAt: AT,
+      staffId: "staff_1",
+    };
+    const quote = draft();
+    quote.receiveSigned(signed, TODAY);
+    expect(quote.toState()).toMatchObject({ state: "sent", signed, noticeRequestedAt: null });
+    expect(() => quote.revise(CONTENT, AT, TODAY)).toThrow(ManualQuoteNotDraftError);
+
+    quote.receiveSigned({ ...signed, key: "k2" }, AFTER);
+    expect(quote.toState().signed?.key).toBe("k2");
+    quote.markInvoiced("inv_1", AT, TODAY);
+    quote.receiveSigned({ ...signed, key: "k3" }, AFTER);
+    expect(quote.toState()).toMatchObject({ state: "invoiced", signed: { key: "k3" } });
+  });
+
+  it("refusé par le client, il ne reçoit pas d'exemplaire signé", () => {
+    const quote = sent();
+    quote.decline("Trop cher", AT, TODAY);
+    expect(() =>
+      quote.receiveSigned(
+        { key: "k", fileName: "f", contentType: "c", receivedAt: AT, staffId: "s" },
+        TODAY,
+      ),
+    ).toThrow(ManualQuoteSignedAfterDeclineError);
   });
 
   it("facturé, il garde sa facture et ne se quitte plus", () => {

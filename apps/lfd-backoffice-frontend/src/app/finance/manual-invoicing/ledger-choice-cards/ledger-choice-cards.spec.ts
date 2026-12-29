@@ -40,6 +40,14 @@ describe('LedgerChoiceCards', () => {
     expect(cards.activityField()).toBeNull();
   });
 
+  it('ferme « Hors circuits » à une pièce réglée au compte, et dit pourquoi', () => {
+    const cards = render(SALES);
+    cards.fixture.componentRef.setInput('onAccount', true);
+    cards.fixture.detectChanges();
+    const text = (cards.fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('entrerait dans un prélèvement');
+  });
+
   it('ne change rien quand aucune activité de vente n’est connue', () => {
     const cards = render([]);
     cards.choose('export');

@@ -132,14 +132,16 @@
             [validityDays]="validityDays()"
           />
 
-          <fold-card>
-            <fold-element-title variant="title" title="Comptabilité" />
-            <app-ledger-choice-cards
-              data-ledger-choice
-              [activities]="activities()"
-              [(value)]="ledgerChoice"
-            />
-          </fold-card>
+          @if (!isQuote()) {
+            <fold-card>
+              <fold-element-title variant="title" title="Comptabilité" />
+              <app-ledger-choice-cards
+                data-ledger-choice
+                [activities]="activities()"
+                [(value)]="ledgerChoice"
+              />
+            </fold-card>
+          }
         </div>
 
         <div asideRight class="nmi-stack" data-preview-rail>

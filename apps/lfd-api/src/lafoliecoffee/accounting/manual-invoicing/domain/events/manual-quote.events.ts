@@ -109,6 +109,23 @@ export class ManualQuoteDeclinedEvent implements JournaledEvent {
   }
 }
 
+/** **L'exemplaire signé est joint au devis**, ou remplacé. */
+export class ManualQuoteSignedReceivedEvent implements JournaledEvent {
+  constructor(
+    readonly quote: ManualQuoteState,
+    readonly fileName: string,
+    readonly at: Date,
+  ) {}
+
+  journalFact(): JournalFact {
+    const { quote } = this;
+    return quoteFact("manual_quote.signed_received", quote, this.at, {
+      buyerName: quote.buyerName,
+      fileName: this.fileName,
+    });
+  }
+}
+
 /** **Le devis est facturé** : la facture libre émise à ses montants. */
 export class ManualQuoteInvoicedEvent implements JournaledEvent {
   constructor(

@@ -8,6 +8,7 @@ import {
   ManualQuoteExpiredError,
   ManualQuoteNotDraftError,
   ManualQuoteNoticeAlreadyRequestedError,
+  ManualQuoteSignedAfterDeclineError,
   ManualQuoteStillDraftError,
   ManualQuoteValidityPastError,
 } from "../errors/manual-quote-errors.js";
@@ -54,6 +55,15 @@ export interface ManualQuoteContent {
   readonly amounts: ManualInvoiceBody;
 }
 
+/** L'exemplaire signé par le client, rangé au stockage des pièces client. */
+export interface SignedManualQuote {
+  readonly key: string;
+  readonly fileName: string;
+  readonly contentType: string;
+  readonly receivedAt: Date;
+  readonly staffId: string;
+}
+
 export interface ManualQuoteState extends ManualQuoteContent {
   readonly id: string;
   readonly number: string;
@@ -69,6 +79,7 @@ export interface ManualQuoteState extends ManualQuoteContent {
   readonly sentAt: Date | null;
   readonly noticeRequestedAt: Date | null;
   readonly closedAt: Date | null;
+  readonly signed: SignedManualQuote | null;
 }
 
 /** Ce que la création d'un brouillon reçoit. */
@@ -118,6 +129,7 @@ export class ManualQuote {
       sentAt: null,
       noticeRequestedAt: null,
       closedAt: null,
+      signed: null,
     });
   }
 
@@ -234,6 +246,23 @@ export class ManualQuote {
       closedAt: at,
       updatedAt: at,
     };
+  }
+
+  /**
+   * L'exemplaire signé arrive, ou remplace le précédent. Un devis expiré ou
+   * déjà facturé le reçoit encore : la signature peut arriver après coup. Un
+   * brouillon signé a été remis au client : il se fige, `sent`, sans e-mail.
+   *
+   * @throws {ManualQuoteSignedAfterDeclineError} @throws {ManualQuoteValidityPastError}
+   */
+  receiveSigned(signed: SignedManualQuote, today: string): void {
+    if (this.state.state === "declined") {
+      throw new ManualQuoteSignedAfterDeclineError(this.state.number);
+    }
+    if (this.state.state === "draft") {
+      this.send(signed.receivedAt, today, false);
+    }
+    this.state = { ...this.state, signed, updatedAt: signed.receivedAt };
   }
 
   /**

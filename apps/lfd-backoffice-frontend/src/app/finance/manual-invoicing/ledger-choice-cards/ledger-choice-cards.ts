@@ -22,11 +22,19 @@ import { ledgerSideOf, salesActivityOptions } from '../ledger-choice';
 })
 export class LedgerChoiceCards {
   readonly activities = input<readonly AccountingActivityView[]>([]);
+  /** Réglée au compte, la pièce serait prélevée : « Hors circuits » se ferme. */
+  readonly onAccount = input(false);
   /** L'activité choisie, « À ranger » et « Hors circuits » comprises. */
   readonly value = model.required<string>();
 
   protected readonly side = computed(() => ledgerSideOf(this.value()));
   protected readonly options = computed(() => salesActivityOptions(this.activities()));
+
+  protected readonly outsideDescription = computed(() =>
+    this.onAccount()
+      ? 'Impossible ici : réglée au compte, la facture entrerait dans un prélèvement.'
+      : "Jamais dans l'export, ni en prélèvement. Elle garde son numéro et sa TVA reste due : transmettez-la au cabinet vous-même.",
+  );
 
   protected chooseSide(side: string | null): void {
     if (side === null || side === this.side()) {

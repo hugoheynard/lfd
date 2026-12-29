@@ -1,8 +1,11 @@
 import {
   declineManualQuotePayloadSchema,
+  invoiceManualQuotePayloadSchema,
   manualQuotePayloadSchema,
   manualQuotesQuerySchema,
+  SIGNED_MANUAL_QUOTE_FIELD,
   type DeclineManualQuotePayload,
+  type InvoiceManualQuotePayload,
   type ManualQuoteCreatedView,
   type ManualQuoteDetailView,
   type ManualQuotePayload,
@@ -21,16 +24,22 @@ import {
   Query,
   Res,
   StreamableFile,
+  UploadedFile,
+  UseInterceptors,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { contentDispositionAttachment, sanitiseFileName } from "@lfd/storage";
 import type { Response } from "express";
 
 import type { InvoiceDocument } from "../../../../invoicing/channels/documents/index.js";
 import { AdminSurface } from "../../../../platform/auth/admin-surface.decorator.js";
 import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
+import { InvalidScannedDocumentError } from "../../../../platform/shared/errors/storage-errors.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
 import { invoicePdfResponse } from "../../http/invoice-pdf-response.js";
+import { AttachSignedManualQuoteCommand } from "../application/commands/attach-signed-manual-quote.command.js";
 import { CreateManualQuoteCommand } from "../application/commands/create-manual-quote.command.js";
 import { DeclineManualQuoteCommand } from "../application/commands/decline-manual-quote.command.js";
 import { DuplicateManualQuoteCommand } from "../application/commands/duplicate-manual-quote.command.js";
@@ -40,8 +49,19 @@ import { SendManualQuoteNoticeCommand } from "../application/commands/send-manua
 import { SendManualQuoteCommand } from "../application/commands/send-manual-quote.command.js";
 import { GetManualQuoteDocumentQuery } from "../application/queries/get-manual-quote-document.query.js";
 import { GetManualQuoteQuery } from "../application/queries/get-manual-quote.query.js";
+import type { SignedManualQuoteFile } from "../application/queries/get-signed-manual-quote.handler.js";
+import { GetSignedManualQuoteQuery } from "../application/queries/get-signed-manual-quote.query.js";
 import { ListManualQuotesQuery } from "../application/queries/list-manual-quotes.query.js";
 import { AgentRead } from "../../../../platform/agent-reads/agent-read.decorator.js";
+
+/** Backstop DoS du multipart, le double de la borne du domaine (10 Mo). */
+const SIGNED_UPLOAD_HARD_LIMIT = 20 * 1024 * 1024;
+
+/** Le peu qu'on lit du fichier Multer — le domaine valide le reste. */
+interface UploadedSignedQuote {
+  readonly originalname: string;
+  readonly buffer: Buffer;
+}
 
 /**
  * Surface **staff** du devis libre (`plan-facture-libre.md`, § 2.7, § 2.12
@@ -156,16 +176,61 @@ export class AdminManualQuotesController {
     );
   }
 
-  /** « Facturer ce devis » : la facture libre à ses montants ; rend l'id de la facture. */
+  /** Joint l'exemplaire signé par le client, ou remplace le précédent. */
+  @Put(":quoteId/signed")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseInterceptors(
+    FileInterceptor(SIGNED_MANUAL_QUOTE_FIELD, { limits: { fileSize: SIGNED_UPLOAD_HARD_LIMIT } }),
+  )
+  async attachSigned(
+    @Param("quoteId") quoteId: string,
+    @UploadedFile() file: UploadedSignedQuote | undefined,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<void> {
+    if (file === undefined) {
+      throw new InvalidScannedDocumentError("aucun fichier reçu.");
+    }
+    await this.commands.execute<AttachSignedManualQuoteCommand, void>(
+      new AttachSignedManualQuoteCommand(
+        quoteId,
+        file.originalname,
+        file.buffer,
+        staffUserId,
+        intentKey,
+      ),
+    );
+  }
+
+  /** L'exemplaire signé, en **pièce jointe** : un contenu téléversé ne se rend pas `inline`. */
+  @Get(":quoteId/signed")
+  async signed(
+    @Param("quoteId") quoteId: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const file = await this.queries.execute<GetSignedManualQuoteQuery, SignedManualQuoteFile>(
+      new GetSignedManualQuoteQuery(quoteId),
+    );
+    response.setHeader("Content-Type", file.contentType);
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader(
+      "Content-Disposition",
+      contentDispositionAttachment(sanitiseFileName(file.fileName, "devis-signe")),
+    );
+    return new StreamableFile(file.bytes);
+  }
+
+  /** « Facturer ce devis » : la facture libre à ses montants, sous le choix comptable donné. */
   @Post(":quoteId/invoice")
   @HttpCode(HttpStatus.CREATED)
   async invoice(
     @Param("quoteId") quoteId: string,
+    @Body(new ZodBody(invoiceManualQuotePayloadSchema)) payload: InvoiceManualQuotePayload,
     @StaffUserId() staffUserId: string,
     @IntentKey() intentKey: string,
   ): Promise<ManualQuoteCreatedView> {
     const id = await this.commands.execute<InvoiceManualQuoteCommand, string>(
-      new InvoiceManualQuoteCommand(quoteId, staffUserId, intentKey),
+      new InvoiceManualQuoteCommand(quoteId, payload?.activityId ?? null, staffUserId, intentKey),
     );
     return { id };
   }

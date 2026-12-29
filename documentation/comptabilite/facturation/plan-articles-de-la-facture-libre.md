@@ -2,7 +2,7 @@
 
 > 🟡 **Validé par Hugo le 2026-12-29**, réponses par défaut du § 5. **Bâtis** :
 > A1, A3 avec la part de A2 qu'il demande (§ 2.9), le choix « hors circuits »
-> (§ 2.10) et la liste commune (A4, § 3). **Restent** : le contrôle du prix par le
+> (§ 2.10), le devis signé (§ 2.11) et la liste commune (A4, § 3). **Restent** : le contrôle du prix par le
 > serveur et la duplication au prix du jour (A2), et Folie Shop (A5). Contredit
 > deux fois par `vitruve` le même jour ; le § 6 dit ce que ça a changé.
 > Il prolonge [`plan-facture-libre.md`](plan-facture-libre.md) (§ 2.8, les
@@ -297,7 +297,9 @@ d'une ligne `buyer` au prix du moment (A2) : la ligne fait foi.
 « Il me faut une option pour ne pas ajouter la facture à l'export comptable ni à
 nos circuits de prélèvement, au cas où, ça doit être un choix. »
 
-La saisie porte un champ **« Comptabilité »**, sur le devis comme sur la facture :
+Le choix porte sur la **facture** : il se fait en la saisissant, ou en
+**transformant le devis** (§ 2.11). La saisie d'un devis ne le demande pas. Trois
+cartes, chacune disant ce qu'elle entraîne (`ledger-choice-cards/`) :
 
 | Choix                           | Export comptable                                          | Prélèvement et lien automatique |
 | ------------------------------- | --------------------------------------------------------- | ------------------------------- |
@@ -332,8 +334,9 @@ La saisie porte un champ **« Comptabilité »**, sur le devis comme sur la fact
   ouvert ne sort pas des circuits : avoir total, puis nouvelle facture. Revenir
   dans l'export se confirme, le cabinet ayant pu la recevoir à part. Au journal :
   `invoice.manual_activity_changed`.
-- **Un avoir** hérite du choix de sa facture ; un devis le transmet à la sienne. Un
-  devis déjà envoyé ne change plus : le dupliquer.
+- **Un avoir** hérite du choix de sa facture ; un devis l'envoie en se
+  transformant (`POST manual-quotes/:quoteId/invoice`, `activityId` facultative :
+  absente, celle que le devis porte).
 - ⚠️ **Avant la mise en production** : vérifier qu'aucune activité ne s'appelle déjà
   « À ranger » ou « Hors circuits », le nom est unique et la migration échouerait.
 
@@ -345,6 +348,22 @@ n'existe pas : une facture émise a son numéro, seul un avoir la corrige.
 
 Les listes disent d'où vient ce qu'elles proposent : « Pain au chocolat —
 VIE-002-1 (La Folie Coffee) », et de même pour les clients.
+
+### 2.11 Transformer le devis en facture, avec le devis signé (Hugo, 2026-12-29)
+
+Sur la fiche d'un devis, brouillon ou envoyé, une carte **« Transformer en
+facture »** réunit le devis signé, le choix comptable et le geste.
+
+- **Le devis signé est facultatif** : un PDF ou une photo, 10 Mo au plus, jugé sur
+  ses octets (`ScannedDocument`). `PUT` et `GET manual-quotes/:quoteId/signed`.
+- **Il fige un brouillon** : le client l'a reçu, donc le devis passe `sent`, sans
+  e-mail. La base le tient aussi (`manual_quote_signed_not_draft`).
+- **Il se joint encore après coup**, sur un devis expiré ou déjà facturé ; jamais
+  sur un devis refusé.
+- **Un exemplaire remplacé reste rangé** au stockage des pièces client, qui n'a pas
+  de suppression : chaque dépôt a sa clé. Au journal :
+  `manual_quote.signed_received`.
+- « Hors circuits » est fermé à un devis réglé au compte, et la carte dit pourquoi.
 
 ## 4. Les lots
 

@@ -55,6 +55,14 @@ export const MANUAL_QUOTE_FACTS = {
       reason: z.string().min(1),
     }),
   ),
+  /** L'exemplaire SIGNÉ par le client est joint au devis, ou remplacé par un autre. */
+  "manual_quote.signed_received": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      buyerName: z.string().min(1),
+      fileName: z.string().min(1),
+    }),
+  ),
   /** Le devis est FACTURÉ : `invoice`, la facture libre émise, aux montants du devis. */
   "manual_quote.invoiced": fact(
     payload({

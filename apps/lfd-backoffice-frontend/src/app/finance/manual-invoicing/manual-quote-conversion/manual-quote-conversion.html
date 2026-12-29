@@ -1,0 +1,35 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    title="Transformer en facture"
+    subtitle="Aux montants du devis, au centime"
+  />
+  <div class="mqc-stack">
+    <app-manual-quote-signed canWrite [quote]="quote()" (changed)="changed.emit()" />
+    @if (canClassify()) {
+      <app-ledger-choice-cards
+        data-ledger-choice
+        [activities]="activities()"
+        [onAccount]="onAccount()"
+        [(value)]="choice"
+      />
+    }
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
+    }
+    <div>
+      <fold-inline-confirm
+        [message]="
+          quote().signed === null
+            ? 'Aucun devis signé n’est joint. La facture reçoit son numéro et ne se retire plus.'
+            : 'La facture reçoit son numéro et ne se retire plus.'
+        "
+        [labels]="{ confirm: 'Émettre la facture' }"
+        [loading]="busy()"
+        (confirmed)="convert.emit(choice())"
+      >
+        <button foldButton icon="receipt" data-quote-invoice-action>Transformer en facture</button>
+      </fold-inline-confirm>
+    </div>
+  </div>
+</fold-card>

@@ -60,14 +60,23 @@ describe("ajouter une version de compte", () => {
     expect(world.events.factTypes()).toEqual(["accounting_activity.account_added"]);
   });
 
-  it("refuse une version antidatée (hier, à Paris), sans rien écrire ni journaliser", async () => {
+  it("laisse remonter le premier compte d'un taux : aucune pièce n'est partie sans lui", async () => {
+    const { world, add } = handlers();
+    const first = { ...VERSION, effectiveFrom: REF_YESTERDAY };
+    await add.execute(
+      new AddActivityAccountCommand(BTOB_SALES_ACTIVITY_ID, first, "staff_1", "intent-1"),
+    );
+    expect(world.activities.states.get(BTOB_SALES_ACTIVITY_ID)?.accounts).toContainEqual(first);
+  });
+
+  it("refuse d'antidater (hier, à Paris) un taux qui a déjà un compte, sans rien écrire", async () => {
     const { world, add } = handlers();
 
     await expect(
       add.execute(
         new AddActivityAccountCommand(
           BTOB_SALES_ACTIVITY_ID,
-          { ...VERSION, effectiveFrom: REF_YESTERDAY },
+          { ...VERSION, ratePercent: 5.5, effectiveFrom: REF_YESTERDAY },
           "staff_1",
           "intent-1",
         ),

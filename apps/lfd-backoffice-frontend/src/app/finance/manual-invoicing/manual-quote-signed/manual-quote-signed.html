@@ -1,0 +1,45 @@
+<div class="mqs-stack">
+  @if (quote().signed; as signed) {
+    <fold-field-list>
+      <fold-field label="Devis signé" data-signed-name>{{ signed.fileName }}</fold-field>
+      <fold-field label="Joint le">{{ dateTime(signed.receivedAt) }}</fold-field>
+    </fold-field-list>
+    <div>
+      <button
+        foldButton
+        emphasis="outline"
+        icon="download"
+        data-signed-download
+        [loading]="reading()"
+        (click)="download(signed.fileName)"
+      >
+        Télécharger le devis signé
+      </button>
+    </div>
+  }
+  @if (canWrite()) {
+    <fold-file-dropzone
+      data-signed-deposit
+      accept="application/pdf,image/jpeg,image/png,image/heic,.pdf,.jpg,.jpeg,.png,.heic"
+      [multiple]="false"
+      [label]="
+        quote().signed === null
+          ? 'Joindre le devis signé (facultatif)'
+          : 'Le remplacer par un autre'
+      "
+      [hint]="
+        quote().state === 'draft'
+          ? 'Un PDF ou une photo, 10 Mo au plus. Signé, le devis ne se modifie plus.'
+          : 'Un PDF ou une photo, 10 Mo au plus.'
+      "
+      [busy]="depositing()"
+      busyLabel="Dépôt du devis signé…"
+      (filesPicked)="picked($event)"
+    />
+  }
+  @if (error(); as message) {
+    <fold-callout appearance="inset" variant="alert" announce data-signed-error>
+      {{ message }}
+    </fold-callout>
+  }
+</div>

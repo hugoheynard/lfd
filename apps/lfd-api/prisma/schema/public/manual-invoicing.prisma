@@ -181,6 +181,13 @@ model ManualQuote {
   noticeRequestedAt    DateTime?          @map("notice_requested_at") @db.Timestamptz(3)
   /// Facturé ou refusé.
   closedAt             DateTime?          @map("closed_at") @db.Timestamptz(3)
+  /// L'exemplaire signé par le client : sa clé au stockage des pièces client.
+  /// Les cinq colonnes vont ensemble ; un brouillon n'en a pas.
+  signedKey            String?            @map("signed_key")
+  signedFileName       String?            @map("signed_file_name")
+  signedContentType    String?            @map("signed_content_type")
+  signedReceivedAt     DateTime?          @map("signed_received_at") @db.Timestamptz(3)
+  signedByStaffId      String?            @map("signed_by_staff_id")
 
   @@index([legalEntityId])
   @@index([createdAt])

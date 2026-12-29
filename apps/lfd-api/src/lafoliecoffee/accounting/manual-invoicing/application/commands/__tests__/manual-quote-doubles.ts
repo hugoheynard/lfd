@@ -1,3 +1,4 @@
+import { MemoryKeptStore } from "../../../../../../invoicing/channels/__tests__/invoice-reader-doubles.js";
 import { InMemoryGestureIntentLedger } from "../../../../../../platform/intent/__tests__/in-memory-gesture-intent.ledger.js";
 import { OncePerIntent } from "../../../../../../platform/intent/once-per-intent.js";
 import { RecordingDurable } from "../../../../application/commands/__tests__/notice-doubles.js";
@@ -14,6 +15,7 @@ import { ManualQuoteNumber } from "../../../domain/value-objects/manual-quote-nu
 import { ManualQuoteAddressees } from "../../manual-quote-addressees.js";
 import { ManualQuoteDrafting } from "../../manual-quote-drafting.js";
 import { ManualQuoteOpening } from "../../manual-quote-opening.js";
+import { AttachSignedManualQuoteHandler } from "../attach-signed-manual-quote.handler.js";
 import { CreateManualQuoteHandler } from "../create-manual-quote.handler.js";
 import { DeclineManualQuoteHandler } from "../decline-manual-quote.handler.js";
 import { DuplicateManualQuoteHandler } from "../duplicate-manual-quote.handler.js";
@@ -81,6 +83,7 @@ export function quoteWorld() {
   const reader = new QuotesReader(quotes);
   const durable = new RecordingDurable();
   const contacts = new PayerContacts();
+  const kept = new MemoryKeptStore();
   const intents = (): OncePerIntent =>
     new OncePerIntent(new InMemoryGestureIntentLedger(), w.clock);
   const drafting = new ManualQuoteDrafting(w.preparation, w.buyers, w.settings);
@@ -98,6 +101,17 @@ export function quoteWorld() {
     reader,
     durable,
     contacts,
+    kept,
+    attachSigned: new AttachSignedManualQuoteHandler(
+      quotes,
+      reader,
+      kept,
+      w.events,
+      w.uow,
+      intents(),
+      w.clock,
+      w.ids,
+    ),
     create: new CreateManualQuoteHandler(opening, w.uow, intents(), w.clock),
     revise: new ReviseManualQuoteHandler(quotes, drafting, w.events, w.uow, intents(), w.clock),
     send: new SendManualQuoteHandler(

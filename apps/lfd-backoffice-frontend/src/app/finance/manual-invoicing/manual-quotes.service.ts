@@ -4,12 +4,15 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   DeclineManualQuotePayload,
+  InvoiceManualQuotePayload,
   ManualQuoteCreatedView,
   ManualQuoteDetailView,
   ManualQuotePayload,
   ManualQuotesQuery,
   ManualQuotesView,
 } from '@lfd/backoffice-contracts';
+
+import { SIGNED_MANUAL_QUOTE_FIELD } from '@lfd/backoffice-contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 import { intentOptions } from '../../shared/gesture-intents';
@@ -22,7 +25,7 @@ const at = (quoteId: string, gesture = ''): string =>
 /**
  * **Les devis libres** (`plan-facture-libre.md`, § 2.12 decies) : lire,
  * créer, modifier un brouillon, envoyer, envoyer l'e-mail, refuser,
- * facturer, dupliquer, télécharger le PDF. Chaque geste par intention ;
+ * joindre l'exemplaire signé, facturer, dupliquer, télécharger le PDF. Chaque geste par intention ;
  * chaque refus est celui du serveur, qui le nomme.
  */
 @Injectable({ providedIn: 'root' })
@@ -74,16 +77,41 @@ export class ManualQuotesService {
     );
   }
 
-  /** Facture (rend la facture) ou duplique (rend le brouillon neuf). */
-  async derive(
-    quoteId: string,
-    gesture: 'invoice' | 'duplicate',
-    intentKey: string,
-  ): Promise<string> {
+  /** Transforme le devis en facture, sous ce choix comptable ; rend la facture. */
+  async invoice(quoteId: string, activityId: string, intentKey: string): Promise<string> {
     const created = await firstValueFrom(
-      this.http.post<ManualQuoteCreatedView>(at(quoteId, gesture), null, intentOptions(intentKey)),
+      this.http.post<ManualQuoteCreatedView>(
+        at(quoteId, 'invoice'),
+        { activityId } satisfies InvoiceManualQuotePayload,
+        intentOptions(intentKey),
+      ),
     );
     return created.id;
+  }
+
+  /** Rend le brouillon neuf. */
+  async duplicate(quoteId: string, intentKey: string): Promise<string> {
+    const created = await firstValueFrom(
+      this.http.post<ManualQuoteCreatedView>(
+        at(quoteId, 'duplicate'),
+        null,
+        intentOptions(intentKey),
+      ),
+    );
+    return created.id;
+  }
+
+  /** Joint l'exemplaire signé, ou remplace le précédent. */
+  async attachSigned(quoteId: string, file: File, intentKey: string): Promise<void> {
+    const form = new FormData();
+    form.append(SIGNED_MANUAL_QUOTE_FIELD, file, file.name);
+    await firstValueFrom(
+      this.http.put<void>(at(quoteId, 'signed'), form, intentOptions(intentKey)),
+    );
+  }
+
+  async signed(quoteId: string): Promise<Blob> {
+    return firstValueFrom(this.http.get(at(quoteId, 'signed'), { responseType: 'blob' }));
   }
 
   async document(quoteId: string): Promise<Blob> {

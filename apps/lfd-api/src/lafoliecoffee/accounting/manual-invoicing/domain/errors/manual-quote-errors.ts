@@ -58,6 +58,26 @@ export class ManualQuoteClosedError extends BusinessError {
   }
 }
 
+/** Un exemplaire signé sur un devis que le client a refusé. */
+export class ManualQuoteSignedAfterDeclineError extends BusinessError {
+  constructor(number: string) {
+    super(
+      "accounting.manual_quote.signed_after_decline",
+      `Le devis ${number} est noté refusé par le client : il ne reçoit pas d'exemplaire signé. Le dupliquer, puis joindre l'exemplaire signé au nouveau devis.`,
+    );
+  }
+}
+
+/** Aucun exemplaire signé à télécharger. */
+export class ManualQuoteNotSignedError extends ResourceNotFoundError {
+  constructor(number: string) {
+    super(
+      "accounting.manual_quote.not_signed",
+      `Le devis ${number} n'a pas d'exemplaire signé : le joindre depuis sa fiche.`,
+    );
+  }
+}
+
 /** La validité est passée : le devis ne se facture ni ne se refuse plus. */
 export class ManualQuoteExpiredError extends BusinessError {
   constructor(number: string, validUntil: string) {

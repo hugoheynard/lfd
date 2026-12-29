@@ -191,6 +191,53 @@ describe("le cycle d'un devis libre", () => {
     expect(quoteMails()).toHaveLength(0);
   });
 
+  it("se facture sous le choix comptable fait au moment de le transformer", async () => {
+    const entityId = await setUpEntity(staff);
+    const id = await createQuote(entityId);
+    const invoiced = await staff()
+      .post(`${QUOTES}/${id}/invoice`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ activityId: "outside-ledger" })
+      .expect(201);
+    const piece = jsonBody<ManualInvoiceDetailView>(
+      await staff()
+        .get(`${INVOICES}/${jsonBody<{ id: string }>(invoiced).id}`)
+        .expect(200),
+    );
+    expect(piece.activity.id).toBe("outside-ledger");
+  });
+
+  it("le devis signé se joint, se relit à l'octet, et fige le brouillon sans e-mail", async () => {
+    const entityId = await setUpEntity(staff);
+    await automatic(entityId);
+    const id = await createQuote(entityId);
+    await staff().get(`${QUOTES}/${id}/signed`).expect(404);
+
+    const pdf = Buffer.from("%PDF-1.4\nsigné par le client\n%%EOF", "latin1");
+    await staff()
+      .put(`${QUOTES}/${id}/signed`)
+      .set(INTENT_KEY, freshIntent())
+      .attach("file", pdf, { filename: "signe.pdf", contentType: "application/pdf" })
+      .expect(204);
+    await ctx.drain();
+
+    await expect(detail(id)).resolves.toMatchObject({
+      state: "sent",
+      signed: { fileName: "signe.pdf" },
+    });
+    expect(quoteMails()).toHaveLength(0);
+    const file = await staff().get(`${QUOTES}/${id}/signed`).expect(200);
+    expect(file.headers["content-disposition"]).toContain("attachment");
+    expect(file.headers["x-content-type-options"]).toBe("nosniff");
+    expect(Buffer.compare(file.body as Buffer, pdf)).toBe(0);
+
+    await invoice(id).expect(201);
+    await expect(detail(id)).resolves.toMatchObject({
+      state: "invoiced",
+      signed: { fileName: "signe.pdf" },
+    });
+  });
+
   it("ne facture jamais deux fois un devis (409), rien de plus n'est émis", async () => {
     const entityId = await setUpEntity(staff);
     const id = await createQuote(entityId);

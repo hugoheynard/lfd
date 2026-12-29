@@ -53,6 +53,19 @@ export const manualQuotePayloadSchema = z.object({
 });
 export type ManualQuotePayload = z.infer<typeof manualQuotePayloadSchema>;
 
+/**
+ * `POST admin/accounting/manual-quotes/:quoteId/invoice` — le choix comptable
+ * de la facture, fait au moment de transformer le devis. Sans corps ou sans
+ * activité : celle que le devis porte.
+ */
+export const invoiceManualQuotePayloadSchema = z
+  .object({ activityId: z.string().min(1).optional() })
+  .nullish();
+export type InvoiceManualQuotePayload = z.infer<typeof invoiceManualQuotePayloadSchema>;
+
+/** Le champ multipart de `PUT admin/accounting/manual-quotes/:quoteId/signed`. */
+export const SIGNED_MANUAL_QUOTE_FIELD = "file";
+
 /** `POST admin/accounting/manual-quotes/:quoteId/decline` — le motif du refus du client. */
 export const declineManualQuotePayloadSchema = z.object({
   reason: z.string().max(TEXT_MAX),
@@ -118,6 +131,8 @@ export interface ManualQuoteDetailView extends ManualQuoteSummaryView {
   readonly declineReason: string | null;
   /** Le devis d'où celui-ci a été dupliqué ; `null` sinon. */
   readonly duplicatedFrom: { readonly id: string; readonly number: string } | null;
+  /** L'exemplaire signé par le client ; `null` tant qu'aucun n'est joint. */
+  readonly signed: { readonly fileName: string; readonly receivedAt: string } | null;
   /** L'e-mail « Votre devis » ; `null` tant qu'il est brouillon. */
   readonly notice: ManualInvoiceNoticeView | null;
 }

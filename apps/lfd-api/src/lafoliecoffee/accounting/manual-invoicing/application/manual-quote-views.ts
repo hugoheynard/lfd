@@ -72,6 +72,13 @@ export class ManualQuoteViews {
       sentAt: quote.sentAt?.toISOString() ?? null,
       declineReason: quote.declineReason,
       duplicatedFrom: source === null ? null : { id: source.id, number: source.number },
+      signed:
+        quote.signed === null
+          ? null
+          : {
+              fileName: quote.signed.fileName,
+              receivedAt: quote.signed.receivedAt.toISOString(),
+            },
       notice,
     };
   }

@@ -239,6 +239,8 @@ describe('NewManualInvoicePage', () => {
     await settle(fixture);
 
     expect(host(fixture).querySelector('[data-issue]')).toBeNull();
+    // Le choix comptable se fait en transformant le devis en facture.
+    expect(host(fixture).querySelector('[data-ledger-choice]')).toBeNull();
     expect(host(fixture).querySelector<HTMLButtonElement>('[data-quote-save]')?.disabled).toBe(
       false,
     );

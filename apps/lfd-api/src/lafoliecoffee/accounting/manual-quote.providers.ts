@@ -1,5 +1,6 @@
 import type { Provider, Type } from "@nestjs/common";
 
+import { AttachSignedManualQuoteHandler } from "./manual-invoicing/application/commands/attach-signed-manual-quote.handler.js";
 import { CreateManualQuoteHandler } from "./manual-invoicing/application/commands/create-manual-quote.handler.js";
 import { DeclineManualQuoteHandler } from "./manual-invoicing/application/commands/decline-manual-quote.handler.js";
 import { DuplicateManualQuoteHandler } from "./manual-invoicing/application/commands/duplicate-manual-quote.handler.js";
@@ -18,6 +19,7 @@ import { ManualQuoteViews } from "./manual-invoicing/application/manual-quote-vi
 import { GetManualQuoteDocumentHandler } from "./manual-invoicing/application/queries/get-manual-quote-document.handler.js";
 import { GetManualQuoteSpecimenHandler } from "./manual-invoicing/application/queries/get-manual-quote-specimen.handler.js";
 import { GetManualQuoteHandler } from "./manual-invoicing/application/queries/get-manual-quote.handler.js";
+import { GetSignedManualQuoteHandler } from "./manual-invoicing/application/queries/get-signed-manual-quote.handler.js";
 import { ListManualQuotesHandler } from "./manual-invoicing/application/queries/list-manual-quotes.handler.js";
 import {
   ManualQuoteNumbering,
@@ -54,12 +56,14 @@ export const MANUAL_QUOTE_PROVIDERS: readonly Provider[] = [
   SendManualQuoteHandler,
   SendManualQuoteNoticeHandler,
   DeclineManualQuoteHandler,
+  AttachSignedManualQuoteHandler,
   InvoiceManualQuoteHandler,
   DuplicateManualQuoteHandler,
   ListManualQuotesHandler,
   GetManualQuoteHandler,
   GetManualQuoteDocumentHandler,
   GetManualQuoteSpecimenHandler,
+  GetSignedManualQuoteHandler,
 ];
 
 export const MANUAL_QUOTE_CONTROLLERS: readonly Type[] = [AdminManualQuotesController];

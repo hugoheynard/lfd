@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 
@@ -8,6 +9,7 @@ import type { ManualQuoteDetailView, StaffPermission } from '@lfd/backoffice-con
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { NotifyService } from '../../../notify.service';
 import { CALCULATION } from '../manual-invoicing.testing';
+import { ManualInvoicingReferencesService } from '../manual-invoicing-references.service';
 import { ManualQuotesService } from '../manual-quotes.service';
 import { ManualQuotePage } from './manual-quote-page';
 
@@ -42,6 +44,7 @@ function quote(over: Partial<ManualQuoteDetailView> = {}): ManualQuoteDetailView
     sentAt: '2026-12-12T09:00:00.000Z',
     declineReason: null,
     duplicatedFrom: null,
+    signed: null,
     notice: { state: 'held', sentAt: null, recipients: ['jeanne@martin.test'] },
     ...over,
   };
@@ -53,8 +56,12 @@ class FakeApi {
   one(): Promise<ManualQuoteDetailView> {
     return this.answer();
   }
-  derive(_id: string, gesture: string): Promise<string> {
-    this.derived.push(gesture);
+  invoice(_id: string, activityId: string): Promise<string> {
+    this.derived.push(`invoice:${activityId}`);
+    return Promise.resolve('inv9');
+  }
+  duplicate(): Promise<string> {
+    this.derived.push('duplicate');
     return Promise.resolve('inv9');
   }
 }
@@ -68,6 +75,10 @@ async function render(
     providers: [
       provideRouter([]),
       { provide: ManualQuotesService, useValue: api },
+      {
+        provide: ManualInvoicingReferencesService,
+        useValue: { activities: () => Promise.resolve({ activities: [] }) },
+      },
       { provide: NotifyService, useValue: { success: () => undefined, error: () => undefined } },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
     ],
@@ -81,7 +92,11 @@ async function render(
 
 const host = (fixture: ComponentFixture<ManualQuotePage>): HTMLElement =>
   fixture.nativeElement as HTMLElement;
-const WRITE: readonly StaffPermission[] = ['manual_invoices:read', 'manual_invoices:write'];
+const WRITE: readonly StaffPermission[] = [
+  'manual_invoices:read',
+  'manual_invoices:write',
+  'company_finance:read',
+];
 
 describe('ManualQuotePage', () => {
   it('montre le devis envoyé, sa validité, et ses gestes de réponse', async () => {
@@ -117,6 +132,47 @@ describe('ManualQuotePage', () => {
     const api = new FakeApi();
     api.answer = () => Promise.reject(new HttpErrorResponse({ status: 404 }));
     expect(host(await render(api, WRITE)).textContent).toContain('Devis introuvable');
+  });
+
+  /** Demandé par Hugo le 2026-12-29 : le choix comptable se fait en facturant, pas sur le devis. */
+  it('transforme le devis en facture sous le choix comptable fait ici', async () => {
+    const api = new FakeApi();
+    const fixture = await render(api, WRITE);
+    const opened: unknown[] = [];
+    TestBed.inject(Router).navigate = (commands: readonly unknown[]) => {
+      opened.push(commands);
+      return Promise.resolve(true);
+    };
+    fixture.debugElement
+      .query(By.css('app-manual-quote-conversion'))
+      .triggerEventHandler('convert', 'outside-ledger');
+    await fixture.whenStable();
+    expect(api.derived).toEqual(['invoice:outside-ledger']);
+    expect(opened).toEqual([['/finance/factures-libres', 'inv9']]);
+  });
+
+  it('joindre le devis signé garde le choix comptable en cours', async () => {
+    const api = new FakeApi();
+    const fixture = await render(api, WRITE);
+    const cards = fixture.debugElement.query(By.css('[data-ledger-choice]'));
+    cards.triggerEventHandler('valueChange', 'outside-ledger');
+    api.answer = () =>
+      Promise.resolve(
+        quote({ signed: { fileName: 'signe.pdf', receivedAt: '2026-12-29T10:00:00.000Z' } }),
+      );
+    fixture.debugElement
+      .query(By.css('app-manual-quote-conversion'))
+      .triggerEventHandler('changed', undefined);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(host(fixture).querySelector('[data-signed-name]')?.textContent).toContain('signe.pdf');
+    expect(
+      (
+        fixture.debugElement.query(By.css('[data-ledger-choice]')).componentInstance as {
+          value: () => string;
+        }
+      ).value(),
+    ).toBe('outside-ledger');
   });
 
   it('dupliquer ouvre le brouillon neuf', async () => {

@@ -101,6 +101,20 @@ export const MANUAL_QUOTE_SCENARIOS: ScenarioSet = {
     body: { reason: "Trop cher" },
   }),
 
+  /** Rejoué, le dépôt ne range pas un second exemplaire. */
+  [routeKey(CONTROLLER, "attachSigned")]: async (world) => ({
+    sub: STAFF,
+    path: `${ROUTE}/${(await seededQuote(world, true)).id}/signed`,
+    files: [
+      {
+        field: "file",
+        content: Buffer.from("%PDF-1.4\n%%EOF", "latin1"),
+        filename: "signe.pdf",
+        contentType: "application/pdf",
+      },
+    ],
+  }),
+
   /** Rejouée, la facturation rend la même facture : une seule pièce, un seul numéro. */
   [routeKey(CONTROLLER, "invoice")]: async (world) => ({
     sub: STAFF,

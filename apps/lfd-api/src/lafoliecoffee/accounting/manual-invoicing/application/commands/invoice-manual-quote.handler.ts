@@ -36,6 +36,9 @@ const INVOICE_GESTURE = "accounting.manual-quote.invoice";
  * facturé ; `invoice_id` unique tient la même règle en base. Un devis expiré
  * se refuse avant le numéro.
  *
+ * Le choix comptable se fait ici, pas sur le devis (Hugo, 2026-12-29) ; sans
+ * lui, l'activité que le devis porte.
+ *
  * Un brouillon passe en facture par le même geste, sans être envoyé.
  *
  * @throws {ManualQuoteNotFoundError}
@@ -65,7 +68,7 @@ export class InvoiceManualQuoteHandler implements ICommandHandler<
         actorId: command.staffId,
         key: command.intentKey,
         gesture: INVOICE_GESTURE,
-        subject: intentSubject(command.quoteId),
+        subject: intentSubject(command.quoteId, command.activityId ?? ""),
       },
       CREATED_ID_REPLAY,
       (seal) =>
@@ -74,20 +77,23 @@ export class InvoiceManualQuoteHandler implements ICommandHandler<
           if (quote === null) {
             throw new ManualQuoteNotFoundError(command.quoteId);
           }
-          const invoiceId = await this.invoice(quote, command.staffId);
+          const invoiceId = await this.invoice(quote, command);
           await seal(invoiceId);
           return invoiceId;
         }),
     );
   }
 
-  private async invoice(quote: ManualQuote, staffId: string): Promise<string> {
+  private async invoice(
+    quote: ManualQuote,
+    { activityId, staffId }: InvoiceManualQuoteCommand,
+  ): Promise<string> {
     const at = this.clock.now();
     const today = instantToLocal(at).day;
     quote.assertInvoiceable(today);
     const state = quote.toState();
     const [context, settings] = await Promise.all([
-      this.preparation.contextOf(state.activityId, state.legalEntityId),
+      this.preparation.contextOf(activityId ?? state.activityId, state.legalEntityId),
       this.settings.of(state.legalEntityId),
     ]);
     const invoiceId = this.ids.next();

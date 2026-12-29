@@ -26,7 +26,7 @@
       icon="copy"
       data-quote-duplicate
       [loading]="busy() === 'duplicate'"
-      (click)="derive('duplicate')"
+      (click)="duplicate()"
     >
       Dupliquer
     </button>
@@ -59,7 +59,6 @@
               <fold-field label="Acheteur">
                 {{ q.buyerName }} · {{ buyerKinds[q.buyerKind] }}
               </fold-field>
-              <fold-field label="Comptabilité">{{ q.activity.name ?? q.activity.id }}</fold-field>
               <fold-field label="Établi le">{{ day(q.createdOn) }}</fold-field>
               <fold-field label="Valable jusqu'au">{{ day(q.validUntil) }}</fold-field>
               <fold-field label="Livraison">{{ deliveryLabel(q) }}</fold-field>
@@ -108,34 +107,32 @@
                 >
                   <button foldButton icon="mail" data-quote-send>Envoyer le devis</button>
                 </fold-inline-confirm>
-                <fold-inline-confirm
-                  message="Le brouillon devient une facture, aux mêmes montants. Elle reçoit son numéro et ne se retire plus ; le devis n'est pas envoyé."
-                  [labels]="{ confirm: 'Passer en facture' }"
-                  [loading]="busy() === 'invoice'"
-                  (confirmed)="derive('invoice')"
-                >
-                  <button foldButton emphasis="outline" icon="receipt" data-draft-invoice>
-                    Passer en facture
-                  </button>
-                </fold-inline-confirm>
               </div>
+            </fold-card>
+          }
+
+          @if (canWrite() && (isDraft() || isOpen())) {
+            <app-manual-quote-conversion
+              [quote]="q"
+              [busy]="busy() === 'invoice'"
+              (changed)="refresh()"
+              (convert)="invoice($event)"
+            />
+          } @else if (q.signed !== null || (canWrite() && q.state !== 'declined')) {
+            <fold-card>
+              <fold-element-title variant="title" title="Devis signé" />
+              <app-manual-quote-signed
+                [quote]="q"
+                [canWrite]="canWrite() && q.state !== 'declined'"
+                (changed)="refresh()"
+              />
             </fold-card>
           }
 
           @if (canWrite() && isOpen()) {
             <fold-card>
-              <fold-element-title variant="title" title="Réponse du client" />
+              <fold-element-title variant="title" title="Le client refuse" />
               <div class="mqp-actions">
-                <fold-inline-confirm
-                  message="La facture reprend les montants du devis, au centime, et reçoit son numéro."
-                  [labels]="{ confirm: 'Facturer' }"
-                  [loading]="busy() === 'invoice'"
-                  (confirmed)="derive('invoice')"
-                >
-                  <button foldButton icon="receipt" data-quote-invoice-action>
-                    Facturer ce devis
-                  </button>
-                </fold-inline-confirm>
                 <fold-input label="Motif du refus" [(value)]="reason" />
                 <button
                   foldButton

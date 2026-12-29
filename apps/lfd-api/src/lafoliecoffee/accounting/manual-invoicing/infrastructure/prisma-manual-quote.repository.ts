@@ -14,6 +14,7 @@ import {
   ManualQuote,
   type ManualQuoteBuyer,
   type ManualQuoteState,
+  type SignedManualQuote,
 } from "../domain/entities/manual-quote.js";
 import {
   ManualQuoteRepository,
@@ -72,6 +73,29 @@ function known<T extends string>(values: readonly T[], raw: string, field: strin
   return value;
 }
 
+/** Les cinq colonnes vont ensemble (`manual_quote_signed_whole`). */
+function signedOf(row: ManualQuoteRow): SignedManualQuote | null {
+  const { signedKey, signedFileName, signedContentType, signedReceivedAt, signedByStaffId } = row;
+  if (signedKey === null) {
+    return null;
+  }
+  if (
+    signedFileName === null ||
+    signedContentType === null ||
+    signedReceivedAt === null ||
+    signedByStaffId === null
+  ) {
+    throw new CorruptedRecordError("manual_quote.signed_key");
+  }
+  return {
+    key: signedKey,
+    fileName: signedFileName,
+    contentType: signedContentType,
+    receivedAt: signedReceivedAt,
+    staffId: signedByStaffId,
+  };
+}
+
 function stateOf(row: ManualQuoteRow): ManualQuoteState {
   const buyerKind = known(INVOICE_BUYER_KINDS, row.buyerKind, "manual_quote.buyer_kind");
   const buyer: ManualQuoteBuyer =
@@ -104,6 +128,7 @@ function stateOf(row: ManualQuoteRow): ManualQuoteState {
     sentAt: row.sentAt,
     noticeRequestedAt: row.noticeRequestedAt,
     closedAt: row.closedAt,
+    signed: signedOf(row),
   };
 }
 
@@ -131,6 +156,11 @@ function columnsOf(state: ManualQuoteState) {
     sentAt: state.sentAt,
     noticeRequestedAt: state.noticeRequestedAt,
     closedAt: state.closedAt,
+    signedKey: state.signed?.key ?? null,
+    signedFileName: state.signed?.fileName ?? null,
+    signedContentType: state.signed?.contentType ?? null,
+    signedReceivedAt: state.signed?.receivedAt ?? null,
+    signedByStaffId: state.signed?.staffId ?? null,
   };
 }
 

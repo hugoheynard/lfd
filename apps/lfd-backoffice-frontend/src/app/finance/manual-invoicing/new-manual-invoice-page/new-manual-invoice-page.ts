@@ -163,8 +163,16 @@ export class NewManualInvoicePage {
   });
   /** Le choix comptable : à ranger plus tard, une activité, ou hors circuits. */
   protected readonly ledgerChoice = signal<string>(UNCLASSIFIED_ACTIVITY_ID);
+  /**
+   * L'activité transmise. Un devis neuf n'en choisit pas : elle porte sur la
+   * facture, et se choisit en transformant le devis (Hugo, 2026-12-29). Un
+   * brouillon rouvert garde celle qu'il a.
+   */
+  private readonly activityId = computed(() =>
+    this.isQuote() && this.id() === undefined ? UNCLASSIFIED_ACTIVITY_ID : this.ledgerChoice(),
+  );
   protected readonly outsideLedger = computed(
-    () => this.ledgerChoice() === OUTSIDE_LEDGER_ACTIVITY_ID,
+    () => this.activityId() === OUTSIDE_LEDGER_ACTIVITY_ID,
   );
   protected readonly entries = signal<readonly DraftEntry[]>([
     { kind: 'line', line: blankLine('first') },
@@ -207,7 +215,7 @@ export class NewManualInvoicePage {
   protected readonly issueError = this.submission.error;
 
   private readonly lists = new ManualInvoiceReferenceLists(
-    computed(() => narrowingActivityOf(this.ledgerChoice())),
+    computed(() => narrowingActivityOf(this.activityId())),
   );
   protected readonly activities = this.lists.activities;
   protected readonly entityOptions = this.lists.entityOptions;
@@ -242,7 +250,7 @@ export class NewManualInvoicePage {
 
   private readonly calculation = computed(() =>
     calculationOf({
-      activityId: this.ledgerChoice() === UNCLASSIFIED_ACTIVITY_ID ? null : this.ledgerChoice(),
+      activityId: this.activityId() === UNCLASSIFIED_ACTIVITY_ID ? null : this.activityId(),
       entries: this.entries(),
       documentDiscount: this.offered() ? NO_DISCOUNT : this.documentDiscount(),
       delivery: this.offered() ? '' : this.delivery(),

@@ -120,6 +120,23 @@ const declined: Phrase = (fact) => {
   );
 };
 
+/** « a joint l'exemplaire signé du devis « DV-… » par X (« signe.pdf ») ». */
+const signedReceived: Phrase = (fact) => {
+  const fileName = fact.payload['fileName'];
+  return byActor(
+    fact,
+    [
+      text('a joint l’exemplaire signé par '),
+      buyer(fact),
+      text(' pour '),
+      ...quote(fact),
+      text(' — '),
+      value(typeof fileName === 'string' ? fileName : '—'),
+    ],
+    ['subjectLabel', 'buyerName', 'fileName'],
+  );
+};
+
 /** « a facturé le devis « DV-… » : la facture libre « FA-… » — 42,20 € ». */
 const invoiced: Phrase = (fact) =>
   byActor(
@@ -141,5 +158,6 @@ export const MANUAL_QUOTE_PHRASES = {
   'manual_quote.sent': sent,
   'manual_quote.notice_requested': noticeRequested,
   'manual_quote.declined': declined,
+  'manual_quote.signed_received': signedReceived,
   'manual_quote.invoiced': invoiced,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

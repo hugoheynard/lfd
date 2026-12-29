@@ -20,7 +20,8 @@
     <fold-choice-card
       value="outside"
       title="Hors circuits"
-      description="Jamais dans l'export, ni en prélèvement. Elle garde son numéro et sa TVA reste due : transmettez-la au cabinet vous-même."
+      [description]="outsideDescription()"
+      [disabled]="onAccount()"
     />
   </fold-choice-group>
   @if (side() === 'export') {

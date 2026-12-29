@@ -50,6 +50,14 @@ describe('le devis libre au journal', () => {
     ).toContain('motif : Trop cher');
     expect(
       renderFact(
+        fact('manual_quote.signed_received', {
+          buyerName: 'Traiteur Martin',
+          fileName: 'signe.pdf',
+        }),
+      ).sentence,
+    ).toContain('a joint l’exemplaire signé par Traiteur Martin');
+    expect(
+      renderFact(
         fact('manual_quote.invoiced', {
           invoice: { id: 'inv_1', name: 'FA-LFD-2026-000003' },
           totalCents: 4_220,
