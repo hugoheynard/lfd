@@ -1,13 +1,7 @@
 <fold-card>
   <fold-element-title variant="title" title="Comptabilité" />
   <div class="mil-stack">
-    <fold-listbox
-      label="Export et prélèvement"
-      data-ledger-choice
-      [hint]="hint()"
-      [options]="options()"
-      [(value)]="choice"
-    />
+    <app-ledger-choice-cards data-ledger-choice [activities]="activities()" [(value)]="choice" />
     @if (error(); as message) {
       <fold-callout appearance="inset" variant="alert" announce data-ledger-error>
         {{ message }}

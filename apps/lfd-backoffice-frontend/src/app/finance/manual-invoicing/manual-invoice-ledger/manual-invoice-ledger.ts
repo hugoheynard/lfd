@@ -19,14 +19,13 @@ import {
   FoldCardComponent,
   FoldElementTitleComponent,
   FoldInlineConfirmComponent,
-  FoldListboxComponent,
 } from 'fold-ng';
 
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { NotifyService } from '../../../notify.service';
 import { GestureIntents } from '../../../shared/gesture-intents';
-import { ledgerChoiceHint, ledgerChoiceOptions } from '../ledger-choice';
+import { LedgerChoiceCards } from '../ledger-choice-cards/ledger-choice-cards';
 import { ManualInvoicesService } from '../manual-invoices.service';
 import { ManualInvoicingReferencesService } from '../manual-invoicing-references.service';
 
@@ -46,7 +45,7 @@ import { ManualInvoicingReferencesService } from '../manual-invoicing-references
     FoldCardComponent,
     FoldElementTitleComponent,
     FoldInlineConfirmComponent,
-    FoldListboxComponent,
+    LedgerChoiceCards,
   ],
   templateUrl: './manual-invoice-ledger.html',
   styleUrl: './manual-invoice-ledger.scss',
@@ -61,10 +60,8 @@ export class ManualInvoiceLedger {
   /** Le choix a changé : relire la facture. */
   readonly changed = output();
 
-  private readonly activities = signal<readonly AccountingActivityView[]>([]);
+  protected readonly activities = signal<readonly AccountingActivityView[]>([]);
   protected readonly choice = linkedSignal(() => this.invoice().activity.id);
-  protected readonly options = computed(() => ledgerChoiceOptions(this.activities()));
-  protected readonly hint = computed(() => ledgerChoiceHint(this.choice()));
   protected readonly dirty = computed(() => this.choice() !== this.invoice().activity.id);
   /** Transmise à part, puis exportée : la vente compterait deux fois. */
   protected readonly comesBack = computed(

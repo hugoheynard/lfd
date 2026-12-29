@@ -46,7 +46,8 @@ import {
   type DraftEntry,
   type DraftFee,
 } from '../manual-invoice-draft';
-import { ledgerChoiceHint, ledgerChoiceOptions, narrowingActivityOf } from '../ledger-choice';
+import { narrowingActivityOf } from '../ledger-choice';
+import { LedgerChoiceCards } from '../ledger-choice-cards/ledger-choice-cards';
 import { ManualInvoiceEntries } from '../manual-invoice-entries/manual-invoice-entries';
 import { parisDay } from '../manual-invoice-format';
 import {
@@ -112,6 +113,7 @@ type LoadState = 'loading' | 'error' | 'ready';
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     FoldViewToggleComponent,
+    LedgerChoiceCards,
     ManualInvoiceAdjustments,
     ManualInvoiceBuyer,
     ManualInvoiceEntries,
@@ -164,7 +166,6 @@ export class NewManualInvoicePage {
   protected readonly outsideLedger = computed(
     () => this.ledgerChoice() === OUTSIDE_LEDGER_ACTIVITY_ID,
   );
-  protected readonly ledgerHint = computed(() => ledgerChoiceHint(this.ledgerChoice()));
   protected readonly entries = signal<readonly DraftEntry[]>([
     { kind: 'line', line: blankLine('first') },
   ]);
@@ -208,7 +209,7 @@ export class NewManualInvoicePage {
   private readonly lists = new ManualInvoiceReferenceLists(
     computed(() => narrowingActivityOf(this.ledgerChoice())),
   );
-  protected readonly ledgerOptions = computed(() => ledgerChoiceOptions(this.lists.activities()));
+  protected readonly activities = this.lists.activities;
   protected readonly entityOptions = this.lists.entityOptions;
   protected readonly rates = this.lists.rates;
   protected readonly activityArticles = this.lists.activityArticles;

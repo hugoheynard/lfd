@@ -1,0 +1,37 @@
+<div class="lcc-stack">
+  <fold-choice-group
+    label="Que fait la comptabilité de cette facture ?"
+    [columns]="3"
+    [value]="side()"
+    (valueChange)="chooseSide($event)"
+    data-ledger-side
+  >
+    <fold-choice-card
+      value="later"
+      title="À ranger plus tard"
+      description="Vous ne savez pas encore. L'export comptable la met de côté, et vous la rangez ensuite depuis sa fiche."
+    />
+    <fold-choice-card
+      value="export"
+      title="Dans l'export comptable"
+      description="Elle part au cabinet dans le prochain fichier, avec vos autres factures."
+      [disabled]="options().length === 0"
+    />
+    <fold-choice-card
+      value="outside"
+      title="Hors circuits"
+      description="Jamais dans l'export, ni en prélèvement. Elle garde son numéro et sa TVA reste due : transmettez-la au cabinet vous-même."
+    />
+  </fold-choice-group>
+  @if (side() === 'export') {
+    <fold-listbox
+      label="Activité"
+      required
+      hint="Elle dit au cabinet sur quels comptes ranger la vente."
+      data-ledger-activity
+      [options]="options()"
+      [value]="value()"
+      (selectionChange)="chooseActivity($event)"
+    />
+  }
+</div>

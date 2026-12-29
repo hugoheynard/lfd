@@ -134,11 +134,9 @@
 
           <fold-card>
             <fold-element-title variant="title" title="Comptabilité" />
-            <fold-listbox
-              label="Export et prélèvement"
+            <app-ledger-choice-cards
               data-ledger-choice
-              [hint]="ledgerHint()"
-              [options]="ledgerOptions()"
+              [activities]="activities()"
               [(value)]="ledgerChoice"
             />
           </fold-card>

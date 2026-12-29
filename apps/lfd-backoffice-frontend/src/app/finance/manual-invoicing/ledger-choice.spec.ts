@@ -1,25 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { ledgerChoiceOptions, narrowingActivityOf } from './ledger-choice';
+import { ledgerSideOf, narrowingActivityOf, salesActivityOptions } from './ledger-choice';
 
 describe('le choix comptable', () => {
-  it('propose chaque activité une fois, entre « À ranger » et « Hors circuits »', () => {
+  it('ne liste que les activités de vente', () => {
     const activity = (id: string, name: string) => ({ id, name, accounts: [] });
-    const options = ledgerChoiceOptions([
+    const options = salesActivityOptions([
       activity('unclassified', 'À ranger'),
       activity('btob-sales-pf', 'BTOB - ventes PF'),
       activity('outside-ledger', 'Hors circuits'),
     ]);
-    expect(options.map(({ value }) => value)).toEqual([
-      'unclassified',
-      'btob-sales-pf',
-      'outside-ledger',
-    ]);
+    expect(options).toEqual([{ value: 'btob-sales-pf', label: 'BTOB - ventes PF' }]);
   });
 
   it('ne borne les taux et les articles que pour une vraie activité', () => {
     expect(narrowingActivityOf('unclassified')).toBeNull();
     expect(narrowingActivityOf('outside-ledger')).toBeNull();
     expect(narrowingActivityOf('btob-sales-pf')).toBe('btob-sales-pf');
+    expect(ledgerSideOf('btob-sales-pf')).toBe('export');
   });
 });
