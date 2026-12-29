@@ -30,6 +30,27 @@ describe('buildTimeline — régimes de règlement', () => {
     expect(stateOf(steps, 'in_production')).toBe('current');
   });
 
+  // Régression : la frise disait « Facturée au terme » de toute commande `not_required`.
+  it.each([
+    ['billed_outside', 'Facturée hors de l’application'],
+    ['shop_till', 'À régler en boutique'],
+    ['third_party_app', 'Prépayé — application tierce'],
+    ['offered', 'Offerte'],
+  ] as const)('%s ne se dit pas « facturée au terme »', (settlement, label) => {
+    const [payment] = buildTimeline({ ...order('placed', 'not_required'), settlement }, 'staff');
+
+    expect(payment).toMatchObject({ label, state: 'done', detail: 'rien à facturer chez nous' });
+  });
+
+  it('au compte, la facture viendra au terme', () => {
+    const [payment] = buildTimeline({
+      ...order('placed', 'not_required'),
+      settlement: 'account',
+    });
+
+    expect(payment?.label).toBe('Facturée au terme');
+  });
+
   it('carte en attente : le règlement est l’étape courante, rien ne l’est en production', () => {
     const steps = buildTimeline(order('placed', 'pending'));
 

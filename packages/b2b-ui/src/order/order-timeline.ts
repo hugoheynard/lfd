@@ -6,7 +6,7 @@ import type {
 } from '@lfd/contracts';
 import type { FoldIconName, FoldTimelineNode } from 'fold-ng';
 
-import { formatOrderDay, formatOrderInstant } from './order-format';
+import { formatOrderDay, formatOrderInstant, settlementStatusLabel } from './order-format';
 
 /**
  * La **frise d'avancement** d'une commande : un rail unique, règlement d'abord,
@@ -204,7 +204,18 @@ const TAIL_STEPS: Readonly<Record<FulfillmentMethod, readonly StepSpec[]>> = {
   ],
 };
 
-/** L'étape de règlement, telle que le régime de la commande la raconte. */
+/**
+ * Les régimes que `not_required` raconte au terme. `free`, un total nul, garde ce mot :
+ * son badge dit le même.
+ */
+const ACCOUNT_REGIMES: ReadonlySet<CustomerOrderView['settlement'] | undefined> = new Set([
+  'account',
+  'free',
+  // Une réponse sans régime : le statut seul parle.
+  undefined,
+]);
+
+/** L'étape de règlement, telle que son statut la raconte. */
 const PAYMENT_STEPS: Readonly<
   Record<PaymentStatus, { label: string; icon: FoldIconName; state: StepState; detail: string }>
 > = {
@@ -311,14 +322,26 @@ function closedStep(status: 'cancelled' | 'no_show', audience: OrderAudience): T
 }
 
 /**
+ * L'étape de règlement. `not_required` couvre bien plus que le compte d'un pro :
+ * une commande offerte, interne, ou réglée hors de chez nous n'est pas « facturée
+ * au terme ». Elle se dit alors par son régime, avec les mots du badge.
+ */
+function paymentStepOf(order: CustomerOrderView): (typeof PAYMENT_STEPS)[PaymentStatus] {
+  const step = PAYMENT_STEPS[order.paymentStatus];
+  return order.paymentStatus !== 'not_required' || ACCOUNT_REGIMES.has(order.settlement)
+    ? step
+    : { ...step, label: settlementStatusLabel(order), detail: 'rien à facturer chez nous' };
+}
+
+/**
  * La frise d'une commande, dérivée de ses seuls vrais champs (`status`,
- * `paymentStatus`, `fulfillmentMethod`, `placedAt`) — aucune invention.
+ * `paymentStatus`, `settlement`, `fulfillmentMethod`, `placedAt`) — aucune invention.
  */
 export function buildTimeline(
   order: CustomerOrderView,
   audience: OrderAudience = 'client',
 ): readonly TimelineStep[] {
-  const pay = PAYMENT_STEPS[order.paymentStatus];
+  const pay = paymentStepOf(order);
   const payment: TimelineStep = {
     key: 'payment',
     label: pay.label,
