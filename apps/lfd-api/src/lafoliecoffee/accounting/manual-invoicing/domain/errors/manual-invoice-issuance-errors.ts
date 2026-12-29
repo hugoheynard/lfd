@@ -169,3 +169,33 @@ export class BillableBuyerNotFoundError extends ResourceNotFoundError {
     );
   }
 }
+
+/** « Au compte » ouvrirait seul un lien de paiement : hors circuits, rien ne s'encaisse seul. */
+export class OutsideLedgerOnAccountError extends BusinessError {
+  constructor() {
+    super(
+      "accounting.manual_invoice.outside_ledger_on_account",
+      "Une facture hors circuits ne suit pas les conditions du compte client : choisir le virement, ou la remettre dans les circuits.",
+    );
+  }
+}
+
+/** Le choix comptable d'une facture dont une pièce est déjà dans un fichier. */
+export class ManualInvoiceAlreadyExportedError extends BusinessError {
+  constructor(number: string) {
+    super(
+      "accounting.manual_invoice.already_exported",
+      `La facture ${number} (ou un de ses avoirs) est déjà dans un fichier d'export : son choix comptable ne change plus. La corriger avec le cabinet.`,
+    );
+  }
+}
+
+/** Une facture dont le lien de paiement est ouvert ne sort pas des circuits après coup. */
+export class CardLinkOutsideLedgerError extends BusinessError {
+  constructor(number: string) {
+    super(
+      "accounting.manual_invoice.card_link_outside_ledger",
+      `La facture ${number} se règle par un lien de paiement déjà ouvert : elle reste dans les circuits. Pour l'en sortir, émettre un avoir total, puis une nouvelle facture au virement.`,
+    );
+  }
+}

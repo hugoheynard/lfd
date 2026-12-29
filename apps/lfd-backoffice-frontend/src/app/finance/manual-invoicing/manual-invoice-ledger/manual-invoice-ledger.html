@@ -1,0 +1,35 @@
+<fold-card>
+  <fold-element-title variant="title" title="Comptabilité" />
+  <div class="mil-stack">
+    <fold-listbox
+      label="Export et prélèvement"
+      data-ledger-choice
+      [hint]="hint()"
+      [options]="options()"
+      [(value)]="choice"
+    />
+    @if (error(); as message) {
+      <fold-callout appearance="inset" variant="alert" announce data-ledger-error>
+        {{ message }}
+      </fold-callout>
+    }
+    @if (dirty()) {
+      <div>
+        @if (comesBack()) {
+          <fold-inline-confirm
+            message="Cette facture était hors circuits. Vérifiez que le cabinet ne l'a pas déjà reçue à part : elle serait comptée deux fois."
+            [labels]="{ confirm: 'La remettre dans l’export' }"
+            [loading]="saving()"
+            (confirmed)="save()"
+          >
+            <button foldButton data-ledger-return>Enregistrer ce choix</button>
+          </fold-inline-confirm>
+        } @else {
+          <button foldButton data-ledger-save [loading]="saving()" (click)="save()">
+            Enregistrer ce choix
+          </button>
+        }
+      </div>
+    }
+  </div>
+</fold-card>

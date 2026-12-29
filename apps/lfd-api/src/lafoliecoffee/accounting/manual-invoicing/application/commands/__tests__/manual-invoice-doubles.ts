@@ -187,6 +187,11 @@ export class MemoryRecorder extends ManualInvoiceActivityRecorder {
     this.recorded.push(activity);
     return Promise.resolve();
   }
+
+  holdActivityOf(invoiceId: string): Promise<string | null> {
+    const found = this.recorded.find((activity) => activity.invoiceId === invoiceId);
+    return Promise.resolve(found?.activityId ?? null);
+  }
 }
 
 /** L'activité des pièces, relue dans ce que l'inscription a écrit. */

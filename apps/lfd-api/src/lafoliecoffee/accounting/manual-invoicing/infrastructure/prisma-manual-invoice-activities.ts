@@ -5,6 +5,7 @@ import {
   ManualInvoiceActivitiesReader,
   ManualInvoiceActivityRecorder,
   ManualInvoicePieces,
+  ManualInvoiceReclassifier,
   type ManualInvoiceActivity,
   type ManualInvoicePiece,
 } from "../domain/ports/manual-invoice-activities.js";
@@ -22,6 +23,34 @@ export class PrismaManualInvoiceActivityRecorder extends ManualInvoiceActivityRe
         activityId: activity.activityId,
         createdAt: activity.recordedAt,
       },
+    });
+  }
+
+  async holdActivityOf(invoiceId: string): Promise<string | null> {
+    const [row] = await this.prisma.$queryRaw<readonly { readonly activity_id: string }[]>`
+      SELECT "activity_id" FROM "public"."manual_invoice"
+       WHERE "invoice_id" = ${invoiceId} FOR SHARE`;
+    return row?.activity_id ?? null;
+  }
+}
+
+@Injectable()
+export class PrismaManualInvoiceReclassifier extends ManualInvoiceReclassifier {
+  constructor(private readonly prisma: PrismaService) {
+    super();
+  }
+
+  async lock(invoiceId: string): Promise<string | null> {
+    const [row] = await this.prisma.$queryRaw<readonly { readonly activity_id: string }[]>`
+      SELECT "activity_id" FROM "public"."manual_invoice"
+       WHERE "invoice_id" = ${invoiceId} FOR UPDATE`;
+    return row?.activity_id ?? null;
+  }
+
+  async move(invoiceIds: readonly string[], activityId: string): Promise<void> {
+    await this.prisma.manualInvoice.updateMany({
+      where: { invoiceId: { in: [...invoiceIds] } },
+      data: { activityId },
     });
   }
 }

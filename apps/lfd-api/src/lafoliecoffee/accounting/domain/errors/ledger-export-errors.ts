@@ -215,7 +215,7 @@ export class LedgerPieceUnclassifiedError extends BusinessError {
   constructor(readonly documentNumber: string) {
     super(
       "accounting.ledger_export.piece_unclassified",
-      `La pièce ${documentNumber} est une facture libre sans activité comptable : aucun compte de vente ne lui est donné, et elle reste hors du fichier. La transmettre au cabinet à part.`,
+      `La pièce ${documentNumber} est une facture libre sans activité comptable : aucun compte de vente ne lui est donné, et elle reste hors du fichier. Choisir son activité sur sa fiche (Finance › Devis / Factures libres), ou la tenir hors circuits.`,
     );
   }
 }

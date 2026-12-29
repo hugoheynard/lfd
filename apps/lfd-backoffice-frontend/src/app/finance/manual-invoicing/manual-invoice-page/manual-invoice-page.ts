@@ -34,6 +34,7 @@ import { downloadIssuedInvoicePdf } from '../../../comptabilite/issued-invoice-p
 import { NotifyService } from '../../../notify.service';
 import { CreditNotePanel, type CreditNotePanelData } from '../credit-note-panel/credit-note-panel';
 import { ManualInvoiceCalculation } from '../manual-invoice-calculation/manual-invoice-calculation';
+import { ManualInvoiceLedger } from '../manual-invoice-ledger/manual-invoice-ledger';
 import { ManualInvoiceNotice } from '../manual-invoice-notice/manual-invoice-notice';
 import { BUYER_KIND_LABELS } from '../manual-invoice-format';
 import { ManualInvoicesService } from '../manual-invoices.service';
@@ -74,6 +75,7 @@ const CREDIT_COLUMNS: readonly FoldTableColumn[] = [
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     ManualInvoiceCalculation,
+    ManualInvoiceLedger,
     ManualInvoiceNotice,
   ],
   templateUrl: './manual-invoice-page.html',
@@ -100,6 +102,11 @@ export class ManualInvoicePage {
 
   protected readonly canDownload = computed(() => this.permissions.can('manual_invoices:read'));
   protected readonly canSend = computed(() => this.permissions.can('manual_invoices:write'));
+  /** Les activités se lisent sous `company_finance:read`. */
+  protected readonly canClassify = computed(
+    () =>
+      this.permissions.can('manual_invoices:write') && this.permissions.can('company_finance:read'),
+  );
   protected readonly canCredit = computed(
     () =>
       this.permissions.can('manual_invoices:write') &&

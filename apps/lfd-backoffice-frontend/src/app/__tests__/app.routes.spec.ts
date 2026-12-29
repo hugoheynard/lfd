@@ -121,7 +121,6 @@ const SCREENS: Readonly<Record<string, ScreenAccess>> = {
   'finance/codes-comptables': 'company_finance:read',
   // La facture libre (plan-facture-libre.md, § 2.12 septies) : la saisie et
   // les articles lisent aussi les entités ou les activités, Finance seules.
-  'finance/factures-libres': 'manual_invoices:read',
   'finance/factures-libres/nouvelle': ['manual_invoices:write', 'company_finance:read'],
   'finance/factures-libres/:id': 'manual_invoices:read',
   'finance/devis': 'manual_invoices:read',

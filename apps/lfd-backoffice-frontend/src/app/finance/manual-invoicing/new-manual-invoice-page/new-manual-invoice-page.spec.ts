@@ -198,6 +198,33 @@ describe('NewManualInvoicePage', () => {
     expect(host(fixture).querySelector<HTMLButtonElement>('[data-issue]')?.disabled).toBe(true);
   });
 
+  /** Décidé par Hugo le 2026-12-29 : rester hors de l'export et des prélèvements est un choix. */
+  it('tient la pièce hors circuits, et n’y propose plus « au compte »', async () => {
+    const api = new FakeApi();
+    const fixture = await render(api);
+    await fill(fixture);
+    fixture.debugElement
+      .query(By.css('app-manual-invoice-buyer'))
+      .triggerEventHandler('buyerChange', {
+        mode: 'company',
+        companyId: 'c1',
+        oneOffBuyerId: null,
+        newBuyer: blankNewBuyer('business'),
+      });
+    await settle(fixture);
+    const settlement = fixture.debugElement.query(By.css('app-manual-invoice-settlement'))
+      .componentInstance as { onAccount: () => boolean };
+    expect(settlement.onAccount()).toBe(true);
+
+    fixture.debugElement
+      .query(By.css('[data-ledger-choice]'))
+      .triggerEventHandler('valueChange', 'outside-ledger');
+    await afterPreview(fixture);
+
+    expect(settlement.onAccount()).toBe(false);
+    expect(api.previews.at(-1)).toMatchObject({ activityId: 'outside-ledger' });
+  });
+
   /** Demandé par Hugo le 2026-12-29 : passer de l'un à l'autre sans rien ressaisir. */
   it('bascule de la facture au devis en gardant la saisie', async () => {
     const api = new FakeApi();

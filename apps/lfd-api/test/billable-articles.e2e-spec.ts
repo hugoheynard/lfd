@@ -29,6 +29,7 @@ import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, daysAgo, E2E_STAFF_SUB, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { addBillingAddress, attachTo, createCompany, createUser } from "./factories.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
+import { exportedCsv, ledgerExports } from "./ledger-export-gesture.js";
 import { onlyVariant, posePromotion, promotionTerms } from "./promotion-fixtures.js";
 
 const ROUTE = "/admin/accounting/manual-invoices/articles";
@@ -355,5 +356,142 @@ describe("un devis et sa facture, sans activité, au prix du client", () => {
       [CROISSANT, proposed.unitPriceMillicents],
       [null, 25_000_000],
     ]);
+  });
+});
+
+/** Décidé par Hugo le 2026-12-29 : une facture libre peut rester hors de nos circuits. */
+describe("une facture libre hors circuits", () => {
+  const INVOICES = "/admin/accounting/manual-invoices";
+  const BTOB = "btob-sales-pf";
+  const OUTSIDE = "outside-ledger";
+
+  async function issue(entityId: string, over: object = {}): Promise<ManualInvoiceDetailView> {
+    const created = await staff()
+      .post(INVOICES)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        legalEntityId: entityId,
+        buyer: { kind: "company", companyId: company },
+        deliveredOn: instantToLocal(new Date()).day,
+        payment: { choice: "transfer" },
+        entries: [
+          {
+            kind: "line",
+            line: {
+              label: "Buffet",
+              quantityThousandths: PIECE,
+              unitPriceMillicents: 10_000_000,
+              vatRate: 10,
+            },
+          },
+        ],
+        ...over,
+      })
+      .expect(201);
+    return detailOf(jsonBody<{ id: string }>(created).id);
+  }
+
+  async function detailOf(id: string): Promise<ManualInvoiceDetailView> {
+    return jsonBody<ManualInvoiceDetailView>(await staff().get(`${INVOICES}/${id}`).expect(200));
+  }
+
+  const classify = (id: string, activityId: string) =>
+    staff().post(`${INVOICES}/${id}/activity`).set(INTENT_KEY, freshIntent()).send({ activityId });
+
+  const creditOf = (id: string) =>
+    staff()
+      .post(`${INVOICES}/${id}/credit-notes`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ amountCents: 1_000, reason: "Geste" });
+
+  async function billableEntity(): Promise<string> {
+    const entityId = await setUpEntity(staff);
+    await addBillingAddress(ctx.prisma, company);
+    await ctx.prisma.company.update({
+      where: { id: company },
+      data: { vatNumber: "FR40303265045" },
+    });
+    return entityId;
+  }
+
+  async function codeTheClient(): Promise<void> {
+    await staff()
+      .post("/admin/accounting/ledger-accounts")
+      .set(INTENT_KEY, freshIntent())
+      .send({ accounts: [{ payerCompanyId: company, code: "CCAFETEST" }] });
+  }
+
+  it("n'arrête ni ne compose aucun fichier, mais son numéro se lit à l'écran", async () => {
+    const entityId = await billableEntity();
+    const outside = await issue(entityId, { activityId: OUTSIDE });
+    // Le client n'a aucun code comptable : triée, cette pièce arrêterait tout.
+    const view = (await ledgerExports(staff())).entities.find(
+      (entity) => entity.legalEntityId === entityId,
+    );
+    expect(view).toMatchObject({
+      readyCount: 0,
+      blocked: [],
+      startChoices: [],
+      outsideLedger: [
+        {
+          number: outside.number,
+          kind: "invoice",
+          totalHtCents: 10_000,
+          totalVatCents: 1_000,
+          totalTtcCents: 11_000,
+        },
+      ],
+    });
+  });
+
+  it("refuse « au compte », qui encaisserait seul", async () => {
+    const entityId = await billableEntity();
+    const refused = await staff()
+      .post(INVOICES)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        legalEntityId: entityId,
+        activityId: OUTSIDE,
+        buyer: { kind: "company", companyId: company },
+        deliveredOn: instantToLocal(new Date()).day,
+        payment: { choice: "on_account" },
+        entries: [
+          {
+            kind: "line",
+            line: {
+              label: "Buffet",
+              quantityThousandths: PIECE,
+              unitPriceMillicents: 1,
+              vatRate: 10,
+            },
+          },
+        ],
+      })
+      .expect(409);
+    expect(jsonBody<{ code: string }>(refused).code).toBe(
+      "accounting.manual_invoice.outside_ledger_on_account",
+    );
+  });
+
+  it("change de côté avec ses avoirs, puis plus du tout une fois exportée", async () => {
+    const entityId = await billableEntity();
+    const { id, number } = await issue(entityId);
+    await creditOf(id).expect(201);
+    await classify(id, OUTSIDE).expect(204);
+    const rows = await ctx.prisma.manualInvoice.findMany();
+    expect(rows.map((row) => row.activityId)).toEqual([OUTSIDE, OUTSIDE]);
+    await creditOf(id).expect(201);
+    await expect(ctx.prisma.manualInvoice.count({ where: { activityId: OUTSIDE } })).resolves.toBe(
+      3,
+    );
+
+    await classify(id, BTOB).expect(204);
+    await codeTheClient();
+    expect(await exportedCsv(staff(), entityId)).toContain(number);
+
+    const late = await classify(id, OUTSIDE).expect(409);
+    expect(jsonBody<{ code: string }>(late).code).toBe(
+      "accounting.manual_invoice.already_exported",
+    );
   });
 });

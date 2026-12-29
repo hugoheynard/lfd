@@ -1,9 +1,11 @@
 import {
   type ManualInvoicingCreatedView,
+  classifyManualInvoicePayloadSchema,
   creditManualInvoicePayloadSchema,
   issueManualInvoicePayloadSchema,
   manualInvoicesQuerySchema,
   previewManualInvoicePayloadSchema,
+  type ClassifyManualInvoicePayload,
   type CreditManualInvoicePayload,
   type IssueManualInvoicePayload,
   type ManualInvoiceCalculationView,
@@ -36,6 +38,7 @@ import { StaffUserId } from "../../../../platform/auth/staff.decorator.js";
 import { Idempotent } from "../../../../platform/shared/http/idempotent.decorator.js";
 import { IntentKey } from "../../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../../platform/shared/http/zod-body.pipe.js";
+import { ClassifyManualInvoiceCommand } from "../application/commands/classify-manual-invoice.command.js";
 import { CreditManualInvoiceCommand } from "../application/commands/credit-manual-invoice.command.js";
 import { IssueManualInvoiceCommand } from "../application/commands/issue-manual-invoice.command.js";
 import { SendManualInvoiceNoticeCommand } from "../application/commands/send-manual-invoice-notice.command.js";
@@ -140,6 +143,23 @@ export class AdminManualInvoicesController {
       new IssueManualInvoiceCommand(payload, staffUserId, intentKey),
     );
     return { id };
+  }
+
+  /**
+   * Range la facture et ses avoirs sous une activité, ou les tient hors
+   * circuits. `409` : déjà dans un fichier d'export, ou réglée par un lien.
+   */
+  @Post(":invoiceId/activity")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async classify(
+    @Param("invoiceId") invoiceId: string,
+    @Body(new ZodBody(classifyManualInvoicePayloadSchema)) payload: ClassifyManualInvoicePayload,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<void> {
+    await this.commands.execute<ClassifyManualInvoiceCommand, void>(
+      new ClassifyManualInvoiceCommand(invoiceId, payload.activityId, staffUserId, intentKey),
+    );
   }
 
   /**

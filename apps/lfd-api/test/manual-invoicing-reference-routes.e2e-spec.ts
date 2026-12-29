@@ -113,11 +113,39 @@ describe("les activités (Finance)", () => {
     ).resolves.toBe(2);
   });
 
+  /** Le cabinet donne le compte après la première vente : elle doit pouvoir partir. */
+  it("laisse remonter le premier compte d'un taux", async () => {
+    const id = await openActivity(`premier ${freshIntent()}`);
+    await staff()
+      .post(`${ACTIVITIES}/${id}/accounts`)
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        ratePercent: 10,
+        account: "706200",
+        effectiveFrom: instantToLocal(new Date(daysAgo(15))).day,
+      })
+      .expect(204);
+  });
+
+  it("ne donne aucun compte à « Hors circuits » (409), la base non plus", async () => {
+    const refused = await staff()
+      .post(`${ACTIVITIES}/outside-ledger/accounts`)
+      .set(INTENT_KEY, freshIntent())
+      .send({ ratePercent: 20, account: "706100", effectiveFrom: today() })
+      .expect(409);
+    expect(jsonBody<{ code: string }>(refused).code).toBe("accounting.activity.without_accounts");
+    await expect(
+      ctx.prisma
+        .$executeRaw`INSERT INTO "public"."accounting_activity_accounts" ("activity_id", "vat_rate_percent", "effective_from", "account") VALUES ('outside-ledger', 20, CURRENT_DATE, '706100')`,
+    ).rejects.toThrow(/accounting_activity_accounts_ledger_only/u);
+  });
+
   it("refuse une version antidatée (400) et une seconde du même taux le même jour (409)", async () => {
     const id = await openActivity(`refus ${freshIntent()}`);
     const add = (body: object) =>
       staff().post(`${ACTIVITIES}/${id}/accounts`).set(INTENT_KEY, freshIntent()).send(body);
 
+    await add({ ratePercent: 20, account: "706100", effectiveFrom: today() }).expect(204);
     const backdated = await add({
       ratePercent: 20,
       account: "706100",
@@ -127,7 +155,6 @@ describe("les activités (Finance)", () => {
       "accounting.activity.account_backdated",
     );
 
-    await add({ ratePercent: 20, account: "706100", effectiveFrom: today() }).expect(204);
     const twice = await add({ ratePercent: 20, account: "706200", effectiveFrom: today() }).expect(
       409,
     );

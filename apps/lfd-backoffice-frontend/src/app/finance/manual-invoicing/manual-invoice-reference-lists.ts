@@ -17,7 +17,7 @@ export class ManualInvoiceReferenceLists {
   private readonly entitiesApi = inject(LegalEntityRecordsService);
 
   private readonly entities = signal<readonly LegalEntityRecordView[]>([]);
-  private readonly activities = signal<readonly AccountingActivityView[]>([]);
+  private readonly known = signal<readonly AccountingActivityView[]>([]);
   private readonly articles = signal<readonly ManualInvoiceArticleView[]>([]);
 
   readonly entityOptions = computed(() =>
@@ -25,6 +25,7 @@ export class ManualInvoiceReferenceLists {
       .filter((entity) => entity.archivedAt === null)
       .map((entity) => ({ value: entity.id, label: entity.name })),
   );
+  readonly activities = this.known.asReadonly();
   readonly rates: Signal<readonly number[]>;
   readonly activityArticles: Signal<readonly ManualInvoiceArticleView[]>;
 
@@ -52,7 +53,7 @@ export class ManualInvoiceReferenceLists {
       this.references.articles(false),
     ]);
     this.entities.set(entities);
-    this.activities.set(activities.activities);
+    this.known.set(activities.activities);
     this.articles.set(articles.articles);
     const active = entities.filter((entity) => entity.archivedAt === null);
     return { soleEntityId: active.length === 1 ? (active[0]?.id ?? null) : null };

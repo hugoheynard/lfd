@@ -2,6 +2,7 @@ import type { Provider, Type } from "@nestjs/common";
 
 import { AddActivityAccountHandler } from "./manual-invoicing/application/commands/add-activity-account.handler.js";
 import { ArchiveManualInvoiceArticleHandler } from "./manual-invoicing/application/commands/archive-manual-invoice-article.handler.js";
+import { ClassifyManualInvoiceHandler } from "./manual-invoicing/application/commands/classify-manual-invoice.handler.js";
 import { CreateAccountingActivityHandler } from "./manual-invoicing/application/commands/create-accounting-activity.handler.js";
 import { CreateManualInvoiceArticleHandler } from "./manual-invoicing/application/commands/create-manual-invoice-article.handler.js";
 import { CreditManualInvoiceHandler } from "./manual-invoicing/application/commands/credit-manual-invoice.handler.js";
@@ -44,6 +45,7 @@ import {
   ManualInvoiceActivitiesReader,
   ManualInvoiceActivityRecorder,
   ManualInvoicePieces,
+  ManualInvoiceReclassifier,
 } from "./manual-invoicing/domain/ports/manual-invoice-activities.js";
 import {
   ManualInvoiceArticleList,
@@ -67,6 +69,7 @@ import {
   PrismaManualInvoiceActivitiesReader,
   PrismaManualInvoiceActivityRecorder,
   PrismaManualInvoicePieces,
+  PrismaManualInvoiceReclassifier,
 } from "./manual-invoicing/infrastructure/prisma-manual-invoice-activities.js";
 import {
   PrismaManualInvoiceArticleList,
@@ -100,6 +103,7 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   { provide: ManualInvoiceActivityRecorder, useClass: PrismaManualInvoiceActivityRecorder },
   { provide: ManualInvoiceActivitiesReader, useClass: PrismaManualInvoiceActivitiesReader },
   { provide: ManualInvoicePieces, useClass: PrismaManualInvoicePieces },
+  { provide: ManualInvoiceReclassifier, useClass: PrismaManualInvoiceReclassifier },
   { provide: ManualInvoiceSettingsReader, useClass: PrismaManualInvoiceSettingsReader },
   { provide: ManualInvoiceSettingsRepository, useClass: PrismaManualInvoiceSettingsRepository },
   { provide: BillableArticles, useClass: FolieCoffeeBillableArticles },
@@ -116,6 +120,7 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   SendManualInvoiceNoticeHandler,
   GetManualInvoiceDocumentHandler,
   CreditManualInvoiceHandler,
+  ClassifyManualInvoiceHandler,
   PreviewManualInvoiceHandler,
   ListManualInvoicesHandler,
   GetManualInvoiceHandler,

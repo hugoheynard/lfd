@@ -8,6 +8,7 @@ import { LAFOLIECOFFEE_ISSUING_APPLICATION } from "../domain/services/issuing-ap
 import {
   BTOB_SALES_ACTIVITY_ID,
   BTOC_SALES_ACTIVITY_ID,
+  OUTSIDE_LEDGER_ACTIVITY_ID,
 } from "../manual-invoicing/domain/entities/accounting-activity.js";
 import { AccountingActivitiesReader } from "../manual-invoicing/domain/ports/accounting-activity.repository.js";
 import { ManualInvoiceActivitiesReader } from "../manual-invoicing/domain/ports/manual-invoice-activities.js";
@@ -37,6 +38,8 @@ export interface EntityBacklog {
    * leur vente est dans l'export.
    */
   readonly setAsideCount: number;
+  /** Les factures libres tenues hors circuits par choix, et leurs avoirs. */
+  readonly outside: readonly LedgerPiece[];
   /** Un premier fichier existe : la suite prend tout ce qui reste. */
   readonly started: boolean;
 }
@@ -71,21 +74,27 @@ export class LedgerPending {
     ]);
     const pending = [...issued.values()].flat().filter((id) => !exported.has(id));
     const pieces = await this.ledger.pieces(pending);
-    const retailBuyers = await this.retailBuyersOf(pieces);
+    const [retailBuyers, activities] = await Promise.all([
+      this.retailBuyersOf(pieces),
+      this.pieceActivities.activitiesOf(pieces.map((piece) => piece.id)),
+    ]);
+    const outside = (piece: LedgerPiece): boolean =>
+      activities.get(piece.id) === OUTSIDE_LEDGER_ACTIVITY_ID;
     const byId = new Map(pieces.map((piece) => [piece.id, piece]));
     const entityIds = new Set([...issued.keys(), ...retail.map((entry) => entry.legalEntityId)]);
     return new Map(
       [...entityIds].map((entityId) => {
         const own = (issued.get(entityId) ?? []).flatMap((id) => byId.get(id) ?? []);
-        const kept = own.filter((piece) => !retailBuyers.has(piece.payerCompanyId));
+        const sold = own.filter((piece) => !retailBuyers.has(piece.payerCompanyId));
         return [
           entityId,
           {
-            pieces: kept,
+            pieces: sold.filter((piece) => !outside(piece)),
             retail: started.has(entityId)
               ? retail.filter((entry) => entry.legalEntityId === entityId)
               : [],
-            setAsideCount: own.length - kept.length,
+            setAsideCount: own.length - sold.length,
+            outside: sold.filter(outside),
             started: started.has(entityId),
           },
         ];

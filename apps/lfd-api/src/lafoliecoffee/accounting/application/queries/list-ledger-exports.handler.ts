@@ -2,9 +2,11 @@ import type {
   BlockedLedgerPieceView,
   LedgerExportEntityView,
   LedgerExportsView,
+  OutsideLedgerPieceView,
 } from "@lfd/backoffice-contracts";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 
+import type { LedgerPiece } from "../../../../invoicing/channels/readings/index.js";
 import { EntityNames } from "../../../../legal-entities/channels/readings/index.js";
 import type { AppError } from "../../../../platform/shared/errors/app-error.js";
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
@@ -71,9 +73,25 @@ export class ListLedgerExportsHandler implements IQueryHandler<
         ...retail.blocked.map(({ entry, reason }) => blockedView(entry.orderNumber, reason)),
       ],
       retailInvoicesSetAside: backlog.setAsideCount,
+      outsideLedger: backlog.outside.map(outsideView),
       startChoices: backlog.started ? null : backlog.pieces.map((piece) => piece.number),
     };
   }
+}
+
+/** `381` : un avoir (UNTDID 1001). */
+const CREDIT_NOTE = "381";
+
+function outsideView(piece: LedgerPiece): OutsideLedgerPieceView {
+  return {
+    number: piece.number,
+    kind: piece.type === CREDIT_NOTE ? "credit_note" : "invoice",
+    issuedOn: piece.issuedOn,
+    buyerName: piece.buyerName,
+    totalHtCents: piece.totalHtCents,
+    totalVatCents: piece.totalVatCents,
+    totalTtcCents: piece.totalTtcCents,
+  };
 }
 
 function blockedView(number: string, reason: AppError): BlockedLedgerPieceView {

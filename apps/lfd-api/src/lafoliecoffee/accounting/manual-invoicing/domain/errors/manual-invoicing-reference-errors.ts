@@ -61,6 +61,16 @@ export class ActivityAccountBackdatedError extends DomainError {
   }
 }
 
+/** « À ranger » et « Hors circuits » ne sont pas des ventes : ni compte, ni article. */
+export class ActivityWithoutAccountsError extends BusinessError {
+  constructor(activity: string) {
+    super(
+      "accounting.activity.without_accounts",
+      `« ${activity} » n'est pas une activité de vente : elle n'a ni compte ni article. Ouvrir une activité (Finance › Activités), puis lui donner son compte.`,
+    );
+  }
+}
+
 /** Le nom d'activité est déjà pris. */
 export class AccountingActivityNameTakenError extends BusinessError {
   constructor(name: string) {

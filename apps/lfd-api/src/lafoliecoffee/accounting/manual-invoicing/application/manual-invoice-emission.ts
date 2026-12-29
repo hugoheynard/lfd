@@ -6,6 +6,8 @@ import { DomainEventPublisher } from "../../../../platform/events/domain-event-p
 import { InvoicePayLinkOpener } from "../../application/services/invoice-pay-link-opener.js";
 import { OrderInvoiceRequests } from "../../application/services/order-invoice-requests.js";
 import { InvoiceNoticeHolder } from "../../domain/ports/invoice-notice-holds.js";
+import { OUTSIDE_LEDGER_ACTIVITY_ID } from "../domain/entities/accounting-activity.js";
+import { OutsideLedgerOnAccountError } from "../domain/errors/manual-invoice-issuance-errors.js";
 import { ManualInvoiceIssuedEvent } from "../domain/events/manual-invoice-issued.event.js";
 import { ManualInvoiceActivityRecorder } from "../domain/ports/manual-invoice-activities.js";
 import type { ManualInvoiceBody } from "../domain/services/manual-invoice-input.js";
@@ -60,6 +62,12 @@ export class ManualInvoiceEmission {
   /** @throws les refus de l'acheteur, du moyen et de l'émission, nommés. */
   async emit(request: ManualEmissionRequest): Promise<Invoice> {
     const { at, settings, legalEntityId } = request;
+    if (
+      request.context.activity.id === OUTSIDE_LEDGER_ACTIVITY_ID &&
+      request.payment.choice === "on_account"
+    ) {
+      throw new OutsideLedgerOnAccountError();
+    }
     const buyer = await this.buyers.resolve(request.buyer, legalEntityId, {
       settings,
       entityName: request.context.entityName,

@@ -2,23 +2,21 @@
   <fold-back-link
     pageEyebrow
     icon="arrow-back"
-    label="Factures libres"
-    routerLink="/finance/factures-libres"
+    label="Devis / Factures libres"
+    routerLink="/finance/devis"
   />
 
-  @if (invoice(); as shown) {
-    @if (canDownload()) {
-      <button
-        pageActions
-        foldButton
-        icon="download"
-        data-manual-invoice-pdf
-        [loading]="downloading() === shown.id"
-        (click)="download(shown)"
-      >
-        Télécharger le PDF
-      </button>
-    }
+  @if (canDownload() ? invoice() : null; as shown) {
+    <button
+      pageActions
+      foldButton
+      icon="download"
+      data-manual-invoice-pdf
+      [loading]="downloading() === shown.id"
+      (click)="download(shown)"
+    >
+      Télécharger le PDF
+    </button>
   }
   @if (canCredit()) {
     <button pageActions foldButton emphasis="outline" data-manual-invoice-credit (click)="credit()">
@@ -54,7 +52,9 @@
               <fold-field label="Acheteur">
                 {{ bill.buyerName }} · {{ buyerKinds[bill.buyerKind] }}
               </fold-field>
-              <fold-field label="Activité">{{ bill.activity.name ?? bill.activity.id }}</fold-field>
+              <fold-field label="Comptabilité">{{
+                bill.activity.name ?? bill.activity.id
+              }}</fold-field>
               <fold-field label="Émise le">{{ day(bill.issuedOn) }}</fold-field>
               <fold-field label="Échéance">
                 {{ bill.dueOn === null ? 'Rien à payer' : day(bill.dueOn) }}
@@ -68,6 +68,10 @@
               }}</fold-field>
             </fold-field-list>
           </fold-card>
+
+          @if (canClassify()) {
+            <app-manual-invoice-ledger [invoice]="bill" (changed)="load(bill.id)" />
+          }
 
           <app-manual-invoice-notice
             [piece]="bill"

@@ -162,6 +162,20 @@ export const creditManualInvoicePayloadSchema = z.union([
 ]);
 export type CreditManualInvoicePayload = z.infer<typeof creditManualInvoicePayloadSchema>;
 
+/** Une pièce libre sans activité choisie : l'export la retient, elle seule. */
+export const UNCLASSIFIED_ACTIVITY_ID = "unclassified";
+/** Une pièce tenue, par choix, hors de l'export et des circuits de prélèvement. */
+export const OUTSIDE_LEDGER_ACTIVITY_ID = "outside-ledger";
+
+/**
+ * `POST admin/accounting/manual-invoices/:invoiceId/activity` — ranger la
+ * facture et ses avoirs, ou les tenir hors circuits.
+ */
+export const classifyManualInvoicePayloadSchema = z.object({
+  activityId: z.string().min(1),
+});
+export type ClassifyManualInvoicePayload = z.infer<typeof classifyManualInvoicePayloadSchema>;
+
 /** `GET admin/accounting/manual-invoices` — les filtres, tous facultatifs ; bornes incluses. */
 export const manualInvoicesQuerySchema = z.object({
   legalEntityId: z.string().min(1).optional(),

@@ -302,6 +302,7 @@ export {
   type LedgerExportEntityView,
   type LedgerExportFileView,
   type LedgerExportsView,
+  type OutsideLedgerPieceView,
 } from "./ledger-exports.js";
 export {
   RETAIL_SALE_OUTCOMES,
@@ -2540,6 +2541,7 @@ export {
 export type { ManualInvoicingCreatedView } from "./manual-invoices.js";
 export {
   BILLABLE_ARTICLE_SOURCES,
+  classifyManualInvoicePayloadSchema,
   creditManualInvoicePayloadSchema,
   issueManualInvoicePayloadSchema,
   MANUAL_INVOICE_FEES_MAX,
@@ -2556,8 +2558,11 @@ export {
   manualPaymentPayloadSchema,
   oneOffBuyerPayloadSchema,
   oneOffBuyersQuerySchema,
+  OUTSIDE_LEDGER_ACTIVITY_ID,
   previewManualInvoicePayloadSchema,
+  UNCLASSIFIED_ACTIVITY_ID,
   type BillableArticleSource,
+  type ClassifyManualInvoicePayload,
   type CreditManualInvoicePayload,
   type IssueManualInvoicePayload,
   type ManualAmountPayload,

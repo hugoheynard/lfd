@@ -25,6 +25,7 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { blobRefusalMessage } from '../../../shared/download/blob-refusal';
 import { saveBlob } from '../../../shared/download/save-blob';
 import { GestureIntents } from '../../../shared/gesture-intents';
+import { day, euros } from '../../invoice-dossier-format';
 import { LedgerExportsService } from '../../ledger-exports.service';
 import { LedgerExportHistory } from './ledger-export-history/ledger-export-history';
 
@@ -122,6 +123,14 @@ export class LedgerExportBar {
       ? '1 facture (ou avoir) à un particulier est écartée : sa vente est déjà dans l’export.'
       : `${String(count)} factures (avoirs compris) à des particuliers sont écartées : leurs ventes sont déjà dans l’export.`;
   });
+  /** Les factures libres tenues hors circuits par choix : dites, pour qu'aucune ne se perde. */
+  protected readonly outside = computed(() => {
+    const entity = this.entity();
+    const entities = entity === null ? (this.view()?.entities ?? []) : [entity];
+    return entities.flatMap((each) => each.outsideLedger ?? []);
+  });
+  protected readonly day = day;
+  protected readonly euros = euros;
   protected readonly codesMissing = computed(
     () => this.entity()?.blocked.some(({ code }) => code === LEDGER_EXPORT_MISSING_CODES) ?? false,
   );

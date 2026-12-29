@@ -5,6 +5,9 @@ import type {
   BillableArticlesView,
   BillableOneOffBuyer,
   PriceCompanyArticlesPayload,
+  PriceOneOffArticlesPayload,
+  SearchCompanyArticlesPayload,
+  SearchOneOffArticlesPayload,
 } from '@lfd/backoffice-contracts';
 import { firstValueFrom } from 'rxjs';
 
@@ -41,21 +44,27 @@ export class BillableArticlesService {
   private readonly http = inject(HttpClient);
 
   search(buyer: BillableBuyer, text: string): Promise<BillableArticlesView> {
-    return this.post<BillableArticlesView>(buyer, 'search', { text });
+    if (buyer.kind === 'company') {
+      const payload: SearchCompanyArticlesPayload = { companyId: buyer.companyId, text };
+      return firstValueFrom(this.http.post<BillableArticlesView>(`${URL}/company/search`, payload));
+    }
+    const payload: SearchOneOffArticlesPayload = { buyer, text };
+    return firstValueFrom(this.http.post<BillableArticlesView>(`${URL}/one-off/search`, payload));
   }
 
   prices(
     buyer: BillableBuyer,
     lines: PriceCompanyArticlesPayload['lines'],
   ): Promise<BillableArticlePricesView> {
-    return this.post<BillableArticlePricesView>(buyer, 'prices', { lines });
-  }
-
-  private post<T>(buyer: BillableBuyer, gesture: 'search' | 'prices', body: object): Promise<T> {
+    if (buyer.kind === 'company') {
+      const payload: PriceCompanyArticlesPayload = { companyId: buyer.companyId, lines };
+      return firstValueFrom(
+        this.http.post<BillableArticlePricesView>(`${URL}/company/prices`, payload),
+      );
+    }
+    const payload: PriceOneOffArticlesPayload = { buyer, lines };
     return firstValueFrom(
-      buyer.kind === 'company'
-        ? this.http.post<T>(`${URL}/company/${gesture}`, { companyId: buyer.companyId, ...body })
-        : this.http.post<T>(`${URL}/one-off/${gesture}`, { buyer, ...body }),
+      this.http.post<BillableArticlePricesView>(`${URL}/one-off/prices`, payload),
     );
   }
 }

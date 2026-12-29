@@ -108,6 +108,19 @@ export const MANUAL_INVOICE_SCENARIOS: ScenarioSet = {
     };
   },
 
+  /** Rejoué, le rangement ne change l'activité et n'écrit au journal qu'une fois. */
+  [routeKey(CONTROLLER, "classify")]: async (world) => {
+    const { entityId, companyId } = await issuableWorld(world);
+    const response = await world.ctx
+      .asSub(STAFF)
+      .post(ROUTE)
+      .set(INTENT_KEY, freshIntent())
+      .send(invoiceBody(world, entityId, companyId))
+      .expect(201);
+    const { id } = jsonBody<{ id: string }>(response);
+    return { sub: STAFF, path: `${ROUTE}/${id}/activity`, body: { activityId: "outside-ledger" } };
+  },
+
   /**
    * Rejoué avec la même intention, « Envoyer la facture » ne demande l'envoi
    * qu'une fois : un seul fait `invoice.notice_send_requested`. La facture

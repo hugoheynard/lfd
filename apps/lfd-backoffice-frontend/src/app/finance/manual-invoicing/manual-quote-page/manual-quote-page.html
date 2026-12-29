@@ -1,5 +1,10 @@
 <fold-page-layout [title]="title()" separator>
-  <fold-back-link pageEyebrow icon="arrow-back" label="Devis" routerLink="/finance/devis" />
+  <fold-back-link
+    pageEyebrow
+    icon="arrow-back"
+    label="Devis / Factures libres"
+    routerLink="/finance/devis"
+  />
 
   @if (quote(); as shown) {
     <button
@@ -54,7 +59,7 @@
               <fold-field label="Acheteur">
                 {{ q.buyerName }} · {{ buyerKinds[q.buyerKind] }}
               </fold-field>
-              <fold-field label="Activité">{{ q.activity.name ?? q.activity.id }}</fold-field>
+              <fold-field label="Comptabilité">{{ q.activity.name ?? q.activity.id }}</fold-field>
               <fold-field label="Établi le">{{ day(q.createdOn) }}</fold-field>
               <fold-field label="Valable jusqu'au">{{ day(q.validUntil) }}</fold-field>
               <fold-field label="Livraison">{{ deliveryLabel(q) }}</fold-field>

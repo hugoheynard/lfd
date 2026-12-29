@@ -904,17 +904,9 @@ export const FINANCE_VIEWS: readonly WorkspaceView[] = [
     needs: 'b2b_accounting:read',
   },
   {
-    // Les factures saisies à la main, et leurs avoirs (plan `plan-facture-libre.md`).
-    key: 'factures-libres',
-    label: 'Factures libres',
-    link: '/finance/factures-libres',
-    icon: 'file-add',
-    needs: 'manual_invoices:read',
-  },
-  {
-    // Les devis libres : saisis comme une facture libre, facturés à leurs montants.
+    // Les devis et les factures saisis à la main : une seule liste (Hugo, 2026-12-29).
     key: 'devis',
-    label: 'Devis',
+    label: 'Devis / Factures libres',
     link: '/finance/devis',
     icon: 'file-add',
     needs: 'manual_invoices:read',

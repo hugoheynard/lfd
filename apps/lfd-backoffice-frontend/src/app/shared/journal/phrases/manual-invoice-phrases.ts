@@ -91,7 +91,29 @@ const manualCreditNoteIssued: Phrase = (fact) => {
   );
 };
 
+const FROM_ACTIVITY: Noun = { the: 'l’activité', a: 'une activité' };
+
+/** « a rangé la facture libre « FA-… » : de l’activité « À ranger » à l’activité « … » ». */
+const manualActivityChanged: Phrase = (fact) => {
+  const label = subjectLabelOf(fact);
+  return byActor(
+    fact,
+    [
+      text('a changé le choix comptable de '),
+      ...(label === null
+        ? [text('une facture libre')]
+        : [text('la facture libre « '), subject(fact, label), text(' »')]),
+      text(' : avant, '),
+      ...cite(FROM_ACTIVITY, fact.payload['from']),
+      text(' ; maintenant, '),
+      ...cite(FROM_ACTIVITY, fact.payload['to']),
+    ],
+    ['subjectLabel', 'from', 'to'],
+  );
+};
+
 export const MANUAL_INVOICE_PHRASES = {
   'invoice.manually_issued': manuallyIssued,
+  'invoice.manual_activity_changed': manualActivityChanged,
   'invoice.manual_credit_note_issued': manualCreditNoteIssued,
 } as const satisfies Partial<Record<JournalFactType, Phrase>>;

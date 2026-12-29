@@ -699,6 +699,10 @@ contrôleur n'injecte que les bus.
 
 ### 2.12 octies Tranché en bâtissant L6b (2026-12-12)
 
+> **Depuis le 2026-12-29**, la liste des factures libres et celle des devis n'en
+> font qu'une, à `/finance/devis` :
+> [`plan-articles-de-la-facture-libre.md`](plan-articles-de-la-facture-libre.md), § 3.
+
 Les écrans, dans Comptabilité (`apps/lfd-backoffice-frontend/src/app/finance/manual-invoicing/`) :
 
 | Écran                           | Adresse                             | Garde                                            |

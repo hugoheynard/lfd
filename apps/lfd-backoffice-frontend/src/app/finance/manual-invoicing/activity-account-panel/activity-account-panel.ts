@@ -26,8 +26,8 @@ export interface ActivityAccountPanelData {
  * **Ajouter une version de compte** à une activité (`plan-facture-libre.md`,
  * § 2.8, § 2.12 septies) : le compte de produit d'un taux, en vigueur à
  * partir d'un jour. Une version ne se modifie pas et ne s'antidate pas — un
- * mois déjà exporté changerait : la date est au plus tôt aujourd'hui (heure
- * de Paris), et le refus du serveur s'affiche tel quel.
+ * mois déjà exporté changerait —, sauf le premier compte d'un taux : le
+ * serveur en juge, et son refus s'affiche tel quel.
  */
 @Component({
   selector: 'app-activity-account-panel',

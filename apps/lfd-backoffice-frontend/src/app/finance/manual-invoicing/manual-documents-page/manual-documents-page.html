@@ -1,0 +1,99 @@
+<fold-page-layout title="Devis / Factures libres" separator>
+  <p description>
+    Les devis et les factures saisis à la main, hors bons de commande. Un devis et sa facture
+    tiennent sur une ligne. Une facture émise ne se retire pas&nbsp;: un avoir la corrige.
+  </p>
+
+  @if (canCreate()) {
+    <a pageActions foldButton icon="plus" routerLink="/finance/devis/nouveau">
+      Nouveau devis ou facture
+    </a>
+  }
+
+  <div class="mdp-stack">
+    <fold-card>
+      <div class="mdp-filters">
+        <fold-input label="Acheteur ou numéro" data-filter-text [(value)]="text" />
+        <fold-listbox
+          label="État"
+          placeholder="Tous"
+          allowClear
+          data-filter-state
+          [options]="stateOptions"
+          [(value)]="state"
+        />
+        @if (entityOptions().length > 1) {
+          <fold-listbox
+            label="Entité"
+            placeholder="Toutes"
+            allowClear
+            [options]="entityOptions()"
+            [(value)]="entityId"
+          />
+        }
+      </div>
+    </fold-card>
+
+    @if (loading()) {
+      <fold-loading message="Lecture des devis et des factures…" />
+    } @else if (loadError(); as message) {
+      <fold-empty-state tone="alert" title="Impossible de lire la liste" [subtitle]="message">
+        <button foldButton (click)="load()">Réessayer</button>
+      </fold-empty-state>
+    } @else if (empty()) {
+      <fold-empty-state
+        title="Aucun devis, aucune facture libre"
+        subtitle="La même saisie fait l'un ou l'autre : on bascule en haut de la page."
+      >
+        <fold-icon empty-icon name="receipt" />
+      </fold-empty-state>
+    } @else if (rows().length === 0) {
+      <fold-empty-state title="Rien pour ces filtres" subtitle="Élargissez la recherche.">
+        <fold-icon empty-icon name="receipt" />
+        <button foldButton emphasis="outline" (click)="clearFilters()">Retirer les filtres</button>
+      </fold-empty-state>
+    } @else {
+      <fold-card>
+        <fold-data-table
+          caption="Devis et factures libres"
+          narrowLayout="cards"
+          zebra
+          [columns]="columns"
+          [rows]="rows()"
+          [rowKey]="rowKey"
+        >
+          <ng-template foldCell="quote" let-row>
+            @if (row.quote; as quote) {
+              <a [routerLink]="['/finance/devis', quote.id]">{{ quote.number }}</a>
+            } @else {
+              —
+            }
+          </ng-template>
+          <ng-template foldCell="invoice" let-row>
+            @if (row.invoice; as invoice) {
+              <span class="mdp-cell">
+                <a [routerLink]="['/finance/factures-libres', invoice.id]">{{ invoice.number }}</a>
+                @if (row.creditNotes.length > 0) {
+                  <span class="mdp-muted">Avoir : {{ row.creditNotes.join(', ') }}</span>
+                }
+              </span>
+            } @else {
+              —
+            }
+          </ng-template>
+          <ng-template foldCell="state" let-row>{{ stateLabel(row) }}</ng-template>
+          <ng-template foldCell="date" let-row>{{ day(row.date) }}</ng-template>
+          <ng-template foldCell="buyer" let-row>
+            <span class="mdp-cell">
+              <span>{{ row.buyerName }}</span>
+              <span class="mdp-muted">{{ kindLabel(row) }}</span>
+            </span>
+          </ng-template>
+          <ng-template foldCell="entity" let-row>{{ row.entity.name }}</ng-template>
+          <ng-template foldCell="ledger" let-row>{{ row.ledger }}</ng-template>
+          <ng-template foldCell="total" let-row>{{ euros(row.totalTtcCents) }}</ng-template>
+        </fold-data-table>
+      </fold-card>
+    }
+  </div>
+</fold-page-layout>

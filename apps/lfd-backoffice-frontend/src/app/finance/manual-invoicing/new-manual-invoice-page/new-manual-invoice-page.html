@@ -12,8 +12,8 @@
     <fold-back-link
       pageEyebrow
       icon="arrow-back"
-      [label]="isQuote() ? 'Devis' : 'Factures libres'"
-      [routerLink]="isQuote() ? '/finance/devis' : '/finance/factures-libres'"
+      label="Devis / Factures libres"
+      routerLink="/finance/devis"
     />
   }
   <p description>
@@ -126,11 +126,22 @@
             [(deliveryAddress)]="deliveryAddress"
             [(validUntil)]="validUntil"
             [quote]="isQuote()"
-            [onAccount]="buyerIsCompany()"
+            [onAccount]="offersAccount()"
             [offered]="offered()"
             [dueDays]="dueDays()"
             [validityDays]="validityDays()"
           />
+
+          <fold-card>
+            <fold-element-title variant="title" title="Comptabilité" />
+            <fold-listbox
+              label="Export et prélèvement"
+              data-ledger-choice
+              [hint]="ledgerHint()"
+              [options]="ledgerOptions()"
+              [(value)]="ledgerChoice"
+            />
+          </fold-card>
         </div>
 
         <div asideRight class="nmi-stack" data-preview-rail>

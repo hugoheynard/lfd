@@ -76,7 +76,7 @@ export interface DraftFee {
 
 /** Ce que le calcul lit : les entrées, les remises et frais de document. */
 export interface CalculationDraft {
-  /** Celle d'un devis d'avant ; une saisie neuve n'en a pas. */
+  /** `null` : à ranger plus tard. */
   readonly activityId: string | null;
   readonly entries: readonly DraftEntry[];
   readonly documentDiscount: DraftDiscount;

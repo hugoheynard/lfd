@@ -276,6 +276,18 @@ export const ACCOUNTING_FACTS = {
     }),
   ),
   /**
+   * Le CHOIX COMPTABLE D'UNE FACTURE LIBRE change après son émission
+   * (`plan-articles-de-la-facture-libre.md`, § 2.10) ; sujet : la facture.
+   * `from`, `to` : les activités, « À ranger » et « Hors circuits » comprises.
+   */
+  "invoice.manual_activity_changed": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      from: named("accounting_activity"),
+      to: named("accounting_activity"),
+    }),
+  ),
+  /**
    * L'AVOIR D'UNE FACTURE LIBRE est émis par le staff
    * (`plan-facture-libre.md`, § 2.6 bis) ; sujet : l'avoir, nommé par son
    * numéro. `invoice` : la facture qu'il corrige. `scope` : `total` (tout ce

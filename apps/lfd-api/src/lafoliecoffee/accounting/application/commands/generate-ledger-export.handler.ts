@@ -123,6 +123,7 @@ export class GenerateLedgerExportHandler implements ICommandHandler<
       pieces: [],
       retail: [],
       setAsideCount: 0,
+      outside: [],
       started: false,
     };
     const { ready, blocked } = await this.pending.triage(

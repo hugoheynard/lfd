@@ -1,6 +1,7 @@
 import {
   ActivityAccountAlreadyDatedError,
   ActivityAccountBackdatedError,
+  ActivityWithoutAccountsError,
   InvalidManualInvoicingReferenceError,
 } from "../errors/manual-invoicing-reference-errors.js";
 import { assertCalendarDay } from "../value-objects/calendar-day.js";
@@ -27,6 +28,18 @@ export const BTOC_SALES_ACTIVITY_ID = "btoc-sales-pf";
  * compte : l'export retient ses pièces au lieu de leur en deviner un.
  */
 export const UNCLASSIFIED_ACTIVITY_ID = "unclassified";
+
+/**
+ * L'activité semée par la migration `20270104190000` : celle d'une pièce libre
+ * tenue, par choix, hors de l'export comptable et des circuits de prélèvement
+ * (décidé par Hugo le 2026-12-29). L'export l'écarte avant tout tri.
+ */
+export const OUTSIDE_LEDGER_ACTIVITY_ID = "outside-ledger";
+
+/** Une pièce sans activité comptable vend des articles de n'importe laquelle. */
+export function isLedgerActivity(activityId: string): boolean {
+  return activityId !== UNCLASSIFIED_ACTIVITY_ID && activityId !== OUTSIDE_LEDGER_ACTIVITY_ID;
+}
 
 /** Le compte de produit d'un taux, en vigueur à partir d'un jour. */
 export interface DatedProductAccount {
@@ -106,13 +119,23 @@ export class AccountingActivity {
    * changerait (décidé par Hugo le 2026-12-12). `today` est le jour de
    * Paris, lu par l'appelant sur l'horloge.
    *
-   * @throws {ActivityAccountBackdatedError} une date d'effet antérieure à aujourd'hui.
+   * Le PREMIER compte d'un taux peut remonter : sans lui, aucune pièce à ce
+   * taux n'est partie, donc aucun mois ne change. C'est ce qui laisse ranger
+   * une facture libre dont le cabinet donne le compte après coup.
+   *
+   * @throws {ActivityWithoutAccountsError} « À ranger » ou « Hors circuits ».
+   * @throws {ActivityAccountBackdatedError} un taux qui a déjà un compte, avant aujourd'hui.
    * @throws {InvalidManualInvoicingReferenceError} taux, compte ou jour mal formé.
    * @throws {ActivityAccountAlreadyDatedError} ce taux a déjà une version ce jour-là.
    */
   scheduleAccount(version: DatedProductAccount, today: string): void {
     const effectiveFrom = assertCalendarDay("date d'effet du compte", version.effectiveFrom);
-    if (effectiveFrom < today) {
+    if (!isLedgerActivity(this.id)) {
+      throw new ActivityWithoutAccountsError(this.name);
+    }
+    const { value: rate } = VatRatePercent.of(version.ratePercent);
+    const hasAccount = this.versions.some((existing) => existing.ratePercent === rate);
+    if (effectiveFrom < today && hasAccount) {
       throw new ActivityAccountBackdatedError(this.name, effectiveFrom, today);
     }
     this.addAccount(version);

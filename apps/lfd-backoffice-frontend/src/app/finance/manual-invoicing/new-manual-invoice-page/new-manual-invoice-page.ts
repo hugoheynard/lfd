@@ -25,6 +25,7 @@ import {
   type FoldViewToggleOption,
 } from 'fold-ng';
 
+import { OUTSIDE_LEDGER_ACTIVITY_ID, UNCLASSIFIED_ACTIVITY_ID } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
@@ -45,6 +46,7 @@ import {
   type DraftEntry,
   type DraftFee,
 } from '../manual-invoice-draft';
+import { ledgerChoiceHint, ledgerChoiceOptions, narrowingActivityOf } from '../ledger-choice';
 import { ManualInvoiceEntries } from '../manual-invoice-entries/manual-invoice-entries';
 import { parisDay } from '../manual-invoice-format';
 import {
@@ -157,8 +159,12 @@ export class NewManualInvoicePage {
     oneOffBuyerId: null,
     newBuyer: blankNewBuyer('business'),
   });
-  /** Celle d'un devis d'avant ; une saisie neuve n'en a pas (Hugo, 2026-12-29). */
-  private readonly activityId = signal<string | null>(null);
+  /** Le choix comptable : à ranger plus tard, une activité, ou hors circuits. */
+  protected readonly ledgerChoice = signal<string>(UNCLASSIFIED_ACTIVITY_ID);
+  protected readonly outsideLedger = computed(
+    () => this.ledgerChoice() === OUTSIDE_LEDGER_ACTIVITY_ID,
+  );
+  protected readonly ledgerHint = computed(() => ledgerChoiceHint(this.ledgerChoice()));
   protected readonly entries = signal<readonly DraftEntry[]>([
     { kind: 'line', line: blankLine('first') },
   ]);
@@ -199,7 +205,10 @@ export class NewManualInvoicePage {
   protected readonly issuing = this.submission.issuing;
   protected readonly issueError = this.submission.error;
 
-  private readonly lists = new ManualInvoiceReferenceLists(this.activityId);
+  private readonly lists = new ManualInvoiceReferenceLists(
+    computed(() => narrowingActivityOf(this.ledgerChoice())),
+  );
+  protected readonly ledgerOptions = computed(() => ledgerChoiceOptions(this.lists.activities()));
   protected readonly entityOptions = this.lists.entityOptions;
   protected readonly rates = this.lists.rates;
   protected readonly activityArticles = this.lists.activityArticles;
@@ -219,18 +228,20 @@ export class NewManualInvoicePage {
   );
   protected readonly pricesError = this.prices.error;
   protected readonly buyerIsCompany = computed(() => this.buyer().mode === 'company');
+  /** « Au compte » encaisserait seul : jamais hors circuits. */
+  protected readonly offersAccount = computed(() => this.buyerIsCompany() && !this.outsideLedger());
   private readonly payment = computed<PaymentChoice>(() => {
     const choice = this.paymentChoice();
     if (choice === 'offered') {
       return 'offered';
     }
-    return choice === 'on_account' && this.buyerIsCompany() ? 'on_account' : 'transfer';
+    return choice === 'on_account' && this.offersAccount() ? 'on_account' : 'transfer';
   });
   protected readonly offered = computed(() => this.payment() === 'offered');
 
   private readonly calculation = computed(() =>
     calculationOf({
-      activityId: this.activityId(),
+      activityId: this.ledgerChoice() === UNCLASSIFIED_ACTIVITY_ID ? null : this.ledgerChoice(),
       entries: this.entries(),
       documentDiscount: this.offered() ? NO_DISCOUNT : this.documentDiscount(),
       delivery: this.offered() ? '' : this.delivery(),
@@ -368,7 +379,7 @@ export class NewManualInvoicePage {
   /** Un brouillon gardé, remis dans les champs. */
   private applyQuote(fields: QuoteFields): void {
     this.legalEntityId.set(fields.legalEntityId);
-    this.activityId.set(fields.activityId);
+    this.ledgerChoice.set(fields.activityId ?? UNCLASSIFIED_ACTIVITY_ID);
     this.buyer.set(fields.buyer);
     this.entries.set(fields.entries);
     this.documentDiscount.set(fields.documentDiscount);

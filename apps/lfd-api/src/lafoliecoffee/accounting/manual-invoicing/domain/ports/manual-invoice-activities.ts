@@ -10,12 +10,23 @@ export interface ManualInvoiceActivity {
   readonly recordedAt: Date;
 }
 
-/**
- * L'inscription, en écriture. Un fait sans transition : la pièce est émise,
- * son activité est celle-là, et rien ne la change.
- */
+/** L'inscription, en écriture : la pièce est émise, son activité est celle-là. */
 export abstract class ManualInvoiceActivityRecorder {
   abstract record(activity: ManualInvoiceActivity): Promise<void>;
+
+  /**
+   * L'activité d'une pièce, tenue jusqu'à la fin de la transaction : un avoir
+   * l'hérite sans qu'un changement passe entre la lecture et son inscription.
+   * `null` : pas une pièce libre.
+   */
+  abstract holdActivityOf(invoiceId: string): Promise<string | null>;
+}
+
+/** Le changement d'activité d'une facture libre et de ses avoirs, sous transaction. */
+export abstract class ManualInvoiceReclassifier {
+  /** Verrouille la facture ; rend son activité, ou `null` si ce n'est pas une pièce libre. */
+  abstract lock(invoiceId: string): Promise<string | null>;
+  abstract move(invoiceIds: readonly string[], activityId: string): Promise<void>;
 }
 
 /**

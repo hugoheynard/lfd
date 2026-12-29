@@ -1,10 +1,10 @@
 # Plan — les articles des catalogues dans la facture libre, au prix du client
 
 > 🟡 **Validé par Hugo le 2026-12-29**, réponses par défaut du § 5. **Bâtis** :
-> A1, et A3 avec la part de A2 qu'il demande (§ 2.9). **Restent** : le contrôle
-> du prix par le serveur et la duplication au prix du jour (A2), la liste
-> commune (A4), Folie Shop (A5). Contredit par `vitruve` le même jour, le § 6 dit
-> ce que ça a changé.
+> A1, A3 avec la part de A2 qu'il demande (§ 2.9), le choix « hors circuits »
+> (§ 2.10) et la liste commune (A4, § 3). **Restent** : le contrôle du prix par le
+> serveur et la duplication au prix du jour (A2), et Folie Shop (A5). Contredit
+> deux fois par `vitruve` le même jour ; le § 6 dit ce que ça a changé.
 > Il prolonge [`plan-facture-libre.md`](plan-facture-libre.md) (§ 2.8, les
 > articles) et ne change ni l'émission, ni la numérotation, ni l'avoir.
 
@@ -241,11 +241,10 @@ resté sur l'ancien écran efface l'origine de la même façon.
 le calcul sont **déjà** communs. Ce qui sépare : deux entrées de menu, deux
 listes, deux fiches.
 
-**Proposition : un écran, deux objets.** Une entrée « Devis et factures », une
-liste à états (brouillon, envoyé, expiré, refusé, facturé, émise), un bouton
-« Nouveau » qui demande devis ou facture. Un devis facturé et sa facture tiennent
-sur **une ligne**. Les adresses `/finance/devis…` et `/finance/factures-libres…`
-restent valides.
+**Un écran, deux objets (bâti le 2026-12-29).** Une entrée de menu « Devis /
+Factures libres », une liste à états, une saisie qui bascule de l'un à l'autre. Un
+devis facturé et sa facture tiennent sur **une ligne** (`manual-documents.ts`).
+`/finance/factures-libres` mène à cette liste ; les fiches gardent leur adresse.
 
 Dessous, `ManualQuote` et `Invoice` ne fusionnent pas : un devis se modifie,
 expire et se refuse ; une facture est figée, prend un numéro dans une suite sans
@@ -279,8 +278,12 @@ comptable. » **Prime sur le paragraphe « L'activité » du § 2.5.**
 - Tous les taux et tous les articles sont proposés, sans refus de mélange.
 - **L'export comptable la retient, elle seule** (`LedgerPieceUnclassifiedError`) :
   les autres pièces partent. Lui donner le compte des commandes serait deviner.
-- ⚠️ **À trancher avant la mise en production** (Q8) : aucun geste ne range
-  encore une pièce. D'ici là, elle se transmet au cabinet à part.
+- **Elle se range ensuite** depuis sa fiche (§ 2.10), même si le cabinet donne le
+  compte après la vente : le **premier** compte d'un taux dans une activité peut
+  remonter dans le passé. Aucune pièce à ce taux n'est partie sans lui, donc
+  aucun mois exporté ne change. Les suivants ne s'antidatent toujours pas.
+- **Exception : le premier fichier d'une société** doit être complet jusqu'à sa
+  borne. Une pièce « À ranger » avant cette borne l'arrête : la ranger d'abord.
 - Un devis d'avant garde son activité, ses taux et ses articles.
 
 **Ce que l'écran fait du prix** : il le redemande quand l'acheteur, l'article ou
@@ -288,6 +291,51 @@ la quantité change, et interdit d'enregistrer tant que la réponse n'est pas l�
 Un prix tapé passe en `manual` ; « Reprendre le prix de l'acheteur » le rend. Un
 brouillon rouvert garde ses prix. **Le serveur ne compare pas encore** le prix
 d'une ligne `buyer` au prix du moment (A2) : la ligne fait foi.
+
+### 2.10 Dans nos circuits, ou hors circuits (décidé par Hugo le 2026-12-29)
+
+« Il me faut une option pour ne pas ajouter la facture à l'export comptable ni à
+nos circuits de prélèvement, au cas où, ça doit être un choix. »
+
+La saisie porte un champ **« Comptabilité »**, sur le devis comme sur la facture :
+
+| Choix                           | Export comptable                                          | Prélèvement et lien automatique |
+| ------------------------------- | --------------------------------------------------------- | ------------------------------- |
+| **À ranger plus tard** (défaut) | retenue, seule ; les autres partent, sauf premier fichier | selon le moyen choisi           |
+| **une activité**                | part, sur les comptes de cette activité                   | selon le moyen choisi           |
+| **Hors circuits**               | jamais ; son numéro s'affiche à l'écran d'export          | jamais : « Au compte » refusé   |
+
+- **Hors circuits est une activité semée de plus**, `outside-ledger`, sur le modèle
+  de `unclassified` : migration additive, aucune colonne nullable. La saisie
+  l'envoie dans `activityId`, comme une autre.
+- **Ni l'une ni l'autre n'a jamais de compte ni d'article** : le geste le refuse
+  (`ActivityWithoutAccountsError`) et la base aussi
+  (`accounting_activity_accounts_ledger_only`), donc pour une image d'avant.
+- **L'export l'écarte avant tout tri** (`LedgerPending.byEntity`). Triée, elle
+  arrêterait l'export entier quand son client n'a pas de code comptable
+  (`LedgerExportCodesMissingError`), et bloquerait le premier fichier d'une
+  société. Pour la même raison, « À ranger » se juge **avant** le code du client.
+- **Elle ne disparaît pas** : l'écran d'export liste chaque pièce tenue hors
+  circuits, avec sa date, son client, son HT, sa TVA et son TTC. **La comptabilité
+  transmet cette liste au cabinet** : la facture garde son numéro légal, et sa TVA
+  reste due.
+- **Le prélèvement** ne prend déjà aucune facture libre : un lot se compose de
+  commandes. « Au compte » est refusé hors circuits, parce qu'il ouvrirait seul un
+  lien de paiement pour un client réglé par carte.
+- **Ce qui reste** : le récap des factures, « Mes factures », le suivi des
+  virements en retard et, pour un acheteur public, le dépôt Chorus. On attend
+  l'argent, on le suit. Le récap ne dit pas encore qu'une pièce est hors circuits.
+- **Changer d'avis après l'émission** : `POST manual-invoices/:invoiceId/activity`,
+  sous `manual_invoices:write`, depuis la fiche. Permis tant que ni la facture ni
+  un de ses avoirs n'est dans un fichier ; il s'applique à la facture **et** à ses
+  avoirs, sous le verrou des exports. Une facture dont le lien de paiement est
+  ouvert ne sort pas des circuits : avoir total, puis nouvelle facture. Revenir
+  dans l'export se confirme, le cabinet ayant pu la recevoir à part. Au journal :
+  `invoice.manual_activity_changed`.
+- **Un avoir** hérite du choix de sa facture ; un devis le transmet à la sienne. Un
+  devis déjà envoyé ne change plus : le dupliquer.
+- ⚠️ **Avant la mise en production** : vérifier qu'aucune activité ne s'appelle déjà
+  « À ranger » ou « Hors circuits », le nom est unique et la migration échouerait.
 
 **Devis ou facture (bâti le 2026-12-29).** La saisie est une seule page : une
 bascule en haut change de pièce sans rien perdre de ce qui est tapé, et l'aperçu
@@ -305,7 +353,7 @@ VIE-002-1 (La Folie Coffee) », et de même pour les clients.
 | A1 ✅ | Le port, l'adaptateur Folie Coffee, les quatre routes ; le cumul des quantités en unitaire (le palier de volume reste à éprouver en e2e) ; e2e : mercuriale, poids, ponctuels, promotion « Particuliers » refusée au pro ponctuel, droits | —         |
 | A2    | `catalogue` sur la ligne, le contrôle, l'activité, la modification et la duplication du devis                                                                                                                                             | A1        |
 | A3    | L'écran de saisie                                                                                                                                                                                                                         | A2        |
-| A4    | « Devis et factures » en une liste                                                                                                                                                                                                        | —         |
+| A4 ✅ | « Devis et factures » en une liste                                                                                                                                                                                                        | —         |
 | A5    | **Folie Shop** : une source de plus, prix public TTC ramené en HT, branchée par `appBootstrap`                                                                                                                                            | A2, Q2    |
 
 **Hors plan.** Les billets de Folie Event : a priori des prestations, que la
@@ -329,7 +377,6 @@ ne sort pas ; un devis d'avant ce plan se relit, se modifie et se facture.
 | Q5  | Un croissant facturé à un **particulier** ponctuel va-t-il sur « BTOB - ventes PF » ?                            | Hugo, cabinet | oui, la seule activité semée      |
 | Q6  | Sur quels comptes vont la restauration, et une vente du catalogue facturée par Tommeuses ?                       | cabinet       | l'activité choisie sur la facture |
 | Q7  | Une promotion sur un article ou un groupe : une remise saisie, ou une promotion choisie, imprimée sous son nom ? | Hugo          | la remise saisie, qui existe      |
-| Q8  | Que devient une facture libre dans l'export comptable : rangée après coup, ou jamais exportée ?                  | Hugo          | retenue, seule                    |
 
 ## 6. Ce que la contradiction a changé
 
@@ -343,3 +390,7 @@ ne sort pas ; un devis d'avant ce plan se relit, se modifie et se facture.
   de la boutique : à 5,5 %, un article seul sur vingt environ s'en écarte d'un
   centime (258 prix sur 4 951 entre 0,50 € et 50 €), parce que la facture libre
   part du hors taxe. À traiter avant de proposer le prix public à l'écran (A3).
+- **Seconde contradiction, sur les § 2.9 et 2.10** : une facture « À ranger »
+  restait retenue pour toujours si le compte arrivait après elle ; les deux
+  activités pouvaient recevoir un compte ; l'écran d'export ne donnait que des
+  numéros ; un avoir pouvait partir d'un autre côté que sa facture. Corrigé.

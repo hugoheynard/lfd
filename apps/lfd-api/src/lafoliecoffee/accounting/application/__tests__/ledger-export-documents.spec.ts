@@ -53,4 +53,10 @@ describe("une facture libre sans activité, dans l'export comptable", () => {
     ]);
     expect(blocked[0]?.reason.message).toContain("FA-libre");
   });
+
+  /** Un code manquant arrête l'export entier : cette pièce ne partirait pas même avec lui. */
+  it("n'exige pas le code du client, qui arrêterait tout l'export", () => {
+    const { blocked } = triageLedgerPieces([piece("libre")], { ...FACTS, codes: new Map() });
+    expect(blocked[0]?.reason.code).toBe("accounting.ledger_export.piece_unclassified");
+  });
 });

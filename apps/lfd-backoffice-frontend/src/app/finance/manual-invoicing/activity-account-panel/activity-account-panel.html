@@ -2,8 +2,9 @@
 
 <div class="body">
   <fold-callout appearance="inset" variant="info">
-    Une version ne se modifie pas et ne s'antidate pas&nbsp;: l'export prend celle en vigueur au
-    jour d'émission de chaque pièce, et un mois déjà exporté reste identique.
+    Une version ne se modifie pas, et seul le premier compte d'un taux peut remonter dans le
+    passé&nbsp;: l'export prend celle en vigueur au jour d'émission de chaque pièce, et un mois déjà
+    exporté reste identique.
   </fold-callout>
 
   <fold-number-input
@@ -24,8 +25,7 @@
   <fold-date
     label="En vigueur à partir du"
     required
-    hint="Aujourd'hui au plus tôt."
-    [min]="today"
+    hint="Aujourd'hui au plus tôt, sauf pour le premier compte de ce taux."
     [(value)]="effectiveFrom"
   />
 

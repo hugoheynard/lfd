@@ -116,13 +116,16 @@ export class CreditManualInvoiceHandler implements ICommandHandler<
     seal: (id: string) => Promise<void>,
   ): Promise<string> {
     const { invoiceId, payload } = command;
-    const activityId = (await this.activities.activitiesOf([invoiceId])).get(invoiceId);
-    if (activityId === undefined) {
+    if (!(await this.activities.activitiesOf([invoiceId])).has(invoiceId)) {
       throw new ManualInvoiceToCreditNotFoundError(invoiceId);
     }
     const at = this.clock.now();
     const id = this.ids.next();
     await this.uow.run(async () => {
+      const activityId = await this.recorder.holdActivityOf(invoiceId);
+      if (activityId === null) {
+        throw new ManualInvoiceToCreditNotFoundError(invoiceId);
+      }
       const note = await this.issue({
         id,
         issuedOn: instantToLocal(at).day,

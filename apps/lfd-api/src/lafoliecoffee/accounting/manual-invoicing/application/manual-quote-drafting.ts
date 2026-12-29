@@ -3,9 +3,15 @@ import type { ManualInvoiceBuyerPayload, ManualQuotePayload } from "@lfd/backoff
 import { Injectable } from "@nestjs/common";
 
 import { COMPANY_BUYER_KIND } from "../../../../invoicing/channels/body/index.js";
-import { UNCLASSIFIED_ACTIVITY_ID } from "../domain/entities/accounting-activity.js";
+import {
+  OUTSIDE_LEDGER_ACTIVITY_ID,
+  UNCLASSIFIED_ACTIVITY_ID,
+} from "../domain/entities/accounting-activity.js";
 import type { ManualQuoteBuyer, ManualQuoteContent } from "../domain/entities/manual-quote.js";
-import { OnAccountWithoutCompanyError } from "../domain/errors/manual-invoice-issuance-errors.js";
+import {
+  OnAccountWithoutCompanyError,
+  OutsideLedgerOnAccountError,
+} from "../domain/errors/manual-invoice-issuance-errors.js";
 import { ManualInvoiceSettingsReader } from "../domain/ports/manual-invoice-settings.repository.js";
 import { assertCalendarDay } from "../domain/value-objects/calendar-day.js";
 import { ManualInvoiceBuyers, type ResolvedManualBuyer } from "./manual-invoice-buyers.js";
@@ -46,6 +52,7 @@ export class ManualQuoteDrafting {
   /**
    * @throws {InvalidManualInvoicingReferenceError} une date impossible.
    * @throws {OnAccountWithoutCompanyError} « au compte » pour un acheteur ponctuel.
+   * @throws {OutsideLedgerOnAccountError} « au compte » hors circuits.
    * @throws les refus du calcul et de l'acheteur, nommés.
    */
   async contentOf(
@@ -58,6 +65,12 @@ export class ManualQuoteDrafting {
     }
     if (payload.validUntil !== undefined) {
       assertCalendarDay("validité du devis", payload.validUntil);
+    }
+    if (
+      payload.activityId === OUTSIDE_LEDGER_ACTIVITY_ID &&
+      payload.payment.choice === "on_account"
+    ) {
+      throw new OutsideLedgerOnAccountError();
     }
     const prepared = await this.preparation.prepare(payload, payload.payment.choice === "offered");
     const settings = await this.settings.of(payload.legalEntityId);

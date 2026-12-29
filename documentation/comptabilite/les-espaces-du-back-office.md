@@ -80,7 +80,7 @@ Routes : `apps/lfd-backoffice-frontend/src/app/finance/finance.routes.ts`.
 `/finance` mène au tableau de bord (`finance-dashboard-page`). Vues :
 entités juridiques (liste et fiche), récap et fiche des factures, virements
 en retard, prélèvement d'essai et nos établissements (sans entrée de menu,
-ouverte depuis l'essai), codes comptables, factures libres, devis, articles,
+ouverte depuis l'essai), codes comptables, devis et factures libres (une liste), articles,
 activités, Chorus Pro, liens de paiement, lien de paiement d'essai. Chaque
 route porte le droit exact de ce qu'elle lit (`company_finance:read`,
 `b2b_accounting:read`, `collection_test:read`, `manual_invoices:*`,

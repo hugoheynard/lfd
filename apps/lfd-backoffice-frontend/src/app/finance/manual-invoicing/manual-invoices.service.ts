@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import type {
+  ClassifyManualInvoicePayload,
   ManualInvoicingCreatedView,
   CreditManualInvoicePayload,
   IssueManualInvoicePayload,
@@ -73,6 +74,17 @@ export class ManualInvoicesService {
       ),
     );
     return created.id;
+  }
+
+  /** Range la facture et ses avoirs sous une activité, ou les tient hors circuits. */
+  async classify(invoiceId: string, activityId: string, intentKey: string): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(
+        `${URL}/${encodeURIComponent(invoiceId)}/activity`,
+        { activityId } satisfies ClassifyManualInvoicePayload,
+        intentOptions(intentKey),
+      ),
+    );
   }
 
   /** « Envoyer la facture » : l'e-mail retenu part. Par intention : un double clic ne l'envoie qu'une fois. */

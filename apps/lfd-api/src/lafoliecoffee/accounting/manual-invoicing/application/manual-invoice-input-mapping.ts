@@ -5,7 +5,7 @@ import type {
 } from "@lfd/backoffice-contracts";
 
 import {
-  UNCLASSIFIED_ACTIVITY_ID,
+  isLedgerActivity,
   type AccountingActivity,
 } from "../domain/entities/accounting-activity.js";
 import type { ManualInvoiceArticleState } from "../domain/entities/manual-invoice-article.js";
@@ -84,7 +84,7 @@ function articleOf(
   if (article === undefined) {
     throw new ManualInvoiceArticleUnavailableError(articleId);
   }
-  if (activity.id !== UNCLASSIFIED_ACTIVITY_ID && article.activityId !== activity.id) {
+  if (isLedgerActivity(activity.id) && article.activityId !== activity.id) {
     throw new ManualInvoiceMixedActivitiesError(article.code, activity.name);
   }
   return article;

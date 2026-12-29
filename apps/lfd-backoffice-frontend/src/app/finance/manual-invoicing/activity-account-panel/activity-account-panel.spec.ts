@@ -65,7 +65,8 @@ describe('ActivityAccountPanel', () => {
     const date = fixture.debugElement.query(By.css('fold-date')).componentInstance as {
       min: () => string | undefined;
     };
-    expect(date.min()).toBe(parisDay(new Date()));
+    // Le premier compte d’un taux peut remonter : le serveur juge la date.
+    expect(date.min()).toBeUndefined();
     expect(sent).toEqual([
       {
         id: 'act',

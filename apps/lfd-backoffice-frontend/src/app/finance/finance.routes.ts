@@ -126,15 +126,8 @@ export const financeRoutes: Routes = [
             (m) => m.FactureEmisePage,
           ),
       },
-      {
-        path: 'factures-libres',
-        canActivate: [permissionGuard('manual_invoices:read')],
-        title: 'Factures libres — LFC B2B admin',
-        loadComponent: () =>
-          import('./manual-invoicing/manual-invoices-page/manual-invoices-page').then(
-            (m) => m.ManualInvoicesPage,
-          ),
-      },
+      // Une seule liste pour les devis et les factures libres (Hugo, 2026-12-29).
+      { path: 'factures-libres', pathMatch: 'full', redirectTo: 'devis' },
       {
         // Avant `:id`. La saisie lit les entités et les activités (`company_finance`).
         path: 'factures-libres/nouvelle',
@@ -160,10 +153,10 @@ export const financeRoutes: Routes = [
       {
         path: 'devis',
         canActivate: [permissionGuard('manual_invoices:read')],
-        title: 'Devis — LFC B2B admin',
+        title: 'Devis / Factures libres — LFC B2B admin',
         loadComponent: () =>
-          import('./manual-invoicing/manual-quotes-page/manual-quotes-page').then(
-            (m) => m.ManualQuotesPage,
+          import('./manual-invoicing/manual-documents-page/manual-documents-page').then(
+            (m) => m.ManualDocumentsPage,
           ),
       },
       {

@@ -27,6 +27,18 @@ export interface BlockedLedgerPieceView {
   readonly message: string;
 }
 
+/** Une facture libre tenue hors circuits, ou un de ses avoirs : de quoi la transmettre à part. */
+export interface OutsideLedgerPieceView {
+  readonly number: string;
+  readonly kind: "invoice" | "credit_note";
+  /** `AAAA-MM-JJ`. */
+  readonly issuedOn: string;
+  readonly buyerName: string;
+  readonly totalHtCents: number;
+  readonly totalVatCents: number;
+  readonly totalTtcCents: number;
+}
+
 /** Ce qui reste à exporter d'une société. */
 export interface LedgerExportEntityView {
   readonly legalEntityId: string;
@@ -44,6 +56,11 @@ export interface LedgerExportEntityView {
    * fichiers : leur vente y est déjà. Absent d'une API plus ancienne.
    */
   readonly retailInvoicesSetAside?: number;
+  /**
+   * Les factures libres tenues hors circuits par choix, et leurs avoirs :
+   * jamais dans un fichier. Absent d'une API plus ancienne.
+   */
+  readonly outsideLedger?: readonly OutsideLedgerPieceView[];
 }
 
 /** Un fichier généré. */

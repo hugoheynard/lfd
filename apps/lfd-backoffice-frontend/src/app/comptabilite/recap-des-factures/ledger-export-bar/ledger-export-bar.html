@@ -56,6 +56,20 @@
   @if (setAside(); as text) {
     <p class="status" data-ledger-export-set-aside>{{ text }}</p>
   }
+  @if (outside().length > 0) {
+    <fold-callout variant="info" data-ledger-export-outside>
+      Hors circuits par choix, dans aucun fichier : à transmettre au cabinet à part.
+      <ul class="blocked">
+        @for (piece of outside(); track piece.number) {
+          <li>
+            {{ piece.kind === 'credit_note' ? 'Avoir' : 'Facture' }} {{ piece.number }}, le
+            {{ day(piece.issuedOn) }}, {{ piece.buyerName }} : {{ euros(piece.totalHtCents) }} HT,
+            {{ euros(piece.totalVatCents) }} de TVA, {{ euros(piece.totalTtcCents) }} TTC
+          </li>
+        }
+      </ul>
+    </fold-callout>
+  }
   @if (view() !== null && !canWrite()) {
     <p class="status">Générer un fichier demande le droit d'écriture sur Finance de la société.</p>
   }

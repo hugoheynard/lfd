@@ -106,9 +106,6 @@ function customerAccountOf(piece: LedgerPiece, facts: LedgerExportFacts): string
 /** Les comptes de produit de la pièce : ceux de son activité, à son jour d'émission. */
 function salesAccountsOf(piece: LedgerPiece, facts: LedgerExportFacts): readonly RateAccount[] {
   const activityId = facts.pieceActivities.get(piece.id) ?? BTOB_SALES_ACTIVITY_ID;
-  if (activityId === UNCLASSIFIED_ACTIVITY_ID) {
-    throw new LedgerPieceUnclassifiedError(piece.number);
-  }
   const activity = facts.activities.get(activityId);
   if (activity === undefined) {
     throw new LedgerActivityMissingError(activityId);
@@ -143,6 +140,11 @@ function channelOf({ settlement }: LedgerPiece, facts: LedgerExportFacts): strin
 }
 
 function ledgerDocumentOf(piece: LedgerPiece, facts: LedgerExportFacts): LedgerDocument {
+  // Avant le code du client : un code manquant arrête l'export entier, et cette
+  // pièce ne partirait pas même avec lui.
+  if (facts.pieceActivities.get(piece.id) === UNCLASSIFIED_ACTIVITY_ID) {
+    throw new LedgerPieceUnclassifiedError(piece.number);
+  }
   return {
     customerAccount: customerAccountOf(piece, facts),
     kind: piece.type === CREDIT_NOTE ? "credit_note" : "invoice",
