@@ -5,7 +5,7 @@ import {
 } from '@lfd/contracts';
 import { type AdminOrderEstimateNotice } from '@lfd/backoffice-contracts';
 
-import { isBlockingRefusal, refusalViewOf } from './order-estimate';
+import { ESTIMATE_FAILED, isBlockingRefusal, refusalViewOf } from './order-estimate';
 
 /** La vue visible du panier de droite. */
 export type PanierView = 'settings' | 'lines';
@@ -15,7 +15,7 @@ export interface PanierBlocker {
   readonly text: string;
   readonly view: PanierView | null;
   /** Le geste qui le lève, nommé sur un bouton plutôt qu'une flèche. */
-  readonly action?: 'change-date';
+  readonly action?: 'change-date' | 'retry-estimate';
 }
 
 /** Le refus « limite et rattrapage passés » : personne ne sert ce jour-là. */
@@ -107,6 +107,9 @@ export function panierBlockersOf(facts: PanierBlockerFacts): readonly PanierBloc
 function refusalBlockerOf(refusal: AdminOrderEstimateNotice, requestedDate: string): PanierBlocker {
   if (refusal.code === CUTOFF_PAST) {
     return { text: cutoffPastText(requestedDate), view: 'settings', action: 'change-date' };
+  }
+  if (refusal.code === ESTIMATE_FAILED) {
+    return { text: refusal.message, view: null, action: 'retry-estimate' };
   }
   return { text: refusal.message, view: refusalViewOf(refusal.code) };
 }

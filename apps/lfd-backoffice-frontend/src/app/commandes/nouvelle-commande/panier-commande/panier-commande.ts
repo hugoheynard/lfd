@@ -301,10 +301,15 @@ export class PanierCommande {
   /** Le point du comptoir quand le « Retrait immédiat » est proposé — relayé à l'acheminement. */
   readonly counterPlaceId = input<string | null>(null);
   /**
-   * Ce que la vitrine ne couvre pas, ou pourquoi son stock est illisible —
-   * `null` quand tout tient. Ne compte qu'au retrait immédiat.
+   * Ce que la vitrine ne couvre pas — `null` quand tout tient. Ne compte que
+   * pour une prise sur la vitrine.
    */
   readonly shelfIssue = input<string | null>(null);
+  /** Le stock de la vitrine n'a pas pu être lu : dit, sans retenir la validation. */
+  readonly shelfUnread = input(false);
+  /** « Relire le stock » et « Recalculer » — c'est la page qui relit. */
+  readonly retryShelf = output();
+  readonly retryEstimate = output();
   /**
    * Le nom du point de départ des tournées, relayé à l'acheminement : la
    * livraison sur stock prend sa vitrine. `null` = non lu, dit sans nom.

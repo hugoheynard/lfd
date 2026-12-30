@@ -63,6 +63,16 @@
           <button foldButton size="sm" emphasis="outline" data-change-date (click)="changeDate()">
             Changer la date
           </button>
+        } @else if (blocker.action === 'retry-estimate') {
+          <button
+            foldButton
+            size="sm"
+            emphasis="outline"
+            data-retry-estimate
+            (click)="retryEstimate.emit()"
+          >
+            Recalculer
+          </button>
         } @else if (!split() && blocker.view !== null && blocker.view !== view()) {
           <!-- Une flèche sur la ligne du refus (Hugo, 2026-11-03) : le libellé
                complet ne tenait pas en mobile. -->
@@ -73,6 +83,23 @@
             (clicked)="view.set(blocker.view)"
           />
         }
+      </div>
+    </fold-callout>
+  }
+
+  @if (shelfUnread()) {
+    <fold-callout variant="info" data-shelf-unread>
+      <div class="pan-blocker">
+        <span>Le stock n’a pas pu être lu : il sera vérifié à la validation.</span>
+        <button
+          foldButton
+          size="sm"
+          emphasis="outline"
+          data-retry-shelf
+          (click)="retryShelf.emit()"
+        >
+          Relire le stock
+        </button>
       </div>
     </fold-callout>
   }

@@ -159,7 +159,7 @@ export function shelfShortageOf(
 /**
  * Le catalogue que propose le « Retrait immédiat » : ce qui reste en vitrine,
  * ou tout le catalogue quand le point vend sans le stock reçu (Réglages ›
- * Comptoir) ; rien tant que le reste n'est pas lu.
+ * Comptoir) ou que son stock est illisible ; rien pendant la lecture.
  */
 export function immediateCatalogueOf<T extends Pick<CatalogItemView, 'sku'>>(
   catalogue: readonly T[],

@@ -16,7 +16,15 @@ import {
   type OrderTotalsSource,
   type TotalRow,
 } from '@lfd/b2b-ui/order';
-import { catchError, distinctUntilChanged, type Observable, of, switchMap, timer } from 'rxjs';
+import {
+  catchError,
+  distinctUntilChanged,
+  type Observable,
+  of,
+  switchMap,
+  timer,
+  TimeoutError,
+} from 'rxjs';
 
 import { serverMessageOf } from '../../production/server-message';
 
@@ -326,7 +334,10 @@ export function failedEstimateOf(error: unknown): AdminOrderEstimateView {
     cutoff: null,
     refusal: {
       code: ESTIMATE_FAILED,
-      message: `Le montant n’a pas pu être calculé : ${serverMessageOf(error)}`,
+      message:
+        error instanceof TimeoutError
+          ? 'Le montant n’a pas pu être calculé : le serveur n’a pas répondu.'
+          : `Le montant n’a pas pu être calculé : ${serverMessageOf(error)}`,
     },
     warnings: [],
   };

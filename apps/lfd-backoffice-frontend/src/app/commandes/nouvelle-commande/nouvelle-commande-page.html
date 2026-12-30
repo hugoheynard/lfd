@@ -195,8 +195,9 @@
 
     @if (shelfPlaceId() !== null) {
       @if (shelfFailed()) {
-        <fold-callout variant="alert">
-          Le stock de la vitrine n’a pas pu être lu : la prise sur la vitrine attend sa relecture.
+        <fold-callout variant="warning">
+          Le stock de la vitrine n’a pas pu être lu : tout le catalogue est proposé, et le stock
+          sera vérifié à la validation.
           <button foldButton emphasis="outline" intent="neutral" (click)="retryShelf()">
             Relire le stock
           </button>
@@ -253,6 +254,9 @@
           [canKeepAddress]="canKeepAddress"
           [counterPlaceId]="counterPlaceId()"
           [shelfIssue]="shelfIssue()"
+          [shelfUnread]="shelfUnread()"
+          (retryShelf)="retryShelf()"
+          (retryEstimate)="retryEstimate()"
           [shelfSourceLabel]="shelfSourceLabel()"
           [estimate]="estimate()"
           [linkOffered]="linkOffered()"

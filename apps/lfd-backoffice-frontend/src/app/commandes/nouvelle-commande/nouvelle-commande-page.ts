@@ -52,6 +52,7 @@ import { HandoverQueueService } from '../../handover-shop/handover-queue.service
 import { pointOf } from './order-entry-return';
 import { ResupplyReceiptsService } from '../../comptoir/reassort-boutique-page/resupply-receipts.service';
 import { CounterDeliveryNoteService } from '../../comptoir/counter-delivery-note.service';
+import { boundedEstimate, boundedRead, SHELF_READ_TIMEOUT_MS } from './bounded-read';
 import {
   entryKindOf,
   immediateCatalogueOf,
@@ -315,22 +316,30 @@ export class NouvelleCommandePage {
 
   /**
    * Pris sur la vitrine, le catalogue se réduit à ce qui reste — sauf sur un
-   * point qui vend sans le stock reçu.
+   * point qui vend sans le stock reçu, ou dont le stock est illisible.
    */
   protected readonly shownCatalogue = computed<readonly CatalogItemView[]>(() => {
     return this.shelfPlaceId() !== null
-      ? immediateCatalogueOf(this.catalogue(), this.shelfLeft(), this.withoutStock())
+      ? immediateCatalogueOf(
+          this.catalogue(),
+          this.shelfLeft(),
+          this.withoutStock() || this.shelfFailed(),
+        )
       : this.catalogue();
   });
 
-  /** Ce qui empêche de remettre depuis la vitrine — relayé au panier. */
+  /**
+   * Ce qui empêche de remettre depuis la vitrine — relayé au panier. Un stock
+   * illisible ne retient pas la validation : le serveur le juge sous verrou
+   * (`orders.shelf.stock_short`), et le panier propose de le relire.
+   */
   protected readonly shelfIssue = computed<string | null>(() => {
     const departure = this.departureIssue();
     if (departure !== undefined) {
       return departure;
     }
     if (this.shelfFailed()) {
-      return 'Le stock de la vitrine n’a pas pu être lu — réessayez, ou passez une commande programmée.';
+      return null;
     }
     const left = this.shelfLeft();
     if (left === null) {
@@ -338,6 +347,11 @@ export class NouvelleCommandePage {
     }
     return this.withoutStock() ? null : shelfShortageOf(this.cart.lines(), left);
   });
+
+  /** Le stock de la vitrine choisie n'a pas pu être lu : le panier le dit, et le relit. */
+  protected readonly shelfUnread = computed(
+    () => this.shelfPlaceId() !== null && this.shelfFailed(),
+  );
 
   /**
    * Ce que le départ dit d'une livraison sur stock — `undefined` quand il ne
@@ -601,7 +615,7 @@ export class NouvelleCommandePage {
    */
   private watchEstimate(): void {
     estimatesOf(toObservable(this.estimateRequest), (payload, key) =>
-      this.orders.estimate(payload).pipe(
+      boundedEstimate(this.orders.estimate(payload)).pipe(
         // Un échec se dit, avec la raison du serveur, au lieu de laisser le
         // bouton sur « Calcul du montant… » (Hugo, 2026-11-23).
         catchError((error: unknown) => of(failedEstimateOf(error))),
@@ -622,15 +636,19 @@ export class NouvelleCommandePage {
     try {
       // Le comptoir lit ses reçus, le commercial le reste sous le droit de la
       // saisie : les deux portent « vendre sans le stock reçu » du point.
-      const shelf = this.immediate()
-        ? await this.receipts.read(placeId, isoDayOf(new Date()))
-        : await this.orders.shelfStock(placeId);
+      const reading = this.immediate()
+        ? this.receipts.read(placeId, isoDayOf(new Date()))
+        : this.orders.shelfStock(placeId);
+      const shelf = await boundedRead(reading, SHELF_READ_TIMEOUT_MS);
       if (placeId === this.shelfPlaceId()) {
         this.withoutStock.set(shelf.immediateWithoutStock);
         this.shelfLeft.set(shelfStockBySku(shelf.stock, this.catalogue()));
       }
     } catch {
-      this.shelfFailed.set(true);
+      // Un point quitté entre-temps ne dit rien du point affiché.
+      if (placeId === this.shelfPlaceId()) {
+        this.shelfFailed.set(true);
+      }
     }
   }
 
@@ -640,6 +658,28 @@ export class NouvelleCommandePage {
       this.departure.set((await this.orders.shelfDeliverySource()).point);
     } catch {
       this.departureFailed.set(true);
+    }
+  }
+
+  /**
+   * « Recalculer » : redemande un montant qui n'est pas venu — le flux
+   * ordinaire ne redemande rien tant que la saisie ne change pas. L'attente et
+   * un nouvel échec se montrent comme la première fois.
+   */
+  protected async retryEstimate(): Promise<void> {
+    const request = this.estimateRequest();
+    if (request === null) {
+      return;
+    }
+    this.estimate.set(null);
+    const view = await firstValueFrom(
+      boundedEstimate(this.orders.estimate(request.payload)).pipe(
+        catchError((error: unknown) => of(failedEstimateOf(error))),
+      ),
+    );
+    if (this.estimateRequest()?.key === request.key) {
+      this.estimate.set(view);
+      this.estimatedKey.set(request.key);
     }
   }
 
@@ -875,6 +915,9 @@ export class NouvelleCommandePage {
         canKeepAddress: this.canKeepAddress,
         counterPlaceId: this.counterPlaceId(),
         shelfIssue: this.shelfIssue,
+        shelfUnread: this.shelfUnread,
+        retryShelf: () => this.retryShelf(),
+        retryEstimate: () => void this.retryEstimate(),
         shelfSourceLabel: this.shelfSourceLabel,
         estimate: this.estimate.asReadonly(),
         estimateReady: this.estimateReady,
@@ -1159,7 +1202,7 @@ export class NouvelleCommandePage {
       return null;
     }
     try {
-      const view = await firstValueFrom(this.orders.estimate(request.payload));
+      const view = await firstValueFrom(boundedEstimate(this.orders.estimate(request.payload)));
       if (this.estimateRequest()?.key === request.key) {
         this.estimate.set(view);
         this.estimatedKey.set(request.key);

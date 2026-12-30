@@ -269,6 +269,12 @@ sequenceDiagram
   `GET /admin/resupply-receipts/:siteId/:day` (`stock[]` = `DayShelfStock`) ;
   une commande sur stock du commercial le lit par
   `GET /admin/orders/shelf-stock/:siteId`, sous `b2b_place_order:write` ; le panier refuse ce que la vitrine ne couvre pas, le serveur rejuge.
+- **Un stock illisible ne bloque pas la vente** : la lecture est bornée à 8 s
+  (`apps/lfd-backoffice-frontend/src/app/commandes/nouvelle-commande/bounded-read.ts`). Au-delà, ou sur un échec, tout le catalogue est proposé,
+  la validation reste possible et le serveur juge le stock ; le panier et la
+  page proposent « Relire le stock ». L'estimation, elle, est bornée à 15 s et
+  retient la validation : sans total vu, rien ne part ; le panier propose
+  « Recalculer ».
 - **Sans le stock reçu, sur option** (Hugo, 2026-11-25) : un point réglé
   « vendre sans vérifier le stock reçu » (Réglages › Comptoir,
   `counter_stock_settings.immediate_without_stock`, désactivé par défaut)

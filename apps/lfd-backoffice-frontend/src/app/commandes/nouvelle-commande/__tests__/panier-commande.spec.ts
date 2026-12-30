@@ -1,12 +1,14 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { DeliveryAvailabilityView, OrderQuoteCutoffView } from '@lfd/contracts';
 import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
+import { TimeoutError } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 
 import { CartStore } from '../cart.store';
 import { DraftStore } from '../draft.store';
+import { failedEstimateOf } from '../order-estimate';
 import { PanierCommande } from '../panier-commande/panier-commande';
 
 /**
@@ -754,5 +756,49 @@ describe('PanierCommande — « Facturer cette commande à part »', () => {
   it('absente pour un de nos restaurants', () => {
     const { host } = mountFull(filledCart(), { draft: readyDraft(), payerIsInHouse: true });
     expect(box(host)).toBeNull();
+  });
+});
+
+/** Régression : une réponse perdue bloquait la validation, sans geste de sortie dans le panier. */
+describe('PanierCommande — une lecture restée sans réponse', () => {
+  it('🔴 stock illisible : le dit, laisse valider, et propose de le relire', () => {
+    const draft = readyDraft();
+    const { fixture, host, component } = mountFull(filledCart(), {
+      draft,
+      estimate: ESTIMATE,
+      shelfUnread: true,
+    });
+    // Le sélecteur, sans point connu, a émis son refus au montage.
+    draft.fulfillment.set(readyDraft().fulfillment());
+    fixture.detectChanges();
+    let asked = 0;
+    component.retryShelf.subscribe(() => (asked += 1));
+
+    expect(validate(host)?.disabled).toBe(false);
+    host.querySelector<HTMLButtonElement>('[data-retry-shelf]')?.click();
+    expect(asked).toBe(1);
+  });
+
+  it('🔴 montant non calculé : retient la validation, et propose de recalculer', () => {
+    const draft = readyDraft();
+    const { fixture, host, component } = mountFull(filledCart(), {
+      draft,
+      estimate: failedEstimateOf(new TimeoutError()),
+    });
+    draft.fulfillment.set(readyDraft().fulfillment());
+    fixture.detectChanges();
+    let asked = 0;
+    component.retryEstimate.subscribe(() => (asked += 1));
+
+    expect(validate(host)).toBeUndefined();
+    expect(host.textContent).toContain('le serveur n’a pas répondu');
+    host.querySelector<HTMLButtonElement>('[data-retry-estimate]')?.click();
+    expect(asked).toBe(1);
+  });
+
+  it('ne dit rien quand tout est lu', () => {
+    const { host } = mountFull(filledCart(), { draft: readyDraft(), estimate: ESTIMATE });
+    expect(host.querySelector('[data-shelf-unread]')).toBeNull();
+    expect(host.querySelector('[data-retry-estimate]')).toBeNull();
   });
 });
