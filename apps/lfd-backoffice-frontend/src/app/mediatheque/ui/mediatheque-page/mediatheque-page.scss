@@ -107,6 +107,12 @@
   outline-offset: 2px;
 }
 
+/* Cochée : un trait plein, là où la cible d'un mot armé est en tirets. */
+.card-chosen .frame {
+  outline: 2px solid var(--fold-color-primary);
+  outline-offset: 2px;
+}
+
 .card .frame {
   padding: 0;
   border: 0;
@@ -139,6 +145,13 @@
 
 /* LA LÉGENDE D'UNE TUILE : un titre, les mots, un pied. Mêmes tailles et
    mêmes écarts partout, par le seul `gap` de `.card`. */
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+  min-width: 0;
+}
+
 .name {
   overflow: hidden;
   text-overflow: ellipsis;

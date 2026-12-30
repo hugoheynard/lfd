@@ -343,6 +343,13 @@ telle qu'elle est : le serveur lit une alternative **absente** comme effacée
 (c'est ainsi que le panneau la vide), et ces gestes l'ont effacée jusqu'au
 2026-10-10.
 
+**Plusieurs images à la fois** : une case par tuile, « Sélectionner les images
+affichées », et une barre collée en haut (`selection-bar`) pose un ou plusieurs
+mots (`gestures/batch-tagging.ts`). Les mots s'ajoutent, sans rien remplacer ;
+un `PUT /media` par image, l'un après l'autre. Une image refusée reste cochée,
+pour rejouer. La sélection tombe quand le filtre ou le tri change
+(`state/image-selection.ts`) : on ne tague que ce qu'on voit.
+
 ⚠️ Renommer n'est pas verrouillé ligne à ligne (pas de SQL brut sur le fonds) :
 un enregistrement de tags concurrent peut écraser le renommage. La fenêtre est
 celle d'une transaction courte, et elle est écrite dans le handler.

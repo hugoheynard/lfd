@@ -147,6 +147,8 @@
         </fold-callout>
       }
 
+      <app-selection-bar *appCan="'media_library:write'" />
+
       <ul class="grid">
         @for (row of rows(); track row.key) {
           @if (row.kind === 'divider') {
@@ -159,6 +161,7 @@
             <li
               class="card"
               [class.card-target]="palette.armed() !== null"
+              [class.card-chosen]="selection.has(item.url)"
               (dragover)="$event.preventDefault()"
               (drop)="drop($event, item)"
             >
@@ -177,9 +180,19 @@
                   decoding="async"
                 />
               </button>
-              <span class="name" [class.name-missing]="item.name === ''" [title]="fileOf(item)">
-                {{ label(item) }}
-              </span>
+              <div class="title">
+                <fold-checkbox
+                  *appCan="'media_library:write'"
+                  size="sm"
+                  [ariaLabel]="'Sélectionner « ' + label(item) + ' »'"
+                  [checked]="selection.has(item.url)"
+                  [disabled]="tagging.progress() !== null"
+                  (checkedChange)="selection.set(item.url, $event)"
+                />
+                <span class="name" [class.name-missing]="item.name === ''" [title]="fileOf(item)">
+                  {{ label(item) }}
+                </span>
+              </div>
               @if (item.series; as itemSeries) {
                 <!-- La série AU-DESSUS des mots-clés : elle dit d'où vient
                      l'image, eux comment on la retrouve. -->

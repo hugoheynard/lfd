@@ -7,6 +7,7 @@ import {
   FoldButtonComponent,
   FoldButtonIconComponent,
   FoldCalloutComponent,
+  FoldCheckboxComponent,
   FoldEmptyStateComponent,
   FoldIconComponent,
   FoldInlineConfirmComponent,
@@ -16,6 +17,8 @@ import {
   FoldToastComponent,
 } from 'fold-ng';
 
+import { CanDirective } from '../../../shared/can/can.directive';
+import { BatchTagging } from '../../gestures/batch-tagging';
 import { BatchUploadStore } from '../../state/batch-upload';
 import { DescriptionWriter } from '../../gestures/description-writer';
 import { FeedColors } from '../../state/feed-colors';
@@ -23,6 +26,7 @@ import { FeedCriteria } from '../../state/feed-criteria';
 import { FeedTail } from '../feed-tail/feed-tail';
 import { ImageActions } from '../../gestures/image-actions';
 import { fileNameOf } from '../../rules/image-facts';
+import { ImageSelection } from '../../state/image-selection';
 import { MediaDeposit } from '../media-deposit/media-deposit';
 import { MediaFeedStore } from '../../state/media-feed';
 import { MediaSeriesStore } from '../../state/media-series';
@@ -32,6 +36,7 @@ import { feedRows } from '../../rules/month-dividers';
 import { PaletteBackfill } from '../../state/palette-backfill';
 import { PaletteStrip } from '../palette-strip/palette-strip';
 import { PaletteStripStore } from '../../state/palette-strip-store';
+import { SelectionBar } from '../selection-bar/selection-bar';
 import { SeriesChip } from '../series-chip/series-chip';
 import { SeriesEditor } from '../../gestures/series-editor';
 import { TagBand } from '../tag-band/tag-band';
@@ -63,7 +68,9 @@ import { TagVocabularyGestures } from '../../gestures/tag-vocabulary-gestures';
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldButtonIconComponent,
+    CanDirective,
     FoldCalloutComponent,
+    FoldCheckboxComponent,
     FoldEmptyStateComponent,
     FoldIconComponent,
     FoldInlineConfirmComponent,
@@ -76,6 +83,7 @@ import { TagVocabularyGestures } from '../../gestures/tag-vocabulary-gestures';
     MediaToolbar,
     PaletteStrip,
     RouterLink,
+    SelectionBar,
     SeriesChip,
     TagBand,
     TagChip,
@@ -85,11 +93,13 @@ import { TagVocabularyGestures } from '../../gestures/tag-vocabulary-gestures';
   // Fourni par la PAGE et non à la racine : un compte rendu de dépôt appartient
   // à l'écran qui l'a lancé, et le quitter doit l'oublier.
   providers: [
+    BatchTagging,
     BatchUploadStore,
     DescriptionWriter,
     FeedColors,
     FeedCriteria,
     ImageActions,
+    ImageSelection,
     MediaFeedStore,
     MediaSeriesStore,
     PaletteBackfill,
@@ -112,6 +122,8 @@ export class MediathequePage {
   protected readonly colorStrip = inject(PaletteStripStore);
   protected readonly actions = inject(ImageActions);
   protected readonly gestures = inject(TagGestures);
+  protected readonly selection = inject(ImageSelection);
+  protected readonly tagging = inject(BatchTagging);
   private readonly vocabulary = inject(TagVocabularyGestures);
 
   protected readonly undoMs = UNDO_MS;

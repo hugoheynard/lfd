@@ -1,0 +1,41 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+/* Collée en haut dès qu'une image est cochée : on coche en défilant. */
+:host(.active) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding-block: var(--fold-space-sm);
+  border-block-end: 1px solid var(--fold-color-border);
+  background: var(--fold-color-bg-page);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.summary {
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.word {
+  flex: 0 1 22rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -43,7 +43,8 @@ export class MediaFeedStore {
 
   private readonly next = signal<string | null>(null);
   private criteria: MediaFeedCriteria = ALL_MEDIA;
-  private generation = 0;
+  /** Monte à chaque nouveau départ : une réponse d'avant se jette, une sélection aussi. */
+  readonly generation = signal(0);
 
   readonly hasMore = computed(() => this.next() !== null);
   /** La fin n'est dite que si l'on a défilé : sur une seule page, elle se voit. */
@@ -61,7 +62,7 @@ export class MediaFeedStore {
   /** Relit depuis le début, sous de nouveaux critères. */
   async restart(criteria: MediaFeedCriteria): Promise<void> {
     this.criteria = criteria;
-    this.generation += 1;
+    this.generation.update((count) => count + 1);
     this.items.set([]);
     this.total.set(null);
     this.next.set(null);
@@ -119,12 +120,12 @@ export class MediaFeedStore {
   }
 
   private async fetch(after: string | null): Promise<void> {
-    const generation = this.generation;
+    const generation = this.generation();
     this.loading.set(true);
     this.failure.set(null);
     try {
       const page = await this.api.page(toPageRequest(this.criteria, FEED_PAGE_SIZE, after));
-      if (generation !== this.generation) {
+      if (generation !== this.generation()) {
         return;
       }
       this.items.update((current) => [...current, ...page.items]);
@@ -132,11 +133,11 @@ export class MediaFeedStore {
       this.next.set(page.next);
       this.pages.update((count) => count + 1);
     } catch (caught) {
-      if (generation === this.generation) {
+      if (generation === this.generation()) {
         this.failure.set(httpErrorMessage(caught, "La médiathèque n'a pas pu être lue."));
       }
     } finally {
-      if (generation === this.generation) {
+      if (generation === this.generation()) {
         this.loading.set(false);
       }
     }

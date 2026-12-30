@@ -1,0 +1,60 @@
+<div class="line">
+  @if (selection.count() > 0) {
+    <span class="summary" aria-live="polite">{{ summary() }}</span>
+  }
+  @if (!selection.complete()) {
+    <button
+      foldButton
+      emphasis="soft"
+      intent="neutral"
+      size="sm"
+      [disabled]="tagging.progress() !== null"
+      (click)="selection.all()"
+    >
+      Sélectionner les images affichées
+    </button>
+  }
+  @if (selection.count() > 0) {
+    <button
+      foldButton
+      emphasis="soft"
+      intent="neutral"
+      size="sm"
+      icon="close"
+      [disabled]="tagging.progress() !== null"
+      (click)="clear()"
+    >
+      Tout décocher
+    </button>
+  }
+</div>
+
+@if (selection.count() > 0) {
+  <div class="line">
+    <fold-input
+      class="word"
+      label="Mots-clés à ajouter"
+      hint="Entrée pour en ajouter plusieurs. Ceux déjà portés restent."
+      [value]="editor.draft()"
+      (valueChange)="editor.draft.set($event)"
+      (keydown.enter)="editor.add(editor.draft())"
+    />
+    <button foldButton size="sm" icon="tag" [disabled]="!ready()" (click)="apply()">
+      {{ action() }}
+    </button>
+  </div>
+  @if (editor.tags().length > 0) {
+    <ul class="chips" aria-label="Mots-clés à poser">
+      @for (tag of editor.tags(); track tag) {
+        <li><app-tag-chip [tag]="tag" removable (removed)="editor.remove(tag)" /></li>
+      }
+    </ul>
+  }
+  @if (editor.suggestions().length > 0) {
+    <div class="chips" role="group" aria-label="Mots-clés existants">
+      @for (word of editor.suggestions(); track word) {
+        <app-tag-chip [tag]="word" pressable (pressed)="editor.add(word)" />
+      }
+    </div>
+  }
+}
