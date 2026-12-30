@@ -2059,6 +2059,15 @@
       "information": false
     },
     {
+      "colonne": "public.payment_mandate_replaced_proof.replaced_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a remplacé le scan d'un mandat actif (`replaced_by_staff_id`).",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.mandate_bank_export.created_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

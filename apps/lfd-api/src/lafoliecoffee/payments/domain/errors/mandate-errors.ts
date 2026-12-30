@@ -142,7 +142,7 @@ export class MandateNotProvableError extends BusinessError {
     super(
       "payments.mandate.not_provable",
       status === "active"
-        ? "Ce mandat est déjà actif : son scan signé fait foi et ne se remplace pas. Pour changer de papier, frappez un nouveau mandat."
+        ? "Ce mandat est déjà actif : un dépôt simple ne remplace pas son scan. Si le scan est le mauvais, utilisez « Remplacer le scan » sur la fiche."
         : `Un mandat « ${status} » ne reçoit pas de scan : seul un mandat frappé et non signé attend le sien.`,
     );
   }
@@ -349,6 +349,46 @@ export class CustomerMandateClosedError extends BusinessError {
     super(
       "payments.mandate.customer_closed",
       "Le mandat de prélèvement en ligne n'est pas encore ouvert. Contactez-nous pour le mettre en place.",
+    );
+  }
+}
+
+/** On a voulu remplacer la pièce d'un mandat qui n'est pas actif — **409**. */
+export class MandateNotCorrectableError extends BusinessError {
+  constructor(status: string) {
+    super(
+      "payments.mandate.not_correctable",
+      status === "draft"
+        ? "Ce mandat n'est pas encore activé : déposez simplement le bon scan à la place de l'autre."
+        : `Le scan d'un mandat « ${status} » ne se remplace pas : seul un mandat actif se corrige.`,
+    );
+  }
+}
+
+/**
+ * La date de signature ne peut pas changer — **409**. Le scan, lui, se remplace
+ * toujours : la banque ne le voit jamais, elle connaît la date.
+ */
+export class MandateSignatureDateHeldError extends BusinessError {
+  constructor(currentDay: string, holder: "open_batch" | "open_export" | "sent") {
+    const keep = `Pour remplacer seulement le scan, laissez la date au ${currentDay}.`;
+    super(
+      "payments.mandate.signature_date_held",
+      holder === "sent"
+        ? `La banque connaît déjà ce mandat à la date du ${currentDay} : cette date ne change plus. ${keep}`
+        : holder === "open_batch"
+          ? `Ce mandat est dans un lot de prélèvement en préparation, à la date du ${currentDay}. Annulez ce lot sans le télécharger, puis corrigez la date. ${keep}`
+          : `Ce mandat est dans un export pour la banque en préparation. Abandonnez cet export sans le télécharger, puis corrigez la date. ${keep}`,
+    );
+  }
+}
+
+/** Le jour saisi n'existe pas au calendrier (`2026-02-31`) — **400**. */
+export class MandateSignatureDayError extends DomainError {
+  constructor(day: string) {
+    super(
+      "payments.mandate.signature_day_invalid",
+      `« ${day} » n'est pas un jour du calendrier : saisissez la date portée par le papier.`,
     );
   }
 }

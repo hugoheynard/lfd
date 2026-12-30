@@ -3,6 +3,8 @@ export interface MandateNow {
   readonly active: boolean;
   /** L'IBAN du compte recopié aujourd'hui, en clair ; `null` s'il n'y en a plus. */
   readonly iban: string | null;
+  /** La date de signature d'aujourd'hui ; `null` pour un mandat non signé. */
+  readonly signedAt: Date | null;
 }
 
 /**

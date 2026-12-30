@@ -130,7 +130,12 @@ describe("« Marquer déposé » exige les avis envoyés", () => {
     w.candidates.orders = [order("c_port")];
     w.mandates.mandates = [mandate("c_port")];
     const batchId = await constitute(w);
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
 
     await w.download.execute(new RecordCollectionBatchDownloadCommand(batchId, "staff_1"));
     const refusal = w.deposit.execute(new DepositCollectionBatchCommand(batchId, "staff_1"));
@@ -151,7 +156,12 @@ describe("« Marquer déposé » exige les avis envoyés", () => {
     w.mandates.mandates = [mandate("c_port")];
     w.contacts.overrides.set("c_port", { billingContacts: [], owner: null });
     const batchId = await constitute(w);
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
 
     await w.download.execute(new RecordCollectionBatchDownloadCommand(batchId, "staff_1"));
     await expect(
@@ -174,7 +184,12 @@ describe("annuler puis reconstituer : un avis parti se corrige", () => {
 
     expect(noticesOf(w)[1]).toMatchObject({ kind: "unchanged", status: "sent" });
     expect(w.durable.facts).toHaveLength(0);
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
     await w.download.execute(new RecordCollectionBatchDownloadCommand(second, "staff_1"));
     await w.deposit.execute(new DepositCollectionBatchCommand(second, "staff_1"));
     expect(w.batches.saved.get(second)?.status).toBe("deposited");

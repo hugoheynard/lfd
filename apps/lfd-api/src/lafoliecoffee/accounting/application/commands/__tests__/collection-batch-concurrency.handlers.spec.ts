@@ -32,7 +32,12 @@ async function readyToDeposit() {
   const [id = ""] = await w.constitute.execute(
     new ConstituteCollectionBatchesCommand(ENTITY_ID, STAFF_AUTHOR),
   );
-  w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+  w.recheck.now = new Map([
+    [
+      "m_c_port",
+      { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+    ],
+  ]);
   sendAllQueued(w.noticeStore, w.clock.now());
   await w.download.execute(new RecordCollectionBatchDownloadCommand(id, "staff_1"));
   return { w, id };

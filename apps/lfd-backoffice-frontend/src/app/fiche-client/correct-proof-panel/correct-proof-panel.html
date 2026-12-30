@@ -1,0 +1,82 @@
+<fold-panel-header title="Remplacer le scan du mandat" [subtitle]="data()?.companyName ?? ''" />
+
+<fold-panel-body>
+  <div class="cp-body">
+    @if (data(); as d) {
+      <p class="cp-lede">
+        Le mandat reste actif et <strong>garde son numéro</strong>. L’ancien scan est archivé.
+      </p>
+
+      <fold-field-list data-expected>
+        <fold-field label="Référence attendue">{{ d.mandate.reference }}</fold-field>
+        <fold-field label="Débiteur">{{ d.companyName }}</fold-field>
+        <fold-field label="SIREN" [empty]="d.siren === ''">{{ d.siren }}</fold-field>
+        <fold-field label="Compte" [empty]="d.accountLast4 === ''"
+          >finit par {{ d.accountLast4 }}</fold-field
+        >
+      </fold-field-list>
+
+      <fold-file-dropzone
+        [label]="file() === null ? 'Choisir le mandat signé' : 'Choisir un autre fichier'"
+        accept="application/pdf,image/*"
+        [multiple]="false"
+        hint="PDF ou photo, 10 Mo au plus."
+        [disabled]="saving()"
+        (filesPicked)="pick($event)"
+      />
+
+      @if (preview(); as source) {
+        <p class="cp-lede">
+          Relisez « {{ file()?.name }} » : la référence et le nom sont-ils bien ceux du dessus ?
+        </p>
+        @if (isImage()) {
+          <img class="cp-page" [src]="source" alt="Le scan choisi" data-preview />
+        } @else {
+          <iframe class="cp-page" title="Le scan choisi" [src]="source" data-preview></iframe>
+        }
+      }
+
+      <fold-date
+        label="Date de signature du papier"
+        required
+        [hint]="
+          'Aujourd’hui enregistrée : ' + currentDay() + '. Gardez-la si seul le scan est faux.'
+        "
+        [(value)]="signedAt"
+      />
+      <fold-textarea
+        label="Motif"
+        required
+        placeholder="Le scan déposé était celui d’une autre société."
+        hint="Gardé au journal."
+        [rows]="2"
+        [(value)]="reason"
+      />
+    }
+
+    @if (error(); as message) {
+      <fold-callout variant="alert" announce data-correct-error>{{ message }}</fold-callout>
+    }
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer align="between">
+  <button
+    foldButton
+    emphasis="outline"
+    intent="neutral"
+    [disabled]="saving()"
+    (click)="panel.close()"
+  >
+    Annuler
+  </button>
+  <button
+    foldButton
+    [disabled]="!ready()"
+    [loading]="saving()"
+    (click)="submit()"
+    data-correct-submit
+  >
+    Remplacer le scan
+  </button>
+</fold-panel-footer>

@@ -125,7 +125,7 @@ describe("traiter un retour bancaire", () => {
   it("re-présenter est refusé sous un mandat révoqué : rien ne bouge", async () => {
     const w = returnWorld();
     const id = await recorded(w);
-    w.mandates.now.set("mdt_1", { active: false, iban: null });
+    w.mandates.now.set("mdt_1", { active: false, iban: null, signedAt: null });
 
     await expect(
       w.represent.execute(new RepresentCollectionReturnCommand(id, "staff_2")),

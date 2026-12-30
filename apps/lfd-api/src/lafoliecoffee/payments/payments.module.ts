@@ -29,6 +29,9 @@ import { GetMandateProofHandler } from "./application/queries/get-mandate-proof.
 import { GetMandateMintBlockersHandler } from "./application/queries/get-mandate-mint-blockers.handler.js";
 import { PreviewCustomerMandateHandler } from "./application/queries/preview-customer-mandate.handler.js";
 import { AttachMandateProofHandler } from "./application/commands/attach-mandate-proof.handler.js";
+import { CorrectMandateProofHandler } from "./application/commands/correct-mandate-proof.handler.js";
+import { MandateProofCorrections } from "./domain/ports/mandate-proof-corrections.js";
+import { PrismaMandateProofCorrections } from "./infrastructure/prisma-mandate-proof-corrections.js";
 import { RevokeMandateHandler } from "./application/commands/revoke-mandate.handler.js";
 import { GetCompanyMandateHandler } from "./application/queries/get-company-mandate.handler.js";
 import { PrismaBankAccountGuardReader } from "./infrastructure/prisma-bank-account-guard.reader.js";
@@ -112,6 +115,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
   ],
   providers: [
     { provide: PaymentMandateRepository, useClass: PrismaPaymentMandateRepository },
+    { provide: MandateProofCorrections, useClass: PrismaMandateProofCorrections },
     { provide: MandateDebtorReader, useClass: PrismaMandateDebtorReader },
     { provide: SiteMandatesReader, useClass: PrismaSiteMandatesReader },
     SiteMandateRevoker,
@@ -151,6 +155,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     SendMandateHandler,
     RevokeMandateHandler,
     AttachMandateProofHandler,
+    CorrectMandateProofHandler,
     GetCompanyMandateHandler,
     GetMandateProofHandler,
     GetMandateMintBlockersHandler,

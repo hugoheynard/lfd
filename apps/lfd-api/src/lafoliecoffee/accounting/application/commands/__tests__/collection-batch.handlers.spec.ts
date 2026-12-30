@@ -94,7 +94,7 @@ describe("constituer, annuler, déposer un lot", () => {
     const [id] = await w.constitute.execute(
       new ConstituteCollectionBatchesCommand(ENTITY_ID, STAFF_AUTHOR),
     );
-    w.recheck.now = new Map([["m_c_port", { active: false, iban: null }]]);
+    w.recheck.now = new Map([["m_c_port", { active: false, iban: null, signedAt: null }]]);
     sendAllQueued(w.noticeStore, w.clock.now());
 
     await w.download.execute(new RecordCollectionBatchDownloadCommand(id ?? "", "staff_1"));
@@ -110,7 +110,12 @@ describe("constituer, annuler, déposer un lot", () => {
     const [id] = await w.constitute.execute(
       new ConstituteCollectionBatchesCommand(ENTITY_ID, STAFF_AUTHOR),
     );
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: "FR1420041010050500013M02606" }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: "FR1420041010050500013M02606", signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
     sendAllQueued(w.noticeStore, w.clock.now());
 
     await w.download.execute(new RecordCollectionBatchDownloadCommand(id ?? "", "staff_1"));
@@ -127,7 +132,12 @@ describe("constituer, annuler, déposer un lot", () => {
     const [id] = await w.constitute.execute(
       new ConstituteCollectionBatchesCommand(ENTITY_ID, STAFF_AUTHOR),
     );
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
     sendAllQueued(w.noticeStore, w.clock.now());
 
     await w.download.execute(new RecordCollectionBatchDownloadCommand(id ?? "", "staff_1"));
@@ -152,7 +162,12 @@ describe("constituer, annuler, déposer un lot", () => {
     const [id] = await w.constitute.execute(
       new ConstituteCollectionBatchesCommand(ENTITY_ID, STAFF_AUTHOR),
     );
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
     sendAllQueued(w.noticeStore, w.clock.now());
 
     await expect(
@@ -173,7 +188,12 @@ describe("constituer, annuler, déposer un lot", () => {
     const [id] = await w.constitute.execute(
       new ConstituteCollectionBatchesCommand(ENTITY_ID, STAFF_AUTHOR),
     );
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
     w.cancelled.numbers = ["ORD-X"];
     sendAllQueued(w.noticeStore, w.clock.now());
 

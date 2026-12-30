@@ -114,6 +114,33 @@ export class MandateSignedEvent implements JournaledEvent {
 }
 
 /**
+ * Fait : **le scan d'un mandat actif est remplacé**. Les deux dates du papier —
+ * l'ancienne et la neuve, égales quand seul le scan était mauvais — et le motif.
+ */
+export class MandateProofCorrectedEvent implements JournaledEvent {
+  constructor(
+    readonly mandateId: string,
+    readonly company: MandateCompany,
+    readonly reference: string,
+    readonly correction: {
+      readonly fileName: string;
+      readonly signedAt: string;
+      readonly previousSignedAt: string;
+      readonly reason: string;
+    },
+  ) {}
+
+  journalFact(): JournalFact {
+    return {
+      type: PAYMENT_MANDATE_FACTS.proofCorrected,
+      subjectType: SUBJECT_TYPE,
+      subjectId: this.mandateId,
+      payload: { ...mandateHead(this.company, this.reference), ...this.correction },
+    };
+  }
+}
+
+/**
  * Fait : **le mandat frappé est parti chez le client**, par courriel.
  *
  * `providerId` est l'identifiant que le fournisseur a rendu en acceptant

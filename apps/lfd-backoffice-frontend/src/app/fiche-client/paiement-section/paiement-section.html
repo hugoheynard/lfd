@@ -264,8 +264,7 @@
                             Télécharger
                           </button>
                         }
-                        <!-- Déposer, SUR LE BROUILLON SEULEMENT (2026-09-14) : le serveur
-                   refuse le scan d'un mandat actif, dont la pièce fait foi. -->
+                        <!-- Le dépôt simple est pour le brouillon : la pièce d'un actif fait foi. -->
                         @if (signable()) {
                           <label class="proof-pick">
                             <input
@@ -275,6 +274,18 @@
                             />
                             <span>{{ m.hasProof ? 'Remplacer' : 'Déposer le scan' }}</span>
                           </label>
+                        } @else if (debitable()) {
+                          <!-- Sur l'actif, le remplacement passe par un panneau : relire
+                   la pièce, sa date et dire pourquoi. -->
+                          <button
+                            foldButton
+                            type="button"
+                            emphasis="outline"
+                            (click)="openCorrectProof()"
+                            data-correct-proof
+                          >
+                            Remplacer le scan…
+                          </button>
                         }
                       </div>
                     </div>

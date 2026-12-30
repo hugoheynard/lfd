@@ -48,6 +48,42 @@ il est gardé.
   jamais la clé) circule de la vue à la commande de signature, et
   `PaymentMandate.sign` refuse si la pièce a changé entre-temps.
 
+## 3 bis. Remplacer le scan d'un mandat actif
+
+Demandé par Hugo le 2026-12-30 : un mandat activé sur le scan d'une **autre
+société** garde sa référence, on change son papier. Le révoquer la perdrait, et
+il faudrait refaire signer le client.
+
+```mermaid
+flowchart LR
+  A["Mandat actif, mauvais scan"] --> P["Remplacer le scan…<br/>fichier relu, date, motif"]
+  P --> D{"La date change ?"}
+  D -->|"non"| OK["Même mandat, bon scan"]
+  D -->|"oui"| B{"La banque la connaît ?"}
+  B -->|"non"| OK
+  B -->|"oui"| R["Refus : garder la date,<br/>le scan se remplace"]
+```
+
+- **Le scan se remplace dans tous les cas** : c'est notre preuve, la banque ne le
+  voit jamais. Le mandat reste actif ; référence, compte et débiteur ne bougent
+  pas (`PaymentMandate.correctProof`).
+- **La date de signature** part dans chaque prélèvement et dans l'export des
+  mandats. Elle ne change plus dès qu'un fichier a pu la porter :
+  `MandateDateHolderReader` lit les lots, les exports et les essais, **tous états
+  compris**. Un fichier **téléchargé est réputé envoyé**, même annulé ensuite. Un
+  lot ou un export en préparation se retire d'abord, sans le télécharger. Un
+  fichier d'avant le 2026-11-01 sans date de téléchargement compte comme envoyé :
+  elle n'était pas toujours enregistrée.
+- **L'ancien scan est archivé**, pas détruit (`payment_mandate_replaced_proof` :
+  pièce, date qu'elle portait, qui, quand, pourquoi). Aucun écran ne le montre.
+- **La pièce remplacée est celle qu'on a vue** (`proofRevision`, comme à la
+  signature) : un écran resté ouvert n'écrase pas la correction d'un collègue.
+- **La course avec un lot** : le dépôt relit la date de signature
+  (`depositRecheckProblems`) et refuse un lot constitué avant la correction.
+- Route `PUT /admin/companies/:companyId/mandate/:mandateId/proof-correction`,
+  sous `b2b_payments:write` ; fait `payment_mandate.proof_corrected`. Écran :
+  fiche client › Facturation et paiement › Mandat (`correct-proof-panel/`).
+
 ## 4. L'amendement d'un mandat actif — conçu, pas bâti
 
 À confirmer avec la banque avant d'être bâti : les champs exacts et la

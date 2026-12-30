@@ -7,8 +7,8 @@ import type { MandateNow } from "../ports/mandate-recheck.reader.js";
  *
  * Un mandat absent de `mandates` n'existe plus et compte comme révoqué ; un
  * mandat encore actif dont le compte n'a plus l'IBAN figé sur la ligne
- * refuse aussi : le fichier débiterait l'ancien compte. Sorti du handler le
- * 2026-10-23, sans changer une phrase.
+ * refuse aussi : le fichier débiterait l'ancien compte. De même une date de
+ * signature corrigée depuis : le fichier porterait l'ancienne.
  */
 export function depositRecheckProblems(
   lines: readonly CollectionBatchLine[],
@@ -20,9 +20,12 @@ export function depositRecheckProblems(
     if (current?.active !== true) {
       return [`le mandat ${line.mandateReference.value} de ${line.debtorName} n'est plus actif`];
     }
-    return current.iban === line.debtorIban.value
+    if (current.iban !== line.debtorIban.value) {
+      return [`le compte de ${line.debtorName} a changé depuis la constitution`];
+    }
+    return current.signedAt?.getTime() === line.mandateSignedAt.getTime()
       ? []
-      : [`le compte de ${line.debtorName} a changé depuis la constitution`];
+      : [`la date de signature du mandat de ${line.debtorName} a changé depuis la constitution`];
   });
   return [
     ...mandateProblems,

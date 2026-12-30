@@ -751,6 +751,28 @@ export const ACCOUNTING_PHRASES = {
     },
     ['fileName', 'via'],
   ),
+  'payment_mandate.proof_corrected': onMandate(
+    'a remplacé le scan signé ',
+    OF_MANDATE,
+    (fact) => {
+      const { signedAt, previousSignedAt } = fact.payload;
+      const file = optional(fact.payload['fileName']);
+      const reason = optional(fact.payload['reason']);
+      return [
+        ...(file === null ? [] : [text(' par « '), name(file), text(' »')]),
+        ...(signedAt === previousSignedAt
+          ? []
+          : [
+              text(', signé le '),
+              inUnit('day', signedAt),
+              text(' et non le '),
+              inUnit('day', previousSignedAt),
+            ]),
+        ...(reason === null ? [] : [text(' : '), text(reason)]),
+      ];
+    },
+    ['fileName', 'signedAt', 'previousSignedAt', 'reason'],
+  ),
   'payment_mandate.signed': mandateSigned,
   'payment_mandate.sent': mandateSent,
   'payment_mandate.revoked': onMandate(

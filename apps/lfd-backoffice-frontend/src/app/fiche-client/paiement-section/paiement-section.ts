@@ -44,6 +44,10 @@ import {
   MandatePreviewPanel,
   type MandatePreviewPanelData,
 } from '../mandate-preview-panel/mandate-preview-panel';
+import {
+  CorrectProofPanel,
+  type CorrectProofPanelData,
+} from '../correct-proof-panel/correct-proof-panel';
 import { ProofPanel, type ProofPanelData } from '../proof-panel/proof-panel';
 import { BankAccountSection } from '../bank-account-section/bank-account-section';
 import { BankTransferMeans } from '../bank-transfer-means/bank-transfer-means';
@@ -591,6 +595,33 @@ export class PaiementSection {
     this.panels.open<ProofPanelData>(ProofPanel, {
       data: { companyId: id, mandateId: mandate.id, fileName: mandate.proofFileName },
     });
+  }
+
+  /**
+   * Remplacer le scan d'un mandat ACTIF, activé sur le mauvais papier. Il garde
+   * sa référence : le révoquer la perdrait, et il faudrait refaire signer.
+   */
+  protected async openCorrectProof(): Promise<void> {
+    const id = this.companyId();
+    const mandate = this.mandate();
+    if (id === null || mandate === null) {
+      return;
+    }
+    const corrected = await this.panels.open<CorrectProofPanelData, true>(CorrectProofPanel, {
+      disableClose: true,
+      data: {
+        companyId: id,
+        companyName: this.companyName(),
+        siren: this.siren(),
+        accountLast4: this.bankAccount()?.last4 ?? '',
+        mandate,
+      },
+    }).closed;
+    if (corrected === true) {
+      this.notify.success('Scan remplacé. Le mandat garde son numéro.');
+      await this.load(id);
+      this.debitSetupChange.emit();
+    }
   }
 
   /**

@@ -12,6 +12,8 @@ import { ExportCollectionTestMandateHandler } from "./application/queries/export
 import { GetCollectionTestDebtorsHandler } from "./application/queries/get-collection-test-debtors.handler.js";
 import { ListCollectionTestsHandler } from "./application/queries/list-collection-tests.handler.js";
 import { ListOwnEstablishmentsHandler } from "./application/queries/list-own-establishments.handler.js";
+import { MandateDateHolderReader } from "./domain/ports/mandate-date-holder.reader.js";
+import { PrismaMandateDateHolderReader } from "./infrastructure/prisma-mandate-date-holder.reader.js";
 import { BatchedMandatesReader } from "./domain/ports/batched-mandates.reader.js";
 import { CollectionTestFileReader } from "./domain/ports/collection-test-file.reader.js";
 import { CollectionTestFileRepository } from "./domain/ports/collection-test-file.repository.js";
@@ -53,6 +55,8 @@ export const COLLECTION_TEST_PROVIDERS: readonly Provider[] = [
   { provide: OwnEstablishmentsReader, useClass: PrismaOwnEstablishmentsReader },
   { provide: EstablishmentCompaniesReader, useClass: PrismaEstablishmentCompaniesReader },
   { provide: BatchedMandatesReader, useClass: PrismaBatchedMandatesReader },
+  // Lots, exports et essais : lu par `payments` avant de corriger une date de signature.
+  { provide: MandateDateHolderReader, useClass: PrismaMandateDateHolderReader },
   { provide: CollectionTestFileRepository, useClass: PrismaCollectionTestFileRepository },
   { provide: CollectionTestRepository, useClass: PrismaCollectionTestRepository },
   { provide: CollectionTestsReader, useClass: PrismaCollectionTestsReader },

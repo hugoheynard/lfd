@@ -95,7 +95,7 @@ export function returnWorld(
     orders.saved.set(order.orderId, order);
   }
   const mandates = new FakeRecheck();
-  mandates.now.set(line.mandateId, { active: true, iban: null });
+  mandates.now.set(line.mandateId, { active: true, iban: null, signedAt: null });
   const events = new RecordingPublisher();
   const clock = new FixedClock(RECORDED_AT);
   const uow = new DirectUnitOfWork();

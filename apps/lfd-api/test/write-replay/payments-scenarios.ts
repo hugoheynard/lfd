@@ -1,4 +1,4 @@
-import { E2E_STAFF_ID, jsonBody } from "../e2e-harness.js";
+import { daysAgo, E2E_STAFF_ID, jsonBody } from "../e2e-harness.js";
 import { createUser } from "../factories.js";
 import { payByCard, placeOrder } from "../order-factory.js";
 import { routeKey, STAFF, type ReplayWorld, type ScenarioSet } from "./scenario.js";
@@ -54,6 +54,22 @@ export const PAYMENTS_SCENARIOS: ScenarioSet = {
   [routeKey(`${PAYMENTS}/admin-mandates.controller.ts`, "uploadProof")]: async (world) => {
     const { companyId } = await draftMandate(world);
     return { sub: STAFF, path: `/admin/companies/${companyId}/mandate/proof`, files: [proof] };
+  },
+
+  [routeKey(`${PAYMENTS}/admin-mandates.controller.ts`, "correctProof")]: async ({ ctx }) => {
+    const entityId = await completeEntity(ctx);
+    const { companyId, mandateId } = await mandatedCompany(ctx, entityId);
+    return {
+      sub: STAFF,
+      path: `/admin/companies/${companyId}/mandate/${mandateId}/proof-correction`,
+      // Le mandat semé n'a pas de pièce : la révision vue est vide.
+      fields: {
+        signedAt: daysAgo(30).slice(0, 10),
+        reason: "Scan d'une autre société",
+        proofRevision: "",
+      },
+      files: [proof],
+    };
   },
 
   [routeKey(`${PAYMENTS}/company-mandate.controller.ts`, "uploadProof")]: async (world) => {

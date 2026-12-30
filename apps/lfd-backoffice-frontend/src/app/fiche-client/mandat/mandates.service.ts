@@ -3,7 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import type { CreatedIdResponse, MandateSectionView, SignMandatePayload } from '@lfd/contracts';
+import type {
+  CorrectMandateProofPayload,
+  CreatedIdResponse,
+  MandateSectionView,
+  SignMandatePayload,
+} from '@lfd/contracts';
 
 import { B2B_API_BASE } from '../../api/api-config';
 
@@ -104,6 +109,32 @@ export class MandatesService {
     await firstValueFrom(
       this.http.put<void>(
         `${B2B_API_BASE}/admin/companies/${companyId}/mandate/proof`,
+        body,
+        intentOptions(intentKey),
+      ),
+    );
+  }
+
+  /**
+   * Remplace le scan d'un mandat **actif**, et sa date de signature : il garde sa
+   * référence et reste actif. Le serveur refuse (409) une date que la banque
+   * connaît déjà ; le scan, lui, se remplace toujours.
+   */
+  async correctProof(
+    companyId: string,
+    mandateId: string,
+    file: File,
+    payload: CorrectMandateProofPayload,
+    intentKey: string,
+  ): Promise<void> {
+    const body = new FormData();
+    body.append('signedAt', payload.signedAt);
+    body.append('reason', payload.reason);
+    body.append('proofRevision', payload.proofRevision);
+    body.append('file', file);
+    await firstValueFrom(
+      this.http.put<void>(
+        `${B2B_API_BASE}/admin/companies/${companyId}/mandate/${mandateId}/proof-correction`,
         body,
         intentOptions(intentKey),
       ),

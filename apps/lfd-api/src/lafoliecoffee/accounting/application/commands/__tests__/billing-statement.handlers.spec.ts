@@ -96,7 +96,12 @@ describe("l'arrêté de facturation", () => {
     w.candidates.orders = [order("c_port")];
     w.mandates.mandates = [mandate("c_port")];
     const batchId = await constituted(w);
-    w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+    w.recheck.now = new Map([
+      [
+        "m_c_port",
+        { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+      ],
+    ]);
     sendAllQueued(w.noticeStore, w.clock.now());
     await w.download.execute(new RecordCollectionBatchDownloadCommand(batchId, "staff_1"));
     await w.deposit.execute(new DepositCollectionBatchCommand(batchId, "staff_1"));

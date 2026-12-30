@@ -66,7 +66,12 @@ async function depositedWorld() {
     new ConstituteCollectionBatchesCommand(ENTITY_ID, STAFF_AUTHOR),
   );
   const batchId = id ?? "";
-  w.recheck.now = new Map([["m_c_port", { active: true, iban: mandate("c_port").iban }]]);
+  w.recheck.now = new Map([
+    [
+      "m_c_port",
+      { active: true, iban: mandate("c_port").iban, signedAt: mandate("c_port").signedAt },
+    ],
+  ]);
   sendAllQueued(w.noticeStore, w.clock.now());
   await w.download.execute(new RecordCollectionBatchDownloadCommand(batchId, "staff_1"));
   await w.deposit.execute(new DepositCollectionBatchCommand(batchId, "staff_1"));

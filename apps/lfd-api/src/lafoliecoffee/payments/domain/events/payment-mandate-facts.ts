@@ -22,6 +22,11 @@ export const PAYMENT_MANDATE_FACTS = {
   minted: "payment_mandate.minted",
   /** Un scan signé est déposé sur le brouillon — ou remplace le précédent. */
   proofAttached: "payment_mandate.proof_attached",
+  /**
+   * L'équipe a remplacé le scan d'un mandat ACTIF, activé sur le mauvais papier,
+   * et au besoin sa date de signature. La référence ne bouge pas.
+   */
+  proofCorrected: "payment_mandate.proof_corrected",
   /** Le staff déclare le papier signé : le mandat autorise désormais un débit. */
   signed: "payment_mandate.signed",
   /**

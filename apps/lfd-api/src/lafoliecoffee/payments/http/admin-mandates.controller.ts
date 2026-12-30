@@ -1,6 +1,8 @@
 import { AdminSurface } from "../../../platform/auth/admin-surface.decorator.js";
 import {
+  correctMandateProofPayloadSchema,
   signMandatePayloadSchema,
+  type CorrectMandateProofPayload,
   type SignMandatePayload,
   type CreatedIdResponse,
   type MandateSectionView,
@@ -37,6 +39,7 @@ import { StaffUserId } from "../../../platform/auth/staff.decorator.js";
 import { IntentKey } from "../../../platform/shared/http/intent-key.decorator.js";
 import { ZodBody, ZodQuery } from "../../../platform/shared/http/zod-body.pipe.js";
 import { AttachMandateProofCommand } from "../application/commands/attach-mandate-proof.command.js";
+import { CorrectMandateProofCommand } from "../application/commands/correct-mandate-proof.command.js";
 import { RevokeMandateCommand } from "../application/commands/revoke-mandate.command.js";
 import { MintMandateCommand } from "../application/commands/mint-mandate.command.js";
 import { SendMandateCommand } from "../application/commands/send-mandate.command.js";
@@ -221,6 +224,38 @@ export class AdminMandatesController {
         companyId,
         file.originalname,
         file.buffer,
+        staffUserId,
+        intentKey,
+      ),
+    );
+  }
+
+  /**
+   * **Remplace le scan d'un mandat actif**, et sa date de signature : il a été
+   * activé sur le mauvais papier. Il reste actif, sous la même référence.
+   *
+   * Multipart : `file`, et les champs de `correctMandateProofPayloadSchema`. La
+   * date est refusée (409) quand la banque la connaît déjà ; le scan, jamais.
+   */
+  @Put(":companyId/mandate/:mandateId/proof-correction")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: PROOF_UPLOAD_HARD_LIMIT } }))
+  async correctProof(
+    @Param("companyId") companyId: string,
+    @Param("mandateId") mandateId: string,
+    @Body(new ZodBody(correctMandateProofPayloadSchema)) payload: CorrectMandateProofPayload,
+    @UploadedFile() file: UploadedFilePart | undefined,
+    @StaffUserId() staffUserId: string,
+    @IntentKey() intentKey: string,
+  ): Promise<void> {
+    if (file === undefined) {
+      throw new InvalidScannedDocumentError("aucun fichier reçu.");
+    }
+    await this.commands.execute<CorrectMandateProofCommand, void>(
+      new CorrectMandateProofCommand(
+        companyId,
+        mandateId,
+        { ...payload, fileName: file.originalname, bytes: file.buffer },
         staffUserId,
         intentKey,
       ),

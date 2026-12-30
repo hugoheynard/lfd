@@ -324,6 +324,29 @@ describe('les mandats', () => {
     );
   });
 
+  it('dit le scan remplacé, et les deux dates seulement si elles diffèrent', () => {
+    const corrected = {
+      ...current,
+      fileName: 'bon.pdf',
+      previousSignedAt: '2026-11-26',
+      reason: 'Scan d’une autre société',
+    };
+    expect(
+      sentence(
+        mandate('payment_mandate.proof_corrected', { ...corrected, signedAt: '2026-12-15' }),
+      ),
+    ).toBe(
+      'Colette Martin a remplacé le scan signé du mandat « LFD-2026-0042 » du client « Café des Halles » par « bon.pdf », signé le 15 décembre 2026 et non le 26 novembre 2026 : Scan d’une autre société',
+    );
+    expect(
+      sentence(
+        mandate('payment_mandate.proof_corrected', { ...corrected, signedAt: '2026-11-26' }),
+      ),
+    ).toBe(
+      'Colette Martin a remplacé le scan signé du mandat « LFD-2026-0042 » du client « Café des Halles » par « bon.pdf » : Scan d’une autre société',
+    );
+  });
+
   it('dit l’envoi, et qu’un envoi à blanc n’est parti nulle part', () => {
     const sent = renderFact(mandate('payment_mandate.sent', { ...current, providerId: 're_1' }));
     const blank = renderFact(mandate('payment_mandate.sent', { ...current, providerId: null }));

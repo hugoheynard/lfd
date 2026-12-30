@@ -380,3 +380,121 @@ describe("Mandat — la purge des pièces jamais valides", () => {
     expect(await mandateObjects()).toEqual([previousKey]);
   });
 });
+
+/**
+ * Un mandat activé sur le mauvais papier (demandé par Hugo le 2026-12-30) : on
+ * change sa pièce et sa date sans perdre sa référence, et l'ancienne reste.
+ */
+describe("Mandat — remplacer le scan d'un mandat actif", () => {
+  const WRONG_DAY = daysAgo(10).slice(0, 10);
+
+  async function activated(): Promise<string> {
+    const mandateId = await seedMandate("draft");
+    await ctx.prisma.paymentMandate.update({
+      where: { id: mandateId },
+      data: { creditorId: "ent_e2e" },
+    });
+    await deposit("mauvais.pdf");
+    await staff()
+      .put(`/admin/companies/${companyId}/mandate/${mandateId}/signature`)
+      .send({ signedAt: WRONG_DAY, proofRevision: (await currentView()).proofRevision })
+      .expect(204);
+    return mandateId;
+  }
+
+  function correct(
+    mandateId: string,
+    fields: { signedAt: string; proofRevision: string },
+    options: { company?: string; key?: string } = {},
+  ) {
+    return staff()
+      .put(`/admin/companies/${options.company ?? companyId}/mandate/${mandateId}/proof-correction`)
+      .set(INTENT_KEY, options.key ?? freshIntent())
+      .field("signedAt", fields.signedAt)
+      .field("proofRevision", fields.proofRevision)
+      .field("reason", "Scan d'une autre société")
+      .attach("file", PDF, "bon.pdf");
+  }
+
+  /** Un export téléchargé qui porte ce mandat, par Prisma : on éprouve sa lecture. */
+  async function sentToBank(mandateId: string): Promise<void> {
+    await ctx.prisma.mandateBankExport.create({
+      data: {
+        id: "exp_e2e",
+        legalEntityId: "ent_e2e",
+        createdAt: new Date(daysAgo(1)),
+        createdByStaffId: "staff_e2e",
+        mandateCount: 1,
+        reference: "EXM-1",
+        lastDownloadedAt: new Date(daysAgo(1)),
+        lines: {
+          create: { mandateId, rum: "RUM-E2E", accountFingerprint: "a".repeat(64) },
+        },
+      },
+    });
+  }
+
+  it("🔴 change le scan et la date, garde la référence et l'état, archive l'ancien", async () => {
+    const mandateId = await activated();
+    const before = await currentView();
+    const key = freshIntent();
+    const fields = { signedAt: ON_PAPER, proofRevision: before.proofRevision };
+
+    await correct(mandateId, fields, { key }).expect(204);
+    // Le même envoi deux fois : une seule correction.
+    await correct(mandateId, fields, { key }).expect(204);
+
+    const after = await currentView();
+    expect(after).toMatchObject({
+      id: mandateId,
+      reference: "RUM-E2E",
+      status: "active",
+      proofFileName: "bon.pdf",
+    });
+    expect(after.acceptedAt).not.toBe(before.acceptedAt);
+    const archived = await ctx.prisma.paymentMandateReplacedProof.findMany();
+    expect(archived).toHaveLength(1);
+    expect(archived[0]).toMatchObject({ mandateId, fileName: "mauvais.pdf" });
+    expect(archived[0]?.signedAt.toISOString()).toBe(before.acceptedAt);
+    expect(await mandateObjects()).toHaveLength(2);
+    expect(await factCount("payment_mandate.proof_corrected")).toBe(1);
+  });
+
+  it("🔴 déjà parti à la banque : la date est refusée, le scan se remplace quand même", async () => {
+    const mandateId = await activated();
+    await sentToBank(mandateId);
+    const { proofRevision, acceptedAt } = await currentView();
+
+    const refused = await correct(mandateId, { signedAt: ON_PAPER, proofRevision }).expect(409);
+    expect(jsonBody<{ code: string }>(refused).code).toBe("payments.mandate.signature_date_held");
+    expect((await currentView()).proofFileName).toBe("mauvais.pdf");
+    expect(await mandateObjects()).toHaveLength(1);
+
+    await correct(mandateId, { signedAt: WRONG_DAY, proofRevision }).expect(204);
+    expect(await currentView()).toMatchObject({ proofFileName: "bon.pdf", acceptedAt });
+  });
+
+  it("refuse une pièce déjà remplacée par un collègue", async () => {
+    const mandateId = await activated();
+    const { proofRevision } = await currentView();
+    await correct(mandateId, { signedAt: ON_PAPER, proofRevision }).expect(204);
+    await correct(mandateId, { signedAt: ON_PAPER, proofRevision }).expect(409);
+    expect(await mandateObjects()).toHaveLength(2);
+  });
+
+  it("refuse le mandat d'une autre société, et un motif absent", async () => {
+    const mandateId = await activated();
+    const { proofRevision } = await currentView();
+    const other = await createCompany(ctx.prisma);
+    await correct(mandateId, { signedAt: ON_PAPER, proofRevision }, { company: other.id }).expect(
+      404,
+    );
+    await staff()
+      .put(`/admin/companies/${companyId}/mandate/${mandateId}/proof-correction`)
+      .set(INTENT_KEY, freshIntent())
+      .field("signedAt", ON_PAPER)
+      .field("proofRevision", proofRevision)
+      .attach("file", PDF, "bon.pdf")
+      .expect(400);
+  });
+});

@@ -480,12 +480,13 @@ describe('section Moyens de paiement — le mandat', () => {
     });
   });
 
-  it('ne propose plus de déposer un scan sur un mandat actif', async () => {
+  it('sur un mandat actif, le scan se remplace par le panneau, jamais par un dépôt simple', async () => {
     const { host, settle } = render({ companyId: 'cmp_1', mandate: ACTIVE_MANDATE });
     await settle();
 
     expect(host.textContent).not.toContain('Déposer le scan');
-    expect(host.textContent).not.toContain('Remplacer');
+    expect(host.querySelector('.proof-pick')).toBeNull();
+    expect(host.querySelector('[data-correct-proof]')).not.toBeNull();
   });
 
   it('ne montre le mandat que sur une société qui existe', () => {

@@ -97,6 +97,9 @@ export {
   mandateStatusSchema,
   MANDATE_STATUS_LABELS,
   mintBlockerSchema,
+  correctMandateProofPayloadSchema,
+  MANDATE_CORRECTION_REASON_MAX_LENGTH,
+  MANDATE_CORRECTION_REASON_MIN_LENGTH,
   signMandatePayloadSchema,
 } from "./payment-mandate.js";
 export type {
@@ -105,6 +108,7 @@ export type {
   MintBlocker,
   PaymentMandateView,
   MandateSectionView,
+  CorrectMandateProofPayload,
   SignMandatePayload,
 } from "./payment-mandate.js";
 export {

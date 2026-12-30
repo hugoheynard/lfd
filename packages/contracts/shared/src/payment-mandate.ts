@@ -198,3 +198,23 @@ export const signMandatePayloadSchema = z.object({
   proofRevision: z.string().min(1, "la révision de la pièce relue est attendue"),
 });
 export type SignMandatePayload = z.infer<typeof signMandatePayloadSchema>;
+
+export const MANDATE_CORRECTION_REASON_MIN_LENGTH = 5;
+export const MANDATE_CORRECTION_REASON_MAX_LENGTH = 300;
+
+/**
+ * Le remplacement du scan d'un mandat **actif** : les champs qui accompagnent le
+ * fichier (multipart `file`). `signedAt` est toujours envoyée, même inchangée :
+ * c'est la date du papier qu'on dépose.
+ */
+export const correctMandateProofPayloadSchema = z.strictObject({
+  signedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "une date au format AAAA-MM-JJ est attendue"),
+  reason: z
+    .string()
+    .trim()
+    .min(MANDATE_CORRECTION_REASON_MIN_LENGTH, "dites en quelques mots pourquoi le scan change")
+    .max(MANDATE_CORRECTION_REASON_MAX_LENGTH, "le motif est trop long"),
+  /** La révision de la pièce remplacée, telle que lue ; vide si le mandat n'en avait pas. */
+  proofRevision: z.string(),
+});
+export type CorrectMandateProofPayload = z.infer<typeof correctMandateProofPayloadSchema>;

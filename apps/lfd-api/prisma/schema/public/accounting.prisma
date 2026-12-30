@@ -364,9 +364,34 @@ model PaymentMandate {
   //   · `payment_mandates_active_is_signed` — un ACTIF a toujours `accepted_at`.
   // Le `pain.008` écrit cette date en `DtOfSgntr` ; sans la contrainte, un
   // actif écrit par Prisma direct l'obligerait à en inventer une.
+  replacedProofs PaymentMandateReplacedProof[]
+
   @@index([companyId, status])
   @@index([debtorCompanyId])
   @@map("payment_mandates")
+  @@schema("public")
+}
+
+/// Un scan REMPLACÉ sur un mandat actif : activé sur le mauvais papier, le
+/// mandat garde sa référence et change de pièce. L'ancienne est archivée, avec
+/// la date de signature qu'elle portait. CHECK : le motif n'est pas vide.
+model PaymentMandateReplacedProof {
+  /// ULID.
+  id                String         @id
+  mandateId         String         @map("mandate_id")
+  mandate           PaymentMandate @relation(fields: [mandateId], references: [id], onDelete: Cascade)
+  /// L'objet scellé, toujours dans le stockage.
+  storageKey        String         @map("storage_key")
+  fileName          String         @map("file_name")
+  /// La date de signature en vigueur avec cette pièce.
+  signedAt          DateTime       @map("signed_at") @db.Timestamptz(3)
+  replacedAt        DateTime       @map("replaced_at") @db.Timestamptz(3)
+  /// Identifiant staff LOCAL — jamais un `sub`.
+  replacedByStaffId String         @map("replaced_by_staff_id")
+  reason            String
+
+  @@index([mandateId])
+  @@map("payment_mandate_replaced_proof")
   @@schema("public")
 }
 

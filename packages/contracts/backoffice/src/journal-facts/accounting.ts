@@ -356,6 +356,16 @@ export const ACCOUNTING_FACTS = {
     payload({ ...mandate, fileName: z.string(), via: actorChannel() }),
     [payload({ ...mandateBefore, fileName: z.string(), via: actorChannel() })],
   ),
+  /** Le scan d'un mandat actif remplacé ; `signedAt` égale l'ancienne si seul le scan était mauvais. */
+  "payment_mandate.proof_corrected": fact(
+    payload({
+      ...mandate,
+      fileName: z.string(),
+      signedAt: day(),
+      previousSignedAt: day(),
+      reason: z.string(),
+    }),
+  ),
   "payment_mandate.signed": fact(
     payload({
       ...mandate,

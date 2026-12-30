@@ -207,6 +207,7 @@ import { GetSepaMandateSpecimenHandler } from "./application/queries/get-sepa-ma
 import { GetLegalEntityHandler } from "./application/queries/get-legal-entity.handler.js";
 import { ListLegalEntitiesHandler } from "./application/queries/list-legal-entities.handler.js";
 import { BillableOrdersReader } from "./domain/ports/billable-orders.reader.js";
+import { MandateDateHolderReader } from "./domain/ports/mandate-date-holder.reader.js";
 import { CreditorReader } from "./domain/ports/creditor.reader.js";
 import { CycleOrdersReader } from "./domain/ports/cycle-orders.reader.js";
 import { InvoiceDossierReader } from "./domain/ports/invoice-dossier.reader.js";
@@ -492,6 +493,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     AccountPaymentOpener,
     CounterPayerOpener,
     CreditorReader,
+    // « La banque connaît-elle déjà ce mandat ? », avant de corriger sa date.
+    MandateDateHolderReader,
     AccountOrderEngaging,
     AccountOrderRevaluing,
     AccountOrderSettling,

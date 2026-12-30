@@ -1,10 +1,16 @@
-import type { CustomerMandateView, MandateStatus, PaymentMandateView } from "@lfd/contracts";
+import {
+  instantToLocal,
+  type CustomerMandateView,
+  type MandateStatus,
+  type PaymentMandateView,
+} from "@lfd/contracts";
 
 import type { MandatePaymentType } from "../../../accounting/domain/value-objects/mandate-defaults.js";
 import type { SepaScheme } from "../../../accounting/domain/value-objects/sepa-scheme.js";
 
 import {
   MandateAcceptanceInFutureError,
+  MandateNotCorrectableError,
   MandateNotProvableError,
   MandateNotRevocableError,
   MandateNotSignableError,
@@ -145,6 +151,17 @@ type MandateIdentity = Omit<
 export interface MandateProof {
   readonly storageKey: string;
   readonly fileName: string;
+}
+
+/** Ce qu'une correction a remplacé : la pièce (s'il y en avait une) et sa date. */
+export interface ReplacedMandateProof {
+  readonly proof: MandateProof | null;
+  readonly signedAt: Date;
+}
+
+/** Deux instants du même jour de Paris : un papier porte un jour, pas une heure. */
+function sameLocalDay(left: Date, right: Date): boolean {
+  return instantToLocal(left).day === instantToLocal(right).day;
 }
 
 /**
@@ -299,14 +316,72 @@ export class PaymentMandate {
   /**
    * Attache le scan du mandat signé — la pièce qui prouve le consentement.
    *
-   * 🔴 **Sur le brouillon seulement** (depuis le 2026-09-14). Un actif a déjà
-   * la pièce qu'on oppose en contestation : la remplacer ferait produire un
-   * papier que personne n'a relu à l'activation. Un nouveau dépôt sur le
-   * brouillon, lui, remplace le précédent — c'est encore la saisie.
+   * 🔴 **Sur le brouillon seulement.** Un actif a déjà la pièce qu'on oppose en
+   * contestation : elle ne se remplace que par {@link correctProof}, qui exige
+   * la pièce vue et archive l'ancienne. Un nouveau dépôt sur le brouillon, lui,
+   * remplace le précédent — c'est encore la saisie.
    */
   attachProof(proof: MandateProof): void {
     this.refuseUnlessProvable();
     this.proofValue = proof;
+  }
+
+  /**
+   * **Remplace le scan d'un mandat actif**, et la date de signature qu'il
+   * porte : il a été activé sur le mauvais papier, et le révoquer perdrait la
+   * référence du bon (demandé par Hugo le 2026-12-30). Rien d'autre ne bouge :
+   * il reste actif, sous la même RUM et sur le même compte.
+   *
+   * `proofRevision` est la pièce que la personne a VUE, comme pour
+   * {@link sign} : un écran resté ouvert remplacerait sinon le bon scan qu'un
+   * collègue vient de déposer.
+   *
+   * @returns ce qui était en vigueur, à archiver.
+   */
+  correctProof(
+    correction: {
+      readonly proof: MandateProof;
+      readonly signedAt: Date;
+      readonly proofRevision: string;
+    },
+    now: Date,
+  ): ReplacedMandateProof {
+    this.refuseUnlessCorrectable(correction.signedAt, correction.proofRevision, now);
+    const signedAt = this.correctableSignature();
+    const replaced = { proof: this.proofValue, signedAt };
+    this.proofValue = correction.proof;
+    // Le même jour garde le même instant : la date n'a pas été corrigée.
+    if (!sameLocalDay(signedAt, correction.signedAt)) {
+      this.acceptedAtValue = correction.signedAt;
+    }
+    return replaced;
+  }
+
+  /**
+   * Refuse, AVANT tout effet, ce que {@link correctProof} refuserait — le
+   * fichier se range avant que sa référence s'écrive.
+   */
+  refuseUnlessCorrectable(signedAt: Date, proofRevision: string, now: Date): void {
+    this.correctableSignature();
+    if (proofRevision !== proofRevisionOf(this.proofStorageKey())) {
+      throw new MandateProofRevisionStaleError();
+    }
+    if (signedAt.getTime() > now.getTime()) {
+      throw new MandateAcceptanceInFutureError();
+    }
+  }
+
+  /** Cette date est-elle celle que le mandat porte déjà, au jour de Paris ? */
+  signedOn(day: Date): boolean {
+    return this.acceptedAtValue !== null && sameLocalDay(this.acceptedAtValue, day);
+  }
+
+  /** La date en vigueur d'un mandat actif — le seul dont la pièce se corrige. */
+  private correctableSignature(): Date {
+    if (this.statusValue !== "active" || this.acceptedAtValue === null) {
+      throw new MandateNotCorrectableError(this.statusValue);
+    }
+    return this.acceptedAtValue;
   }
 
   /**

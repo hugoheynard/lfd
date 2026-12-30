@@ -93,7 +93,7 @@ export class PrismaMandateRecheckReader extends MandateRecheckReader {
   async currentOf(mandateIds: readonly string[]): Promise<ReadonlyMap<string, MandateNow>> {
     const mandates = await this.prisma.paymentMandate.findMany({
       where: { id: { in: [...mandateIds] } },
-      select: { id: true, companyId: true, bankAccountId: true, status: true },
+      select: { id: true, companyId: true, bankAccountId: true, status: true, acceptedAt: true },
     });
     const accountOf = await debitedAccounts(this.prisma, mandates);
     return new Map(
@@ -104,6 +104,7 @@ export class PrismaMandateRecheckReader extends MandateRecheckReader {
           {
             active: mandate.status === "active",
             iban: account === undefined ? null : this.cipher.open(account.ibanSealed),
+            signedAt: mandate.acceptedAt,
           },
         ];
       }),

@@ -180,7 +180,7 @@ async function provableMandate(
  * l'instant du dépôt : un mandat remplacé garde sa preuve, et un dépôt ne
  * recouvre jamais le précédent.
  */
-function proofKeyFor(companyId: string, mandateId: string, at: Date): string {
+export function proofKeyFor(companyId: string, mandateId: string, at: Date): string {
   return `companies/${companyId}/mandates/${mandateId}/mandat-signe-${at.getTime()}`;
 }
 
