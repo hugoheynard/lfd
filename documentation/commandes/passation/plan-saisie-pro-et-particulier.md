@@ -1,6 +1,6 @@
 # Plan — une seule saisie pour les pros et les particuliers
 
-> **Plan, 2026-12-30. L0 à L3 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
+> **Plan, 2026-12-30. L0 à L4 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
 > constaté que les capacités diffèrent entre pro et particulier. L'existant décrit
 > ici a été ouvert dans le code le même jour. Contredit par `vitruve` : trois
 > objections bloquantes et huit sérieuses, reprises dans les lots (§ 6).
@@ -89,10 +89,10 @@ justifie, l'amélioration n'a pas traversé. « À décider » : renvoi à la qu
 | Délai maximal du devis (15 s)                               | oui | non : attente sans fin             | **oubli**, L1             |
 | Raison d'un devis en échec, « Recalculer »                  | oui | non : « Calcul du montant… » reste | **oubli**, L1             |
 | Total changé : l'écart dit, « Valider au nouveau total »    | oui | non : le même refus en boucle      | **oubli**, L1             |
-| Livraison fermée pendant la saisie : réglage relu           | oui | non                                | **oubli**, L4             |
-| « Trop tard » : bouton « Changer la date »                  | oui | non                                | **oubli**, L4             |
-| Motif de dépassement refusé au serveur : on ramène au champ | oui | non                                | **oubli**, L4             |
-| « Trop tard » nomme le produit qui ferme                    | non | oui                                | **oubli** pro, L4         |
+| Livraison fermée pendant la saisie : réglage relu           | oui | oui                                | commun, depuis L4         |
+| « Trop tard » : bouton « Changer la date »                  | oui | oui                                | commun, depuis L4         |
+| Motif de dépassement refusé au serveur : on ramène au champ | oui | oui                                | commun, depuis L4         |
+| « Trop tard » nomme le produit qui ferme                    | oui | oui                                | commun, depuis L4         |
 | Dérogation d'heure limite                                   | oui | non                                | voulu : tenue par société |
 
 #### 1.2 Les articles
@@ -135,7 +135,7 @@ justifie, l'amélioration n'a pas traversé. « À décider » : renvoi à la qu
 | Brouillon partagé, un par client                          | oui                    | oui, bâti deux fois                                                               | commun à réunir, L5                   |
 | Brouillon repris : par qui                                | non, quand seulement   | oui                                                                               | **oubli** pro, L5                     |
 | Brouillon illisible                                       | toute la page tombe    | dit, la saisie continue                                                           | **oubli** pro, L5                     |
-| Panier en tiroir, téléphone et tablette                   | oui                    | non : sous les articles                                                           | **oubli**, L4                         |
+| Panier en tiroir, téléphone et tablette                   | oui                    | oui                                                                               | commun, depuis L4                     |
 | « Client suivant »                                        | non                    | oui                                                                               | voulu : le pro s'ouvre par son compte |
 
 ### 2. L'existant
@@ -312,16 +312,19 @@ Aucune donnée à défaire.
 - **Tests** : proposé et marqué ; changer de point ou reprendre un bon le remet à
   choisir.
 
-#### L4 — Le panier, commun
+#### L4 — Le panier, commun ✅
 
 - **Change** : `PanierCommande` se coupe en briques — lignes et montants, limite
   passée, ce qui retient, validation et confirmation —, puis le particulier les
   adopte avec le tiroir des petits écrans. Le règlement est projeté.
-  `ParticularCart` disparaît. Le refus « trop tard » nomme le produit des deux côtés.
+  Le refus « trop tard » nomme le produit des deux côtés.
 - **À tenir** : les phrases de confirmation disent où va l'argent ; elles restent
   propres à chaque règlement, mot pour mot.
 - **Tests** : les cas de `particular-cart.spec` et de `panier-commande.spec`,
   repris un à un ; une capture au téléphone, à la tablette et en large.
+- **Bâti ainsi** : `panier-lines/`, `limit-override/` et `panier-validation/`, montés
+  par les deux paniers ; `ParticularCart` ne fait plus que les assembler, et s'en va
+  avec sa page en L5. La validation du particulier passe en tête, comme pour un pro.
 
 #### L5 — La page, commune
 
