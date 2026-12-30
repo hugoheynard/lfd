@@ -240,6 +240,15 @@ export const COLLECTION_FACTS = {
       note: z.string(),
     }),
   ),
+  /** Une facture libre sort du prélèvement : réglée autrement. Sujet : `invoice`. */
+  "collection.invoice_settled_otherwise": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      amountCents: cents(),
+      previousState: z.enum(["due", "excluded"]),
+      note: z.string(),
+    }),
+  ),
   /**
    * L'arrêté de facturation d'une ligne de débit est figé avec la
    * constitution du lot (plan `le-prelevement-suit-la-facture.md`).

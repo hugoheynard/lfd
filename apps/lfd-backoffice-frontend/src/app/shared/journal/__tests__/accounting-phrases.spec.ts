@@ -471,6 +471,22 @@ describe('le lot de prélèvement figé', () => {
     );
   });
 
+  it('dit la facture libre réglée autrement, avec sa note', () => {
+    const settled = sentence({
+      ...entity('collection.invoice_settled_otherwise', {
+        subjectLabel: 'FA-LFD-2026-000016',
+        amountCents: 19_800,
+        previousState: 'excluded',
+        note: 'chèque 12',
+      }),
+      subjectType: 'invoice',
+      subjectId: 'inv_1',
+    });
+
+    expect(settled).toContain('a noté la facture « FA-LFD-2026-000016 » réglée autrement');
+    expect(settled).toContain('« chèque 12 »');
+  });
+
   it('dit la commande réglée autrement, avec sa note', () => {
     const settled = sentence({
       ...entity('collection.order_settled_otherwise', {

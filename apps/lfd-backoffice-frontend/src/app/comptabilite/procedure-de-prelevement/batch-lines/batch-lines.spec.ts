@@ -78,6 +78,8 @@ describe('toRow', () => {
     const row = toRow(line({ amountCents: 29_818, manualInvoicesCents: 19_800 }));
 
     expect(row.gap).toMatch(/^−0,01\s€$/u);
+    expect(row.manual).toMatch(/^\+ 198,00\s€ de factures libres$/u);
+    expect(toRow(line()).manual).toBeNull();
   });
 
   it('une ligne d’avant l’arrêté n’a ni Σ bons, ni écart, ni dossier — pas un zéro', () => {

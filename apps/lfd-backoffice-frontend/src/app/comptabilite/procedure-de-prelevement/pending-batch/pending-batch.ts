@@ -68,6 +68,15 @@ export class PendingBatch {
     return value === null ? 'celle du fichier (lot préparé avant le calendrier)' : day(value);
   });
 
+  protected readonly manualTotal = computed(() =>
+    euros(this.batch().lines.reduce((sum, line) => sum + (line.manualInvoicesCents ?? 0), 0)),
+  );
+
+  /** Les factures libres dont l'e-mail attend ; vide : rien à signaler. */
+  protected readonly unsentInvoices = computed(() =>
+    (this.batch().unsentInvoiceNumbers ?? []).join(', '),
+  );
+
   /** « repoussée du 15 octobre » — `null` quand le calendrier a été tenu. */
   protected readonly postponedFrom = computed(() => {
     const from = this.batch().postponedFromDay;

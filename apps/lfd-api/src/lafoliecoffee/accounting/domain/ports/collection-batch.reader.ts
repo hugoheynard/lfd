@@ -2,6 +2,7 @@ import type {
   CollectionBatchLineView,
   CollectionBatchView,
   CollectionExclusionView,
+  CollectionInvoiceExclusionView,
 } from "@lfd/backoffice-contracts";
 
 import type { BatchCsvLine } from "../services/collection-batch-csv.js";
@@ -63,6 +64,11 @@ export abstract class CollectionBatchReader {
 
   /** Les commandes écartées aujourd'hui, toutes entités confondues. */
   abstract exclusions(): Promise<readonly CollectionExclusionView[]>;
+
+  /** Les factures libres écartées aujourd'hui, de la société qui les a émises. */
+  abstract invoiceExclusions(
+    legalEntityId: string,
+  ): Promise<readonly CollectionInvoiceExclusionView[]>;
 
   abstract file(batchId: string): Promise<StoredBatchFile | null>;
 

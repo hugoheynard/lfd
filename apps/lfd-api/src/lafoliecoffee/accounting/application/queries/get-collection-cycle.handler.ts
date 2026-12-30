@@ -16,7 +16,7 @@ import { readInvoicingCalendar } from "../invoicing-calendar-support.js";
 import { GetCollectionCycleQuery } from "./collection-batch-queries.js";
 
 /**
- * Les lots d'une entité et les commandes écartées — l'écran du cycle. Chaque
+ * Les lots d'une entité, les commandes et les factures libres écartées — l'écran du cycle. Chaque
  * lot porte les modes des clients qu'il prélève (Hugo, 2026-10-12), lus sur
  * le calendrier de l'entité et la période rangée de chaque facture. Le rejet
  * déclaré d'un lot nomme son auteur par l'annuaire (une lecture par vue).
@@ -35,9 +35,10 @@ export class GetCollectionCycleHandler implements IQueryHandler<
   ) {}
 
   async execute(query: GetCollectionCycleQuery): Promise<CollectionCycleView> {
-    const [stored, exclusions, calendar] = await Promise.all([
+    const [stored, exclusions, invoiceExclusions, calendar] = await Promise.all([
       this.batches.list(query.legalEntityId),
       this.batches.exclusions(),
+      this.batches.invoiceExclusions(query.legalEntityId),
       readInvoicingCalendar(
         { modeDates: this.modeDates, payerModes: this.payerModes },
         query.legalEntityId,
@@ -76,7 +77,7 @@ export class GetCollectionCycleHandler implements IQueryHandler<
               },
       }),
     );
-    return { batches, exclusions };
+    return { batches, exclusions, invoiceExclusions };
   }
 
   /** Les périodes des factures de tous les lots — une lecture, pour les modes et pour le cycle de chaque ligne. */

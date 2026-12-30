@@ -178,6 +178,13 @@ export type CollectionBatchAuthorView = "staff" | "system";
 
 export interface CollectionBatchView {
   readonly id: string;
+  /** Ses factures libres. Absent d'une réponse d'avant ce champ. */
+  readonly manualInvoiceCount?: number;
+  /**
+   * Ses factures libres dont l'e-mail attend encore, lot à déposer seulement :
+   * un client ne doit pas être débité d'une facture qu'il n'a pas reçue.
+   */
+  readonly unsentInvoiceNumbers?: readonly string[];
   readonly scheme: "CORE" | "B2B";
   /** ISO — inclusif. */
   readonly cycleStartsAt: string;
@@ -251,9 +258,22 @@ export interface CollectionExclusionView {
   readonly reason: CollectionExclusionReasonView;
 }
 
+/** Une facture libre écartée du prélèvement : elle n'a pas de bon à nommer. */
+export interface CollectionInvoiceExclusionView {
+  readonly invoiceId: string;
+  readonly invoiceNumber: string;
+  readonly companyName: string;
+  /** ISO. */
+  readonly issuedAt: string;
+  readonly amountCents: number;
+  readonly reason: CollectionExclusionReasonView;
+}
+
 export interface CollectionCycleView {
   readonly batches: readonly CollectionBatchView[];
   readonly exclusions: readonly CollectionExclusionView[];
+  /** Absent d'une réponse d'avant ce champ. */
+  readonly invoiceExclusions?: readonly CollectionInvoiceExclusionView[];
 }
 
 /** `POST …/batches` — la constitution rend les lots créés. */
@@ -318,6 +338,7 @@ export interface CollectionPreviewLineView {
   readonly gapCents: number;
   /** Ses factures libres. Absent d'une réponse d'avant ce champ. */
   readonly manualInvoicesCents?: number;
+  readonly manualInvoiceCount?: number;
 }
 
 /** L'aperçu d'un mois prélevable : rien n'est écrit, rien n'est verrouillé. */
@@ -340,6 +361,8 @@ export interface CollectionPreviewOpenView {
   readonly gapCents: number;
   /** Les bons qui seraient écartés, et pourquoi. */
   readonly exclusions: readonly CollectionExclusionView[];
+  /** Les factures libres qui seraient écartées. Absent d'une réponse d'avant ce champ. */
+  readonly invoiceExclusions?: readonly CollectionInvoiceExclusionView[];
   /** Les payeurs sans mandat — ils rendraient le lot non déposable. */
   readonly unmandatedCompanies: readonly string[];
   /** Les modes des clients que ce lot prélèverait (même règle que `CollectionBatchView.payerModes`). */

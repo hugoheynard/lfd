@@ -22,7 +22,10 @@ import type { InvoiceTrace, SettledOrderTrace } from "../ports/bank-transfer-tra
  * - `standalone_without_settlement` : un virement enregistré règle une facture
  *   libre que le registre ne dit pas réglée par lui ;
  * - `standalone_without_allocation` : le registre dit une facture libre réglée
- *   par un virement qui, au bloc `payment`, ne la règle pas.
+ *   par un virement qui, au bloc `payment`, ne la règle pas ;
+ * - `standalone_still_collectable` : une facture libre réglée par un virement
+ *   n'est pas sortie du prélèvement par lui — elle pourrait être encaissée deux
+ *   fois.
  */
 export type BankTransferGapKind =
   | "order_without_allocation"
@@ -33,7 +36,8 @@ export type BankTransferGapKind =
   | "orders_without_settlement"
   | "settlement_without_orders"
   | "standalone_without_settlement"
-  | "standalone_without_allocation";
+  | "standalone_without_allocation"
+  | "standalone_still_collectable";
 
 /** Un écart entre la facturation et le bloc `payment`. Rien ne le corrige tout seul. */
 export interface BankTransferGap {
@@ -193,9 +197,9 @@ export function settlementGaps(
 }
 
 /**
- * **Les factures libres** : sans bon, elles n'ont que deux registres. L'argent
- * reçu (bloc `payment`) et la facture (bloc `invoicing`) doivent nommer le
- * même virement.
+ * **Les factures libres** : sans bon, l'argent reçu (bloc `payment`) et la
+ * facture (bloc `invoicing`) doivent nommer le même virement, et son suivi au
+ * prélèvement aussi quand elle en a un.
  */
 export function standaloneInvoiceGaps(
   invoices: readonly InvoiceTrace[],
@@ -206,11 +210,15 @@ export function standaloneInvoiceGaps(
   const settled = new Map(settlements.map((fact) => [fact.invoiceId, fact.transferId]));
   return invoices
     .filter((invoice) => invoice.standalone)
-    .flatMap(({ invoiceId, number }) => {
+    .flatMap(({ invoiceId, number, collection }) => {
       const received = allocated.get(invoiceId);
       const recorded = settled.get(invoiceId);
       if (received === recorded) {
-        return [];
+        return received === undefined ||
+          collection === undefined ||
+          collection.settledByTransferId === received
+          ? []
+          : [gap("standalone_still_collectable", received, invoiceId, number, null)];
       }
       if (received !== undefined) {
         return [gap("standalone_without_settlement", received, invoiceId, number, null)];

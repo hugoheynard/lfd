@@ -17,6 +17,7 @@ import {
 } from "../../../../platform/intent/once-per-intent.js";
 import { Clock } from "../../../../platform/time/clock.js";
 import type { StaffStamp } from "../../domain/entities/collection-batch.js";
+import type { InvoiceCollection } from "../../domain/entities/invoice-collection.js";
 import type { OrderCollection } from "../../domain/entities/order-collection.js";
 import { ReceivedBankTransfer } from "../../domain/entities/received-bank-transfer.js";
 import {
@@ -25,6 +26,7 @@ import {
 } from "../../domain/errors/bank-transfer-errors.js";
 import { BankTransferReceivedEvent } from "../../domain/events/bank-transfer.events.js";
 import { PrintableIdentity } from "../../../../legal-entities/channels/readings/printable-identity.js";
+import { InvoiceCollectionRepository } from "../../domain/ports/invoice-collection.repository.js";
 import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
 import { OrderInvoicingLock } from "../../domain/ports/order-invoicing-lock.js";
 import { TransferInvoicesReader } from "../../domain/ports/transfer-invoices.reader.js";
@@ -51,6 +53,7 @@ export const TRANSFER_ID_REPLAY: IntentCodec<string> = {
  *
  * Une transaction : les bons verrouillés dans l'ordre de leurs identifiants
  * (le verrou de la facturation, que le lot et l'annulation prennent aussi),
+ * puis les factures libres au prélèvement,
  * puis la lecture des factures, le virement, les bons, le fait, le sceau.
  *
  * ## Deux côtés, un identifiant
@@ -88,6 +91,7 @@ export class RecordBankTransferHandler implements ICommandHandler<
     private readonly transfers: BankTransfers,
     private readonly settlements: InvoiceSettlements,
     private readonly orders: OrderCollectionRepository,
+    private readonly manualInvoices: InvoiceCollectionRepository,
     private readonly rows: OrderInvoicingLock,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -119,6 +123,9 @@ export class RecordBankTransferHandler implements ICommandHandler<
     const transferId = this.ids.next();
     return this.uow.run(async () => {
       await this.lockOrdersOf(command.entry.invoiceIds);
+      // Verrouillées AVANT de relire les factures : un lot qui en prendrait une
+      // au même instant est vu, et le virement refusé.
+      const awaiting = await this.manualInvoices.lockAll(command.entry.invoiceIds);
       const transfer = ReceivedBankTransfer.record(
         command.entry,
         await this.invoices.ofIds(command.entry.invoiceIds),
@@ -133,6 +140,7 @@ export class RecordBankTransferHandler implements ICommandHandler<
       const settled = await this.settleOrders(transfer, stamp);
       await this.transfers.record(transferToRecord(transfer));
       await this.orders.saveAll(settled);
+      await this.settleManualInvoices(awaiting, transfer, stamp);
       await this.recordSettlements(transfer);
       await this.events.publishTraced(
         new BankTransferReceivedEvent(transfer, { id: entity.id, name: entity.name }),
@@ -140,6 +148,22 @@ export class RecordBankTransferHandler implements ICommandHandler<
       await seal(transfer.id);
       return transfer.id;
     });
+  }
+
+  /**
+   * Les factures libres suivies au prélèvement sortent du prochain lot : sans
+   * bon, rien d'autre ne les en retirerait, et elles seraient encaissées deux
+   * fois.
+   */
+  private async settleManualInvoices(
+    awaiting: readonly InvoiceCollection[],
+    transfer: ReceivedBankTransfer,
+    stamp: StaffStamp,
+  ): Promise<void> {
+    for (const invoice of awaiting) {
+      invoice.settleByTransfer(transfer.id, stamp);
+    }
+    await this.manualInvoices.saveAll(awaiting);
   }
 
   /** Le règlement rangé au bloc ; son refus dit, avec nos mots, la facture déjà réglée. */

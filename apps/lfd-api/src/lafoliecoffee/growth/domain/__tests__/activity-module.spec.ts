@@ -166,6 +166,7 @@ describe("moduleOf — la comptabilité", () => {
     ["payment_link.cancelled", "comptabilite"],
     ["collection.batch_constituted", "comptabilite"],
     ["collection.order_settled_otherwise", "comptabilite"],
+    ["collection.invoice_settled_otherwise", "comptabilite"],
     // L'arrêté de facturation (F3, 2026-10-08) : figé et annulé avec son lot.
     ["billing_statement.issued", "comptabilite"],
     ["billing_statement.cancelled", "comptabilite"],

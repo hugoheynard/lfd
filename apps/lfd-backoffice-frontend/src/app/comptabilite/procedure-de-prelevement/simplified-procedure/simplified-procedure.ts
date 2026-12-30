@@ -10,7 +10,6 @@ import {
 import { RouterLink } from '@angular/router';
 import type {
   CollectionBatchView,
-  CollectionExclusionView,
   CollectionProcedureView,
   MonthlyInvoiceReportView,
 } from '@lfd/backoffice-contracts';
@@ -34,6 +33,7 @@ import { countOf } from '../../pointage-wording';
 import { BankReturns } from '../bank-returns/bank-returns';
 import { CardInvoiceSignals } from '../card-invoice-signals/card-invoice-signals';
 import { ClosureInvoices } from '../closure-invoices/closure-invoices';
+import type { ExcludedRow } from '../excluded-row';
 import { ExcludedOrders } from '../excluded-orders/excluded-orders';
 import { issuedInvoicesSentence } from '../issued-invoices-sentence';
 import { PendingBatch } from '../pending-batch/pending-batch';
@@ -89,12 +89,12 @@ export class SimplifiedProcedure {
   readonly view = input.required<CollectionProcedureView>();
   /** Tous les lots de la société ; la page ne garde que ceux de la clôture. */
   readonly batches = input.required<readonly CollectionBatchView[]>();
-  readonly exclusions = input<readonly CollectionExclusionView[]>([]);
+  readonly exclusions = input<readonly ExcludedRow[]>([]);
   readonly canWrite = input(false);
   /** Relit la procédure et rend l'état frais : l'étape suivante se décide dessus. */
   readonly refresh = input.required<() => Promise<CollectionProcedureView>>();
 
-  readonly settle = output<CollectionExclusionView>();
+  readonly settle = output<ExcludedRow>();
 
   private readonly batchesApi = inject(CollectionBatchesService);
   private readonly procedureApi = inject(CollectionProcedureService);

@@ -14,6 +14,7 @@ import {
 import { noticeBadge, type NoticeBadge } from '../../collection-notice-wording';
 import { euros, signedEuros } from '../../invoice-dossier-format';
 import { periodWithModes } from '../../collection-month-wording';
+import { manualInvoicesLabel } from '../manual-invoices-label';
 import { EARLIER_CYCLE_BADGE, earlierCycleSentence } from '../earlier-cycle-wording';
 
 const COLUMNS: readonly FoldTableColumn[] = [
@@ -34,6 +35,8 @@ export interface BatchLineRow {
   /** `null` : lot d'avant l'arrêté de facturation — jamais un zéro. */
   readonly orders: string | null;
   readonly gap: string | null;
+  /** Ses factures libres, sous la somme des bons ; `null` : aucune. */
+  readonly manual: string | null;
   readonly statementId: string | null;
   /** Les factures émises que la ligne encaisse (E4) ; vide pour une ligne d'arrêté. */
   readonly invoiceNumbers: readonly string[];
@@ -89,6 +92,7 @@ export function toRow(line: CollectionBatchLineView): BatchLineRow {
     billed: euros(line.amountCents),
     notice: noticeBadge(line.notice),
     earlierCycle: earlierCycleSentence(line.earlierCycle),
+    manual: manualInvoicesLabel(line.manualInvoicesCents),
   };
   const ordersTotal = line.ordersTotalCents;
   const invoiceNumbers = line.invoiceNumbers;

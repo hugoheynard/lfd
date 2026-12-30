@@ -1,11 +1,11 @@
 <fold-card>
   <fold-element-title
     variant="title"
-    title="Bons écartés"
+    title="Écartés du prélèvement"
     subtitle="Écartés à la dernière préparation : ils reviennent au lot suivant une fois corrigés, ou se règlent autrement."
   />
   <fold-data-table
-    caption="Bons écartés"
+    caption="Bons et factures écartés du prélèvement"
     narrowLayout="cards"
     zebra
     [columns]="columns"
@@ -14,11 +14,12 @@
     data-exclusions
   >
     <ng-template foldCell="order" let-row>
-      {{ row.orderNumber }} <span class="muted">— {{ dateOf(row.placedAt) }}</span>
+      {{ row.kind === 'invoice' ? 'Facture' : 'Bon' }} {{ row.number }}
+      <span class="muted">— {{ dateOf(row.at) }}</span>
     </ng-template>
     <ng-template foldCell="company" let-row>{{ row.companyName }}</ng-template>
     <ng-template foldCell="amount" let-row>{{ cents(row.amountCents) }}</ng-template>
-    <ng-template foldCell="reason" let-row>{{ reasonOf(row) }}</ng-template>
+    <ng-template foldCell="reason" let-row>{{ row.reason }}</ng-template>
     <ng-template foldCell="actions" let-row>
       @if (canWrite()) {
         <button foldButton size="sm" emphasis="outline" (click)="settle.emit(row)">

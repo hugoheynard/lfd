@@ -111,6 +111,7 @@ function toView(read: ReadAssembly): Omit<CollectionPreviewOpenView, "payerModes
         ordersTotalCents: debit.ordersTotalCents,
         gapCents: gapCentsOf(debit),
         manualInvoicesCents: debit.manualInvoices.totalCents,
+        manualInvoiceCount: debit.manualInvoices.count,
       })),
   );
   const exclusions: CollectionExclusionView[] = read.assembly.exclusions.map(
@@ -137,6 +138,14 @@ function toView(read: ReadAssembly): Omit<CollectionPreviewOpenView, "payerModes
     ordersTotalCents: sum(lines.map((line) => line.ordersTotalCents)),
     gapCents: sum(lines.map((line) => line.gapCents)),
     exclusions,
+    invoiceExclusions: read.assembly.manualExclusions.map(({ invoice, reason }) => ({
+      invoiceId: invoice.invoiceId,
+      invoiceNumber: invoice.number,
+      companyName: read.companyNames.get(invoice.payerId) ?? invoice.payerId,
+      issuedAt: invoice.issuedAt.toISOString(),
+      amountCents: invoice.amountCents,
+      reason,
+    })),
     unmandatedCompanies: read.assembly.unmandatedCompanies,
   };
 }

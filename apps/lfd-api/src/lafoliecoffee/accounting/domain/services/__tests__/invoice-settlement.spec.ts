@@ -247,3 +247,26 @@ describe("le statut d'une facture au virement (plan virement, V7, V8)", () => {
     expect(settlementOf(transfer({ isCreditNote: true }))).toBeNull();
   });
 });
+
+/** Régression : réglée par virement, elle restait « en cours de traitement » pour le client. */
+describe("une facture au prélèvement qu'un virement a réglée", () => {
+  it("est réglée au jour de réception, même si un premier débit était revenu", () => {
+    const paid = { blocked: true, transferReceivedOn: "2026-10-20" };
+    const expected = { status: "settled", date: "2026-10-20", otherInvoicesOnDebit: 0 };
+
+    expect(settlementOf(facts(paid))).toEqual(expected);
+    expect(
+      settlementOf(facts({ ...paid, debits: [debit({ returnResolution: "represented" })] })),
+    ).toEqual(expected);
+  });
+});
+
+/** Régression : « nouveau prélèvement prévu » alors que l'équipe l'avait réglée autrement. */
+describe("une facture représentée, puis réglée autrement", () => {
+  it("n'annonce plus de prélèvement ; seulement représentée, si", () => {
+    const debits = [debit({ returnResolution: "represented" })];
+
+    expect(settlementOf(facts({ debits, blocked: true }))?.status).toBe("processing");
+    expect(settlementOf(facts({ debits }))?.status).toBe("recollection_planned");
+  });
+});

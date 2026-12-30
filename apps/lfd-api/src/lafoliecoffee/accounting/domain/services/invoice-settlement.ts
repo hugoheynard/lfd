@@ -25,9 +25,12 @@ import { isTransferOverdue } from "./transfer-arrears.js";
  *    réglée dès qu'un virement reçu la règle (le jour de réception), sinon
  *    « virement attendu », puis « en retard » dès le premier jour ouvré qui
  *    suit l'échéance (`transferOverdueFrom`) ;
+ * 2 quater. au prélèvement, mais un virement reçu l'a réglée (son payeur est
+ *    passé au virement depuis) : réglée, le jour de réception ;
  * 3. sa DERNIÈRE ligne de prélèvement dans un lot non annulé (par instant de
  *    constitution — un lot annulé relâche ses factures) dit l'état : lot
- *    constitué, déposé, ou le retour de la banque et ce que l'équipe en a fait ;
+ *    constitué, déposé, ou le retour de la banque et ce que l'équipe en a fait
+ *    — sauf représentée puis BLOQUÉE : elle suit la règle 4 ;
  * 4. aucune ligne : prélèvement prévu à l'échéance — sauf facture BLOQUÉE,
  *    « en cours de traitement ».
  *
@@ -121,8 +124,13 @@ export function settlementOf(facts: InvoiceSettlementFacts): InvoiceSettlement |
   if (facts.paidByTransfer) {
     return transferSettlement(facts);
   }
+  if (facts.transferReceivedOn !== null) {
+    return settlement("settled", facts.transferReceivedOn, 0);
+  }
   const debit = latestLiveDebit(facts.debits);
-  if (debit !== null) {
+  // Représentée, puis réglée autrement ou écartée : plus aucun prélèvement à annoncer.
+  const stillAnnounced = debit?.returnResolution !== "represented" || !facts.blocked;
+  if (debit !== null && stillAnnounced) {
     return debitSettlement(debit);
   }
   return facts.blocked

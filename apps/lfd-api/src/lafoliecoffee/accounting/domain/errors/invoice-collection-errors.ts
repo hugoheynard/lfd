@@ -1,4 +1,8 @@
-import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
+import {
+  BusinessError,
+  DomainError,
+  ResourceNotFoundError,
+} from "../../../../platform/shared/errors/app-error.js";
 
 /** L'état d'une facture libre, dit à la comptabilité : elle ne lit pas les valeurs de la base. */
 const STATE_LABELS: Readonly<Record<string, string>> = {
@@ -46,6 +50,16 @@ export class InvoiceCollectionAmountError extends DomainError {
     super(
       "accounting.invoice_collection.amount_not_positive",
       `La facture ${invoiceNumber} ne peut pas attendre un prélèvement de ${String(amountCents)} centimes : le montant doit être positif.`,
+    );
+  }
+}
+
+/** Aucun suivi : facture inconnue, facture de bons, ou facture à un autre moyen. */
+export class InvoiceNotAwaitingCollectionError extends ResourceNotFoundError {
+  constructor(readonly invoiceId: string) {
+    super(
+      "accounting.invoice_collection.not_found",
+      `La facture ${invoiceId} n'attend aucun prélèvement : une facture de bons se règle bon par bon, une facture au virement avec « Virement reçu ».`,
     );
   }
 }

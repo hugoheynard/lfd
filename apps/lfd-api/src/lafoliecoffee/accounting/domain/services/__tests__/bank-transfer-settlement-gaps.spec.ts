@@ -136,4 +136,14 @@ describe("le contrôle de cohérence du virement reçu — une facture libre", (
   it("ne juge pas une facture de bons", () => {
     expect(standaloneInvoiceGaps([INVOICE], [SETTLEMENT], [])).toEqual([]);
   });
+
+  it("réglée par virement mais encore prélevable : un écart le crie", () => {
+    const awaiting = { ...FREE, collection: { settledByTransferId: null } };
+    const out = { ...FREE, collection: { settledByTransferId: "vir_1" } };
+
+    expect(
+      standaloneInvoiceGaps([awaiting], [SETTLEMENT], [SETTLEMENT]).map(({ kind }) => kind),
+    ).toEqual(["standalone_still_collectable"]);
+    expect(standaloneInvoiceGaps([out], [SETTLEMENT], [SETTLEMENT])).toEqual([]);
+  });
 });

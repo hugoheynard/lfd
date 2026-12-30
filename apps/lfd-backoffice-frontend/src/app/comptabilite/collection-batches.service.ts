@@ -118,9 +118,10 @@ export class CollectionBatchesService {
     );
   }
 
-  async settleOtherwise(orderId: string, note: string): Promise<void> {
+  /** « Réglée autrement » : un bon, ou une facture libre. */
+  async settleOtherwise(kind: 'order' | 'invoice', id: string, note: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<void>(`${this.base}/orders/${orderId}/settle-otherwise`, {
+      this.http.post<void>(`${this.base}/${kind}s/${id}/settle-otherwise`, {
         note,
       } satisfies SettleOrderOtherwisePayload),
     );

@@ -31,8 +31,11 @@
             <strong class="mp-amount" data-preview-total>{{ sums.billed }}</strong>
           </fold-field>
           <fold-field label="Σ bons"
-            ><span class="mp-amount">{{ sums.orders }}</span></fold-field
-          >
+            ><span class="mp-amount">{{ sums.orders }}</span>
+            @if (sums.manual; as manual) {
+              <span class="mp-muted" data-preview-manual>{{ manual }}</span>
+            }
+          </fold-field>
           <fold-field label="Écart"
             ><span class="mp-amount" data-preview-gap>{{ sums.gap }}</span></fold-field
           >
@@ -48,8 +51,8 @@
       @if (view.unmandatedCompanies.length > 0) {
         <fold-callout appearance="inset" variant="alert" data-unmandated>
           <strong>Sans mandat prélevable&nbsp;:</strong>
-          {{ view.unmandatedCompanies.join(', ') }}. Leurs bons ne partiraient pas avec ce lot et
-          seraient repris au suivant&nbsp;: faire signer le mandat avant la clôture.
+          {{ view.unmandatedCompanies.join(', ') }}. Ce qu’ils doivent ne partirait pas avec ce lot
+          et serait repris au suivant&nbsp;: faire signer le mandat avant la clôture.
         </fold-callout>
       }
       @if (unbillable().length > 0) {
@@ -74,6 +77,9 @@
           <ng-template foldCell="orders" let-row>{{ row.orderCount }}</ng-template>
           <ng-template foldCell="ordersTotal" let-row>
             <span class="mp-amount">{{ row.ordersTotal }}</span>
+            @if (row.manual; as manual) {
+              <span class="mp-muted">{{ manual }}</span>
+            }
           </ng-template>
           <ng-template foldCell="billed" let-row>
             <span class="mp-amount">{{ row.billed }}</span>
@@ -84,22 +90,24 @@
         </fold-data-table>
       }
 
-      @if (view.exclusions.length > 0) {
+      @if (excluded().length > 0) {
         <fold-data-table
-          caption="Bons qui seraient écartés"
+          caption="Ce qui serait écarté"
           narrowLayout="cards"
           zebra
           [columns]="exclusionColumns"
-          [rows]="view.exclusions"
+          [rows]="excluded()"
           [rowKey]="exclusionKey"
           data-preview-exclusions
         >
-          <ng-template foldCell="order" let-row>{{ row.orderNumber }}</ng-template>
+          <ng-template foldCell="order" let-row
+            >{{ row.kind === 'invoice' ? 'Facture' : 'Bon' }} {{ row.number }}</ng-template
+          >
           <ng-template foldCell="company" let-row>{{ row.companyName }}</ng-template>
           <ng-template foldCell="amount" let-row>
             <span class="mp-amount">{{ cents(row.amountCents) }}</span>
           </ng-template>
-          <ng-template foldCell="reason" let-row>{{ reasonOf(row) }}</ng-template>
+          <ng-template foldCell="reason" let-row>{{ row.reason }}</ng-template>
         </fold-data-table>
       }
 

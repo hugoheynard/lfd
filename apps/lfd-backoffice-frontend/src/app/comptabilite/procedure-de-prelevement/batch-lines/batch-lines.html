@@ -28,6 +28,9 @@
         <span class="muted" data-before-statement>Lot d’avant l’arrêté de facturation</span>
       } @else {
         <span class="amount">{{ row.orders }}</span>
+        @if (row.manual; as manual) {
+          <span class="muted manual" data-line-manual>{{ manual }}</span>
+        }
       }
     </ng-template>
     <ng-template foldCell="billed" let-row>

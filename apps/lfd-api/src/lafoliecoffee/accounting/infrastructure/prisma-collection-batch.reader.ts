@@ -1,4 +1,7 @@
-import type { CollectionExclusionView } from "@lfd/backoffice-contracts";
+import type {
+  CollectionExclusionView,
+  CollectionInvoiceExclusionView,
+} from "@lfd/backoffice-contracts";
 import { Injectable } from "@nestjs/common";
 
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
@@ -18,6 +21,8 @@ import { periodLabelOf } from "../domain/services/invoicing-closures.js";
 import type { LotPayerRef } from "../domain/services/lot-payer-modes.js";
 import { batchCalendar, lineNotice, storedRejection } from "./collection-batch-views.js";
 import { invoiceHeaderLookup } from "./invoice-header-lookup.js";
+
+import { invoicePayerName } from "./invoice-payer-name.js";
 
 /**
  * Lecture des lots — jamais le fichier dans la liste, il est lourd. Le SIREN
@@ -65,6 +70,7 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
             orderCount: true,
             priorOrderCount: true,
             manualInvoicesCents: true,
+            manualInvoiceCount: true,
             debtorCompanyId: true,
             statement: { select: { id: true } },
             invoices: { select: { invoiceId: true } },
@@ -94,8 +100,19 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
       this.headers,
       rows.flatMap((row) => row.lines.flatMap((line) => line.invoices.map((l) => l.invoiceId))),
     );
+    const unsent = await this.unsentAmong(
+      rows
+        .filter((row) => row.status === "constituted")
+        .flatMap((row) => row.lines.flatMap((line) => line.invoices.map((l) => l.invoiceId))),
+    );
     return rows.map((row) => ({
       id: row.id,
+      manualInvoiceCount: row.lines.reduce((sum, line) => sum + line.manualInvoiceCount, 0),
+      unsentInvoiceNumbers: row.lines
+        .flatMap((line) => line.invoices)
+        .filter((link) => unsent.has(link.invoiceId))
+        .map((link) => invoiceOf(link.invoiceId).number)
+        .sort((left, right) => left.localeCompare(right)),
       scheme: row.scheme,
       cycleStartsAt: row.cycleStartsAt.toISOString(),
       cycleClosesAt: row.cycleClosesAt.toISOString(),
@@ -181,6 +198,51 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
         ];
       })
       .sort((left, right) => left.placedAt.localeCompare(right.placedAt));
+  }
+
+  async invoiceExclusions(
+    legalEntityId: string,
+  ): Promise<readonly CollectionInvoiceExclusionView[]> {
+    const rows = await this.prisma.invoiceCollection.findMany({
+      where: { state: "excluded" },
+      orderBy: [{ issuedAt: "asc" }, { invoiceId: "asc" }],
+    });
+    const headers = await this.headers.byIds(rows.map((row) => row.invoiceId));
+    const nameOf = new Map(
+      headers
+        .filter((header) => header.legalEntityId === legalEntityId)
+        .map((header) => [header.id, invoicePayerName(header.id, header.buyer)]),
+    );
+    return rows.flatMap((row) => {
+      const companyName = nameOf.get(row.invoiceId);
+      return companyName === undefined || row.exclusionReason === null
+        ? []
+        : [
+            {
+              invoiceId: row.invoiceId,
+              invoiceNumber: row.invoiceNumber,
+              companyName,
+              issuedAt: row.issuedAt.toISOString(),
+              amountCents: row.amountCents,
+              reason: row.exclusionReason,
+            },
+          ];
+    });
+  }
+
+  /**
+   * Les factures LIBRES dont l'e-mail est retenu (`period_closes_at` nul). Celles
+   * du mois ont leur propre étape, « Envoyer aux clients ».
+   */
+  private async unsentAmong(invoiceIds: readonly string[]): Promise<ReadonlySet<string>> {
+    if (invoiceIds.length === 0) {
+      return new Set();
+    }
+    const rows = await this.prisma.invoiceNoticeHold.findMany({
+      where: { invoiceId: { in: [...invoiceIds] }, sentAt: null, periodClosesAt: null },
+      select: { invoiceId: true },
+    });
+    return new Set(rows.map((row) => row.invoiceId));
   }
 
   async file(batchId: string): Promise<StoredBatchFile | null> {

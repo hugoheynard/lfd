@@ -230,6 +230,7 @@ export type {
   CollectionBatchStatusView,
   ConstituteBatchesPayload,
   CollectionBatchLineView,
+  CollectionInvoiceExclusionView,
   CollectionBatchView,
   CollectionCycleView,
   CollectionExclusionReasonView,

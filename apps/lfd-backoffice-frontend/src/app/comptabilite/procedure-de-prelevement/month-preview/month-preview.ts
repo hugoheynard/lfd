@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { RouterLink } from '@angular/router';
 import { type LegalEntityView, type SepaScheme } from '@lfd/contracts';
 import {
-  COLLECTION_EXCLUSION_REASON_LABELS,
-  type CollectionExclusionView,
   type CollectionPreviewOpenView,
   type CollectionPreviewView,
 } from '@lfd/backoffice-contracts';
@@ -32,6 +30,8 @@ import {
 } from '../../collection-month-wording';
 import { CycleDraftsService } from '../../cycle-drafts.service';
 import { euros, signedEuros } from '../../invoice-dossier-format';
+import { excludedRowKey, excludedRows } from '../excluded-row';
+import { manualInvoicesLabel } from '../manual-invoices-label';
 
 const LINE_COLUMNS: readonly FoldTableColumn[] = [
   { key: 'debtor', label: 'Payeur' },
@@ -43,7 +43,7 @@ const LINE_COLUMNS: readonly FoldTableColumn[] = [
 ];
 
 const EXCLUSION_COLUMNS: readonly FoldTableColumn[] = [
-  { key: 'order', label: 'Bon' },
+  { key: 'order', label: 'Bon ou facture' },
   { key: 'company', label: 'Société' },
   { key: 'amount', label: 'Montant', numeric: true },
   { key: 'reason', label: 'Raison' },
@@ -57,6 +57,8 @@ interface PreviewLineRow {
   readonly ordersTotal: string;
   readonly billed: string;
   readonly gap: string;
+  /** « + 198,00 € de factures libres » ; `null` : aucune. */
+  readonly manual: string | null;
 }
 
 /**
@@ -109,7 +111,7 @@ export class MonthPreview {
   protected readonly lineColumns = LINE_COLUMNS;
   protected readonly exclusionColumns = EXCLUSION_COLUMNS;
   protected readonly lineKey = (row: PreviewLineRow): string => row.key;
-  protected readonly exclusionKey = (row: CollectionExclusionView): string => row.orderId;
+  protected readonly exclusionKey = excludedRowKey;
   protected readonly schemes: readonly SepaScheme[] = ['CORE', 'B2B'];
   protected readonly busy = signal(false);
   protected readonly downloadError = signal<string | null>(null);
@@ -140,6 +142,12 @@ export class MonthPreview {
     return view?.state === 'open' ? view : null;
   });
 
+  /** Les bons et les factures libres qui ne partiraient pas. */
+  protected readonly excluded = computed(() => {
+    const view = this.open();
+    return view === null ? [] : excludedRows(view.exclusions, view.invoiceExclusions);
+  });
+
   protected readonly notYetOpen = computed(() => {
     const view = this.preview();
     return view?.state === 'not_yet_open'
@@ -149,7 +157,7 @@ export class MonthPreview {
 
   protected readonly empty = computed(() => {
     const view = this.open();
-    return view !== null && view.lines.length === 0 && view.exclusions.length === 0
+    return view !== null && view.lines.length === 0 && this.excluded().length === 0
       ? emptyPreviewSentence(view.floorAt)
       : null;
   });
@@ -162,6 +170,9 @@ export class MonthPreview {
           billed: euros(view.totalCents),
           orders: euros(view.ordersTotalCents),
           gap: signedEuros(view.gapCents),
+          manual: manualInvoicesLabel(
+            view.lines.reduce((sum, line) => sum + (line.manualInvoicesCents ?? 0), 0),
+          ),
           payers: view.lines.length,
         };
   });
@@ -175,6 +186,7 @@ export class MonthPreview {
       ordersTotal: euros(line.ordersTotalCents),
       billed: euros(line.amountCents),
       gap: signedEuros(line.gapCents),
+      manual: manualInvoicesLabel(line.manualInvoicesCents),
     })),
   );
 
@@ -184,10 +196,6 @@ export class MonthPreview {
       .filter((exclusion) => exclusion.reason === 'unbillable')
       .map((exclusion) => `${exclusion.orderNumber} (${exclusion.companyName})`),
   );
-
-  protected reasonOf(row: CollectionExclusionView): string {
-    return COLLECTION_EXCLUSION_REASON_LABELS[row.reason];
-  }
 
   protected cents(amount: number): string {
     return euros(amount);

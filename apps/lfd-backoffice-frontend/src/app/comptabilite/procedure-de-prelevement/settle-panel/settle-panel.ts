@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { CollectionExclusionView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -12,12 +11,13 @@ import { formatCents } from '@lfd/b2b-ui/order';
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import { CollectionBatchesService } from '../../collection-batches.service';
+import type { ExcludedRow } from '../excluded-row';
 
 /** La note est bornée côté serveur à 500 caractères. */
 const NOTE_MAX = 500;
 
 /**
- * **« Réglée autrement »** — une commande écartée a été payée par un autre
+ * **« Réglée autrement »** — une commande ou une facture libre écartée a été payée par un autre
  * chemin. La note est obligatoire : c'est la seule trace du règlement.
  */
 @Component({
@@ -36,17 +36,17 @@ export class SettlePanel {
   private readonly api = inject(CollectionBatchesService);
   private readonly ref = inject(FoldPanelRef<boolean>);
 
-  readonly data = input<CollectionExclusionView | undefined>(undefined);
+  readonly data = input<ExcludedRow | undefined>(undefined);
 
   protected readonly note = signal('');
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected readonly subtitle = computed(() => {
-    const order = this.data();
-    return order === undefined
+    const row = this.data();
+    return row === undefined
       ? ''
-      : `${order.orderNumber} — ${order.companyName} — ${formatCents(order.amountCents)}`;
+      : `${row.number} — ${row.companyName} — ${formatCents(row.amountCents)}`;
   });
 
   protected readonly canSubmit = computed(() => {
@@ -55,17 +55,17 @@ export class SettlePanel {
   });
 
   protected async submit(): Promise<void> {
-    const order = this.data();
-    if (order === undefined || !this.canSubmit()) {
+    const row = this.data();
+    if (row === undefined || !this.canSubmit()) {
       return;
     }
     this.saving.set(true);
     this.error.set(null);
     try {
-      await this.api.settleOtherwise(order.orderId, this.note().trim());
+      await this.api.settleOtherwise(row.kind, row.id, this.note().trim());
       this.ref.close(true);
     } catch (caught) {
-      this.error.set(httpErrorMessage(caught, "La commande n'a pas pu être marquée réglée."));
+      this.error.set(httpErrorMessage(caught, 'Le règlement n’a pas pu être noté.'));
     } finally {
       this.saving.set(false);
     }

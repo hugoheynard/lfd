@@ -75,6 +75,42 @@ describe('MonthPreview', () => {
     expect(host.querySelector('[data-empty]')).toBeNull();
   });
 
+  it('montre une facture libre écartée à côté des bons, et sa part sous la somme des bons', async () => {
+    const host = (
+      await render(
+        {},
+        {
+          ...PREVIEW,
+          lines: [
+            {
+              scheme: 'B2B',
+              payerCompanyId: 'c1',
+              debtorName: 'Hôtel du Lac',
+              orderCount: 1,
+              amountCents: 20_800,
+              ordersTotalCents: 1_000,
+              gapCents: 0,
+              manualInvoicesCents: 19_800,
+            },
+          ],
+          invoiceExclusions: [
+            {
+              invoiceId: 'inv_1',
+              invoiceNumber: 'FA-16',
+              companyName: 'Hôtel des Cimes',
+              issuedAt: '2026-10-12T08:00:00.000Z',
+              amountCents: 5_000,
+              reason: 'no_mandate',
+            },
+          ],
+        },
+      )
+    ).nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-preview-exclusions]')?.textContent).toContain('FA-16');
+    expect(host.querySelector('[data-preview-manual]')?.textContent).toMatch(/198,00\s€/u);
+  });
+
   /**
    * L'écart est servi par le serveur (`gapCents`) : l'écran ne soustrait plus
    * deux montants (revue du 2026-10-24). Un écart volontairement distinct de

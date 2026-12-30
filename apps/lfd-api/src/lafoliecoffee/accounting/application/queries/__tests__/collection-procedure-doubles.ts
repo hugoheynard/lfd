@@ -1,5 +1,8 @@
 import { addDays, instantToLocal } from "@lfd/contracts";
-import { type CollectionExclusionView } from "@lfd/backoffice-contracts";
+import {
+  type CollectionInvoiceExclusionView,
+  type CollectionExclusionView,
+} from "@lfd/backoffice-contracts";
 
 import {
   AutopilotCoverageReader,
@@ -69,6 +72,9 @@ export class FixedBatches extends CollectionBatchReader {
     return Promise.resolve(this.batches);
   }
   exclusions(): Promise<readonly CollectionExclusionView[]> {
+    return Promise.resolve([]);
+  }
+  invoiceExclusions(): Promise<readonly CollectionInvoiceExclusionView[]> {
     return Promise.resolve([]);
   }
   file(): Promise<StoredBatchFile | null> {

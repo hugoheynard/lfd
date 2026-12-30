@@ -1,3 +1,4 @@
+import { InvoiceCollection } from "../../../domain/entities/invoice-collection.js";
 import type { BoardClosure } from "../../../adjustments/domain/services/closure-board.js";
 import type { BoardGroup } from "../../../adjustments/domain/services/closure-board-group.js";
 import type { CollectableOrder } from "../../../domain/ports/collection-candidates.reader.js";
@@ -182,5 +183,38 @@ describe("blockedRevenue — l'argent bloqué, par raison", () => {
     const view = blockedRevenue([], judged([{ order: order("c_port"), reason: "in_house_payer" }]));
     expect(view.lines).toEqual([]);
     expect(blockedRevenue([], null).collectionJudged).toBe(false);
+  });
+
+  it("une facture libre écartée est de l'argent bloqué ; celle d'un de nos restaurants non", () => {
+    const issuedAt = paris("2026-03-12");
+    const free = (invoiceId: string, amountCents: number) => ({
+      invoiceId,
+      number: invoiceId,
+      payerId: "c_port",
+      issuedAt,
+      amountCents,
+      collection: InvoiceCollection.await({
+        invoiceId,
+        invoiceNumber: invoiceId,
+        amountCents,
+        issuedAt,
+      }).toPersistence(),
+    });
+    const base = judged([]);
+    const view = blockedRevenue([], {
+      ...base,
+      assembly: {
+        ...base.assembly,
+        manualExclusions: [
+          { invoice: free("inv_free", 19_800), reason: "no_mandate" },
+          { invoice: free("inv_ours", 5_000), reason: "in_house_payer" },
+        ],
+      },
+    });
+
+    expect(view.notCollectableCents).toBe(19_800);
+    expect(view.lines).toMatchObject([
+      { stage: "not_collectable", reason: "no_mandate", clients: [{ companyId: "c_port" }] },
+    ]);
   });
 });

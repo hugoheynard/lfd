@@ -15,6 +15,7 @@ import type { CollectionCycleView } from "@lfd/backoffice-contracts";
 
 import { InvoiceCollection } from "../src/lafoliecoffee/accounting/domain/entities/invoice-collection.js";
 import { InvoiceCollectionRepository } from "../src/lafoliecoffee/accounting/domain/ports/invoice-collection.repository.js";
+import { TransferInvoicesReader } from "../src/lafoliecoffee/accounting/domain/ports/transfer-invoices.reader.js";
 import {
   BASE,
   client,
@@ -33,6 +34,7 @@ import {
 import { daysAgo, jsonBody } from "./e2e-harness.js";
 import { addBillingAddress } from "./factories.js";
 import { INTENT_KEY, freshIntent } from "./intent-key.js";
+import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 
 useCollectionBatchScene();
 
@@ -79,6 +81,19 @@ async function awaitingInvoice(entityId: string, companyId: string) {
 
 async function collectionOf(invoiceId: string) {
   return ctx.prisma.invoiceCollection.findUniqueOrThrow({ where: { invoiceId } });
+}
+
+/** « Virement reçu » du montant exact de la facture. */
+function payByTransfer(entityId: string, invoice: Awaited<ReturnType<typeof awaitingInvoice>>) {
+  return staff()
+    .post(`/admin/accounting/legal-entities/${entityId}/bank-transfers`)
+    .set(INTENT_KEY, freshIntent())
+    .send({
+      amountCents: invoice.totalTtcCents,
+      receivedOn: instantToLocal(new Date()).day,
+      reference: invoice.number,
+      invoiceIds: [invoice.id],
+    });
 }
 
 async function deposit(batchId: string): Promise<void> {
@@ -218,5 +233,117 @@ describe("une facture libre dans le lot de prélèvement", () => {
         data: { manualInvoiceCount: 0, manualInvoicesCents: 0 },
       }),
     ).rejects.toThrow(/collection_batch_line_collects/u);
+  });
+
+  it("écartée, elle s'affiche avec son motif, puis se règle autrement", async () => {
+    const entity = await issuingEntity();
+    const invoice = await awaitingInvoice(entity, await client("Boulangerie du Port"));
+    await constitute(entity);
+
+    expect((await cycle(entity)).invoiceExclusions).toMatchObject([
+      { invoiceId: invoice.id, companyName: "Boulangerie du Port", reason: "no_mandate" },
+    ]);
+    const settle = () =>
+      staff().post(`${BASE}/invoices/${invoice.id}/settle-otherwise`).send({ note: "chèque 12" });
+    await settle().expect(204);
+    await settle().expect(409);
+
+    expect((await cycle(entity)).invoiceExclusions).toEqual([]);
+    expect(await collectionOf(invoice.id)).toMatchObject({
+      state: "settled_otherwise",
+      settledNote: "chèque 12",
+    });
+  });
+
+  it("payée par virement, elle ne sera pas prélevée, et la nuit ne sonne pas", async () => {
+    const { entity, invoice } = await scene();
+
+    await payByTransfer(entity, invoice).expect(201);
+
+    expect((await collectionOf(invoice.id)).state).toBe("settled_by_transfer");
+    await constitute(entity, 409);
+    const night = await ctx
+      .http()
+      .post("/admin/accounting/bank-transfers/consistency")
+      .set("x-lfc-recompute-token", TEST_RECOMPUTE_TOKEN)
+      .expect(200);
+    expect(jsonBody<{ gaps: number }>(night).gaps).toBe(0);
+  });
+
+  it("déjà dans un lot, un virement est refusé : jamais encaissée deux fois", async () => {
+    const { entity, invoice } = await scene();
+    await constitute(entity);
+
+    await payByTransfer(entity, invoice).expect(409);
+
+    expect((await collectionOf(invoice.id)).state).toBe("batched");
+    expect(await ctx.prisma.transferReceived.count()).toBe(0);
+  });
+
+  it("lot et virement au même instant : un seul des deux l'encaisse", async () => {
+    const { entity, invoice } = await scene();
+
+    const [transfer] = await Promise.all([
+      payByTransfer(entity, invoice),
+      staff()
+        .post(`${BASE}/batches`)
+        .set(INTENT_KEY, freshIntent())
+        .send({ legalEntityId: entity }),
+    ]);
+
+    const paid = transfer.status === 201;
+    expect((await collectionOf(invoice.id)).state).toBe(paid ? "settled_by_transfer" : "batched");
+    expect(await ctx.prisma.collectionBatchLineInvoice.count()).toBe(paid ? 0 : 1);
+  });
+
+  /**
+   * Régression : sans bon, « aucun bon engagé » était toujours vrai, et une
+   * facture déjà prélevée se proposait en virement.
+   */
+  it("prélevée, elle ne se propose pas en virement si son client y passe ensuite", async () => {
+    const { entity, port, invoice } = await scene();
+    const [batchId = ""] = await constitute(entity);
+    await deposit(batchId);
+    await ctx.prisma.paymentMandate.updateMany({
+      where: { companyId: port },
+      data: { status: "revoked" },
+    });
+    await ctx.prisma.payerCollectionMeans.create({
+      data: {
+        id: "means_port",
+        legalEntityId: entity,
+        payerCompanyId: port,
+        effectiveFrom: closesAt,
+        means: "bank_transfer",
+        reason: "Le client règle par virement",
+        createdAt: closesAt,
+        createdByStaffId: "staff-e2e",
+      },
+    });
+
+    const [read] = await ctx.app.get(TransferInvoicesReader, { strict: false }).ofIds([invoice.id]);
+
+    expect(read?.payerMovedToTransfer).toBe(false);
+  });
+
+  it("signale avant le dépôt une facture que le client n'a pas reçue", async () => {
+    const { entity, invoice } = await scene();
+    await ctx.prisma.invoiceNoticeHold.deleteMany({ where: { invoiceId: invoice.id } });
+    await constitute(entity);
+    expect((await cycle(entity)).batches[0]).toMatchObject({
+      manualInvoiceCount: 1,
+      unsentInvoiceNumbers: [],
+    });
+
+    await ctx.prisma.invoiceNoticeHold.create({
+      data: {
+        invoiceId: invoice.id,
+        legalEntityId: entity,
+        periodClosesAt: null,
+        heldAt: new Date(),
+      },
+    });
+
+    expect((await cycle(entity)).batches[0]?.unsentInvoiceNumbers).toEqual([invoice.number]);
   });
 });

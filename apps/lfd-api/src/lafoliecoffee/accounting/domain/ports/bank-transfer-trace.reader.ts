@@ -21,6 +21,11 @@ export interface InvoiceTrace {
   readonly orders: readonly InvoiceOrderTrace[];
   /** Une facture libre : elle n'a pas de bon, et ce n'est pas un écart. */
   readonly standalone: boolean;
+  /**
+   * Son suivi au prélèvement, si elle est émise au prélèvement : le virement
+   * qui l'en a sortie, `null` tant qu'elle peut encore être prélevée.
+   */
+  readonly collection?: { readonly settledByTransferId: string | null };
 }
 
 /**

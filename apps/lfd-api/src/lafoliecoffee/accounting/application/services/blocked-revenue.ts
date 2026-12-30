@@ -127,6 +127,30 @@ function invoiceTotal(orders: readonly InvoiceableOrder[]): number {
  * entière et pour son total figé ; un bon sans facture est encore corrigeable.
  */
 function notCollectable(collection: JudgedCollection, seen: ReadonlySet<string>): Blocked[] {
+  return [...ordersNotCollectable(collection, seen), ...manualNotCollectable(collection)];
+}
+
+/** Les factures libres écartées : déjà émises, elles n'ont pas de bon à compter. */
+function manualNotCollectable(collection: JudgedCollection): readonly Blocked[] {
+  return collection.assembly.manualExclusions.flatMap(({ invoice, reason }): readonly Blocked[] =>
+    reason === "in_house_payer"
+      ? []
+      : [
+          {
+            stage: "not_collectable",
+            reason,
+            companyId: invoice.payerId,
+            name: collection.companyNames.get(invoice.payerId) ?? invoice.payerId,
+            amountCents: invoice.amountCents,
+          },
+        ],
+  );
+}
+
+function ordersNotCollectable(
+  collection: JudgedCollection,
+  seen: ReadonlySet<string>,
+): readonly Blocked[] {
   const invoices = new Set<string>();
   return collection.assembly.exclusions.flatMap(({ order, reason }): readonly Blocked[] => {
     if (reason === "in_house_payer" || seen.has(order.orderId)) {

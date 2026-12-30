@@ -161,3 +161,29 @@ export class OrderSettledOtherwiseEvent implements JournaledEvent {
     };
   }
 }
+
+/** Une facture libre est sortie du prélèvement : réglée autrement. */
+export class InvoiceSettledOtherwiseEvent implements JournaledEvent {
+  constructor(
+    readonly invoice: { readonly id: string; readonly number: string },
+    readonly at: Date,
+    readonly amountCents: number,
+    readonly previousState: "due" | "excluded",
+    readonly note: string,
+  ) {}
+
+  journalFact(): JournalFact {
+    return {
+      type: COLLECTION_FACT_TYPES.invoiceSettledOtherwise,
+      subjectType: "invoice",
+      subjectId: this.invoice.id,
+      occurredAt: this.at,
+      payload: {
+        subjectLabel: this.invoice.number,
+        amountCents: this.amountCents,
+        previousState: this.previousState,
+        note: this.note,
+      },
+    };
+  }
+}

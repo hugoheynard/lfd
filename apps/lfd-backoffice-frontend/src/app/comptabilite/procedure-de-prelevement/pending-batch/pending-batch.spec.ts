@@ -52,6 +52,18 @@ describe('la carte du lot à déposer', () => {
     expect(emitted).toEqual(['deposit']);
   });
 
+  it('compte les factures libres, et nomme celle que le client n’a pas reçue', async () => {
+    const plain = (await render(collectionBatch())).nativeElement as HTMLElement;
+    expect(plain.querySelector('[data-manual-invoices]')).toBeNull();
+    expect(plain.querySelector('[data-unsent-invoices]')).toBeNull();
+
+    const host = (
+      await render(collectionBatch({ manualInvoiceCount: 2, unsentInvoiceNumbers: ['FA-16'] }))
+    ).nativeElement as HTMLElement;
+    expect(host.querySelector('[data-manual-invoices]')?.textContent).toContain('2');
+    expect(host.querySelector('[data-unsent-invoices]')?.textContent).toContain('FA-16');
+  });
+
   it('un lot déposé ne propose pas « Annuler »', async () => {
     const fixture = await render(
       collectionBatch({ status: 'deposited', lastDownloadedAt: DOWNLOADED_AT }),

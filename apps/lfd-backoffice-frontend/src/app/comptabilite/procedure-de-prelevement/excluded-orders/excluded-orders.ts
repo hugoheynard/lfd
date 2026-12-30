@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import {
-  COLLECTION_EXCLUSION_REASON_LABELS,
-  type CollectionExclusionView,
-} from '@lfd/backoffice-contracts';
-import {
   FoldButtonComponent,
   FoldCardComponent,
   FoldDataTableCellDirective,
@@ -14,8 +10,10 @@ import {
 
 import { formatCents, formatOrderDate } from '@lfd/b2b-ui/order';
 
+import { excludedRowKey, type ExcludedRow } from '../excluded-row';
+
 const COLUMNS: readonly FoldTableColumn[] = [
-  { key: 'order', label: 'Bon' },
+  { key: 'order', label: 'Bon ou facture' },
   { key: 'company', label: 'Société' },
   { key: 'amount', label: 'Montant' },
   { key: 'reason', label: 'Raison' },
@@ -23,7 +21,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
 ];
 
 /**
- * **Les bons écartés** à la dernière préparation, et leur raison : ils
+ * **Les bons et les factures libres écartés** à la dernière préparation, et leur raison : ils
  * reviennent au lot suivant une fois corrigés, ou se règlent autrement — la
  * page ouvre le panneau, ce composant ne fait que le demander.
  */
@@ -41,17 +39,13 @@ const COLUMNS: readonly FoldTableColumn[] = [
   styleUrl: './excluded-orders.scss',
 })
 export class ExcludedOrders {
-  readonly exclusions = input.required<readonly CollectionExclusionView[]>();
+  readonly exclusions = input.required<readonly ExcludedRow[]>();
   readonly canWrite = input(false);
 
-  readonly settle = output<CollectionExclusionView>();
+  readonly settle = output<ExcludedRow>();
 
   protected readonly columns = COLUMNS;
-  protected readonly rowKey = (row: CollectionExclusionView): string => row.orderId;
-
-  protected reasonOf(row: CollectionExclusionView): string {
-    return COLLECTION_EXCLUSION_REASON_LABELS[row.reason];
-  }
+  protected readonly rowKey = excludedRowKey;
 
   protected cents(amount: number): string {
     return formatCents(amount);

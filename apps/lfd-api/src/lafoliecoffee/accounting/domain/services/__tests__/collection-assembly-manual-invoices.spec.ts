@@ -127,17 +127,22 @@ describe("une facture libre dans le lot", () => {
     expect(manualExclusions.map(({ reason }) => reason)).toEqual(["in_house_payer"]);
   });
 
-  it.each([
-    [
-      "le client est passé au virement, sans mandat",
-      { mandates: [], currentMeansOf: () => "bank_transfer" },
-    ],
-    ["le lot de ce schéma vit déjà", { liveSchemes: ["B2B"] }],
-  ] as const)("%s : laissée telle quelle, ni prélevée ni écartée", (_case, overrides) => {
-    const { debits, manualExclusions, unmandatedCompanies } = assembleCollection(input(overrides));
+  it("le lot de ce schéma vit déjà : elle attend le suivant, ni prélevée ni écartée", () => {
+    const { debits, manualExclusions } = assembleCollection(input({ liveSchemes: ["B2B"] }));
 
-    expect([debits.size, manualExclusions.length, unmandatedCompanies.length]).toEqual([0, 0, 0]);
+    expect([debits.size, manualExclusions.length]).toEqual([0, 0]);
   });
+
+  it.each(["bank_transfer", "card_link"] as const)(
+    "son client est passé à « %s », sans mandat ici : écartée, jamais perdue de vue",
+    (means) => {
+      const { manualExclusions } = assembleCollection(
+        input({ mandates: [], currentMeansOf: () => means }),
+      );
+
+      expect(manualExclusions.map(({ reason }) => reason)).toEqual(["no_mandate"]);
+    },
+  );
 
   it("ne tire pas les bons d'un autre client avec elle", () => {
     const { debits } = assembleCollection(

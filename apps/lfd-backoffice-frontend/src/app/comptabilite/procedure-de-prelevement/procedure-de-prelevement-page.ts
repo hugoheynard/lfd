@@ -10,7 +10,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import type { CollectionProcedureMode, LegalEntityView } from '@lfd/contracts';
 import type {
   CollectionBatchView,
-  CollectionExclusionView,
   CollectionPreviewView,
   CollectionProcedureStepKeyView,
   CollectionProcedureView,
@@ -44,6 +43,7 @@ import { MonthlyInvoicesService } from '../monthly-invoices.service';
 import { NotifyService } from '../../notify.service';
 import { GestureIntents, sentOnce } from '../../shared/gesture-intents';
 import { issuedInvoicesSentence } from './issued-invoices-sentence';
+import { excludedRows, type ExcludedRow } from './excluded-row';
 import { ExcludedOrders } from './excluded-orders/excluded-orders';
 import { MonthPreview } from './month-preview/month-preview';
 import type { PendingBatchGesture } from './pending-batch/pending-batch';
@@ -183,7 +183,7 @@ export class ProcedureDePrelevementPage {
   protected readonly view = signal<CollectionProcedureView | null>(null);
   protected readonly batches = signal<readonly CollectionBatchView[]>([]);
   /** Les bons écartés à la dernière préparation — l'onglet « Factures » les montre. */
-  protected readonly exclusions = signal<readonly CollectionExclusionView[]>([]);
+  protected readonly exclusions = signal<readonly ExcludedRow[]>([]);
   /** L'aperçu du lot à venir, lu seulement sans lot suivi ; son échec ne coûte que sa carte. */
   protected readonly preview = signal<CollectionPreviewView | null>(null);
   protected readonly previewError = signal<string | null>(null);
@@ -267,7 +267,7 @@ export class ProcedureDePrelevementPage {
     const cycle = await this.batchesApi.cycle(view.legalEntityId);
     this.view.set(view);
     this.batches.set(cycle.batches);
-    this.exclusions.set(cycle.exclusions);
+    this.exclusions.set(excludedRows(cycle.exclusions, cycle.invoiceExclusions));
     await this.loadPreview(view);
   }
 
@@ -342,9 +342,9 @@ export class ProcedureDePrelevementPage {
     }
   }
 
-  /** « Réglée autrement » sur un bon écarté : le panneau, puis l'état relu. */
-  protected async settle(row: CollectionExclusionView): Promise<void> {
-    const done = await this.panels.open<CollectionExclusionView, boolean>(SettlePanel, {
+  /** « Réglée autrement » sur un bon ou une facture écartés : le panneau, puis l'état relu. */
+  protected async settle(row: ExcludedRow): Promise<void> {
+    const done = await this.panels.open<ExcludedRow, boolean>(SettlePanel, {
       data: row,
       width: 'md',
     }).closed;

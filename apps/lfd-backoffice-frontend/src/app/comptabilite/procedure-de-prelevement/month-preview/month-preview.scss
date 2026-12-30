@@ -13,3 +13,8 @@
   flex-wrap: wrap;
   gap: var(--fold-space-xs);
 }
+
+.mp-muted {
+  display: block;
+  color: var(--fold-color-text-muted);
+}

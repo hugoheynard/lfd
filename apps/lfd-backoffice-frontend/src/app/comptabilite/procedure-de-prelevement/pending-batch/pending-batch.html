@@ -26,12 +26,17 @@
       <fold-field label="Payeurs · bons"
         >{{ batch().lineCount }} · {{ batch().orderCount }}</fold-field
       >
+      @if (batch().manualInvoiceCount) {
+        <fold-field label="Factures libres" data-manual-invoices
+          >{{ batch().manualInvoiceCount }} · {{ manualTotal() }}</fold-field
+        >
+      }
     </fold-field-list>
 
     @if (batch().unmandatedCompanies.length > 0) {
       <fold-callout appearance="inset" variant="warning" data-unmandated>
         <strong>Reportés au lot suivant — sans mandat prélevable&nbsp;:</strong>
-        {{ batch().unmandatedCompanies.join(', ') }}. Leurs bons restent dus et ne bloquent pas ce
+        {{ batch().unmandatedCompanies.join(', ') }}. Ce qu’ils doivent reste dû et ne bloque pas ce
         lot&nbsp;: faire signer le mandat pour qu’ils partent au prochain.
       </fold-callout>
     }
@@ -43,6 +48,14 @@
         avis en attente part dans les instants qui suivent la préparation : recharger la page. Pour
         un échec ou un avis non envoyable, renseigner un contact de facturation, puis annuler le lot
         et le préparer de nouveau.
+      </fold-callout>
+    }
+
+    @if (unsentInvoices(); as numbers) {
+      <fold-callout appearance="inset" variant="warning" data-unsent-invoices>
+        <strong>Factures libres pas encore envoyées au client&nbsp;:</strong>
+        {{ numbers }}. Il serait débité d’une facture qu’il n’a pas reçue&nbsp;: l’envoyer depuis sa
+        fiche avant de déposer le lot.
       </fold-callout>
     }
 

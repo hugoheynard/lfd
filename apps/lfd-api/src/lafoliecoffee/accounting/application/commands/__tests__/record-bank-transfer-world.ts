@@ -16,7 +16,7 @@ import {
   MemoryInvoiceSettlements,
   StoreTransferInvoices,
 } from "./bank-transfer-doubles.js";
-import { MemoryOrderCollections } from "./collection-doubles.js";
+import { MemoryInvoiceCollections, MemoryOrderCollections } from "./collection-doubles.js";
 import { declaredEntity, SettingSteps, StepEntities } from "./mandate-setting-doubles.js";
 
 /**
@@ -66,6 +66,7 @@ export function world() {
   for (const id of ["o1", "o2", "o3"]) {
     orders.saved.set(id, OrderCollection.due(id, 5_000, NOW));
   }
+  const manualInvoices = new MemoryInvoiceCollections();
   const events = new RecordingPublisher();
   const uow = new InsideUnitOfWork();
   const ledger = new SealingIntentLedger(() => uow.inside);
@@ -79,6 +80,7 @@ export function world() {
     transfers,
     settlements,
     orders,
+    manualInvoices,
     new LoggingInvoicingLock(log),
     new FixedIdGenerator("vir"),
     new FixedClock(NOW),
@@ -105,5 +107,5 @@ export function world() {
         intentKey,
       ),
     );
-  return { log, transfers, settlements, orders, events, ledger, record };
+  return { log, transfers, settlements, orders, manualInvoices, events, ledger, record };
 }

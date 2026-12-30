@@ -69,6 +69,7 @@ export const COLLECTION_FACT_TYPES = {
   /** Le fichier de remise — fait d'IBAN en clair — a été servi (2026-10-23). */
   batchDownloaded: "collection.batch_downloaded",
   orderSettledOtherwise: "collection.order_settled_otherwise",
+  invoiceSettledOtherwise: "collection.invoice_settled_otherwise",
   noticeQueued: "collection.notice_queued",
   noticeUnsendable: "collection.notice_unsendable",
   noticeSent: "collection.notice_sent",

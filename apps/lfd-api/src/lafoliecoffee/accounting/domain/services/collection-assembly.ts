@@ -382,13 +382,15 @@ function collectInvoice(
 /**
  * **Une facture libre**, jugée comme la facture du mois que son client
  * recevrait aujourd'hui : son mandat d'AUJOURD'HUI (la référence imprimée est
- * une mention), « passé au virement depuis », et nos restaurants. Elle rejoint
+ * une mention), et nos restaurants. Elle rejoint
  * la ligne des factures du même mandat : deux factures, un seul débit.
  *
  * Seuls comptent les mandats de la société qui FACTURE. Un bon dont le mandat
  * est ailleurs part avec le lot de l'autre société ; une facture libre n'a pas
  * d'autre lot : sans mandat ici, elle est écartée et son client nommé, au lieu
- * d'attendre sans que personne le sache.
+ * d'attendre sans que personne le sache. De même pour un client passé au
+ * virement ou à la carte : un bon quitterait le lot en silence, elle reste
+ * écartée, visible, et se règle par virement ou « autrement ».
  */
 function collectManualInvoice(
   invoice: CollectableManualInvoice,
@@ -396,13 +398,14 @@ function collectManualInvoice(
   acc: Accumulator,
 ): void {
   const { payerId } = invoice;
+  const { currentMeansOf: _ordersOnly, ...withoutCurrentMeans } = input;
   const ownMandates = input.mandates.filter(
     (mandate) => mandate.creditorId === input.legalEntityId,
   );
   const verdict = judged(
     { companyId: payerId, placedAt: input.at, billedCompanyId: payerId },
     { ...input, mandates: ownMandates, collectionMeansOf: () => "sepa_debit" },
-    input,
+    withoutCurrentMeans,
   );
   if (verdict.kind === "exclude") {
     acc.manualExclusions.push({ invoice, reason: verdict.reason });

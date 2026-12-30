@@ -34,6 +34,7 @@ import { ConstituteCollectionBatchesCommand } from "../application/commands/cons
 import { DepositCollectionBatchCommand } from "../application/commands/deposit-collection-batch.command.js";
 import { RejectCollectionBatchByBankCommand } from "../application/commands/reject-collection-batch-by-bank.command.js";
 import { RecordCollectionBatchDownloadCommand } from "../application/commands/record-collection-batch-download.command.js";
+import { SettleInvoiceOtherwiseCommand } from "../application/commands/settle-invoice-otherwise.command.js";
 import { SettleOrderOtherwiseCommand } from "../application/commands/settle-order-otherwise.command.js";
 import {
   ExportCollectionBatchAuditQuery,
@@ -64,9 +65,11 @@ export class AdminCollectionBatchesController {
     private readonly commands: CommandBus,
   ) {}
 
-  /** Les lots d'une entité et les commandes écartées. */
+  /** Les lots d'une entité, les commandes et les factures libres écartées. */
   @Get("cycle")
-  @AgentRead("Les lots de prélèvement d'une société émettrice et les commandes écartées")
+  @AgentRead(
+    "Les lots de prélèvement d'une société émettrice, les commandes et les factures libres écartées",
+  )
   cycle(
     @Query(new ZodQuery(entityFilters)) filters: z.infer<typeof entityFilters>,
   ): Promise<CollectionCycleView> {
@@ -218,6 +221,22 @@ export class AdminCollectionBatchesController {
   ): Promise<void> {
     await this.commands.execute<SettleOrderOtherwiseCommand, void>(
       new SettleOrderOtherwiseCommand(orderId, payload.note, staffUserId),
+    );
+  }
+
+  /** Une facture libre à prélever (ou écartée) a été réglée par un autre chemin. */
+  @Post("invoices/:invoiceId/settle-otherwise")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Idempotent(
+    "transition, sous le verrou de la facture : rejouée, elle n'est plus due ni écartée et l'agrégat refuse (409) avant toute écriture ni fait",
+  )
+  async settleInvoiceOtherwise(
+    @StaffUserId() staffUserId: string,
+    @Param("invoiceId") invoiceId: string,
+    @Body(new ZodBody(settleOrderOtherwisePayloadSchema)) payload: SettleOrderOtherwisePayload,
+  ): Promise<void> {
+    await this.commands.execute<SettleInvoiceOtherwiseCommand, void>(
+      new SettleInvoiceOtherwiseCommand(invoiceId, payload.note, staffUserId),
     );
   }
 }

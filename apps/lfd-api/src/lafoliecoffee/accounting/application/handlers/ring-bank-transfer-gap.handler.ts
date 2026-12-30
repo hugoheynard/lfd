@@ -42,6 +42,9 @@ const WHAT: Readonly<Record<BankTransferGapKind, (gap: BankTransferGap) => strin
   standalone_without_allocation: (gap) =>
     `le registre des factures dit la facture libre ${label(gap)} réglée par ce virement, mais ` +
     "le virement enregistré ne la règle pas (elle n'apparaît plus dans « à rapprocher »)",
+  standalone_still_collectable: (gap) =>
+    `la facture libre ${label(gap)} est réglée par ce virement, mais il ne l'a pas sortie du ` +
+    "prélèvement : vérifier qu'elle n'a pas déjà été prélevée, et ne déposer aucun lot qui la contient",
 };
 
 /**

@@ -75,6 +75,7 @@ import { PrismaCycleNoticesReader } from "./infrastructure/prisma-cycle-notices.
 import { PrismaPayerNoticeContactsReader } from "./infrastructure/prisma-payer-notice-contacts.reader.js";
 import { DepositCollectionBatchHandler } from "./application/commands/deposit-collection-batch.handler.js";
 import { RejectCollectionBatchByBankHandler } from "./application/commands/reject-collection-batch-by-bank.handler.js";
+import { SettleInvoiceOtherwiseHandler } from "./application/commands/settle-invoice-otherwise.handler.js";
 import { SettleOrderOtherwiseHandler } from "./application/commands/settle-order-otherwise.handler.js";
 import { ExportCollectionBatchAuditHandler } from "./application/queries/export-collection-batch-audit.handler.js";
 import { ExportCollectionBatchFileHandler } from "./application/queries/export-collection-batch-file.handler.js";
@@ -463,6 +464,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     DepositCollectionBatchHandler,
     RejectCollectionBatchByBankHandler,
     SettleOrderOtherwiseHandler,
+    SettleInvoiceOtherwiseHandler,
     GetCollectionCycleHandler,
     GetCollectionPreviewHandler,
     GetBillingStatementHandler,

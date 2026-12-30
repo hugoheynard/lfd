@@ -952,6 +952,24 @@ export const ACCOUNTING_PHRASES = {
     ],
     ['rum', 'rejectionReason'],
   ),
+  'collection.invoice_settled_otherwise': (fact) => {
+    const number = subjectLabelOf(fact);
+    return byActor(
+      fact,
+      [
+        text('a noté '),
+        ...(number === null
+          ? [text('une facture')]
+          : [text('la facture « '), subject(fact, number), text(' »')]),
+        text(' réglée autrement ('),
+        inUnit('cents', fact.payload['amountCents']),
+        text(') : « '),
+        name(optional(fact.payload['note']) ?? '—'),
+        text(' »'),
+      ],
+      ['subjectLabel', 'amountCents', 'previousState', 'note'],
+    );
+  },
   'collection.order_settled_otherwise': (fact) => {
     const number = subjectLabelOf(fact);
     return byActor(
