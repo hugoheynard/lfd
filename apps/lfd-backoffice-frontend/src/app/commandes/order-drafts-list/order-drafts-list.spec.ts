@@ -52,15 +52,17 @@ async function mount(
   particulars: () => Promise<readonly ParticularOrderDraftSummaryView[]> = () =>
     Promise.resolve([]),
   counter = true,
+  discard: (id: string) => Promise<void> = () => Promise.resolve(),
 ): Promise<{
   host: HTMLElement;
+  settle: () => Promise<void>;
   navigate: ReturnType<typeof vi.spyOn>;
 }> {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: OrderDraftsService, useValue: { list } },
-      { provide: ParticularOrderDraftsService, useValue: { list: particulars } },
+      { provide: OrderDraftsService, useValue: { list, discard } },
+      { provide: ParticularOrderDraftsService, useValue: { list: particulars, discard } },
       {
         provide: PermissionsStore,
         useValue: { can: (permission: string) => counter || !permission.startsWith('b2b_counter') },
@@ -74,11 +76,14 @@ async function mount(
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(OrderDraftsList);
   // La lecture, puis le rendu de la table et de ses cellules.
-  for (let i = 0; i < 3; i++) {
-    await fixture.whenStable();
-    fixture.detectChanges();
-  }
-  return { host: fixture.nativeElement as HTMLElement, navigate };
+  const settle = async (): Promise<void> => {
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+  };
+  await settle();
+  return { settle, host: fixture.nativeElement as HTMLElement, navigate };
 }
 
 describe('OrderDraftsList — l’onglet « Brouillons » des commandes', () => {
@@ -143,5 +148,45 @@ describe('OrderDraftsList — l’onglet « Brouillons » des commandes', () => 
     const { host } = await mount(() => Promise.reject(new Error('503')));
     expect(host.textContent).toContain('Impossible de charger les brouillons');
     expect(host.textContent).not.toContain('Aucun brouillon');
+  });
+
+  function buttonSaying(host: HTMLElement, label: string): HTMLButtonElement | undefined {
+    return [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
+  }
+
+  it('jette un brouillon après confirmation, sans ouvrir la saisie', async () => {
+    const discard = vi.fn(() => Promise.resolve());
+    const { host, navigate, settle } = await mount(
+      () => Promise.resolve([DRAFT]),
+      () => Promise.resolve([JEANNE]),
+      true,
+      discard,
+    );
+    host.querySelector<HTMLElement>('[data-drop-draft="u1"]')?.click();
+    await settle();
+    expect(discard).not.toHaveBeenCalled();
+    expect(host.textContent).toContain('Le brouillon de Jeanne Martin sera effacé');
+
+    buttonSaying(host, 'Jeter le brouillon')?.click();
+    await settle();
+    expect(discard).toHaveBeenCalledExactlyOnceWith('u1');
+    expect(host.textContent).not.toContain('Jeanne Martin');
+    expect(host.textContent).toContain('Café des Halles');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('garde la ligne et le dit quand le brouillon n’a pas pu être jeté', async () => {
+    const { host, settle } = await mount(
+      () => Promise.resolve([DRAFT]),
+      undefined,
+      true,
+      () => Promise.reject(new Error('503')),
+    );
+    host.querySelector<HTMLElement>('[data-drop-draft="cmp_1"]')?.click();
+    await settle();
+    buttonSaying(host, 'Jeter le brouillon')?.click();
+    await settle();
+    expect(host.querySelector('[data-drop-error]')).not.toBeNull();
+    expect(host.querySelector('[data-draft="cmp_1"]')).not.toBeNull();
   });
 });

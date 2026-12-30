@@ -65,22 +65,33 @@
           <strong>Brouillon repris.</strong> Saisie mise de côté le {{ at }}. Les prix ont été
           rafraîchis au catalogue du jour.
         }
-        <!-- Un bouton à l'icône seule, à droite de l'encadré (Hugo, 2026-11-28) :
-             le libellé mangeait une ligne. La flèche circulaire, et non le
-             « reset » de fold, qui dessine une croix et se lirait « fermer ».
-             Son nom reste dans l'infobulle et pour les lecteurs d'écran. -->
+        <!-- Au téléphone, l'icône seule (Hugo, 2026-11-28) : le libellé y mangeait
+             une ligne. Ailleurs, le geste se dit en toutes lettres (Hugo, 2026-12-30). -->
         <div actions>
-          <button
-            foldButton
-            emphasis="outline"
-            intent="neutral"
-            size="sm"
-            icon="reload"
-            aria-label="Repartir de zéro"
-            title="Repartir de zéro"
-            (click)="onDropDraft()"
-            data-drop-draft
-          ></button>
+          @if (phone()) {
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              size="sm"
+              icon="reload"
+              aria-label="Jeter le brouillon"
+              title="Jeter le brouillon"
+              (click)="onDropDraft()"
+              data-drop-draft
+            ></button>
+          } @else {
+            <button
+              foldButton
+              emphasis="outline"
+              intent="neutral"
+              size="sm"
+              (click)="onDropDraft()"
+              data-drop-draft
+            >
+              Jeter le brouillon
+            </button>
+          }
         </div>
       </fold-callout>
     }

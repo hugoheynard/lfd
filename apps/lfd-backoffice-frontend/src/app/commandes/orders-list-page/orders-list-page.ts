@@ -729,7 +729,7 @@ export class OrdersListPage {
    * le total sert. Un échec laisse la pastille vide — l'onglet, lui, reste.
    */
   /** Le compte de la pastille « Brouillons » ; un échec laisse la pastille vide. */
-  private async countDrafts(): Promise<void> {
+  protected async countDrafts(): Promise<void> {
     try {
       const { rows, missing } = await this.drafts.read();
       // Un compte partiel se lirait comme un total : la pastille reste vide.

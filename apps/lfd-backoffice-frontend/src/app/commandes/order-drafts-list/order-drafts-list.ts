@@ -1,7 +1,9 @@
 import { isExactWindow } from '@lfd/contracts';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
 import type { PickupAddressView } from '@lfd/contracts';
+import { httpErrorMessage } from '@lfd/endpoints';
 import { formatCents, formatOrderDate } from '@lfd/b2b-ui/order';
 import {
   FoldBadgeComponent,
@@ -11,6 +13,7 @@ import {
   FoldDataTableComponent,
   FoldDataTableRowCardDirective,
   FoldEmptyStateComponent,
+  FoldInlineConfirmComponent,
   FoldLoadingStateComponent,
   type FoldTableColumn,
   type FoldTableEmpty,
@@ -47,6 +50,7 @@ const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'itemCount', label: 'Articles', width: '6rem', align: 'right' },
   { key: 'total', label: 'Total estimé', width: '8rem', align: 'right' },
   { key: 'savedByName', label: 'Par', width: '14rem' },
+  { key: 'actions', label: 'Actions', width: '9rem' },
 ];
 
 const EMPTY: FoldTableEmpty = {
@@ -88,8 +92,10 @@ const DRAFTS_ORIGIN = '/commandes?view=drafts';
     FoldDataTableComponent,
     FoldDataTableRowCardDirective,
     FoldEmptyStateComponent,
+    FoldInlineConfirmComponent,
     FoldLoadingStateComponent,
     LogisticsSwatch,
+    NgTemplateOutlet,
   ],
   templateUrl: './order-drafts-list.html',
   styleUrl: './order-drafts-list.scss',
@@ -98,6 +104,13 @@ export class OrderDraftsList {
   private readonly drafts = inject(OrderDraftBoardService);
   private readonly router = inject(Router);
   private readonly pickupsService = inject(PickupAddressesService);
+
+  /** Un brouillon vient d'être jeté : la page relit sa pastille. */
+  readonly dropped = output<void>();
+
+  /** La clé du brouillon qu'on jette, le temps de l'appel. */
+  protected readonly dropping = signal<string | null>(null);
+  protected readonly dropError = signal<string | null>(null);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly rows = signal<readonly OrderDraftRow[]>([]);
@@ -179,6 +192,27 @@ export class OrderDraftsList {
       return null;
     }
     return `${formatCents(draft.totalCents)} ${draft.clientele === 'pro' ? 'HT' : 'TTC'}`;
+  }
+
+  /** Le brouillon est partagé : la confirmation nomme le client avant de l'effacer. */
+  protected dropMessage(draft: OrderDraftRow): string {
+    return `Le brouillon de ${draft.customerName} sera effacé pour toute l’équipe. On ne pourra pas le retrouver.`;
+  }
+
+  protected async drop(draft: OrderDraftRow): Promise<void> {
+    this.dropping.set(draft.key);
+    this.dropError.set(null);
+    try {
+      await this.drafts.discard(draft);
+      this.rows.update((rows) => rows.filter((row) => row.key !== draft.key));
+      this.dropped.emit();
+    } catch (error: unknown) {
+      this.dropError.set(
+        httpErrorMessage(error, `Le brouillon de ${draft.customerName} n’a pas pu être jeté.`),
+      );
+    } finally {
+      this.dropping.set(null);
+    }
   }
 
   protected resume(draft: OrderDraftRow): void {

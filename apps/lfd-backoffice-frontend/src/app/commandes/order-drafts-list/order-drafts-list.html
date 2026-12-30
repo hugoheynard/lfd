@@ -20,6 +20,9 @@
         </button>
       </fold-callout>
     }
+    @if (dropError(); as message) {
+      <fold-callout variant="alert" announce data-drop-error>{{ message }}</fold-callout>
+    }
     <!-- La table des autres listes : une ligne rouvre la saisie du client. -->
     <fold-data-table
       hover
@@ -83,6 +86,9 @@
           <fold-badge radius="square" variant="neutral" content="L’équipe" />
         </span>
       </ng-template>
+      <ng-template foldCell="actions" let-row>
+        <ng-container [ngTemplateOutlet]="dropGesture" [ngTemplateOutletContext]="{ row }" />
+      </ng-template>
       <!-- Sur un téléphone, une carte par brouillon : le compte en tête, le
            jour et le mode dessous, le total en gros, comme la liste. -->
       <ng-template foldRowCard let-row>
@@ -107,8 +113,33 @@
               <span class="odl-card-total">{{ total }}</span>
             }
           </span>
+          <ng-container [ngTemplateOutlet]="dropGesture" [ngTemplateOutletContext]="{ row }" />
         </div>
       </ng-template>
     </fold-data-table>
   }
 }
+
+<!-- La ligne entière rouvre la saisie : le geste garde pour lui ses clics et ses touches. -->
+<ng-template #dropGesture let-row="row">
+  <span class="odl-drop" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+    <fold-inline-confirm
+      [message]="dropMessage(row)"
+      [labels]="{ confirm: 'Jeter le brouillon', cancel: 'Garder' }"
+      [loading]="dropping() === row.key"
+      (confirmed)="drop(row)"
+    >
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        intent="danger"
+        [attr.aria-label]="'Jeter le brouillon de ' + row.customerName"
+        [attr.data-drop-draft]="row.customerId"
+      >
+        Jeter
+      </button>
+    </fold-inline-confirm>
+  </span>
+</ng-template>

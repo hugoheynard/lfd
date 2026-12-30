@@ -67,6 +67,13 @@ export class OrderDraftBoardService {
       ],
     };
   }
+
+  /** Jette ce brouillon, pour toute l'équipe : il ne se retrouve pas. */
+  discard(draft: OrderDraftRow): Promise<void> {
+    return draft.clientele === 'pro'
+      ? this.companies.discard(draft.customerId)
+      : this.particulars.discard(draft.customerId);
+  }
 }
 
 function companyRow(draft: OrderDraftSummaryView): OrderDraftRow {

@@ -29,6 +29,11 @@
   gap: var(--fold-space-xs);
 }
 
+/* Le geste reçoit les clics de toute sa boîte, pas de la ligne. */
+.odl-drop {
+  display: inline-block;
+}
+
 /* La carte d'un brouillon, sur un téléphone. */
 .odl-card {
   display: flex;
