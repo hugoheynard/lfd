@@ -21,153 +21,73 @@
 <!-- La validation, EN TÊTE du panneau (Hugo, 2026-11-23) : visible sans
      faire défiler, au-dessus des réglages et des lignes, dans toutes les vues. -->
 <div class="pan-actions" [class.is-split]="split()" data-panier-actions>
-  <!-- Les produits qui ont passé leur limite, réunis en tête (Hugo,
-       2026-11-23) : un seul geste et un seul motif pour toutes ces lignes,
-       sans aller chercher chaque produit dans la liste. -->
-  @if (exceededSummary(); as summary) {
-    <fold-callout variant="warning" data-item-limit-summary>
-      <div class="pan-blocker">
-        <span>{{ summary }}</span>
-        @if (!draft().itemLimitOverriding()) {
-          <button
-            foldButton
-            size="sm"
-            emphasis="outline"
-            data-item-limit-override
-            (click)="draft().itemLimitOverriding.set(true)"
-          >
-            Passer outre
-          </button>
-        }
-      </div>
-    </fold-callout>
-    @if (draft().itemLimitOverriding()) {
-      <fold-textarea
-        label="Motif du dépassement"
-        required
-        data-item-limit-reason
-        placeholder="Pourquoi l'équipe passe outre la limite de ces produits."
-        [rows]="2"
-        [hint]="reasonHint()"
-        [(value)]="draft().itemLimitReason"
-      />
-    }
-  }
+  <app-limit-override [summary]="exceededSummary()" [draft]="draft()" />
   <!-- Le même bloc dans les deux vues ; un refus qui vit dans l'autre vue y
        renvoie d'un geste. -->
-  @for (blocker of blockers(); track blocker.text) {
-    <fold-callout variant="warning">
-      <div class="pan-blocker">
-        <span>{{ blocker.text }}</span>
-        @if (blocker.action === 'change-date') {
-          <button foldButton size="sm" emphasis="outline" data-change-date (click)="changeDate()">
-            Changer la date
-          </button>
-        } @else if (blocker.action === 'retry-estimate') {
-          <button
-            foldButton
-            size="sm"
-            emphasis="outline"
-            data-retry-estimate
-            (click)="retryEstimate.emit()"
-          >
-            Recalculer
-          </button>
-        } @else if (!split() && blocker.view !== null && blocker.view !== view()) {
-          <!-- Une flèche sur la ligne du refus (Hugo, 2026-11-03) : le libellé
-               complet ne tenait pas en mobile. -->
-          <fold-button-icon
-            size="sm"
-            icon="arrow-right"
-            [tooltip]="blocker.view === 'settings' ? 'Paramétrer la commande' : 'Voir le panier'"
-            (clicked)="view.set(blocker.view)"
-          />
-        }
-      </div>
-    </fold-callout>
-  }
+  <app-panier-validation
+    [blockers]="blockers()"
+    [ready]="estimateReady()"
+    [submitting]="submitting()"
+    [label]="immediate() ? 'Valider et remettre' : 'Valider la commande'"
+    [confirmLabel]="immediate() ? 'Confirmer et remettre' : 'Confirmer'"
+    [view]="split() ? null : view()"
+    [wide]="split()"
+    [(confirming)]="confirming"
+    (confirmed)="submit()"
+    (changeDate)="changeDate()"
+    (retryEstimate)="retryEstimate.emit()"
+    (showView)="view.set($event)"
+  >
+    <ng-container ngProjectAs="[notices]">
+      @if (shelfUnread()) {
+        <fold-callout variant="info" data-shelf-unread>
+          <div class="pan-blocker">
+            <span>Le stock n’a pas pu être lu : il sera vérifié à la validation.</span>
+            <button
+              foldButton
+              size="sm"
+              emphasis="outline"
+              data-retry-shelf
+              (click)="retryShelf.emit()"
+            >
+              Relire le stock
+            </button>
+          </div>
+        </fold-callout>
+      }
 
-  @if (shelfUnread()) {
-    <fold-callout variant="info" data-shelf-unread>
-      <div class="pan-blocker">
-        <span>Le stock n’a pas pu être lu : il sera vérifié à la validation.</span>
-        <button
-          foldButton
-          size="sm"
-          emphasis="outline"
-          data-retry-shelf
-          (click)="retryShelf.emit()"
-        >
-          Relire le stock
-        </button>
-      </div>
-    </fold-callout>
-  }
+      @if (planArrestNote(); as note) {
+        <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
+      }
 
-  @if (planArrestNote(); as note) {
-    <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
-  }
-
-  <!-- Ce que la passation jugera sous verrou : dit, la validation reste possible. -->
-  @for (warning of warnings(); track warning) {
-    <fold-callout variant="info">{{ warning }}</fold-callout>
-  }
-
-  @if (blockers().length === 0) {
-    @if (!confirming()) {
-      <button
-        foldButton
-        [disabled]="submitting() || !estimateReady()"
-        (click)="confirming.set(true)"
-      >
-        @if (!estimateReady()) {
-          Calcul du montant…
-        } @else {
-          {{ immediate() ? 'Valider et remettre' : 'Valider la commande' }}
-        }
-      </button>
-    } @else {
-      <fold-callout variant="accent">
-        <strong>Confirmer.</strong>
-        @if (immediate()) {
-          Prise sur le stock de la vitrine, la commande sera <strong>remise aussitôt</strong> ; le
-          bon de livraison s’ouvrira pour être imprimé et signé par le client.
-        }
-        @if (payerIsInHouse()) {
-          Cette commande est une <strong>commande interne</strong> d’un de nos restaurants : ni
-          facturée ni prélevée.
-        } @else if (settlement() === 'account') {
-          Cette commande partira <strong>au compte</strong> et sera facturée sur la période en
-          cours. Rien ne sera encaissé maintenant.
-          @if (separateInvoiceOffered() && draft().separateInvoice()) {
-            Elle aura <strong>sa propre facture</strong>.
-          }
-          @if (payerIsPublic()) {
-            La facture sera déposée sur Chorus Pro, réglée par virement.
-          }
-        } @else if (settlement() === 'offered') {
-          Cette commande sera <strong>offerte</strong> : ni facturée ni prélevée.
-        } @else {
-          Un <strong>lien de règlement</strong> sera créé ; il faudra le transmettre au client pour
-          que la commande soit payée.
-        }
-      </fold-callout>
-      <div class="pan-confirm">
-        <button foldButton [disabled]="!canPlace()" (click)="submit()">
-          {{ submitting() ? 'Envoi…' : immediate() ? 'Confirmer et remettre' : 'Confirmer' }}
-        </button>
-        <button
-          foldButton
-          emphasis="outline"
-          intent="neutral"
-          [disabled]="submitting()"
-          (click)="confirming.set(false)"
-        >
-          Revenir
-        </button>
-      </div>
+      <!-- Ce que la passation jugera sous verrou : dit, la validation reste possible. -->
+      @for (warning of warnings(); track warning) {
+        <fold-callout variant="info">{{ warning }}</fold-callout>
+      }
+    </ng-container>
+    @if (immediate()) {
+      Prise sur le stock de la vitrine, la commande sera <strong>remise aussitôt</strong> ; le bon
+      de livraison s’ouvrira pour être imprimé et signé par le client.
     }
-  }
+    @if (payerIsInHouse()) {
+      Cette commande est une <strong>commande interne</strong> d’un de nos restaurants : ni facturée
+      ni prélevée.
+    } @else if (settlement() === 'account') {
+      Cette commande partira <strong>au compte</strong> et sera facturée sur la période en cours.
+      Rien ne sera encaissé maintenant.
+      @if (separateInvoiceOffered() && draft().separateInvoice()) {
+        Elle aura <strong>sa propre facture</strong>.
+      }
+      @if (payerIsPublic()) {
+        La facture sera déposée sur Chorus Pro, réglée par virement.
+      }
+    } @else if (settlement() === 'offered') {
+      Cette commande sera <strong>offerte</strong> : ni facturée ni prélevée.
+    } @else {
+      Un <strong>lien de règlement</strong> sera créé ; il faudra le transmettre au client pour que
+      la commande soit payée.
+    }
+  </app-panier-validation>
 
   <!-- En tiroir de tablette seulement : l'en-tête de la page, qui porte ce
        bouton, est hors de vue sous la feuille. Au téléphone, l'icône de
@@ -382,9 +302,7 @@
 
 <ng-template #linesView>
   <div class="pan-lines">
-    @if (cart().isEmpty()) {
-      <p class="pan-empty">Ajoutez des articles depuis la colonne de gauche.</p>
-    } @else {
+    @if (!cart().isEmpty()) {
       <!-- Le détail de l'estimation, par la règle de toute commande (F5) : en
            tête et collé en haut pendant que les articles défilent dessous
            (Hugo, 2026-11-21). -->
@@ -393,49 +311,7 @@
           <app-montants-panier [rows]="rows" />
         </fold-card>
       }
-      <ul class="pan-list">
-        @for (line of shownLines(); track line.sku) {
-          <li>
-            <lfd-cart-row
-              [name]="line.name"
-              [unitPriceMillicents]="line.unitPriceMillicents"
-              [canonicalPriceMillicents]="line.canonicalPriceMillicents"
-              [quantity]="line.quantity"
-              [saleUnit]="line.saleUnit ?? 'piece'"
-              [unit]="line.saleUnit === 'weight' ? '/ kg' : ''"
-              [step]="line.step ?? 1"
-              [min]="line.minimum ?? 1"
-              stepper
-              (quantityChange)="cart().setQuantity(line.sku, $event)"
-              (remove)="cart().remove(line.sku)"
-            />
-            <!-- Les options proposées à CE client (« dont 2 tranchés ») ; sans
-                 prix, le reste de la ligne est « sans ». -->
-            @if (cart().optionGroupsOf(line.sku); as groups) {
-              @if (groups.length > 0) {
-                <lfd-line-options-picker
-                  data-line-options
-                  [groups]="groups"
-                  [choices]="line.optionChoices ?? []"
-                  [quantity]="line.quantity"
-                  [saleUnit]="line.saleUnit ?? 'piece'"
-                  (choicesChange)="cart().setOptionChoices(line.sku, $event)"
-                />
-              }
-            }
-            @if (limitNotices().get(line.sku); as notice) {
-              <fold-callout
-                [variant]="notice.kind === 'closed' ? 'alert' : 'warning'"
-                data-item-limit
-              >
-                <div class="pan-blocker">
-                  <span>{{ notice.text }}</span>
-                </div>
-              </fold-callout>
-            }
-          </li>
-        }
-      </ul>
     }
+    <app-panier-lines [cart]="cart()" [lines]="shownLines()" [notices]="limitNotices()" />
   </div>
 </ng-template>

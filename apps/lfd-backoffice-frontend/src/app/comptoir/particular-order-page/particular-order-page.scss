@@ -20,6 +20,16 @@
   min-width: 0;
 }
 
+/* La barre du panier, sur petit écran : collée en bas, au-dessus de ce qui défile. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--fold-space-sm) 0;
+  border-top: 1px solid var(--fold-color-border);
+  background: var(--fold-color-surface-card);
+}
+
 /* En large, la page tient dans l'écran et chaque colonne défile pour elle-même,
    comme la saisie d'un pro (`nouvelle-commande-page.scss`) : le panier reste à
    droite, les filtres restent au-dessus des articles. En étroit, la page défile. */
@@ -77,4 +87,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--fold-space-sm);
+}
+
+.person-actions {
+  padding-top: var(--fold-space-sm);
 }

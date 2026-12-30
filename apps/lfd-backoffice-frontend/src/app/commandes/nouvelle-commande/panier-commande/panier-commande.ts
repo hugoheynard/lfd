@@ -15,7 +15,6 @@ import {
 } from '@angular/core';
 import {
   FoldButtonComponent,
-  FoldButtonIconComponent,
   FoldCalloutComponent,
   FoldCardComponent,
   FoldCheckboxComponent,
@@ -24,11 +23,9 @@ import {
   FoldSelectComponent,
   FoldTabPanelComponent,
   FoldTabsComponent,
-  FoldTextareaComponent,
   type FoldTabItem,
 } from 'fold-ng';
 import {
-  ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH,
   STAFF_SETTLEMENT_LABELS,
   type BudgetCommitmentRequirementsView,
   type CustomerAudience,
@@ -40,8 +37,6 @@ import {
 } from '@lfd/contracts';
 import { type AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import { NgTemplateOutlet } from '@angular/common';
-import { CartRow } from '@lfd/b2b-ui/cart';
-import { LineOptionsPicker } from '@lfd/b2b-ui/line-options';
 import { narrowViewport } from '../../../shared/viewport/narrow-viewport';
 import { PermissionsStore } from '../../../auth/permissions.store';
 
@@ -76,13 +71,16 @@ import {
   type FulfillmentChoice,
 } from '../acheminement-commande/acheminement-commande';
 import {
-  asksItemLimitReason,
+  closedProductsText,
   exceededSummaryOf,
   itemLimitBlockerOf,
   itemLimitNoticesOf,
 } from '../item-limits';
+import { LimitOverride } from '../limit-override/limit-override';
 import { MontantsPanier } from '../montants-panier/montants-panier';
 import { OfferReasonFields } from '../offer-reason-fields/offer-reason-fields';
+import { PanierLines } from '../panier-lines/panier-lines';
+import { PanierValidation } from '../panier-validation/panier-validation';
 import { panierBlockersOf, type PanierBlocker, type PanierView } from '../panier-blockers';
 
 export type { OrderDraft } from '../draft-payload';
@@ -129,21 +127,20 @@ const SPLIT_MIN_MEDIA = '(max-width: 767px)';
     NgTemplateOutlet,
     AcheminementCommande,
     BudgetCommitmentFields,
-    CartRow,
-    LineOptionsPicker,
     FoldButtonComponent,
-    FoldButtonIconComponent,
     FoldCalloutComponent,
     FoldCardComponent,
     FoldCheckboxComponent,
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldSelectComponent,
+    LimitOverride,
     MontantsPanier,
     OfferReasonFields,
+    PanierLines,
+    PanierValidation,
     FoldTabPanelComponent,
     FoldTabsComponent,
-    FoldTextareaComponent,
   ],
   templateUrl: './panier-commande.html',
   styleUrl: './panier-commande.scss',
@@ -331,10 +328,6 @@ export class PanierCommande {
   protected readonly limitNotices = computed(() =>
     itemLimitNoticesOf(this.estimate()?.cutoff ?? null),
   );
-  /** La saisie passe une limite de produit : le champ du motif a lieu d'être. */
-  protected readonly asksReason = computed(() =>
-    asksItemLimitReason(this.estimate()?.cutoff ?? null),
-  );
   /**
    * « Des produits ont dépassé leur limite… » : les lignes que l'équipe peut
    * passer outre, nommées ensemble en tête, ou `null` s'il n'y en a pas.
@@ -345,12 +338,6 @@ export class PanierCommande {
       this.draft().requestedDate(),
     ),
   );
-  protected readonly reasonMax = ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH;
-  protected readonly reasonHint = computed(
-    () =>
-      `Obligatoire, consigné sur la commande. ${String(this.draft().itemLimitReason().trim().length)} / ${String(this.reasonMax)} caractères.`,
-  );
-
   constructor() {
     // Un refus « motif manquant » ramène au champ, qui vit dans la vue des lignes.
     effect(() => {
@@ -463,6 +450,10 @@ export class PanierCommande {
         this.draft().commitmentServiceCode(),
       ),
       refusal: this.estimate()?.refusal ?? null,
+      closedProducts: closedProductsText(
+        this.estimate()?.cutoff ?? null,
+        this.cart().pricedLines(),
+      ),
     });
     const reference = this.externalOrderNumberIssue();
     return [

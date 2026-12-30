@@ -110,6 +110,41 @@ describe('ParticularCart — le panier du particulier', () => {
   });
 });
 
+/** Comme pour un pro (Hugo, 2026-11-23) : il fallait défiler pour valider. */
+describe('ParticularCart — la validation', () => {
+  it('🔴 vient en tête, avant le règlement et les lignes', () => {
+    const host = el(mount());
+    const actions = host.querySelector('[data-panier-actions]');
+    const lines = host.querySelector('app-acheminement-commande, app-panier-lines');
+    expect(
+      (actions?.compareDocumentPosition(lines as Node) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('« trop tard » nomme le produit qui ferme, et « Changer la date » mène au jour', () => {
+    const fixture = mount();
+    fixture.componentInstance.cart().add({ sku: 'S2', name: 'Bûche', unitPriceMillicents: 1 }, 1);
+    fixture.componentRef.setInput('estimate', {
+      amounts: null,
+      cutoff: {
+        status: 'closed',
+        until: null,
+        exceeded: [],
+        closedByItemLimit: [{ sku: 'S2', exceedable: false }],
+      },
+      refusal: { code: 'orders.cutoff.past', message: 'Trop tard.' },
+      warnings: [],
+    });
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-blocker]')?.textContent).toContain('« Bûche »');
+
+    document.body.append(el(fixture));
+    el(fixture).querySelector<HTMLButtonElement>('[data-change-date]')?.click();
+    expect(document.activeElement?.closest('[data-requested-date]')).not.toBeNull();
+    el(fixture).remove();
+  });
+});
+
 describe('ParticularCart — offrir la commande (O7c)', () => {
   function offering(): { fixture: ComponentFixture<ParticularCart>; offer: ParticularOfferDraft } {
     const fixture = mount();

@@ -85,9 +85,21 @@
                 [title]="'Pour ' + (who.firstName + ' ' + who.lastName).trim()"
                 [subtitle]="contactLineOf(who)"
               >
+                @if (!phone()) {
+                  <div titleAction class="row">
+                    <ng-container [ngTemplateOutlet]="personActions" />
+                  </div>
+                }
+              </fold-element-title>
+              @if (phone()) {
+                <!-- Au téléphone, sous le nom : à côté, ils le recouvraient. -->
+                <div class="row person-actions" data-person-actions>
+                  <ng-container [ngTemplateOutlet]="personActions" />
+                </div>
+              }
+              <ng-template #personActions>
                 @if (!fromBon()) {
                   <button
-                    titleAction
                     foldButton
                     type="button"
                     size="sm"
@@ -103,7 +115,6 @@
                   </button>
                 }
                 <button
-                  titleAction
                   foldButton
                   type="button"
                   size="sm"
@@ -114,7 +125,7 @@
                 >
                   Changer de personne
                 </button>
-              </fold-element-title>
+              </ng-template>
               @if (!hasEmailOf(who) && !who.connectable) {
                 <app-particular-email-add [person]="who" (added)="onEmailAdded($event)" />
               }
@@ -162,32 +173,45 @@
                 (addAll)="onAddAll($event)"
                 (quantityChange)="cart.setQuantity($event.product.id, $event.quantity)"
               />
-              <app-particular-cart
-                class="col cart"
-                [cart]="cart"
-                [pickups]="pickups()"
-                [route]="route"
-                [zones]="zones() ?? []"
-                [zonesUnread]="zones() === null"
-                [deliveryAvailability]="deliveryAvailability()"
-                [estimate]="estimate()"
-                [estimateReady]="estimateReady()"
-                [submitting]="submitting()"
-                [offer]="offer()"
-                [canDeliver]="canDeliver()"
-                [proposesSlot]="!fromBon()"
-                [deliveryClosedReason]="deliveryClosedReason()"
-                [settlement]="settlementDraft"
-                [timeHint]="supply.timeHint()"
-                [pageBlockers]="supply.blockersOf(route.method() === 'delivery')"
-                (place)="onPlace()"
-                (retryEstimate)="retryEstimate()"
-              >
-                @if (supply.draft()) {
-                  <app-event-supply-contact deliveryContact [(contact)]="supply.contact" />
-                }
-              </app-particular-cart>
+              @if (!narrow()) {
+                <app-particular-cart
+                  class="col cart"
+                  [cart]="cart"
+                  [pickups]="pickups()"
+                  [route]="route"
+                  [zones]="zones() ?? []"
+                  [zonesUnread]="zones() === null"
+                  [deliveryAvailability]="deliveryAvailability()"
+                  [estimate]="estimate()"
+                  [estimateReady]="estimateReady()"
+                  [submitting]="submitting()"
+                  [offer]="offer()"
+                  [canDeliver]="canDeliver()"
+                  [proposesSlot]="!fromBon()"
+                  [deliveryClosedReason]="deliveryClosedReason()"
+                  [settlement]="settlementDraft"
+                  [timeHint]="supply.timeHint()"
+                  [pageBlockers]="pageBlockers()"
+                  (place)="onPlace()"
+                  (retryEstimate)="retryEstimate()"
+                >
+                  @if (supply.draft()) {
+                    <app-event-supply-contact deliveryContact [(contact)]="supply.contact" />
+                  }
+                </app-particular-cart>
+              }
             </div>
+            @if (narrow()) {
+              <app-barre-panier
+                class="bar"
+                [cart]="cart"
+                [draft]="route"
+                [pickups]="pickups()"
+                [estimate]="estimate()"
+                [rows]="totalRows()"
+                (open)="openCart(who)"
+              />
+            }
           } @else {
             @if (!fromBon()) {
               <app-particular-waiting-drafts (chosen)="choose($event)" />

@@ -1,0 +1,30 @@
+@if (summary(); as text) {
+  <fold-callout variant="warning" data-item-limit-summary>
+    <div class="pan-blocker">
+      <span>{{ text }}</span>
+      @if (!draft().itemLimitOverriding()) {
+        <button
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          data-item-limit-override
+          (click)="draft().itemLimitOverriding.set(true)"
+        >
+          Passer outre
+        </button>
+      }
+    </div>
+  </fold-callout>
+  @if (draft().itemLimitOverriding()) {
+    <fold-textarea
+      label="Motif du dépassement"
+      required
+      data-item-limit-reason
+      placeholder="Pourquoi l'équipe passe outre la limite de ces produits."
+      [rows]="2"
+      [hint]="hint()"
+      [(value)]="draft().itemLimitReason"
+    />
+  }
+}

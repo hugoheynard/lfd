@@ -1,0 +1,42 @@
+@if (lines().length === 0) {
+  <p class="pan-empty">Ajoutez des articles depuis la colonne de gauche.</p>
+} @else {
+  <ul class="pan-list">
+    @for (line of lines(); track line.sku) {
+      <li>
+        <lfd-cart-row
+          [name]="line.name"
+          [unitPriceMillicents]="line.unitPriceMillicents"
+          [canonicalPriceMillicents]="line.canonicalPriceMillicents"
+          [quantity]="line.quantity"
+          [saleUnit]="line.saleUnit ?? 'piece'"
+          [unit]="line.saleUnit === 'weight' ? '/ kg' : ''"
+          [step]="line.step ?? 1"
+          [min]="line.minimum ?? 1"
+          stepper
+          (quantityChange)="cart().setQuantity(line.sku, $event)"
+          (remove)="cart().remove(line.sku)"
+        />
+        <!-- Les options proposées à CE client (« dont 2 tranchés ») ; sans prix, le
+             reste de la ligne est « sans ». -->
+        @if (cart().optionGroupsOf(line.sku); as groups) {
+          @if (groups.length > 0) {
+            <lfd-line-options-picker
+              data-line-options
+              [groups]="groups"
+              [choices]="line.optionChoices ?? []"
+              [quantity]="line.quantity"
+              [saleUnit]="line.saleUnit ?? 'piece'"
+              (choicesChange)="cart().setOptionChoices(line.sku, $event)"
+            />
+          }
+        }
+        @if (notices().get(line.sku); as notice) {
+          <fold-callout [variant]="notice.kind === 'closed' ? 'alert' : 'warning'" data-item-limit>
+            {{ notice.text }}
+          </fold-callout>
+        }
+      </li>
+    }
+  </ul>
+}

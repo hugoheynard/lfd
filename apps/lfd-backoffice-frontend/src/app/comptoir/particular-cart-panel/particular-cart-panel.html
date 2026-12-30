@@ -1,0 +1,31 @@
+<fold-panel-header title="Panier" [subtitle]="data().personName" (closed)="close()" />
+
+<app-particular-cart
+  class="pnl-body"
+  [headed]="false"
+  [cart]="data().cart"
+  [pickups]="data().pickups"
+  [route]="data().route"
+  [zones]="data().zones ?? []"
+  [zonesUnread]="data().zones === null"
+  [deliveryAvailability]="data().deliveryAvailability()"
+  [deliveryClosedReason]="data().deliveryClosedReason()"
+  [canDeliver]="data().canDeliver()"
+  [proposesSlot]="data().proposesSlot"
+  [estimate]="data().estimate()"
+  [estimateReady]="data().estimateReady()"
+  [offer]="data().offer()"
+  [settlement]="data().settlement"
+  [timeHint]="data().timeHint()"
+  [pageBlockers]="data().pageBlockers()"
+  (place)="onPlace()"
+  (retryEstimate)="data().retryEstimate()"
+>
+  @if (data().contact; as contact) {
+    <app-event-supply-contact
+      deliveryContact
+      [contact]="contact()"
+      (contactChange)="contact.set($event)"
+    />
+  }
+</app-particular-cart>

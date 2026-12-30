@@ -1,13 +1,18 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
 import type {
@@ -33,15 +38,23 @@ import {
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
+  FoldPanelHostService,
+  type FoldPanelRef,
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
+import { BarrePanier } from '../../commandes/nouvelle-commande/barre-panier/barre-panier';
+import { CART_DRAWER_MEDIA } from '../../commandes/nouvelle-commande/cart-drawer-media';
 import { CartStore, saleLineOf } from '../../commandes/nouvelle-commande/cart.store';
 import { EstimateDesk } from '../../commandes/nouvelle-commande/estimate-desk';
-import { itemLimitReasonPayloadOf } from '../../commandes/nouvelle-commande/item-limits';
+import { isDeliveryClosedRefusal } from '../../commandes/nouvelle-commande/delivery-closed-refusal';
+import {
+  isItemLimitReasonRefusal,
+  itemLimitReasonPayloadOf,
+} from '../../commandes/nouvelle-commande/item-limits';
 import { DraftStore } from '../../commandes/nouvelle-commande/draft.store';
 import {
   estimateKeyOf,
@@ -55,6 +68,7 @@ import {
 } from '../../commandes/nouvelle-commande/source-produits/source-produits';
 import { pointOf, returnTargetOf } from '../../commandes/nouvelle-commande/order-entry-return';
 import { NotifyService } from '../../notify.service';
+import { narrowViewport } from '../../shared/viewport/narrow-viewport';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { CounterParticularsService } from '../counter-particulars.service';
 import { ParticularDraftKeeper } from '../particular-draft-keeper';
@@ -71,6 +85,11 @@ import { EventSupplyPlaced } from '../event-supply-placed/event-supply-placed';
 import { EventSupplySummary } from '../event-supply-summary/event-supply-summary';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { ParticularCart } from '../particular-cart/particular-cart';
+import { particularTotalRowsOf } from '../particular-cart/particular-total-rows';
+import {
+  ParticularCartPanel,
+  type ParticularCartPanelData,
+} from '../particular-cart-panel/particular-cart-panel';
 import {
   mayDeliverParticular,
   particularDeliveryClosedReasonOf,
@@ -132,6 +151,7 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
   selector: 'app-particular-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BarrePanier,
     EventSupplyContact,
     EventSupplyPlaced,
     EventSupplySummary,
@@ -143,6 +163,7 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
+    NgTemplateOutlet,
     ParticularCart,
     ParticularDraftNotice,
     ParticularEmailAdd,
@@ -182,6 +203,14 @@ export class ParticularOrderPage {
   );
   protected readonly backLink = computed(() => backLinkOf(this.returnTarget()));
   private readonly placeIntents = new GestureIntents();
+  private readonly panels = inject(FoldPanelHostService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  /** Écran étroit : le panier passe en tiroir, derrière la barre du bas, comme pour un pro. */
+  protected readonly narrow = narrowViewport(CART_DRAWER_MEDIA);
+  /** Le téléphone : les gestes de la personne passent sous son nom. */
+  protected readonly phone = narrowViewport();
+  private drawer: FoldPanelRef<true> | null = null;
 
   protected readonly cart = new CartStore();
   /** L'offre : présente avec le droit d'offrir seulement. */
@@ -301,7 +330,24 @@ export class ParticularOrderPage {
       : `Le total TTC est passé de ${formatCents(refused.cents)} à ${formatCents(cents)} : les prix ont été mis à jour.`;
   });
 
+  /** Le récapitulatif que la barre du bas résume. */
+  protected readonly totalRows = computed(() =>
+    particularTotalRowsOf(this.estimate()?.amounts ?? null, {
+      offering: this.offer()?.offering() ?? false,
+      mode: this.settlementDraft.mode(),
+      delivered: this.route.method() === 'delivery',
+      pickup:
+        this.pickups().find((point) => point.id === this.route.fulfillment()?.pickupAddressId) ??
+        null,
+    }),
+  );
+  /** Ce que le bon d'un événement retient en plus des règles du panier. */
+  protected readonly pageBlockers = computed(() =>
+    this.supply.blockersOf(this.route.method() === 'delivery'),
+  );
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.drawer?.close());
     // « À payer au retrait » choisi après « Livraison » : la commande se retire, et
     // l'heure d'une livraison n'est pas celle d'un retrait.
     effect(() => {
@@ -446,6 +492,7 @@ export class ParticularOrderPage {
 
   /** Une autre personne : le panier reste, la personne se rechoisit. */
   protected changePerson(): void {
+    this.drawer?.close();
     this.draft.forget();
     this.person.set(null);
   }
@@ -471,6 +518,58 @@ export class ParticularOrderPage {
     for (const line of lines) {
       this.onAdd(line);
     }
+  }
+
+  /**
+   * Ouvre le panier en tiroir. Le tiroir ne passe pas la commande : il ferme en le
+   * demandant, et c'est la page qui l'envoie et dit ce qu'il en est.
+   */
+  protected async openCart(who: CounterParticularCard): Promise<void> {
+    const drawer = this.panels.open<ParticularCartPanelData, true>(ParticularCartPanel, {
+      side: 'bottom',
+      surface: 'solid',
+      data: {
+        personName: `${who.firstName} ${who.lastName}`.trim(),
+        cart: this.cart,
+        route: this.route,
+        pickups: this.pickups(),
+        zones: this.zones(),
+        deliveryAvailability: this.deliveryAvailability,
+        deliveryClosedReason: this.deliveryClosedReason,
+        canDeliver: this.canDeliver,
+        proposesSlot: !this.fromBon(),
+        offer: this.offer,
+        settlement: this.settlementDraft,
+        estimate: this.estimate,
+        estimateReady: this.estimateReady,
+        timeHint: this.supply.timeHint,
+        pageBlockers: this.pageBlockers,
+        contact: this.supply.draft() === null ? null : this.supply.contact,
+        retryEstimate: () => void this.retryEstimate(),
+      },
+    });
+    this.drawer = drawer;
+    const asked = await drawer.closed;
+    this.drawer = null;
+    if (asked === true) {
+      await this.onPlace();
+      this.showOutcome();
+    }
+  }
+
+  /** Le tiroir refermé, ce que dit la page peut être plus haut que l'écran : on y ramène. */
+  private showOutcome(): void {
+    afterNextRender(
+      () => {
+        const said = this.host.nativeElement.querySelector<HTMLElement>(
+          '[data-placed], [data-supply-placed], [data-total-changed], [data-place-error]',
+        );
+        if (typeof said?.scrollIntoView === 'function') {
+          said.scrollIntoView({ block: 'center' });
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   /** « Recalculer » : redemande un montant qui n'est pas venu. */
@@ -507,6 +606,14 @@ export class ParticularOrderPage {
         this.refusedTotal.set({ key: request.key, cents: total });
         await this.estimates.refresh();
         return;
+      }
+      if (isItemLimitReasonRefusal(error)) {
+        // Une limite passée pendant la saisie : on ouvre le motif, et le devis la nomme.
+        this.route.itemLimitOverriding.set(true);
+        void this.estimates.refresh();
+      } else if (isDeliveryClosedRefusal(error)) {
+        // Fermée pendant la saisie : le réglage se relit, et le choix se grise avec sa raison.
+        void this.loadDeliveryAvailability();
       }
       this.placeError.set(
         httpErrorMessage(error, 'La commande n’a pas pu être enregistrée. Réessayez.'),
@@ -552,8 +659,6 @@ export class ParticularOrderPage {
     this.person.set(null);
     this.draft.forget();
     this.clearEntry();
-    // Le panier n'est plus à l'écran : rien d'autre n'oublierait l'adresse d'avant.
-    this.route.fulfillment.set(null);
     // La tablette reste ouverte d'un client à l'autre : le réglage a pu changer.
     void this.loadDeliveryAvailability();
   }

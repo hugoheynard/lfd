@@ -244,6 +244,8 @@ export class DraftStore {
     // Un brouillon repris porte des choix : ils ne sont plus des propositions.
     this.windowProposed.set(false);
     this.dateProposed.set(false);
+    // L'acheminement résolu était celui de la saisie d'avant : le sélecteur le redit.
+    this.fulfillment.set(null);
     this.replaced.update((times) => times + 1);
   }
 

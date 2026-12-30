@@ -1,16 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import {
-  ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import {
   type DeliveryAvailabilityView,
   type DeliveryZoneView,
   type PickupAddressView,
 } from '@lfd/contracts';
 import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import type { TotalRow } from '@lfd/b2b-ui/order';
-import { orderTotalRows } from '@lfd/b2b-ui/order';
-import { CartRow } from '@lfd/b2b-ui/cart';
 import {
-  FoldButtonComponent,
   FoldCalloutComponent,
   FoldCheckboxComponent,
   FoldDateComponent,
@@ -20,29 +25,33 @@ import {
 
 import {
   asksItemLimitReason,
+  closedProductsText,
   exceededSummaryOf,
   itemLimitBlockerOf,
   itemLimitNoticesOf,
 } from '../../commandes/nouvelle-commande/item-limits';
-import { particularRefusalText } from '../particular-limit-refusal';
 import {
   AcheminementCommande,
   type FulfillmentChoice,
 } from '../../commandes/nouvelle-commande/acheminement-commande/acheminement-commande';
 import type { DraftStore } from '../../commandes/nouvelle-commande/draft.store';
-import { offerReasonIssues } from '../../commandes/nouvelle-commande/panier-blockers';
+import {
+  offerReasonIssues,
+  refusalBlockerOf,
+  type PanierBlocker,
+} from '../../commandes/nouvelle-commande/panier-blockers';
+import { LimitOverride } from '../../commandes/nouvelle-commande/limit-override/limit-override';
+import { PanierLines } from '../../commandes/nouvelle-commande/panier-lines/panier-lines';
+import { PanierValidation } from '../../commandes/nouvelle-commande/panier-validation/panier-validation';
+import { particularTotalRowsOf } from './particular-total-rows';
 import type { CartStore } from '../../commandes/nouvelle-commande/cart.store';
 import { MontantsPanier } from '../../commandes/nouvelle-commande/montants-panier/montants-panier';
 import { OfferReasonFields } from '../../commandes/nouvelle-commande/offer-reason-fields/offer-reason-fields';
 import {
-  ESTIMATE_FAILED,
   estimatedLines,
-  estimateRowsOf,
   estimateSummary,
-  estimateTotalsSource,
   planArrestNoteOf,
 } from '../../commandes/nouvelle-commande/order-estimate';
-import { asInternalValue } from '../event-supply-draft';
 import type { ParticularOfferDraft } from '../particular-offer-draft';
 import { ParticularSettlement } from '../particular-settlement/particular-settlement';
 import {
@@ -82,22 +91,27 @@ export const OFFERED_MENTION = 'Offerte : ni facturée, ni prélevée, ni régl�
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AcheminementCommande,
-    CartRow,
-    FoldButtonComponent,
     FoldCalloutComponent,
     FoldCheckboxComponent,
     FoldDateComponent,
     FoldElementTitleComponent,
     FoldTextareaComponent,
+    LimitOverride,
     MontantsPanier,
     OfferReasonFields,
+    PanierLines,
+    PanierValidation,
     ParticularSettlement,
   ],
   templateUrl: './particular-cart.html',
   styleUrl: './particular-cart.scss',
 })
 export class ParticularCart {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   readonly cart = input.required<CartStore>();
+  /** Porte-t-il son propre titre ? Faux dans le tiroir, dont l'en-tête le dit déjà. */
+  readonly headed = input(true);
   /** Les points ouverts aux particuliers. */
   readonly pickups = input.required<readonly PickupAddressView[]>();
   /** L'acheminement, le jour, la note et le dépassement d'une limite. */
@@ -138,9 +152,6 @@ export class ParticularCart {
   readonly place = output<void>();
   /** « Recalculer » : la page redemande un montant qui n'est pas venu. */
   readonly retryEstimate = output<void>();
-  protected readonly estimateFailed = computed(
-    () => this.estimate()?.refusal?.code === ESTIMATE_FAILED,
-  );
 
   /** « Offrir cette commande » est coché. */
   protected readonly offering = computed(() => this.offer()?.offering() ?? false);
@@ -185,30 +196,14 @@ export class ParticularCart {
    * Le détail du devis : au régime `shop_till` (TVA et TTC), ou offert — total
    * nul et valeur offerte, telle que le serveur la rend.
    */
-  protected readonly totalRows = computed<readonly TotalRow[] | null>(() => {
-    const amounts = this.amounts();
-    if (amounts === null) {
-      return null;
-    }
-    if (this.offering()) {
-      return estimateRowsOf(amounts, {
-        settlement: 'offered',
-        method: this.delivered() ? 'delivery' : 'pickup',
-        pickupAddressId: this.fulfillment()?.pickupAddressId ?? null,
-        pickups: this.pickups(),
-      });
-    }
-    const rows = orderTotalRows({
-      ...estimateTotalsSource(
-        amounts,
-        'link',
-        this.delivered() ? 'delivery' : 'pickup',
-        this.delivered() ? null : this.pickup(),
-      ),
-      settlement: 'shop_till',
-    });
-    return this.billedOutside() ? asInternalValue(rows) : rows;
-  });
+  protected readonly totalRows = computed<readonly TotalRow[] | null>(() =>
+    particularTotalRowsOf(this.amounts(), {
+      offering: this.offering(),
+      mode: this.settlementMode(),
+      delivered: this.delivered(),
+      pickup: this.pickup(),
+    }),
+  );
   protected readonly summary = computed(() =>
     estimateSummary(this.cart().itemCount(), this.totalRows()),
   );
@@ -223,10 +218,6 @@ export class ParticularCart {
       this.requestedDate(),
     ),
   );
-  protected readonly limitReasonHint = computed(
-    () =>
-      `Obligatoire, consigné sur la commande. ${String(this.route().itemLimitReason().trim().length)} / ${String(ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH)} caractères.`,
-  );
   /** Ce qui retient tant que le motif manque ; le résumé dit déjà la limite passée. */
   private readonly limitBlockers = computed<readonly string[]>(() => {
     const cutoff = this.estimate()?.cutoff ?? null;
@@ -239,20 +230,6 @@ export class ParticularCart {
       : null;
     return blocker === null ? [] : [blocker];
   });
-  /** Le refus du devis ; « trop tard » nomme le produit quand c'est lui qui ferme. */
-  private readonly refusal = computed(() => {
-    const refusal = this.estimate()?.refusal ?? null;
-    return refusal === null
-      ? null
-      : {
-          ...refusal,
-          message: particularRefusalText(
-            refusal,
-            this.estimate()?.cutoff ?? null,
-            this.cart().pricedLines(),
-          ),
-        };
-  });
   protected readonly warnings = computed(
     () => this.estimate()?.warnings.map((notice) => notice.message) ?? [],
   );
@@ -261,21 +238,19 @@ export class ParticularCart {
     planArrestNoteOf(this.estimate()?.cutoff ?? null, false),
   );
 
-  protected readonly blockers = computed(() => [
-    ...this.pageBlockers(),
-    ...this.entryBlockers(),
-    ...this.limitBlockers(),
-  ]);
   /**
-   * Ce qui manque à la saisie, puis le refus du devis. Tout refus retient,
-   * « rattrapable » compris : la dérogation d'heure limite se tient par société.
+   * Ce qui retient la validation : ce qui manque à la saisie, puis le refus du
+   * devis. Tout refus retient, « rattrapable » compris : la dérogation d'heure
+   * limite se tient par société.
    */
-  private readonly entryBlockers = computed<readonly string[]>(() => {
+  protected readonly blockers = computed<readonly PanierBlocker[]>(() => {
     const offer = this.offering() ? this.offer() : null;
     const settlement = this.settlementChoice();
     const issue = this.fulfillment()?.issue ?? null;
-    const refusal = this.refusal();
-    return [
+    const estimate = this.estimate();
+    const refusal = estimate?.refusal ?? null;
+    const missing = [
+      ...this.pageBlockers(),
       ...(offer !== null || settlement === null ? [] : settlementBlockersOf(settlement)),
       ...(this.cart().isEmpty() ? ['Le panier est vide.'] : []),
       ...(issue === null ? [] : [issue]),
@@ -283,12 +258,21 @@ export class ParticularCart {
         ? [this.delivered() ? 'Jour de livraison à choisir.' : 'Jour de retrait à choisir.']
         : []),
       ...(offer === null ? [] : offerReasonIssues(offer.nature(), offer.note())),
-      ...(refusal === null ? [] : [refusal.message]),
+    ];
+    return [
+      ...missing.map((text) => ({ text, view: null })),
+      ...(refusal === null
+        ? []
+        : [
+            refusalBlockerOf(
+              refusal,
+              this.requestedDate(),
+              closedProductsText(estimate?.cutoff ?? null, this.cart().pricedLines()),
+            ),
+          ]),
+      ...this.limitBlockers().map((text) => ({ text, view: null })),
     ];
   });
-  protected readonly canPlace = computed(
-    () => this.blockers().length === 0 && this.estimateReady() && !this.submitting(),
-  );
 
   /** L'acheminement résolu ; en changer change ce qu'on s'apprêtait à confirmer. */
   protected onFulfillment(choice: FulfillmentChoice): void {
@@ -307,9 +291,12 @@ export class ParticularCart {
     this.confirming.set(false);
   }
 
+  /** « Changer la date » : le curseur sur le jour. */
+  protected changeDate(): void {
+    this.host.nativeElement.querySelector<HTMLInputElement>('[data-requested-date] input')?.focus();
+  }
+
   protected submit(): void {
-    if (this.canPlace()) {
-      this.place.emit();
-    }
+    this.place.emit();
   }
 }

@@ -114,6 +114,25 @@ export function revisionItemLimitNoticesOf(
   return notices;
 }
 
+/**
+ * **Les produits qui ferment à eux seuls**, nommés — `null` quand l'avis manque, ou
+ * quand la journée est fermée pour toutes les lignes : c'est alors le jour qu'il
+ * faut dire.
+ */
+export function closedProductsText(
+  cutoff: OrderQuoteCutoffView | null,
+  lines: readonly { readonly sku: string; readonly name: string }[],
+): string | null {
+  const closed = new Set((cutoff?.closedByItemLimit ?? []).map((line) => line.sku));
+  const names = lines.filter((line) => closed.has(line.sku)).map((line) => line.name);
+  if (names.length === 0 || names.length === lines.length) {
+    return null;
+  }
+  return names.length === 1
+    ? `« ${names.join('')} » ne se commande plus pour ce jour : retirez-le, choisissez une autre date, ou demandez à une personne qui peut passer outre sa limite.`
+    : `Ces produits ne se commandent plus pour ce jour : ${names.join(', ')}. Retirez-les, choisissez une autre date, ou demandez à une personne qui peut passer outre leur limite.`;
+}
+
 /** Une ligne au moins demande le motif (elle sera passée outre). */
 export function noticesAskReason(notices: ReadonlyMap<string, ItemLimitNotice>): boolean {
   return [...notices.values()].some((notice) => notice.kind === 'exceeded');

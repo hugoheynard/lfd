@@ -1,9 +1,59 @@
-<fold-element-title
-  variant="title"
-  title="Panier"
-  [level]="2"
-  [subtitle]="cart().isEmpty() ? undefined : summary()"
-/>
+@if (headed()) {
+  <fold-element-title
+    variant="title"
+    title="Panier"
+    [level]="2"
+    [subtitle]="cart().isEmpty() ? undefined : summary()"
+  />
+}
+
+<!-- La validation en tête, comme pour un pro (Hugo, 2026-11-23) : visible sans
+     faire défiler, avec ce qui la retient. -->
+<div class="actions" data-panier-actions>
+  <app-limit-override [summary]="exceededSummary()" [draft]="route()" />
+  <app-panier-validation
+    [blockers]="blockers()"
+    [ready]="estimateReady()"
+    [submitting]="submitting()"
+    [label]="offering() ? 'Offrir la commande' : 'Valider la commande'"
+    [(confirming)]="confirming"
+    (confirmed)="submit()"
+    (changeDate)="changeDate()"
+    (retryEstimate)="retryEstimate.emit()"
+  >
+    <ng-container ngProjectAs="[notices]">
+      <fold-callout variant="info" data-shop-till-mention>{{ mention() }}</fold-callout>
+      @if (planArrestNote(); as note) {
+        <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
+      }
+      @for (warning of warnings(); track warning) {
+        <fold-callout variant="info">{{ warning }}</fold-callout>
+      }
+    </ng-container>
+    @if (offering()) {
+      La commande part au plan du fournil, <strong>offerte</strong> : ni facturée, ni prélevée, ni
+      réglée en boutique.
+    } @else {
+      La commande part au plan du fournil.
+      @switch (settlementMode()) {
+        @case ('shop_till_prepaid') {
+          Elle est déjà réglée à la caisse de la boutique : rien n’est encaissé ici.
+        }
+        @case ('third_party_app') {
+          Elle est déjà réglée par l’application tierce : rien n’est encaissé ici.
+        }
+        @case ('billed_outside') {
+          L’organisateur de l’événement la facture hors de l’application : rien n’est réclamé au
+          client, et aucun e-mail ne lui part.
+        }
+        @default {
+          Le client la règle à la caisse de la boutique en venant la retirer : rien n’est encaissé
+          ici.
+        }
+      }
+    }
+  </app-panier-validation>
+</div>
 
 @if (!billedOutside() && offer(); as draft) {
   <!-- Le droit d'offrir seul fait paraître le choix : sans lui, la saisie
@@ -58,6 +108,7 @@
     [label]="delivered() ? 'Livraison le' : 'Retrait le'"
     required
     [(value)]="route().requestedDate"
+    data-requested-date
   />
   @if (timeHint(); as hint) {
     <p class="hint" data-time-hint>{{ hint }}</p>
@@ -81,150 +132,9 @@
   }
 }
 
-<fold-callout variant="info" data-shop-till-mention>{{ mention() }}</fold-callout>
-
-@if (cart().isEmpty()) {
-  <p class="empty">Ajoutez des articles depuis la colonne de gauche.</p>
-} @else {
-  <ul class="lines">
-    @for (line of shownLines(); track line.sku) {
-      <li>
-        <lfd-cart-row
-          [name]="line.name"
-          [unitPriceMillicents]="line.unitPriceMillicents"
-          [canonicalPriceMillicents]="line.canonicalPriceMillicents"
-          [quantity]="line.quantity"
-          [saleUnit]="line.saleUnit ?? 'piece'"
-          [unit]="line.saleUnit === 'weight' ? '/ kg' : ''"
-          [step]="line.step ?? 1"
-          [min]="line.minimum ?? 1"
-          stepper
-          (quantityChange)="cart().setQuantity(line.sku, $event)"
-          (remove)="cart().remove(line.sku)"
-        />
-        @if (limitNotices().get(line.sku); as notice) {
-          <fold-callout
-            [variant]="notice.kind === 'closed' ? 'alert' : 'warning'"
-            data-item-limit
-            >{{ notice.text }}</fold-callout
-          >
-        }
-      </li>
-    }
-  </ul>
+<app-panier-lines [cart]="cart()" [lines]="shownLines()" [notices]="limitNotices()" />
+@if (!cart().isEmpty()) {
   @if (totalRows(); as rows) {
     <app-montants-panier [rows]="rows" />
-  }
-}
-
-@if (exceededSummary(); as summary) {
-  <!-- Un seul geste et un seul motif pour toutes ces lignes, comme pour un pro. -->
-  <fold-callout variant="warning" data-item-limit-summary>
-    {{ summary }}
-    @if (!route().itemLimitOverriding()) {
-      <button
-        actions
-        foldButton
-        type="button"
-        size="sm"
-        emphasis="outline"
-        (click)="route().itemLimitOverriding.set(true)"
-        data-item-limit-override
-      >
-        Passer outre
-      </button>
-    }
-  </fold-callout>
-  @if (route().itemLimitOverriding()) {
-    <fold-textarea
-      label="Motif du dépassement"
-      required
-      placeholder="Pourquoi l'équipe passe outre la limite de ces produits."
-      [rows]="2"
-      [hint]="limitReasonHint()"
-      [(value)]="route().itemLimitReason"
-      data-item-limit-reason
-    />
-  }
-}
-@for (blocker of blockers(); track blocker) {
-  <fold-callout variant="warning" data-blocker>{{ blocker }}</fold-callout>
-}
-@if (estimateFailed()) {
-  <button
-    foldButton
-    type="button"
-    size="sm"
-    emphasis="outline"
-    (click)="retryEstimate.emit()"
-    data-retry-estimate
-  >
-    Recalculer
-  </button>
-}
-@if (planArrestNote(); as note) {
-  <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
-}
-@for (warning of warnings(); track warning) {
-  <fold-callout variant="info">{{ warning }}</fold-callout>
-}
-
-@if (blockers().length === 0) {
-  @if (!confirming()) {
-    <button
-      foldButton
-      type="button"
-      [disabled]="submitting() || !estimateReady()"
-      (click)="confirming.set(true)"
-      data-validate
-    >
-      @if (!estimateReady()) {
-        Calcul du montant…
-      } @else if (offering()) {
-        Offrir la commande
-      } @else {
-        Valider la commande
-      }
-    </button>
-  } @else {
-    <fold-callout variant="accent">
-      @if (offering()) {
-        <strong>Confirmer.</strong> La commande part au plan du fournil, <strong>offerte</strong> :
-        ni facturée, ni prélevée, ni réglée en boutique.
-      } @else {
-        <strong>Confirmer.</strong> La commande part au plan du fournil.
-        @switch (settlementMode()) {
-          @case ('shop_till_prepaid') {
-            Elle est déjà réglée à la caisse de la boutique : rien n’est encaissé ici.
-          }
-          @case ('third_party_app') {
-            Elle est déjà réglée par l’application tierce : rien n’est encaissé ici.
-          }
-          @case ('billed_outside') {
-            L’organisateur de l’événement la facture hors de l’application : rien n’est réclamé au
-            client, et aucun e-mail ne lui part.
-          }
-          @default {
-            Le client la règle à la caisse de la boutique en venant la retirer : rien n’est encaissé
-            ici.
-          }
-        }
-      }
-    </fold-callout>
-    <div class="confirm">
-      <button foldButton type="button" [disabled]="!canPlace()" (click)="submit()" data-confirm>
-        {{ submitting() ? 'Envoi…' : 'Confirmer' }}
-      </button>
-      <button
-        foldButton
-        type="button"
-        emphasis="outline"
-        intent="neutral"
-        [disabled]="submitting()"
-        (click)="confirming.set(false)"
-      >
-        Revenir
-      </button>
-    </div>
   }
 }

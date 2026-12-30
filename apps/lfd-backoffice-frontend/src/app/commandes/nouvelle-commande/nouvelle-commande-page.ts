@@ -112,6 +112,7 @@ import type { OrderEntryBuyer, OrderEntryCustomer } from './order-entry-customer
 import { formatOrderInstant } from '@lfd/b2b-ui/order';
 import { narrowViewport } from '../../shared/viewport/narrow-viewport';
 import { BarrePanier } from './barre-panier/barre-panier';
+import { CART_DRAWER_MEDIA } from './cart-drawer-media';
 import { CartStore, saleLineOf } from './cart.store';
 import { draftPayloadOf, draftSnapshotOf, pretaxToKeepOf, restoreLines } from './draft-payload';
 import { DraftStore } from './draft.store';
@@ -142,9 +143,6 @@ const EMPTY_SPECS: DeliverySpecs = {
   deliveryContact: null,
   gps: null,
 };
-
-/** Sous cette largeur, le panier passe en tiroir (cf. `narrow`). */
-const CART_DRAWER_MEDIA = '(max-width: 1279px)';
 
 /**
  * **Saisir une commande pour un client** — l'écran du commercial au téléphone.
@@ -392,12 +390,6 @@ export class NouvelleCommandePage {
    * Écran étroit ⇒ le panier passe en tiroir, derrière la barre du bas. La
    * largeur est lue en TypeScript et non en CSS : c'est elle qui décide si la
    * colonne est **rendue**, pas seulement si on la voit.
-   *
-   * Seuil PROPRE à cet écran, plus large que celui du back-office : la colonne
-   * du panier n'est que le tiers du contenu, et sur un iPad mini à
-   * l'horizontale (1133 px, menu ouvert) elle tombait à ~280 px — onglets
-   * coupés, réglages écrasés (Hugo, 2026-11-03). Sous 1280 px, le tiroir
-   * (~490 px) le sert mieux.
    */
   protected readonly narrow = narrowViewport(CART_DRAWER_MEDIA);
   /** Le téléphone : un titre d'une ligne et le brouillon en icône. */

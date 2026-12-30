@@ -1,0 +1,10 @@
+:host {
+  display: contents;
+}
+
+.pan-blocker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+}

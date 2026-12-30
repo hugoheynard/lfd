@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { PickupAddressView } from '@lfd/contracts';
+import type { TotalRow } from '@lfd/b2b-ui/order';
 import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 
 import type { CartStore } from '../cart.store';
@@ -38,18 +39,28 @@ export class BarrePanier {
   readonly estimate = input<AdminOrderEstimateView | null>(null);
 
   /**
+   * Le récapitulatif, quand l'écran a le sien (un particulier : son règlement n'est
+   * pas de ceux d'un pro) ; absent, il se lit sur le brouillon.
+   */
+  readonly rows = input<readonly TotalRow[] | null | undefined>(undefined);
+
+  /**
    * « Total HT 12,34 € » au compte, « Total TTC … » au lien ; rien sans
    * estimation (Hugo, 2026-11-21) : la barre dit alors seulement ce qu'elle
    * ouvre, et le panier dit lui-même pourquoi le prix attend.
    */
   protected readonly total = computed<string | null>(() => {
     const fulfillment = this.draft().fulfillment();
-    const rows = estimateRowsOf(this.estimate()?.amounts ?? null, {
-      settlement: this.draft().settlement(),
-      method: fulfillment?.method ?? 'pickup',
-      pickupAddressId: fulfillment?.pickupAddressId ?? null,
-      pickups: this.pickups(),
-    });
+    const own = this.rows();
+    const rows =
+      own === undefined
+        ? estimateRowsOf(this.estimate()?.amounts ?? null, {
+            settlement: this.draft().settlement(),
+            method: fulfillment?.method ?? 'pickup',
+            pickupAddressId: fulfillment?.pickupAddressId ?? null,
+            pickups: this.pickups(),
+          })
+        : own;
     const row = rows?.find((candidate) => candidate.key === 'total');
     return row === undefined ? null : `${row.label} ${row.value}`;
   });

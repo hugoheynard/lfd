@@ -63,6 +63,8 @@ export interface PanierBlockerFacts {
   /** Ce qui manque à l'engagement budgétaire d'un organisme public (`budgetCommitmentGaps`). */
   readonly commitmentGaps?: readonly string[];
   readonly refusal: AdminOrderEstimateNotice | null;
+  /** « … ne se commande plus pour ce jour », quand un produit seul ferme (`closedProductsText`). */
+  readonly closedProducts?: string | null;
 }
 
 /**
@@ -98,15 +100,27 @@ export function panierBlockersOf(facts: PanierBlockerFacts): readonly PanierBloc
     issues.push({ text: gap, view: 'settings' });
   }
   if (facts.refusal !== null && isBlockingRefusal(facts.refusal)) {
-    issues.push(refusalBlockerOf(facts.refusal, facts.requestedDate));
+    issues.push(refusalBlockerOf(facts.refusal, facts.requestedDate, facts.closedProducts ?? null));
   }
   return issues;
 }
 
-/** Le refus du serveur ; « trop tard » nomme le jour et propose d'en changer. */
-function refusalBlockerOf(refusal: AdminOrderEstimateNotice, requestedDate: string): PanierBlocker {
+/**
+ * Le refus du serveur, avec le geste qui le lève. « Trop tard » nomme le produit
+ * quand c'est lui qui ferme, et le jour sinon : dire la date seule en fait
+ * chercher une autre alors qu'un seul article retient tout le panier.
+ */
+export function refusalBlockerOf(
+  refusal: AdminOrderEstimateNotice,
+  requestedDate: string,
+  closedProducts: string | null,
+): PanierBlocker {
   if (refusal.code === CUTOFF_PAST) {
-    return { text: cutoffPastText(requestedDate), view: 'settings', action: 'change-date' };
+    return {
+      text: closedProducts ?? cutoffPastText(requestedDate),
+      view: 'settings',
+      action: 'change-date',
+    };
   }
   if (refusal.code === ESTIMATE_FAILED) {
     return { text: refusal.message, view: null, action: 'retry-estimate' };

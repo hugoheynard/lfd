@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+}
+
+.pan-blocker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+}
+
+.pan-confirm {
+  display: flex;
+  gap: var(--fold-space-sm);
+}
+
+:host(.is-wide) > button {
+  width: 100%;
+}
+
+:host(.is-wide) .pan-confirm > button {
+  flex: 1;
+}

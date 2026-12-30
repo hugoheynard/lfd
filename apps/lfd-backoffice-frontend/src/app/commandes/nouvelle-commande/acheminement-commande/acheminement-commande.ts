@@ -1020,7 +1020,11 @@ export class AcheminementCommande {
     // Le choix vaut dès l'ouverture (retrait au point par défaut) : l'émettre sur
     // les seules interactions aurait laissé le panier sans acheminement tant que
     // le commercial ne touche à rien, c'est-à-dire dans le cas le plus courant.
-    effect(() => this.choiceChange.emit(this.choice()));
+    // Il se redit aussi quand la saisie est remplacée : elle a oublié le sien.
+    effect(() => {
+      this.draft().replaced();
+      this.choiceChange.emit(this.choice());
+    });
     // Une saisie remplacée d'un bloc emporte les frappes gardées ici : l'heure
     // montrée est toujours celle qui part.
     effect(() => {

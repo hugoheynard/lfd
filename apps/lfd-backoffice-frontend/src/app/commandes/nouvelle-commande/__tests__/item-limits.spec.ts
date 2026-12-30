@@ -3,6 +3,7 @@ import type { OrderQuoteCutoffView } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
 import {
+  closedProductsText,
   ITEM_LIMIT_CLOSED,
   exceededSummaryOf,
   isItemLimitReasonRefusal,
@@ -112,5 +113,31 @@ describe('exceededSummaryOf — le résumé en tête du panier', () => {
     expect(exceededSummaryOf([{ name: 'Croissant' }], '')).toBe(
       'Un produit a dépassé sa limite de commande : Croissant.',
     );
+  });
+});
+
+/** Régression (2026-12-30) : « trop tard à cette date » cachait qu'un seul produit fermait. */
+describe('closedProductsText — nommer le produit qui ferme', () => {
+  const lines = [
+    { sku: 'PIZ', name: 'Mini pizza' },
+    { sku: 'GOU', name: 'Gougères' },
+  ];
+  const closedBy = (...skus: string[]): OrderQuoteCutoffView => ({
+    status: 'closed',
+    until: null,
+    exceeded: [],
+    closedByItemLimit: skus.map((sku) => ({ sku, exceedable: false })),
+  });
+
+  it('🔴 un seul produit ferme : il est nommé, pas les autres', () => {
+    const text = closedProductsText(closedBy('GOU'), lines);
+    expect(text).toContain('« Gougères » ne se commande plus pour ce jour');
+    expect(text).not.toContain('pizza');
+  });
+
+  it('la journée ferme toutes les lignes, ou l’avis manque : rien à nommer', () => {
+    expect(closedProductsText(closedBy('GOU', 'PIZ'), lines)).toBeNull();
+    expect(closedProductsText(closedBy(), lines)).toBeNull();
+    expect(closedProductsText(null, lines)).toBeNull();
   });
 });
