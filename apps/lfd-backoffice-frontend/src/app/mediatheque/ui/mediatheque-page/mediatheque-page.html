@@ -20,9 +20,14 @@
        alors le fonds, une fois. -->
   <app-media-deposit class="deposit" (passed)="feed.reload()" />
 
+  @if (!opened()) {
+    <fold-loading message="Ouverture de la médiathèque…" />
+  }
+
   <!-- LA BANDE DE TAGS. Le vocabulaire du fonds ENTIER, compté au serveur
        (depuis le 2026-10-10) — plus ce qu'on vient d'écrire sans l'avoir posé. -->
   <fold-page-section
+    [class.waiting]="!opened()"
     title="Mots-clés"
     description="Cliquez un mot pour l'armer, puis une image pour le poser — ou glissez-le dessus."
   >
@@ -54,7 +59,7 @@
        (`mediatheque.md` §5) : filtrer ce qui est chargé ne cherche pas, ça trie un
        échantillon. La barre reste au-dessus de tous les états — un tri
        refusé ou un filtre sans résultat se défait d'ici. -->
-  <div class="feed">
+  <div class="feed" [class.waiting]="!opened()">
     <app-media-toolbar
       [criteria]="view.criteria()"
       [total]="feed.total()"
@@ -161,7 +166,16 @@
                    gestes visent la même chose, ils ne peuvent pas viser deux
                    surfaces différentes. -->
               <button type="button" class="frame" (click)="gestures.apply(item, palette.armed())">
-                <img [src]="item.url" [alt]="label(item)" loading="lazy" />
+                <!-- `sizes` au plus juste (180 px, le minimum d'une colonne) : un écran
+                     dense prend la largeur 360, trois fois plus légère que 720. -->
+                <img
+                  [src]="tileSource(item.url)"
+                  [attr.srcset]="tileSet(item.url)"
+                  sizes="180px"
+                  [alt]="label(item)"
+                  loading="lazy"
+                  decoding="async"
+                />
               </button>
               <span class="name" [class.name-missing]="item.name === ''" [title]="fileOf(item)">
                 {{ label(item) }}

@@ -35,6 +35,9 @@ export class TagPaletteStore {
   /** L'échec de la dernière lecture, `null` sinon. La bande garde ce qu'elle avait. */
   readonly failure = signal<string | null>(null);
 
+  /** La première lecture a répondu, juste ou en échec : la bande a sa taille. */
+  readonly settled = signal(false);
+
   readonly search = signal('');
 
   /**
@@ -97,6 +100,8 @@ export class TagPaletteStore {
       this.failure.set(null);
     } catch {
       this.failure.set("Les mots-clés du fonds n'ont pas pu être relus.");
+    } finally {
+      this.settled.set(true);
     }
   }
 

@@ -27,7 +27,8 @@ flowchart LR
 - **La lecture ne passe jamais par nous** : le domaine média pointe sur le
   bucket. La sortie R2 est gratuite, et le coût de service ne dépend pas du
   trafic du backend.
-- **La boutique ne demande jamais l'original** : `media-source.ts` réécrit
+- **Ni la boutique ni la grille de la médiathèque ne demandent l'original** :
+  `packages/front-ops/src/media-source.ts` réécrit
   l'URL en transformation (`width`, `format=auto`, `fit=scale-down`,
   `onerror=redirect`) et pose un `srcset`.
 

@@ -8,6 +8,8 @@ import {
   FoldSearchComponent,
 } from 'fold-ng';
 
+import { TILE_WIDTHS, sizedMedia } from '@lfd/front-ops/media-source';
+
 import { imageLabel } from '../../rules/replace-rules';
 import { LibrarySearch } from '../../state/library-search';
 
@@ -44,6 +46,10 @@ export class LibraryChoice {
 
   constructor() {
     void this.library.open();
+  }
+
+  protected thumb(url: string): string {
+    return sizedMedia(url, TILE_WIDTHS[0]);
   }
 
   protected isCurrent(url: string): boolean {

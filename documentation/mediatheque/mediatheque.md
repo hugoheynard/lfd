@@ -354,6 +354,19 @@ séquentiel parce que le serveur tient les octets en mémoire pour les mesurer.
 L'URL passe en paramètre de requête plutôt que dans le chemin, parce qu'elle
 contient des `/`.
 
+### L'ouverture de l'écran
+
+La bande de mots-clés et la première page paraissent **ensemble** (`opened`,
+dans la page) : la bande grandit quand ses mots arrivent et pousserait la
+grille. La frise a sa hauteur réservée et se peint à son rythme.
+
+Une tuile ne charge **jamais l'original** : elle demande la largeur 360 ou 720
+au serveur d'images, par la règle partagée avec la boutique
+(`packages/front-ops/src/media-source.ts`). Mesuré en production le 2026-12-30 :
+12 originaux pesaient 6 à 10 Mo chacun pour des tuiles de 184 px ; l'un d'eux
+passe de 7,2 Mo à 41 Ko en 360 px. Les quatre lectures de l'écran partent
+ensemble et répondaient toutes en moins de 260 ms : elles ne sont pas regroupées.
+
 ### L'écran : organisation du code
 
 `apps/lfd-backoffice-frontend/src/app/mediatheque/` est rangé en cinq

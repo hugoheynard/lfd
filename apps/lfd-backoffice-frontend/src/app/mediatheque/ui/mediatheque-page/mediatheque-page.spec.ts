@@ -254,6 +254,38 @@ describe('la médiathèque', () => {
   });
 });
 
+describe("la médiathèque — l'ouverture", () => {
+  it('attend les mots-clés ET la première page, puis ne se referme plus', async () => {
+    const screen = page();
+    expect(screen['opened']()).toBe(false);
+
+    await screen['palette'].refresh();
+    await reread(screen);
+    expect(screen['opened']()).toBe(true);
+
+    const reading = reread(screen);
+    expect(screen['opened']()).toBe(true);
+    await reading;
+  });
+
+  it("s'ouvre aussi sur un échec : le refus doit se lire", async () => {
+    const screen = page();
+    library.fails = true;
+    await screen['palette'].refresh();
+    await reread(screen);
+    expect(screen['opened']()).toBe(true);
+  });
+
+  /** Régression : la grille servait l'original, 7 Mo pour une tuile de 180 px. */
+  it("ne demande jamais l'original pour une tuile", () => {
+    const screen = page();
+    const url = 'https://media.test/images/abc.jpg';
+    expect(screen['tileSource'](url)).toContain('/cdn-cgi/image/width=360,');
+    expect(screen['tileSet'](url)).toContain('720w');
+    expect(screen['tileSet']('http://localhost:9000/abc.jpg')).toBeNull();
+  });
+});
+
 describe('la médiathèque — la recherche', () => {
   /**
    * Régression (2026-09-23) : la recherche filtrait ce qui était CHARGÉ. Le

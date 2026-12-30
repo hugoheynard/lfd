@@ -34,7 +34,7 @@
           [disabled]="isCurrent(image.url)"
           (click)="pick(image)"
         >
-          <img [src]="image.url" alt="" loading="lazy" />
+          <img [src]="thumb(image.url)" alt="" loading="lazy" />
           <span class="caption">
             {{ isCurrent(image.url) ? 'Image actuelle' : labelOf(image) }}
           </span>

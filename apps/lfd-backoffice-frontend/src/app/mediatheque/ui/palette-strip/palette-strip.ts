@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { TILE_WIDTHS, sizedMedia } from '@lfd/front-ops/media-source';
 import type { MediaPaletteStripView, PaletteStripColumnView } from '@lfd/pim-contracts';
 
 import {
@@ -59,6 +60,10 @@ export class PaletteStrip {
     return index === null ? null : (this.columns()[index] ?? null);
   });
   protected readonly label = columnLabel;
+
+  protected thumb(url: string): string {
+    return sizedMedia(url, TILE_WIDTHS[0]);
+  }
 
   protected readonly summary = computed(() => stripSummary(this.view()));
 

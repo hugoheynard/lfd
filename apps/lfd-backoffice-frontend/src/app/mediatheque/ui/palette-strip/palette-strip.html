@@ -13,7 +13,7 @@
   <div class="readout" aria-live="polite">
     @if (hovered(); as column) {
       @if (column.sampleUrl; as sample) {
-        <img class="thumb" [src]="sample" alt="" />
+        <img class="thumb" [src]="thumb(sample)" alt="" />
       }
       <span>{{ label(column) }}</span>
     } @else {

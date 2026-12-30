@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TILE_WIDTHS, mediaSrcset, sizedMedia } from '@lfd/front-ops/media-source';
 import type { LibraryMediaView } from '@lfd/pim-contracts';
 import {
   FoldBadgeComponent,
@@ -124,6 +125,16 @@ export class MediathequePage {
 
   protected readonly tail = this.feed.tail;
 
+  /**
+   * L'écran s'ouvre D'UN BLOC : les mots-clés et la première page ensemble. La
+   * bande, qui grandit quand ses mots arrivent, pousserait sinon la grille déjà
+   * affichée. Une fois ouvert, il le reste : un filtre ne recache rien.
+   */
+  protected readonly opened = linkedSignal<boolean, boolean>({
+    source: () => this.palette.settled() && (this.feed.pages() > 0 || this.feed.failure() !== null),
+    computation: (ready, previous) => ready || (previous?.value ?? false),
+  });
+
   constructor() {
     // Les deux magasins absorbent leur échec dans `failure`, sciemment.
     void this.palette.refresh();
@@ -147,6 +158,16 @@ export class MediathequePage {
    */
   protected usesLabel(item: LibraryMediaView): string {
     return usesWording(item.uses);
+  }
+
+  /** La photo à la taille de la tuile : un original pèse jusqu'à 10 Mo. */
+  protected tileSource(url: string): string {
+    return sizedMedia(url, TILE_WIDTHS[0]);
+  }
+
+  /** `null` pour une image qu'on ne sait pas réduire : pas d'attribut vide. */
+  protected tileSet(url: string): string | null {
+    return mediaSrcset(url, TILE_WIDTHS) || null;
   }
 
   /** Le nom de fichier, pour reconnaître une image qu'on n'a pas nommée. */

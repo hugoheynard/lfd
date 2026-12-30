@@ -12,6 +12,10 @@
     "./missing-asset": {
       "types": "./src/missing-asset.ts",
       "default": "./src/missing-asset.ts"
+    },
+    "./media-source": {
+      "types": "./src/media-source.ts",
+      "default": "./src/media-source.ts"
     }
   },
   "scripts": {
