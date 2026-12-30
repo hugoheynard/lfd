@@ -39,6 +39,7 @@ import type { CartStore } from '../../commandes/nouvelle-commande/cart.store';
 import { MontantsPanier } from '../../commandes/nouvelle-commande/montants-panier/montants-panier';
 import { OfferReasonFields } from '../../commandes/nouvelle-commande/offer-reason-fields/offer-reason-fields';
 import {
+  ESTIMATE_FAILED,
   estimatedLines,
   estimateRowsOf,
   estimateSummary,
@@ -144,6 +145,11 @@ export class ParticularCart {
   readonly pageBlockers = input<readonly string[]>([]);
 
   readonly place = output<void>();
+  /** « Recalculer » : la page redemande un montant qui n'est pas venu. */
+  readonly retryEstimate = output<void>();
+  protected readonly estimateFailed = computed(
+    () => this.estimate()?.refusal?.code === ESTIMATE_FAILED,
+  );
 
   /** « Offrir cette commande » est coché. */
   protected readonly offering = computed(() => this.offer()?.offering() ?? false);

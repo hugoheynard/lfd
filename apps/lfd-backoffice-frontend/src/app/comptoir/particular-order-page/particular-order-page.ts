@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
 import type { CatalogItemView, FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
@@ -20,19 +19,19 @@ import {
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
 } from 'fold-ng';
-import { tap } from 'rxjs';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CartStore, saleLineOf } from '../../commandes/nouvelle-commande/cart.store';
+import { EstimateDesk } from '../../commandes/nouvelle-commande/estimate-desk';
 import { itemLimitReasonPayloadOf } from '../../commandes/nouvelle-commande/item-limits';
 import { tomorrowIso } from '../../commandes/nouvelle-commande/draft.store';
 import {
   estimateKeyOf,
-  estimatesOf,
   type EstimateRequest,
 } from '../../commandes/nouvelle-commande/order-estimate';
+import { isTotalChangedRefusal } from '../../commandes/nouvelle-commande/total-changed-refusal';
 import {
   SourceProduits,
   type ProposedLine,
@@ -262,20 +261,30 @@ export class ParticularOrderPage {
           offerDelivery: this.offer() !== null && route.offerDelivery(),
         };
   });
-  /** La clé de la saisie à laquelle le devis affiché répond. */
-  private readonly estimatedKey = signal<string | null>(null);
-  protected readonly estimate = toSignal(
-    estimatesOf(toObservable(this.request), (body, key) =>
-      (body.offered
-        ? this.offeredApi.estimate(body.payload)
-        : this.api.estimate(body.payload)
-      ).pipe(tap(() => this.estimatedKey.set(key))),
-    ),
-    { initialValue: null },
+  /** Le devis de la saisie, par la route de son corps : au comptoir, ou offerte. */
+  private readonly estimates = new EstimateDesk(this.request, (body: ParticularEstimateBody) =>
+    body.offered ? this.offeredApi.estimate(body.payload) : this.api.estimate(body.payload),
   );
-  protected readonly estimateReady = computed(
-    () => this.estimate() !== null && this.estimatedKey() === this.request()?.key,
+  protected readonly estimate = computed(() => this.estimates.view());
+  protected readonly estimateReady = computed(() => this.estimates.ready());
+  /**
+   * Le total a bougé depuis le devis : l'écart à montrer avant de repasser, et la
+   * saisie qu'il concerne. Le moindre changement de la saisie le périme.
+   */
+  private readonly refusedTotal = signal<{ readonly key: string; readonly cents: number } | null>(
+    null,
   );
+  protected readonly totalChange = computed(() => {
+    const refused = this.refusedTotal();
+    const cents = this.estimate()?.amounts?.totalCents;
+    if (refused === null || refused.key !== this.request()?.key || cents === undefined) {
+      return null;
+    }
+    // Le total seul, en TTC : le détail du devis est en HT, que ce client ne lit pas.
+    return refused.cents === cents
+      ? 'Les prix ont été vérifiés : validez à nouveau.'
+      : `Le total TTC est passé de ${formatCents(refused.cents)} à ${formatCents(cents)} : les prix ont été mis à jour.`;
+  });
 
   constructor() {
     void this.load();
@@ -437,6 +446,11 @@ export class ParticularOrderPage {
     }
   }
 
+  /** « Recalculer » : redemande un montant qui n'est pas venu. */
+  protected async retryEstimate(): Promise<void> {
+    await this.estimates.refresh();
+  }
+
   /** Valider : la passation, sous la clé de ce geste, au total que le devis a montré. */
   protected async onPlace(): Promise<void> {
     const request = this.request();
@@ -450,6 +464,7 @@ export class ParticularOrderPage {
     }
     this.submitting.set(true);
     this.placeError.set(null);
+    this.refusedTotal.set(null);
     try {
       const placed = await placing;
       this.placeIntents.done(PLACE_INTENT);
@@ -460,6 +475,12 @@ export class ParticularOrderPage {
         settlementMention: settlementMentionOf(choice.mode, chosenAppNameOf(choice)),
       });
     } catch (error: unknown) {
+      if (isTotalChangedRefusal(error)) {
+        // Pas une panne : garder l'ancien total ferait refuser chaque clic suivant.
+        this.refusedTotal.set({ key: request.key, cents: total });
+        await this.estimates.refresh();
+        return;
+      }
       this.placeError.set(
         httpErrorMessage(error, 'La commande n’a pas pu être enregistrée. Réessayez.'),
       );

@@ -131,6 +131,23 @@
               <fold-callout variant="alert" announce data-place-error>{{ message }}</fold-callout>
             }
 
+            @if (totalChange(); as message) {
+              <fold-callout variant="warning" announce data-total-changed>
+                {{ message }}
+                <button
+                  actions
+                  foldButton
+                  type="button"
+                  size="sm"
+                  [disabled]="submitting() || !estimateReady()"
+                  (click)="onPlace()"
+                  data-place-new-total
+                >
+                  Valider au nouveau total
+                </button>
+              </fold-callout>
+            }
+
             <div class="columns">
               <app-source-produits
                 class="col"
@@ -165,6 +182,7 @@
                 [timeHint]="supply.timeHint()"
                 [pageBlockers]="supply.blockersOf(settledDelivery() !== null)"
                 (place)="onPlace()"
+                (retryEstimate)="retryEstimate()"
               >
                 @if (supply.draft()) {
                   <app-event-supply-contact deliveryContact [(contact)]="supply.contact" />

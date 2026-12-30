@@ -171,6 +171,18 @@
 @for (blocker of blockers(); track blocker) {
   <fold-callout variant="warning" data-blocker>{{ blocker }}</fold-callout>
 }
+@if (estimateFailed()) {
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="outline"
+    (click)="retryEstimate.emit()"
+    data-retry-estimate
+  >
+    Recalculer
+  </button>
+}
 @if (planArrestNote(); as note) {
   <fold-callout variant="info" announce data-plan-arrest-note>{{ note }}</fold-callout>
 }
