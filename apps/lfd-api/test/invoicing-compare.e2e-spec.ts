@@ -168,8 +168,9 @@ describe("le jeu de la comparaison des factures (§ 9.1)", () => {
       MANY_BONS,
     );
     const pdf = await keepPdf("notes-over-two-pages", invoice.id);
-    // La facture, les commandes et leur suite, la correspondance et la sienne.
-    expect(pdf.toString("latin1")).toMatch(/\/Count 5\b/u);
+    // La facture, les commandes et leur suite, la correspondance et la sienne,
+    // puis les coordonnées bancaires, en annexe de toute facture.
+    expect(pdf.toString("latin1")).toMatch(/\/Count 6\b/u);
   });
 
   it("une facture carte acquittée", async () => {
