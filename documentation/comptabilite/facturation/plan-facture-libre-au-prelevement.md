@@ -1,8 +1,9 @@
 # Plan — la facture libre d'un client prélevé, dans son prochain prélèvement
 
-> 📝 **Plan, 2026-12-29, à valider par Hugo.** Demandé le même jour : « comment je
+> 📝 **Plan validé par Hugo le 2026-12-30** (deux factures, un seul débit). **Lot P0 fait**
+> (le relevé, § 7) ; aucun code écrit. Demandé le 2026-12-29 : « comment je
 > fais pour une facture qui s'ajouterait au compte d'un client qui a une
-> périodicité ? ». Touche **l'argent**. Rien n'est bâti. Il prolonge
+> périodicité ? ». Touche **l'argent**. Il prolonge
 > [`plan-facture-libre.md`](plan-facture-libre.md) (§ 2.6, « lot hors plan »).
 >
 > Une première version **fusionnait** les lignes dans la facture de période.
@@ -55,8 +56,8 @@ compte prise à la place du client rejoint sa facture de période. Elle passe au
 ### 2.1 Un état d'encaissement pour la facture sans commande
 
 Table `public.invoice_collection`, une ligne par facture libre au prélèvement, sur le
-modèle d'`order_collection` : mêmes états, même lien vers la ligne du lot, mêmes
-contraintes. Elle naît `due`, dans la transaction de l'émission.
+modèle d'`order_collection` : mêmes états **sauf `cancelled`** (aucune commande à
+annuler), même lien vers la ligne du lot, mêmes contraintes. Elle naît `due`, dans la transaction de l'émission.
 
 **Elle ne concerne que les factures sans commande.** Une facture de bons garde ses
 états par commande : deux sources pour une même facture finiraient par se contredire.
@@ -141,13 +142,13 @@ La date vient du serveur, jamais d'un calcul à l'écran. Sur la fiche de la fac
 
 ## 3. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0  | Relever les lecteurs **et** les écrivains de l'état : la table (vingt-deux fichiers) et `OrderCollectionRepository`, par où passent les gestes (quarante-neuf fichiers en tout, relevé de `vitruve`, 2026-12-29) |
-| P1  | La table, l'agrégat et le service unique du § 2.4, **branchés sur rien**                                                                                                                                         |
-| P2a | Le lot, le nouveau CHECK, l'aperçu, le CSV, et les gestes du lot, de la banque et des retours                                                                                                                    |
-| P2b | Virement reçu, « réglée autrement » par facture, factures écartées, « Mes factures », récap                                                                                                                      |
-| P3  | L'émission et l'avoir : le refus tombe ; la carte et la fiche                                                                                                                                                    |
+| Lot | Contenu                                                                                       |
+| --- | --------------------------------------------------------------------------------------------- |
+| P0  | ✅ 2026-12-30 — le relevé des lecteurs et des écrivains, § 7                                  |
+| P1  | La table, l'agrégat et le service unique du § 2.4, **branchés sur rien**                      |
+| P2a | Le lot, le nouveau CHECK, l'aperçu, le CSV, et les gestes du lot, de la banque et des retours |
+| P2b | Virement reçu, « réglée autrement » par facture, factures écartées, « Mes factures », récap   |
+| P3  | L'émission et l'avoir : le refus tombe ; la carte et la fiche                                 |
 
 C'est une **seconde machine d'état**, avec tous ses gestes : un gros chantier.
 
@@ -188,11 +189,11 @@ l'arrêterait pour tout le monde.
 
 ## 5. Questions
 
-| #   | Question                                                                                      | Pour            | Défaut              |
-| --- | --------------------------------------------------------------------------------------------- | --------------- | ------------------- |
-| Q1  | Deux factures et un seul débit : est-ce bien ce qu'il te faut, ou veux-tu une seule facture ? | Hugo            | deux factures       |
-| Q2  | Une facture libre émise après la clôture attend-elle le prélèvement suivant ?                 | Hugo            | oui                 |
-| Q3  | Le mandat signé couvre-t-il ce qui n'est pas une commande (buffet, location) ?                | cabinet, banque | à vérifier avant P3 |
+| #   | Question                                                                       | Pour            | Défaut              |
+| --- | ------------------------------------------------------------------------------ | --------------- | ------------------- |
+| Q1  | Deux factures et un seul débit ?                                               | Hugo            | ✅ oui (2026-12-30) |
+| Q2  | Une facture libre émise après la clôture attend-elle le prélèvement suivant ?  | Hugo            | oui                 |
+| Q3  | Le mandat signé couvre-t-il ce qui n'est pas une commande (buffet, location) ? | cabinet, banque | à vérifier avant P3 |
 
 ## 6. Ce que la contradiction a changé
 
@@ -205,5 +206,63 @@ Par `vitruve`, le 2026-12-29, sur cette version :
 - une facture écartée se représente, s'affiche et peut se régler autrement ;
 - le virement reçu solde la facture libre, sans quoi elle était encaissée deux fois.
 
-**Non vérifié** : la portée du mandat signé (Q3), et l'effet sur les écrans de la
-procédure de prélèvement, à ouvrir en P0.
+**Non vérifié** : la portée du mandat signé (Q3).
+
+## 7. Le relevé (P0, ouvert le 2026-12-30)
+
+Chemins sous `apps/lfd-api/src/lafoliecoffee/accounting/`.
+
+### 7.1 Qui écrit l'état
+
+| Geste                                                         | Passe par                                                           | Lot |
+| ------------------------------------------------------------- | ------------------------------------------------------------------- | --- |
+| Constituer un lot, écarter                                    | `collection-batch-building.ts` (`orderStates`)                      | P2a |
+| Annuler un lot ; fichier rejeté ; « jamais envoyé »           | `collection-batch-release.ts`                                       | P2a |
+| Déposer, envoyer                                              | `collection-batch-deposit.ts`                                       | P2a |
+| Retour saisi ou importé                                       | `collection-return-support.ts` (`recordReturn`)                     | P2a |
+| Retour : représenter, régler autrement, passer en perte       | trois handlers `*-collection-return`                                | P2a |
+| Virement reçu                                                 | `record-bank-transfer.handler.ts`                                   | P2b |
+| « Réglée autrement »                                          | `settle-order-otherwise.handler.ts`                                 | P2b |
+| Avoir                                                         | `credit-manual-invoice.handler.ts` (n'écrit aucun état aujourd'hui) | P3  |
+| Annulation, modification et solde d'une commande ; bon à zéro | `account-order-*.ts`, `nothing-due-recording.ts`                    | —   |
+
+La dernière ligne ne concerne que des commandes : rien à y ajouter. Les gestes du lot et
+des retours passent par **quatre fichiers partagés et trois handlers** : c'est là que le
+service de P1 se branche.
+
+### 7.2 Qui lit l'état, et ce qui casserait
+
+| Lecteur                                                                                                          | Avec une facture sans commande                                                                                                     | Lot |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --- |
+| `transfer-trace.sql.ts` (payeur passé au virement)                                                               | 🔴 le garde « aucun bon engagé » est **toujours vrai** sans bon : une facture au lot, ou déjà prélevée, se proposerait en virement | P2b |
+| `bank-transfer-consistency.ts` (contrôle de nuit)                                                                | 🔴 « aucun bon » y est un écart. **Déjà vrai aujourd'hui**, voir § 7.4                                                             | P2b |
+| `prisma-collection-candidates.reader.ts`                                                                         | ne la voit pas : lecture à part, sur `invoice_collection`                                                                          | P2a |
+| `prisma-invoice-settlement-facts.reader.ts` (« Mes factures »)                                                   | débits et virements justes ; `blocked` toujours faux : écartée ou réglée autrement, elle s'afficherait à prélever                  | P2b |
+| `prisma-collection-batch.reader.ts` (`exclusions`)                                                               | invisible une fois écartée                                                                                                         | P2b |
+| `collection-procedure-list.ts`                                                                                   | 🔴 « 0 commande » retire les **avertissements de date limite** : un lot de factures libres seules se manquerait en silence         | P2a |
+| `prisma-invoice-recap.reader.ts`, `prisma-returnable-lines.reader.ts`, libellé du virement SEPA (`remittanceOf`) | justes : ils lisent les factures de la ligne                                                                                       | —   |
+| `earlier-cycle.ts`                                                                                               | une facture libre n'a pas de clôture : pas de mention « cycle passé »                                                              | —   |
+| `prisma-cycle-orders`, `prisma-detached-unpaid`, `prisma-order-engagement`, `prisma-invoice-order-states`        | lecteurs de commandes, ou de factures de période : sans objet                                                                      | —   |
+
+### 7.3 Ce que le relevé précise
+
+- **La clôture du payeur existe déjà** : `InvoicingCalendar.closesFor` et `payerPeriodOf`.
+  Rien à inventer pour « son prochain prélèvement ». `invoiceDueDay` reçoit en revanche la
+  suite de l'entité : lui passer celle du payeur.
+- **L'ordre des verrous** : l'entité, puis les lignes `orders`, puis `invoice_collection`
+  triées par identifiant (`COLLATE "C"`, comme `OrderRowsLock`). Virement, « réglée
+  autrement » et avoir suivent le même ordre. L'avoir ne tient aujourd'hui que
+  `manual_invoice` en `FOR SHARE`, que le lot ne prend pas.
+- **Le contrat des exclusions** (`CollectionExclusionView`) exige `orderId`. Il est servi :
+  les factures écartées arrivent dans une **liste à côté**, jamais dans celle-ci.
+- **Écrans touchés** : `excluded-orders`, `month-preview`, `simplified-procedure`,
+  `batch-lines`, `settle-panel` et la liste des procédures.
+
+### 7.4 Vu en chemin : une fausse alerte déjà en production
+
+Lu dans le code le 2026-12-30, **non reproduit**. Une facture libre au virement n'a pas de
+bon. Quand son virement est saisi, le contrôle de nuit y voit deux écarts
+(`allocation_order_not_settled` et `settlement_without_orders`) et sonne « Virement reçu
+incohérent » deux fois. L'argent est juste, seule l'alerte est fausse. Le code est sur `main`.
+La correction ne dépend pas de ce plan : reconnaître une facture libre (`manual_invoice`)
+et ne pas lui demander de bons.
