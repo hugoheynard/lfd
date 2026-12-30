@@ -22,7 +22,7 @@ import {
 
 /**
  * **La page de correspondance des bons** (plan
- * `reference-de-commande-du-client.md`, § 5) : dernière page du PDF,
+ * `reference-de-commande-du-client.md`, § 5) : sa page, avant l'annexe bancaire,
  * seulement quand un bon porte une référence du client ; regroupée par
  * référence, sous-totaux et total HT de la facture ; débordante sans rien
  * perdre ; déterministe. Les jours ne sont comparés à aucune horloge.
@@ -55,11 +55,11 @@ function referenced(): Invoice {
 }
 
 describe("la page de correspondance — absente sans référence", () => {
-  it("une facture dont aucun bon ne porte de référence s'arrête à la page des commandes", async () => {
+  it("une facture dont aucun bon ne porte de référence n'a que la page des commandes et l'annexe bancaire", async () => {
     const text = drawnUnicodeText(await render(issuedInvoice()));
 
     expect(text).not.toContain("Correspondance des bons");
-    expect(pagesOf(text)).toBe(2);
+    expect(pagesOf(text)).toBe(3);
   });
 });
 
@@ -73,13 +73,15 @@ describe("la page de correspondance — une facture du mois à deux références
     text = drawnUnicodeText(pdf).replace(/\u00a0/gu, " ");
   });
 
-  it("est la dernière page, après les totaux et les mentions", () => {
-    expect(pagesOf(text)).toBe(3);
+  it("suit les totaux et les mentions, avant l'annexe bancaire", () => {
+    expect(pagesOf(text)).toBe(4);
     expect(text).toContain(`Correspondance des bons — facture ${state.number}`);
     expect(text.indexOf("Commandes facturées")).toBeLessThan(
       text.indexOf("Correspondance des bons"),
     );
-    expect(text).toContain("page 3 / 3");
+    expect(text.indexOf("Correspondance des bons")).toBeLessThan(
+      text.indexOf("Annexe — Coordonnées bancaires"),
+    );
   });
 
   it("regroupe par référence dans l'ordre de la première commande, « Sans référence » en dernier", () => {

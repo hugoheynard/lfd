@@ -102,6 +102,9 @@ describe("PDF d'une facture rien à payer", () => {
     expect(printed).toContain(NOTHING_DUE_TEXT);
     expect(printed).not.toContain("Date d'échéance");
     expect(printed).not.toContain("Prélèvement SEPA");
-    expect(printed).not.toContain("IBAN");
+    // L'annexe donne le RIB pour information ; la facture elle-même n'en dit rien.
+    const [body = ""] = printed.split("Annexe — Coordonnées bancaires");
+    expect(body).not.toContain("IBAN");
+    expect(printed).toContain("elle ne change pas le mode de règlement");
   });
 });

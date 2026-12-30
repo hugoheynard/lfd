@@ -151,7 +151,7 @@ describe("renderInvoicePdf — ce que la facture imprime", () => {
       "ORD-001 · reçue le 12/09/2026",
       "ORD-002 · reçue le 13/09/2026",
       `${state.number} — ${state.seller.name}`,
-      "page 1 / 2",
+      "page 1 / 3",
     ]) {
       expect(printed).toContain(expected);
     }
@@ -260,9 +260,12 @@ describe("renderInvoicePdf — ce que la facture imprime", () => {
       issueInput({ paymentMeans: { code: "59", mandateReference: "RUM-PORT-1" } }),
     );
     for (const invoice of [sepa, issuedInvoice()]) {
-      const printed = drawnUnicodeText(await render(invoice));
-      expect(printed).not.toContain("virement");
-      expect(printed).not.toContain("IBAN");
+      // Avant l'annexe, qui donne le RIB sur toute facture.
+      const [body = ""] = drawnUnicodeText(await render(invoice)).split(
+        "Annexe — Coordonnées bancaires",
+      );
+      expect(body).not.toContain("virement");
+      expect(body).not.toContain("IBAN");
     }
   });
 

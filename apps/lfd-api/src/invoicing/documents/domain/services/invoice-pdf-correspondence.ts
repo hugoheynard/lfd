@@ -18,12 +18,12 @@ import { day, euros } from "./invoice-pdf-wording.js";
 
 /**
  * **La page de correspondance des bons** (plan
- * `reference-de-commande-du-client.md`, § 5) : la DERNIÈRE page du PDF, après
- * les totaux et les mentions, pour le client qui repointe nos factures sur
+ * `reference-de-commande-du-client.md`, § 5) : sa propre page, après les totaux
+ * et les mentions et avant l'annexe bancaire, pour le client qui repointe nos factures sur
  * ses bons de commande. La première page ne change pas.
  *
  * Elle n'est dessinée que si un bon porte une référence du client
- * (`orderCorrespondenceOf`) : une pièce sans référence garde ses octets.
+ * (`orderCorrespondenceOf`).
  * Elle déborde sur autant de pages qu'il faut, le titre et l'en-tête des
  * colonnes rappelés en tête de chacune ; un groupe ne laisse jamais son titre
  * seul en bas d'une page.

@@ -68,7 +68,7 @@ flowchart LR
 
 ### La page de correspondance des bons
 
-Dernière page du PDF, après les totaux et les mentions :
+Sa propre page, après les totaux et les mentions, avant l'annexe bancaire :
 
 ```
 Correspondance des bons — facture F-2026-11-0042

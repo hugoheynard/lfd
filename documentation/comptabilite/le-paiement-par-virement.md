@@ -193,7 +193,17 @@ admin/accounting/legal-entities/:id/transfer-due-days` `{ days }` (400
   TARGET2 des lots) : échéance un mercredi → en retard le jeudi ; un
   vendredi, un samedi ou un dimanche → le lundi ; le 24 décembre → le 28. Les jours de retard se comptent ensuite depuis l'échéance imprimée.
 - **Le PDF** porte le bloc « Règlement par virement » avec IBAN et
-  référence. **L'e-mail** « facture émise »
+  référence.
+- **L'annexe « Coordonnées bancaires »** (demandée par Hugo le 2026-12-30) :
+  la dernière page de **toute** facture, quel que soit son mode de règlement,
+  donne le RIB de l'entité (titulaire, adresse, IBAN, BIC, et le découpage
+  banque / guichet / compte / clé d'un compte français). Une facture au virement
+  le dit donc deux fois : son bloc ne bouge pas. Ailleurs, la page dit qu'elle ne
+  change pas le mode de règlement. Lue sur le vendeur figé ; ni sur un avoir, ni
+  sans IBAN figé. Le XML Factur-X n'en dit rien. Un PDF déjà rangé n'est jamais
+  redessiné : seules les factures rendues depuis la portent
+  (`apps/lfd-api/src/invoicing/documents/domain/services/invoice-pdf-bank-details.ts`).
+- **L'e-mail** « facture émise »
   (`apps/lfd-api/src/mail/templates/invoice-issued-mail.ts`) ne porte aucune
   coordonnée bancaire ; un test le tient
   (`mail/templates/__tests__/invoice-issued-mail.spec.ts`).
