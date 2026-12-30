@@ -1,3 +1,5 @@
+import { FixedIdGenerator } from "../../../../../../platform/id/fixed-id-generator.js";
+import { RecordedOverrides } from "../../../../domain/ports/__tests__/item-limit-override-doubles.js";
 import { FixedAwaitingPlans } from "../../../../application/commands/__tests__/plan-doubles.js";
 import { DirectUnitOfWork } from "../../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { ProposedThirdPartyApps } from "../../../../../third-party-apps/domain/ports/__tests__/third-party-app-choices-doubles.js";
@@ -115,6 +117,8 @@ function scene(
     journal,
     new ProposedThirdPartyApps(),
     promotionBuyers,
+    new RecordedOverrides(),
+    new FixedIdGenerator("ovr"),
   );
   const quote = new QuoteParticularBackorderHandler(
     particulars,

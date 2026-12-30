@@ -52,9 +52,11 @@ export class EstimateOfferedParticularOrderHandler implements IQueryHandler<
             query.payload,
             "estimate",
             PLACEMENT_POLICY,
+            query.exceedItemLimits,
           ),
         this.cutoffNotice,
         query.payload,
+        query.exceedItemLimits,
       ),
     );
   }

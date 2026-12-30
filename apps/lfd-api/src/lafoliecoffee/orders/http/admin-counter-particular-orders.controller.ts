@@ -26,6 +26,7 @@ import {
 } from "../application/commands/place-particular-order-at-counter.command.js";
 import { EstimateParticularOrderAtCounterQuery } from "../application/queries/estimate-particular-order-at-counter.query.js";
 import { ReadCounterParticularShelfPricesQuery } from "../application/queries/read-counter-particular-shelf-prices.js";
+import { mayExceedItemLimits } from "./item-limit-override-permissions.js";
 import { AgentRead } from "../../../platform/agent-reads/agent-read.decorator.js";
 
 /**
@@ -94,6 +95,7 @@ export class AdminCounterParticularOrdersController {
         payload,
         hasStaffPermission(permissions, "b2b_offer_order:write"),
         hasStaffPermission(permissions, "events:write"),
+        mayExceedItemLimits(permissions),
       ),
     );
   }
@@ -121,6 +123,7 @@ export class AdminCounterParticularOrdersController {
         intentKey,
         hasStaffPermission(permissions, "b2b_offer_order:write"),
         hasStaffPermission(permissions, "events:write"),
+        mayExceedItemLimits(permissions),
       ),
     );
     return { id: placed.id, orderNumber: placed.orderNumber, totalCents: placed.totalCents };

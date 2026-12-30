@@ -18,10 +18,16 @@ import type { PlaceParticularOrderAtCounterResult } from "../commands/place-part
 import { prepareCounterParticularOrder } from "./counter-particular-order-preparation.js";
 import type { CounterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
+import {
+  type ItemLimitOverridePorts,
+  recordPlacementOverrides,
+} from "./item-limit-override-recording.js";
 import type { StaffPlacementBinding } from "./staff-order-placement.js";
+import type { ExceededItemLimit } from "../../../order-cutoffs/index.js";
+import { justifyItemLimitOverrides } from "../../domain/services/item-limit-overrides.js";
 
 /** Ce que la passation réglée en boutique lit et écrit. */
-export interface ShopTillParticularPlacementPorts {
+export interface ShopTillParticularPlacementPorts extends ItemLimitOverridePorts {
   readonly particulars: ParticularStandingReader;
   readonly drafting: OrderDrafting;
   readonly promotionBuyers: Pick<CounterFichePromotionBuyer, "of">;
@@ -34,10 +40,18 @@ export interface ShopTillParticularPlacementPorts {
   readonly thirdPartyApps: ThirdPartyAppChoices;
 }
 
+/** Les limites de produit passées, et pourquoi ; motif nul : aucune. */
+interface PassedLimits {
+  readonly exceeded: readonly ExceededItemLimit[];
+  readonly reason: string | null;
+}
+
 /** Une commande de particulier notée par l'équipe : qui saisit, et le panier. */
 export interface ShopTillParticularRequest {
   readonly staffUserId: string;
   readonly payload: CounterParticularOrderPayload;
+  /** Celui qui saisit peut-il passer outre la limite d'un produit ? Lu en base par la porte. */
+  readonly exceedItemLimits: boolean;
 }
 
 /**
@@ -76,7 +90,7 @@ export class ShopTillParticularPlacement {
     );
     // Sans société, la composition ne consulte jamais le registre des
     // dérogations : `waiverUsed` vaut `null` et n'est pas lu.
-    const { order } = await prepareCounterParticularOrder(
+    const { order, exceeded } = await prepareCounterParticularOrder(
       {
         particulars: this.ports.particulars,
         drafting: this.ports.drafting,
@@ -86,9 +100,16 @@ export class ShopTillParticularPlacement {
       payload,
       "checkout",
       policy,
+      request.exceedItemLimits,
+    );
+    // Avant toute écriture : une limite passée sans motif rend la clé d'intention.
+    const reason = justifyItemLimitOverrides(
+      exceeded,
+      payload.itemLimitOverrideReason,
+      order.amounts().lines,
     );
     await this.settle(order, payload.expectedTotalCents, settlement);
-    const placed = await this.persist(order, payload.requestedDeliveryDate, binding, seal);
+    const placed = await this.persist(order, request, { exceeded, reason }, binding, seal);
     this.ports.events.publish(
       new OrderPlacedEvent(
         placed.id,
@@ -116,15 +137,22 @@ export class ShopTillParticularPlacement {
 
   private persist(
     order: Order,
-    requestedDeliveryDate: string,
+    { staffUserId, payload }: ShopTillParticularRequest,
+    passed: PassedLimits,
     binding: StaffPlacementBinding,
     seal: (result: PlaceParticularOrderAtCounterResult) => Promise<void>,
   ): Promise<PlacedOrder> {
     const { ports } = this;
     return ports.unitOfWork.run(async () => {
       await binding.beforePlace();
-      await ports.drafting.holdSupply(order, requestedDeliveryDate);
+      await ports.drafting.holdSupply(order, payload.requestedDeliveryDate);
       const written = await ports.orders.place(order);
+      await recordPlacementOverrides(ports, {
+        orderId: written.id,
+        staffUserId,
+        serviceDay: payload.requestedDeliveryDate,
+        ...passed,
+      });
       await ports.durable.publish(new CommerceOrderPlacedFact(written.id).durableFact());
       await binding.afterPlace(written);
       await seal({

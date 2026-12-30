@@ -17,10 +17,16 @@ import { prepareOfferedParticularOrder } from "./offered-particular-order-prepar
 import type { CounterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
 import { publishOrderOffered } from "./order-offering.js";
+import {
+  type ItemLimitOverridePorts,
+  recordPlacementOverrides,
+} from "./item-limit-override-recording.js";
 import type { StaffPlacementBinding } from "./staff-order-placement.js";
+import type { ExceededItemLimit } from "../../../order-cutoffs/index.js";
+import { justifyItemLimitOverrides } from "../../domain/services/item-limit-overrides.js";
 
 /** Ce que la passation offerte à un particulier lit et écrit. */
-export interface OfferedParticularPlacementPorts {
+export interface OfferedParticularPlacementPorts extends ItemLimitOverridePorts {
   readonly particulars: ParticularStandingReader;
   readonly drafting: OrderDrafting;
   readonly promotionBuyers: Pick<CounterFichePromotionBuyer, "of">;
@@ -31,10 +37,18 @@ export interface OfferedParticularPlacementPorts {
   readonly cancellationDeadline: CustomerCancellationDeadline;
 }
 
+/** Les limites de produit passées, et pourquoi ; motif nul : aucune. */
+interface PassedLimits {
+  readonly exceeded: readonly ExceededItemLimit[];
+  readonly reason: string | null;
+}
+
 /** Une commande offerte à un particulier : qui saisit, et le panier avec son motif. */
 export interface OfferedParticularRequest {
   readonly staffUserId: string;
   readonly payload: OfferedParticularOrderPayload;
+  /** Celui qui saisit peut-il passer outre la limite d'un produit ? Lu en base par la porte. */
+  readonly exceedItemLimits: boolean;
 }
 
 /**
@@ -60,7 +74,7 @@ export class OfferedParticularPlacement {
     seal: (result: PlaceOfferedParticularOrderResult) => Promise<void>,
   ): Promise<PlaceOfferedParticularOrderResult> {
     const { payload } = request;
-    const { order } = await prepareOfferedParticularOrder(
+    const { order, exceeded } = await prepareOfferedParticularOrder(
       {
         particulars: this.ports.particulars,
         drafting: this.ports.drafting,
@@ -70,6 +84,13 @@ export class OfferedParticularPlacement {
       payload,
       "checkout",
       policy,
+      request.exceedItemLimits,
+    );
+    // Avant toute écriture : une limite passée sans motif rend la clé d'intention.
+    const reason = justifyItemLimitOverrides(
+      exceeded,
+      payload.itemLimitOverrideReason,
+      order.amounts().lines,
     );
     // Le délai d'annulation du particulier, figé comme dans son espace.
     await this.ports.cancellationDeadline.fixOn(order);
@@ -79,6 +100,7 @@ export class OfferedParticularPlacement {
     order.deferPayment();
 
     const { placed, result } = await this.persist(order, request, offeredTotalCents, {
+      passed: { exceeded, reason },
       binding,
       seal,
     });
@@ -101,9 +123,11 @@ export class OfferedParticularPlacement {
     request: OfferedParticularRequest,
     offeredTotalCents: number,
     {
+      passed,
       binding,
       seal,
     }: {
+      readonly passed: PassedLimits;
       readonly binding: StaffPlacementBinding;
       readonly seal: (result: PlaceOfferedParticularOrderResult) => Promise<void>;
     },
@@ -117,6 +141,12 @@ export class OfferedParticularPlacement {
       await binding.beforePlace();
       await ports.drafting.holdSupply(order, payload.requestedDeliveryDate);
       const written = await ports.orders.place(order);
+      await recordPlacementOverrides(ports, {
+        orderId: written.id,
+        staffUserId: request.staffUserId,
+        serviceDay: payload.requestedDeliveryDate,
+        ...passed,
+      });
       await ports.durable.publish(new CommerceOrderPlacedFact(written.id).durableFact());
       await publishOrderOffered(ports.durable, order, written, {
         buyerUserId: payload.buyerUserId,

@@ -7,6 +7,9 @@ import { OncePerIntent } from "../../../../platform/intent/once-per-intent.js";
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
 import { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
+import { IdGenerator } from "../../../../platform/id/id-generator.js";
+import { Clock } from "../../../../platform/time/clock.js";
+import { ItemLimitOverrideRecorder } from "../../domain/ports/item-limit-override.recorder.js";
 import { OrderRepository } from "../../domain/ports/order.repository.js";
 import { OfferedParticularPlacement } from "../services/offered-particular-placement.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
@@ -53,6 +56,9 @@ export class PlaceOfferedParticularOrderHandler implements ICommandHandler<
     private readonly intents: OncePerIntent,
     cancellationDeadline: CustomerCancellationDeadline,
     promotionBuyers: CounterFichePromotionBuyer,
+    overrides: ItemLimitOverrideRecorder,
+    clock: Clock,
+    ids: IdGenerator,
   ) {
     this.placement = new OfferedParticularPlacement({
       particulars,
@@ -63,6 +69,9 @@ export class PlaceOfferedParticularOrderHandler implements ICommandHandler<
       unitOfWork,
       durable,
       cancellationDeadline,
+      overrides,
+      clock,
+      ids,
     });
   }
 
@@ -86,7 +95,11 @@ export class PlaceOfferedParticularOrderHandler implements ICommandHandler<
       OFFERED_PARTICULAR_PLACEMENT_REPLAY,
       (seal) =>
         this.placement.place(
-          { staffUserId: command.staffUserId, payload: command.payload },
+          {
+            staffUserId: command.staffUserId,
+            payload: command.payload,
+            exceedItemLimits: command.exceedItemLimits,
+          },
           PLACEMENT_POLICY,
           ORDINARY_STAFF_PLACEMENT,
           seal,

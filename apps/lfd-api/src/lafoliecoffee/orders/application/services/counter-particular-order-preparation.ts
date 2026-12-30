@@ -48,6 +48,9 @@ export async function prepareCounterParticularOrder(
   caller: PricingCaller,
   // `PLACEMENT_POLICY` pour la saisie ; celle du reliquat pour sa transformation.
   policy: DraftPolicy,
+  // Le droit de celui qui saisit, jamais celui du client : dans son espace, le
+  // particulier ne passe outre aucune limite de produit.
+  exceedItemLimits: boolean,
 ): Promise<DraftedOrder> {
   // Sans règlement dit : à la caisse, au retrait — comme `counterOutsideSettlementOf`.
   ensureShopTillPickup(payload.fulfillmentMethod, payload.settlement?.venue ?? "shop_till");
@@ -65,8 +68,7 @@ export async function prepareCounterParticularOrder(
       buyerKind: REGISTERED_BUYER,
       // Le public des promotions, lui, suit la fiche (compte, ou réglage).
       promotionBuyerKind,
-      // Le particulier ne passe pas outre la limite d'un produit dans son espace.
-      exceedItemLimits: false,
+      exceedItemLimits,
       // L'équipe commande ce qu'il faut : pas de minimum d'achat (Hugo, 2026-11-23).
       minimumsWaived: true,
     },

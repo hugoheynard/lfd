@@ -27,20 +27,22 @@ export interface EstimatedParticularContent {
  * Un refus de la composition revient comme `refusal`, avec les mots de la
  * passation ; la fiche choisie qui n'est pas un particulier reste une erreur,
  * comme à la passation. Aucun avertissement : ni vitrine (la commande est
- * fabriquée), ni crédit (rien ne se règle chez nous). Le particulier ne passe
- * outre aucune limite de produit : `false`, comme la passation.
+ * fabriquée), ni crédit (rien ne se règle chez nous). `exceedItemLimits` : le
+ * droit de celui qui saisit, comme à la passation ; l'avis dit alors quelles
+ * limites demandent un motif.
  */
 export async function estimateParticularOrder(
   draft: () => Promise<DraftedOrder>,
   cutoffNotice: OrderCutoffNotice,
   content: EstimatedParticularContent,
+  exceedItemLimits: boolean,
 ): Promise<AdminOrderEstimateView> {
   const drafted = await draftOrRefusal(draft);
   const cutoff = await cutoffNotice.forDay(
     content.lines.map((line) => line.sku),
     content.requestedDeliveryDate,
     PLANNED_SUPPLY.supply,
-    false,
+    exceedItemLimits,
     "staff",
   );
   if (!("order" in drafted)) {

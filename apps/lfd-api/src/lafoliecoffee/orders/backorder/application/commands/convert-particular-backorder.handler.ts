@@ -16,6 +16,8 @@ import { OrderDrafting } from "../../../application/services/order-drafting.serv
 import { ensureMayOffer } from "../../../application/services/order-offering.js";
 import { ShopTillParticularPlacement } from "../../../application/services/shop-till-particular-placement.js";
 import type { StaffPlacementBinding } from "../../../application/services/staff-order-placement.js";
+import { IdGenerator } from "../../../../../platform/id/id-generator.js";
+import { ItemLimitOverrideRecorder } from "../../../domain/ports/item-limit-override.recorder.js";
 import { OrderRepository } from "../../../domain/ports/order.repository.js";
 import { BackorderRepository } from "../../domain/ports/backorder.repository.js";
 import { BackorderReplayReader } from "../../domain/ports/backorder-replay.reader.js";
@@ -49,7 +51,8 @@ type Placed = { readonly id: string; readonly orderNumber: string; readonly tota
  * figé et le total vu vivent dans ces passations : la transformation ne peut
  * pas les oublier.
  *
- * Aucune dérogation d'heure limite : elles sont tenues par société. Le plan
+ * Aucune dérogation d'heure limite : elles sont tenues par société ; aucune
+ * limite de produit passée outre : cette saisie n'a pas de motif. Le plan
  * arrêté et le jour même passent par les règles de journée de la saisie du
  * comptoir (« hors plan », décision 15).
  *
@@ -80,6 +83,8 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
     private readonly journal: Journal,
     thirdPartyApps: ThirdPartyAppChoices,
     promotionBuyers: CounterFichePromotionBuyer,
+    overrides: ItemLimitOverrideRecorder,
+    ids: IdGenerator,
   ) {
     const ports = {
       particulars,
@@ -91,6 +96,9 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
       durable,
       cancellationDeadline,
       thirdPartyApps,
+      overrides,
+      clock,
+      ids,
     };
     this.shopTill = new ShopTillParticularPlacement(ports);
     this.offered = new OfferedParticularPlacement(ports);
@@ -156,7 +164,7 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
     const sealAs = (placed: Placed): Promise<void> => seal(resultOf(venue, placed));
     if (entry.venue === "shop_till") {
       const placed = await this.shopTill.place(
-        { staffUserId, payload: entry.payload },
+        { staffUserId, payload: entry.payload, exceedItemLimits: false },
         policy,
         binding,
         sealAs,
@@ -164,7 +172,7 @@ export class ConvertParticularBackorderHandler implements ICommandHandler<
       return resultOf(venue, placed);
     }
     const placed = await this.offered.place(
-      { staffUserId, payload: entry.payload },
+      { staffUserId, payload: entry.payload, exceedItemLimits: false },
       policy,
       binding,
       sealAs,

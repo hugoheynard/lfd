@@ -6,6 +6,7 @@ import {
   expectedTotalCentsSchema,
   hasAddressWhenDelivered,
   hasPickupPointWhenPickedUp,
+  itemLimitOverrideReasonSchema,
   orderContentShape,
   pickupPointIssue,
 } from "@lfd/contracts";
@@ -27,6 +28,8 @@ export const offeredParticularOrderPayloadSchema = z
     buyerUserId: z.string().trim().min(1, "client requis"),
     offer: orderOfferSchema,
     ...orderContentShape,
+    /** Pourquoi l'équipe passe outre la limite d'un produit ; exigé si une limite l'est. */
+    itemLimitOverrideReason: itemLimitOverrideReasonSchema.optional(),
     // Le TTC vu à l'écran : zéro, puisque la commande est offerte.
     expectedTotalCents: expectedTotalCentsSchema,
   })

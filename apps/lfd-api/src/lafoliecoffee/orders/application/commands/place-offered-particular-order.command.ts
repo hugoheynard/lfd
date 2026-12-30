@@ -19,6 +19,8 @@ export class PlaceOfferedParticularOrderCommand {
      * porte staff : sans lui, la route refuse.
      */
     readonly mayOffer: boolean,
+    /** Le droit de passer outre la limite d'un produit, lu en base par la porte. */
+    readonly exceedItemLimits: boolean = false,
   ) {}
 }
 

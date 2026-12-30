@@ -17,6 +17,9 @@ import {
 import { RecordingDurable } from "../../commands/__tests__/durable-doubles.js";
 import { OfferedParticularPlacement } from "../offered-particular-placement.js";
 import { type DraftPolicy, PLACEMENT_POLICY } from "../order-drafting.service.js";
+import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
+import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
+import { RecordedOverrides } from "../../../domain/ports/__tests__/item-limit-override-doubles.js";
 import { ShopTillParticularPlacement } from "../shop-till-particular-placement.js";
 import type { StaffPlacementBinding } from "../staff-order-placement.js";
 
@@ -56,6 +59,9 @@ function scene() {
     durable: new RecordingDurable(),
     cancellationDeadline: new CustomerCancellationDeadline(new FixedCancellationSettings()),
     thirdPartyApps: new ProposedThirdPartyApps(),
+    overrides: new RecordedOverrides(),
+    clock: new FixedClock(new Date("2026-01-15T09:00:00.000Z")),
+    ids: new FixedIdGenerator("ovr"),
   };
   const seal = (): Promise<void> => {
     trace.push("seal");
@@ -77,7 +83,7 @@ describe("ShopTillParticularPlacement — réglée en boutique, partagée", () =
     const { shopTill, placed, seal } = scene();
 
     await shopTill.place(
-      { staffUserId: STAFF, payload: counterPayload() },
+      { staffUserId: STAFF, exceedItemLimits: false, payload: counterPayload() },
       PLACEMENT_POLICY,
       tracingBinding([]),
       seal,
@@ -96,7 +102,7 @@ describe("ShopTillParticularPlacement — réglée en boutique, partagée", () =
     const { shopTill, placed, seal } = scene();
 
     await shopTill.place(
-      { staffUserId: STAFF, payload: counterPayload() },
+      { staffUserId: STAFF, exceedItemLimits: false, payload: counterPayload() },
       OFFERED_DELIVERY_POLICY,
       tracingBinding([]),
       seal,
@@ -109,7 +115,7 @@ describe("ShopTillParticularPlacement — réglée en boutique, partagée", () =
     const { shopTill, trace, seal } = scene();
 
     await shopTill.place(
-      { staffUserId: STAFF, payload: counterPayload() },
+      { staffUserId: STAFF, exceedItemLimits: false, payload: counterPayload() },
       PLACEMENT_POLICY,
       tracingBinding(trace),
       seal,
@@ -123,7 +129,11 @@ describe("ShopTillParticularPlacement — réglée en boutique, partagée", () =
 
     await expect(
       shopTill.place(
-        { staffUserId: STAFF, payload: counterPayload({ expectedTotalCents: 1 }) },
+        {
+          staffUserId: STAFF,
+          exceedItemLimits: false,
+          payload: counterPayload({ expectedTotalCents: 1 }),
+        },
         PLACEMENT_POLICY,
         tracingBinding(trace),
         seal,
@@ -141,6 +151,7 @@ describe("OfferedParticularPlacement — offerte au particulier, partagée", () 
     const result = await offered.place(
       {
         staffUserId: STAFF,
+        exceedItemLimits: false,
         payload: { ...counterPayload({ expectedTotalCents: 0 }), offer: OFFER },
       },
       OFFERED_DELIVERY_POLICY,

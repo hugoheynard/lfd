@@ -9,6 +9,9 @@ import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.
 import { ParticularStandingReader } from "../../../account/domain/ports/particular-standing.reader.js";
 import { ThirdPartyAppChoices } from "../../../third-party-apps/index.js";
 import { CustomerCancellationDeadline } from "../../cancellation/application/services/customer-cancellation-deadline.js";
+import { IdGenerator } from "../../../../platform/id/id-generator.js";
+import { Clock } from "../../../../platform/time/clock.js";
+import { ItemLimitOverrideRecorder } from "../../domain/ports/item-limit-override.recorder.js";
 import { OrderRepository } from "../../domain/ports/order.repository.js";
 import { ensureMayOffer } from "../services/order-offering.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
@@ -62,6 +65,9 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
     thirdPartyApps: ThirdPartyAppChoices,
     promotionBuyers: CounterFichePromotionBuyer,
     private readonly purchaseOrders: EventPurchaseOrders,
+    overrides: ItemLimitOverrideRecorder,
+    clock: Clock,
+    ids: IdGenerator,
   ) {
     this.placement = new ShopTillParticularPlacement({
       particulars,
@@ -73,6 +79,9 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
       durable,
       cancellationDeadline,
       thirdPartyApps,
+      overrides,
+      clock,
+      ids,
     });
   }
 
@@ -101,7 +110,11 @@ export class PlaceParticularOrderAtCounterHandler implements ICommandHandler<
           await this.purchaseOrders.judge(supply);
         }
         return this.placement.place(
-          { staffUserId: command.staffUserId, payload: command.payload },
+          {
+            staffUserId: command.staffUserId,
+            payload: command.payload,
+            exceedItemLimits: command.exceedItemLimits,
+          },
           PLACEMENT_POLICY,
           eventSupplyBinding(this.purchaseOrders, supply, command.staffUserId),
           seal,

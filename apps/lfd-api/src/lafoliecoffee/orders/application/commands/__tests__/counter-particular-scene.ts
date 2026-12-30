@@ -17,6 +17,8 @@ import {
   FixedStopwatch,
   RecordingTimings,
 } from "../../../../../platform/metrics/__tests__/metrics-doubles.js";
+import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
+import { RecordedOverrides } from "../../../domain/ports/__tests__/item-limit-override-doubles.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   ParticularStandingReader,
@@ -273,6 +275,7 @@ export function counterScene(
   });
   const composition = drafting();
   const purchaseOrders = new RecordingPurchaseOrders();
+  const overrides = new RecordedOverrides();
   const thirdPartyApps = new ProposedThirdPartyApps(LISTED_APPS);
   const handler = new PlaceParticularOrderAtCounterHandler(
     particulars,
@@ -286,6 +289,9 @@ export function counterScene(
     thirdPartyApps,
     promotionBuyers,
     purchaseOrders,
+    overrides,
+    new FixedClock(PRICED_AT),
+    new FixedIdGenerator("ovr"),
   );
   // La commande offerte à un particulier : le même mur, la même composition.
   const offerer = new PlaceOfferedParticularOrderHandler(
@@ -298,6 +304,9 @@ export function counterScene(
     inMemoryIntents(),
     new CustomerCancellationDeadline(new FixedCancellationSettings()),
     promotionBuyers,
+    overrides,
+    new FixedClock(PRICED_AT),
+    new FixedIdGenerator("ovr"),
   );
   const cutoffNotice = new OrderCutoffNotice(
     deadlineOf({ cutoffs: { list: () => Promise.resolve([]) }, catalog }),
@@ -327,5 +336,6 @@ export function counterScene(
     published,
     durable,
     purchaseOrders,
+    overrides,
   };
 }

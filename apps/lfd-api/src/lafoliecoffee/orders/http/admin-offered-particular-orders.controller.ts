@@ -20,6 +20,7 @@ import {
   PlaceOfferedParticularOrderCommand,
   type PlaceOfferedParticularOrderResult,
 } from "../application/commands/place-offered-particular-order.command.js";
+import { mayExceedItemLimits } from "./item-limit-override-permissions.js";
 import { EstimateOfferedParticularOrderQuery } from "../application/queries/estimate-offered-particular-order.query.js";
 
 /**
@@ -54,9 +55,14 @@ export class AdminOfferedParticularOrdersController {
     @StaffUserId() staffUserId: string,
     @Body(new ZodBody(offeredParticularOrderEstimatePayloadSchema))
     payload: OfferedParticularOrderEstimatePayload,
+    @StaffPermissions() permissions: readonly StaffPermission[],
   ): Promise<AdminOrderEstimateView> {
     return this.queries.execute<EstimateOfferedParticularOrderQuery, AdminOrderEstimateView>(
-      new EstimateOfferedParticularOrderQuery(staffUserId, payload),
+      new EstimateOfferedParticularOrderQuery(
+        staffUserId,
+        payload,
+        mayExceedItemLimits(permissions),
+      ),
     );
   }
 
@@ -82,6 +88,7 @@ export class AdminOfferedParticularOrdersController {
         payload,
         intentKey,
         hasStaffPermission(permissions, "b2b_offer_order:write"),
+        mayExceedItemLimits(permissions),
       ),
     );
     return {

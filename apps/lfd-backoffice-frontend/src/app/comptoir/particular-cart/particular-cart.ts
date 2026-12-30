@@ -7,7 +7,11 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
+import {
+  ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH,
+  type FulfillmentWindow,
+  type PickupAddressView,
+} from '@lfd/contracts';
 import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import type { TotalRow } from '@lfd/b2b-ui/order';
 import { orderTotalRows } from '@lfd/b2b-ui/order';
@@ -24,6 +28,13 @@ import {
   type FoldViewToggleOption,
 } from 'fold-ng';
 
+import {
+  asksItemLimitReason,
+  exceededSummaryOf,
+  itemLimitBlockerOf,
+  itemLimitNoticesOf,
+} from '../../commandes/nouvelle-commande/item-limits';
+import { particularRefusalText } from '../particular-limit-refusal';
 import type { CartStore } from '../../commandes/nouvelle-commande/cart.store';
 import { MontantsPanier } from '../../commandes/nouvelle-commande/montants-panier/montants-panier';
 import { OfferReasonFields } from '../../commandes/nouvelle-commande/offer-reason-fields/offer-reason-fields';
@@ -106,6 +117,9 @@ export class ParticularCart {
   readonly requestedDate = model('');
   readonly window = model<FulfillmentWindow | null>(null);
   readonly note = model('');
+  /** « Passer outre » la limite d'un produit : le geste ouvert, et son motif. */
+  readonly limitOverriding = model(false);
+  readonly limitReason = model('');
   readonly estimate = input<AdminOrderEstimateView | null>(null);
   /** Le devis courant répond à la saisie à l'écran. */
   readonly estimateReady = input(false);
@@ -228,6 +242,43 @@ export class ParticularCart {
   protected readonly summary = computed(() =>
     estimateSummary(this.cart().itemCount(), this.totalRows()),
   );
+  /** Le mot de chaque ligne fermée par la limite de son produit, par SKU. */
+  protected readonly limitNotices = computed(() =>
+    itemLimitNoticesOf(this.estimate()?.cutoff ?? null),
+  );
+  /** Les produits que l'équipe peut passer outre, nommés ensemble ; `null` : aucun. */
+  protected readonly exceededSummary = computed(() =>
+    exceededSummaryOf(
+      this.shownLines().filter((line) => this.limitNotices().get(line.sku)?.kind === 'exceeded'),
+      this.requestedDate(),
+    ),
+  );
+  protected readonly limitReasonHint = computed(
+    () =>
+      `Obligatoire, consigné sur la commande. ${String(this.limitReason().trim().length)} / ${String(ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH)} caractères.`,
+  );
+  /** Ce qui retient tant que le motif manque ; le résumé dit déjà la limite passée. */
+  private readonly limitBlockers = computed<readonly string[]>(() => {
+    const cutoff = this.estimate()?.cutoff ?? null;
+    const blocker = asksItemLimitReason(cutoff)
+      ? itemLimitBlockerOf(cutoff, this.limitOverriding(), this.limitReason())
+      : null;
+    return blocker === null ? [] : [blocker];
+  });
+  /** Le refus du devis ; « trop tard » nomme le produit quand c'est lui qui ferme. */
+  private readonly refusal = computed(() => {
+    const refusal = this.estimate()?.refusal ?? null;
+    return refusal === null
+      ? null
+      : {
+          ...refusal,
+          message: particularRefusalText(
+            refusal,
+            this.estimate()?.cutoff ?? null,
+            this.cart().pricedLines(),
+          ),
+        };
+  });
   protected readonly warnings = computed(
     () => this.estimate()?.warnings.map((notice) => notice.message) ?? [],
   );
@@ -236,7 +287,11 @@ export class ParticularCart {
     planArrestNoteOf(this.estimate()?.cutoff ?? null, false),
   );
 
-  protected readonly blockers = computed(() => [...this.pageBlockers(), ...this.entryBlockers()]);
+  protected readonly blockers = computed(() => [
+    ...this.pageBlockers(),
+    ...this.entryBlockers(),
+    ...this.limitBlockers(),
+  ]);
   private readonly entryBlockers = computed<readonly string[]>(() => {
     const facts = {
       empty: this.cart().isEmpty(),
@@ -244,7 +299,7 @@ export class ParticularCart {
       hasSlots: this.slots().length > 0,
       window: this.window(),
       requestedDate: this.requestedDate(),
-      refusal: this.estimate()?.refusal ?? null,
+      refusal: this.refusal(),
     };
     const offer = this.offer();
     if (offer !== null && offer.offering()) {

@@ -26,10 +26,8 @@ import {
   NO_EXTERNAL_ORDER_NUMBER,
 } from "../../domain/ports/external-order-number-policy.js";
 import type { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
-import {
-  itemLimitOverridesOf,
-  justifyItemLimitOverrides,
-} from "../../domain/services/item-limit-overrides.js";
+import { justifyItemLimitOverrides } from "../../domain/services/item-limit-overrides.js";
+import { recordPlacementOverrides } from "./item-limit-override-recording.js";
 import { isCounterEntry } from "../../domain/services/order-supply-rules.js";
 import { paymentUrlFor } from "../../domain/services/payment-link.js";
 import { ensureTotalSeen } from "../../domain/services/seen-total.js";
@@ -333,22 +331,13 @@ export class StaffOrderPlacement {
     request: StaffPlacementRequest,
     debts: DeadlineDebts,
   ): Promise<void> {
-    const serviceDay = request.payload.requestedDeliveryDate;
-    if (debts.overrideReason === null || serviceDay === null) {
-      return;
-    }
-    await this.ports.overrides.record(
-      itemLimitOverridesOf({
-        exceeded: debts.exceeded,
-        orderId,
-        staffUserId: request.staffUserId,
-        reason: debts.overrideReason,
-        serviceDay,
-        origin: "placement",
-        at: this.ports.clock.now(),
-        nextId: () => this.ports.ids.next(),
-      }),
-    );
+    await recordPlacementOverrides(this.ports, {
+      orderId,
+      staffUserId: request.staffUserId,
+      serviceDay: request.payload.requestedDeliveryDate,
+      exceeded: debts.exceeded,
+      reason: debts.overrideReason,
+    });
   }
 
   /**

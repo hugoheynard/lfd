@@ -174,3 +174,43 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
     expect(el(fixture).textContent).toContain('2,11');
   });
 });
+
+/** Régression (2026-12-30) : la limite d'un produit bloquait le particulier, sans recours. */
+describe('ParticularCart — passer outre la limite d’un produit', () => {
+  function limited(): ComponentFixture<ParticularCart> {
+    const fixture = mount();
+    fixture.componentInstance.window.set({ start: '08:00', end: '09:00' });
+    fixture.componentRef.setInput('estimateReady', true);
+    fixture.componentRef.setInput('estimate', {
+      amounts: null,
+      cutoff: {
+        status: 'open',
+        until: null,
+        exceeded: [{ sku: 'S1', daysBefore: 2, time: '12:00' }],
+        closedByItemLimit: [{ sku: 'S1', exceedable: true }],
+      },
+      refusal: null,
+      warnings: [],
+    });
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('nomme le produit et retient, puis laisse valider avec un motif', () => {
+    const fixture = limited();
+    expect(el(fixture).querySelector('[data-item-limit-summary]')?.textContent).toContain(
+      'Baguette',
+    );
+    expect(el(fixture).querySelector('[data-validate]')).toBeNull();
+
+    el(fixture).querySelector<HTMLButtonElement>('[data-item-limit-override]')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.limitOverriding()).toBe(true);
+    expect(el(fixture).querySelector('[data-item-limit-reason]')).not.toBeNull();
+    expect(el(fixture).querySelector('[data-validate]')).toBeNull();
+
+    fixture.componentInstance.limitReason.set('Accord de l’atelier');
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('[data-validate]')).not.toBeNull();
+  });
+});

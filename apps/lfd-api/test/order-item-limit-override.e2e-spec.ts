@@ -349,3 +349,65 @@ describe("la vue d'une commande au back-office", () => {
     expect("itemLimitOverrides" in view).toBe(false);
   });
 });
+
+/**
+ * Régression (2026-12-30) : au comptoir, une commande de particulier était
+ * refusée par la limite d'un seul produit, sans que l'équipe puisse passer outre.
+ */
+describe.each([
+  { name: "réglée en boutique", route: "/admin/counter/particular-orders", extra: {} },
+  {
+    name: "offerte",
+    route: "/admin/offered-orders/particular",
+    extra: { offer: { nature: "goodwill", note: "Geste", notifyCustomer: false } },
+  },
+])("la commande d'un particulier, $name : l'équipe passe outre pareil", ({ route, extra }) => {
+  async function particularBody(): Promise<Record<string, unknown>> {
+    const particular = await createUser(ctx.prisma, { auth0Sub: "auth0|particulier-levain" });
+    const { companyId: _company, settlement: _settlement, ...rest } = body();
+    return { ...rest, ...extra, buyerUserId: particular.id };
+  }
+
+  async function estimated(sub: string, payload: object): Promise<AdminOrderEstimateView> {
+    return jsonBody<AdminOrderEstimateView>(
+      await ctx.asSub(sub).post(`${route}/estimate`).send(payload).expect(200),
+    );
+  }
+
+  const send = (sub: string, payload: object) =>
+    ctx.asSub(sub).post(route).set(INTENT_KEY, freshIntent()).send(payload);
+
+  it("avec le droit : l'estimation chiffre et nomme la limite, le motif est exigé puis consigné", async () => {
+    await seedLimit(true);
+    const payload = await particularBody();
+    const view = await estimated(E2E_STAFF_SUB, payload);
+    expect(view.refusal).toBeNull();
+    expect(view.cutoff?.exceeded).toEqual([
+      expect.objectContaining({ sku: SKU, daysBefore: 60, time: "23:59" }),
+    ]);
+    const seen = { ...payload, expectedTotalCents: view.amounts?.totalCents };
+
+    const refused = await send(E2E_STAFF_SUB, seen).expect(409);
+    expect(refused.body).toMatchObject({ code: "orders.cutoff.item_limit_reason_required" });
+    expect(await written()).toEqual([0, 0, 0]);
+
+    const placed = await send(E2E_STAFF_SUB, {
+      ...seen,
+      itemLimitOverrideReason: "Accord de l'atelier",
+    }).expect(201);
+    expect(
+      await ctx.prisma.orderItemLimitOverride.findMany({
+        where: { orderId: jsonBody<{ id: string }>(placed).id },
+      }),
+    ).toEqual([expect.objectContaining({ sku: SKU, reason: "Accord de l'atelier" })]);
+  });
+
+  it("sans le droit : refusée, et l'avis dit quel produit la ferme", async () => {
+    await seedLimit(true);
+    const view = await estimated(WITHOUT_RIGHT, await particularBody());
+    expect(view.refusal?.code).toBe("orders.cutoff.past");
+    expect(view.cutoff?.closedByItemLimit).toEqual([
+      expect.objectContaining({ sku: SKU, exceedable: false }),
+    ]);
+  });
+});

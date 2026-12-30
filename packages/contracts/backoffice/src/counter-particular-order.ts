@@ -5,6 +5,7 @@ import {
   expectedTotalCentsSchema,
   hasAddressWhenDelivered,
   hasPickupPointWhenPickedUp,
+  itemLimitOverrideReasonSchema,
   orderContentShape,
   pickupPointIssue,
 } from "@lfd/contracts";
@@ -81,6 +82,8 @@ export type CounterParticularOrderEstimatePayload = z.infer<
 export const counterParticularOrderPayloadSchema = z
   .object({
     ...counterParticularOrderEntryShape,
+    /** Pourquoi l'équipe passe outre la limite d'un produit ; exigé si une limite l'est. */
+    itemLimitOverrideReason: itemLimitOverrideReasonSchema.optional(),
     expectedTotalCents: expectedTotalCentsSchema,
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())

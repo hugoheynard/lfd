@@ -10,5 +10,7 @@ export class EstimateOfferedParticularOrderQuery {
   constructor(
     readonly staffUserId: string,
     readonly payload: OfferedParticularOrderEstimatePayload,
+    /** Le droit de passer outre la limite d'un produit, lu en base par la porte. */
+    readonly exceedItemLimits: boolean = false,
   ) {}
 }

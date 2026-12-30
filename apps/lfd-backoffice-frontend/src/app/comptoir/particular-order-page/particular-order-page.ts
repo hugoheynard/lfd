@@ -25,6 +25,7 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CartStore, saleLineOf } from '../../commandes/nouvelle-commande/cart.store';
+import { itemLimitReasonPayloadOf } from '../../commandes/nouvelle-commande/item-limits';
 import { tomorrowIso } from '../../commandes/nouvelle-commande/draft.store';
 import {
   estimateKeyOf,
@@ -175,6 +176,9 @@ export class ParticularOrderPage {
   protected readonly requestedDate = signal(tomorrowIso());
   protected readonly window = signal<FulfillmentWindow | null>(null);
   protected readonly note = signal('');
+  /** « Passer outre » la limite d'un produit, et pourquoi. */
+  protected readonly limitOverriding = signal(false);
+  protected readonly limitReason = signal('');
 
   protected readonly submitting = signal(false);
   protected readonly placeError = signal<string | null>(null);
@@ -362,9 +366,10 @@ export class ParticularOrderPage {
     body: ParticularEstimateBody,
     total: number,
   ): Promise<PlacedParticularOrder> | null {
+    const limits = itemLimitReasonPayloadOf(this.limitOverriding(), this.limitReason());
     if (!body.offered) {
       const key = this.placeIntents.keyFor(PLACE_INTENT);
-      return this.api.place({ ...body.payload, expectedTotalCents: total }, key);
+      return this.api.place({ ...body.payload, ...limits, expectedTotalCents: total }, key);
     }
     const { offer } = body.payload;
     // Sans motif complet, rien ne part : le panier le dit déjà.
@@ -372,7 +377,10 @@ export class ParticularOrderPage {
       return null;
     }
     const key = this.placeIntents.keyFor(PLACE_INTENT);
-    return this.offeredApi.place({ ...body.payload, offer, expectedTotalCents: total }, key);
+    return this.offeredApi.place(
+      { ...body.payload, ...limits, offer, expectedTotalCents: total },
+      key,
+    );
   }
 
   /** La commande est notée, le client servi : retour à l'écran d'où l'on vient. */
@@ -389,6 +397,8 @@ export class ParticularOrderPage {
     this.settlementDraft.nextCustomer();
     this.window.set(null);
     this.note.set('');
+    this.limitOverriding.set(false);
+    this.limitReason.set('');
     this.requestedDate.set(tomorrowIso());
     // La tablette reste ouverte d'un client à l'autre : le réglage a pu changer.
     void this.loadDeliveryAvailability();

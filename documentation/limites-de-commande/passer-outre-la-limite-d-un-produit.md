@@ -92,6 +92,13 @@ l'écran lit aussi l'état de la ligne.
   qui a `lfc_product_limit_override:read`. L'avis du comptoir rend les
   dépassements et les lignes dépassables.
 
+- **La commande d'un particulier** saisie par l'équipe, réglée en boutique ou
+  offerte, passe outre pareil (demandé par Hugo le 2026-12-30) : même droit, même
+  motif, même trace. Le droit est celui de la personne qui saisit : dans son
+  espace, le particulier ne passe outre aucune limite. Sans le droit, l'écran nomme
+  le produit qui ferme au lieu de renvoyer à une autre date. La transformation d'un
+  reliquat de particulier n'en passe aucune : elle n'a pas de motif.
+
 ### 2.5 Modification
 
 - **Par l'équipe** (`RevisionCutoffs`, `orders/revision/application/services/`) :

@@ -48,6 +48,9 @@ export async function prepareOfferedParticularOrder(
   caller: PricingCaller,
   // `PLACEMENT_POLICY` pour la saisie ; celle du reliquat pour sa transformation.
   policy: DraftPolicy,
+  // Le droit de celui qui saisit, jamais celui du client : dans son espace, le
+  // particulier ne passe outre aucune limite de produit.
+  exceedItemLimits: boolean,
 ): Promise<DraftedOrder> {
   await ensureParticular(ports.particulars, payload.buyerUserId);
   // Après le mur : une fiche refusée ne lit pas le réglage.
@@ -61,7 +64,7 @@ export async function prepareOfferedParticularOrder(
       buyerKind: REGISTERED_BUYER,
       // Le public des promotions, lui, suit la fiche (compte, ou réglage).
       promotionBuyerKind,
-      exceedItemLimits: false,
+      exceedItemLimits,
       minimumsWaived: true,
       ...offerPartyOf(payload.offer),
     },

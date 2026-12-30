@@ -67,6 +67,8 @@ export class QuoteParticularBackorderHandler implements IQueryHandler<
         () => this.draft(query.staffUserId, entry, policy),
         this.cutoffNotice,
         entry.payload,
+        // Un reliquat ne passe outre aucune limite de produit.
+        false,
       ),
     );
   }
@@ -82,7 +84,7 @@ export class QuoteParticularBackorderHandler implements IQueryHandler<
       promotionBuyers: this.promotionBuyers,
     };
     return entry.venue === "shop_till"
-      ? prepareCounterParticularOrder(ports, staffUserId, entry.payload, "estimate", policy)
-      : prepareOfferedParticularOrder(ports, staffUserId, entry.payload, "estimate", policy);
+      ? prepareCounterParticularOrder(ports, staffUserId, entry.payload, "estimate", policy, false)
+      : prepareOfferedParticularOrder(ports, staffUserId, entry.payload, "estimate", policy, false);
   }
 }

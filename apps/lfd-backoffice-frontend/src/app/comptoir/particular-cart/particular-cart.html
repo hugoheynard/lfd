@@ -123,6 +123,13 @@
           (quantityChange)="cart().setQuantity(line.sku, $event)"
           (remove)="cart().remove(line.sku)"
         />
+        @if (limitNotices().get(line.sku); as notice) {
+          <fold-callout
+            [variant]="notice.kind === 'closed' ? 'alert' : 'warning'"
+            data-item-limit
+            >{{ notice.text }}</fold-callout
+          >
+        }
       </li>
     }
   </ul>
@@ -131,6 +138,36 @@
   }
 }
 
+@if (exceededSummary(); as summary) {
+  <!-- Un seul geste et un seul motif pour toutes ces lignes, comme pour un pro. -->
+  <fold-callout variant="warning" data-item-limit-summary>
+    {{ summary }}
+    @if (!limitOverriding()) {
+      <button
+        actions
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        (click)="limitOverriding.set(true)"
+        data-item-limit-override
+      >
+        Passer outre
+      </button>
+    }
+  </fold-callout>
+  @if (limitOverriding()) {
+    <fold-textarea
+      label="Motif du dépassement"
+      required
+      placeholder="Pourquoi l'équipe passe outre la limite de ces produits."
+      [rows]="2"
+      [hint]="limitReasonHint()"
+      [(value)]="limitReason"
+      data-item-limit-reason
+    />
+  }
+}
 @for (blocker of blockers(); track blocker) {
   <fold-callout variant="warning" data-blocker>{{ blocker }}</fold-callout>
 }

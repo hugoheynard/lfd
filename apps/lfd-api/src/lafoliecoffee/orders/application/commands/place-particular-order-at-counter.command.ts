@@ -19,6 +19,8 @@ export class PlaceParticularOrderAtCounterCommand {
     readonly mayOfferDelivery: boolean = false,
     /** Le droit d'écrire les événements (`events:write`), lu en base par la porte. */
     readonly mayOrderForEvent: boolean = false,
+    /** Le droit de passer outre la limite d'un produit, lu en base par la porte. */
+    readonly exceedItemLimits: boolean = false,
   ) {}
 }
 
