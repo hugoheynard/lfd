@@ -1,6 +1,6 @@
 # Plan — une seule saisie pour les pros et les particuliers
 
-> **Plan, 2026-12-30. Rien n'est bâti.** Demandé par Hugo le 2026-12-30, qui a
+> **Plan, 2026-12-30. L0 et L1a bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
 > constaté que les capacités diffèrent entre pro et particulier. L'existant décrit
 > ici a été ouvert dans le code le même jour. Contredit par `vitruve` : trois
 > objections bloquantes et huit sérieuses, reprises dans les lots (§ 6).
@@ -50,13 +50,22 @@ pressenti (panier, page, serveur) est gardé, avec deux étapes de plus avant le
 panier : il s'appuie sur le calcul et sur l'acheminement, qui doivent être communs
 d'abord. Si l'on s'arrête en route, ce qui est livré reste utile.
 
+### Ce que Hugo a décidé
+
+**Le 2026-12-30** : un seul écran (D1). Le choix « Commande pro » ou « Commande
+particulier » **reste la première étape**, sur mobile comme sur ordinateur : il
+ouvre l'écran réglé pour ce client. Il ne fait que le préparer : la clientèle et le
+prix viennent toujours du client choisi, au serveur. Depuis une fiche ou un
+brouillon, l'étape est sautée, comme aujourd'hui.
+
 ### Ce que Hugo doit décider
 
-Deux réponses suffisent pour commencer (D1 et D2) ; les autres attendent leur lot.
+Chaque question attend son lot. Tant que D2 n'est pas tranchée, les trois routes
+restent.
 
 | #   | Question                                                                                                                   | Recommandation                                                                                                          | Avant |
 | --- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----- |
-| D1  | Le 2026-11-20, « la saisie particulier et la saisie pro » est rangée parmi ce qui ne se mélange jamais. On lève la règle ? | **Oui, pour l'écran seulement.** Personnes, prix, règlements et routes du serveur restent séparés.                      | L1    |
+| D1  | Le 2026-11-20, « la saisie particulier et la saisie pro » est rangée parmi ce qui ne se mélange jamais. On lève la règle ? | **Oui, pour l'écran seulement.** Personnes, prix, règlements et routes du serveur restent séparés.                      | ✅    |
 | D2  | Une seule adresse au serveur, ou les trois d'aujourd'hui ?                                                                 | **Garder les trois.** Les réunir n'apporte rien à l'équipe, et rendrait possible un particulier « au compte ».          | L1    |
 | D3  | Le créneau de retrait : proposé d'office au pro, jamais au particulier. On aligne ?                                        | **Oui, proposé et marqué « à confirmer »** : le total s'affiche tout de suite. À part, après L3.                        | L3    |
 | D4  | Montrer à la saisie les commandes passées et les habitudes d'un particulier ?                                              | **Oui**, à qui peut saisir une commande, sans coordonnées en plus.                                                      | L6    |
@@ -232,7 +241,7 @@ le lot. L0 les écrit, tous les lots suivants les gardent.
 **Retour arrière, sauf mention** : annuler le commit et redéployer le back-office.
 Aucune donnée à défaire.
 
-#### L0 — Le filet
+#### L0 — Le filet ✅
 
 - **Change** : rien à l'écran. Des specs sur les deux pages : corps et route par
   saisie — pro au compte, par lien, offerte, comptoir, retrait immédiat, sur stock,
@@ -244,9 +253,11 @@ Aucune donnée à défaire.
   trace complète de l'ordre des écritures, pro et particulier : celle de
   `particular-placements.spec` ne voit ni la journée tenue, ni les limites
   consignées, ni les faits. L7 en dépend.
+- **Où** : `nouvelle-commande-page.spec.ts`, `particular-order-page.body.spec.ts`,
+  `particular-estimate-parity.e2e-spec.ts`, `placement-write-order.spec.ts`.
 - **Retour arrière** : sans objet.
 
-#### L1 — Le calcul du montant, commun
+#### L1 — Le calcul du montant, commun (L1a ✅, L1b à faire)
 
 - **Change** : une classe `EstimateDesk` tient le devis courant, sa fraîcheur, le
   délai maximal, l'échec dit, « Recalculer » et l'écart de total. Le particulier
@@ -313,7 +324,8 @@ Aucune donnée à défaire.
 
 - **Change** : les deux guichets, les règles, une page. Le particulier passe
   d'abord (**L5a**), le pro ensuite (**L5b**), quand L5a a servi en production. Le
-  brouillon commun prend le meilleur des deux : l'auteur dit, une lecture en échec
+  brouillon commun prend le meilleur des deux : l'auteur dit (l'API ne rend au pro
+  que l'identifiant du salarié, `savedByStaffId` : un nom s'y ajoute), une lecture en échec
   dite sans fermer la page, jamais un panier écrasé.
 - **À tenir** : les adresses, `?point=`, `?retour=`, `?brouillon=`,
   `?evenement=&bon=` et les gardes de routes ne changent pas. « Client suivant » et
