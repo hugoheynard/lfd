@@ -72,7 +72,7 @@ import { OrdersTable } from '../orders-table/orders-table';
 import { PointedOrders } from '../orders-table/pointed-orders';
 import { tableSortOf } from '../orders-table/orders-table-sort';
 import { narrowViewport } from '../../shared/viewport/narrow-viewport';
-import { OrderDraftsService } from '../order-drafts.service';
+import { OrderDraftBoardService } from '../order-draft-board.service';
 import { OpenShopCartsService } from '../open-shop-carts.service';
 import {
   OrdersStatsPanel,
@@ -549,7 +549,7 @@ export class OrdersListPage {
   protected readonly queues = inject(AdjustmentQueues);
   /** Les saisies mises de côté ; `null` tant qu'on ne le sait pas. */
   protected readonly draftCount = signal<number | null>(null);
-  private readonly drafts = inject(OrderDraftsService);
+  private readonly drafts = inject(OrderDraftBoardService);
   /** Les paniers pro en cours ; `null` tant qu'on ne le sait pas. */
   protected readonly openCartCount = signal<number | null>(null);
   private readonly openCarts = inject(OpenShopCartsService);
@@ -731,7 +731,9 @@ export class OrdersListPage {
   /** Le compte de la pastille « Brouillons » ; un échec laisse la pastille vide. */
   private async countDrafts(): Promise<void> {
     try {
-      this.draftCount.set((await this.drafts.list()).length);
+      const { rows, missing } = await this.drafts.read();
+      // Un compte partiel se lirait comme un total : la pastille reste vide.
+      this.draftCount.set(missing.length === 0 ? rows.length : null);
     } catch {
       this.draftCount.set(null);
     }

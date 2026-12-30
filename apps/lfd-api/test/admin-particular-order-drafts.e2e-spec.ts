@@ -90,7 +90,7 @@ describe(BASE, () => {
     const response = await staff().get(BASE).expect(200);
     const listed = jsonBody<ParticularOrderDraftSummaryView[]>(response);
     expect(listed).toHaveLength(1);
-    expect(listed[0]).toMatchObject({ person: { id: buyer.id }, itemCount: 3 });
+    expect(listed[0]).toMatchObject({ person: { id: buyer.id }, content: { itemCount: 3 } });
     expect(response.text).not.toContain(buyer.email);
 
     // Rattachée depuis à une société, la personne ne se commande plus ici.

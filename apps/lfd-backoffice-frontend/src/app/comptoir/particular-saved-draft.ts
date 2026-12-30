@@ -22,7 +22,10 @@ export interface ParticularEntry {
 }
 
 /** La saisie telle qu'elle est, même incomplète : ce que le brouillon garde. */
-export function particularDraftPayloadOf(entry: ParticularEntry): ParticularOrderDraftPayload {
+export function particularDraftPayloadOf(
+  entry: ParticularEntry,
+  estimatedTotalCents: number | null,
+): ParticularOrderDraftPayload {
   const { route, settlement } = entry;
   const mode = settlement.mode();
   return {
@@ -46,6 +49,7 @@ export function particularDraftPayloadOf(entry: ParticularEntry): ParticularOrde
     offerNote: route.note(),
     offerNotifiesCustomer: route.notifyCustomer(),
     itemLimitOverrideReason: entry.limitOverriding() ? entry.limitReason() : '',
+    estimatedTotalCents,
     lines: [...entry.cart.toPayloadLines()],
   };
 }

@@ -300,14 +300,18 @@ lui (Hugo, 2026-11-20).
 « Enregistrer le brouillon », sur la carte de la personne, garde la saisie telle
 qu'elle est, même incomplète. Elle se reprend depuis n'importe quel poste : les
 brouillons en attente s'affichent avant la recherche, et choisir la personne
-suffit.
+suffit. L'onglet « Brouillons » des commandes les montre aussi, mêlés à ceux des
+pros, avec une colonne « Type » ; une ligne ouvre la saisie de la personne
+(`?brouillon=`). Ils n'y sont demandés qu'à qui peut ouvrir cette saisie
+(`b2b_counter:read` et `b2b_place_order:write`).
 
 - **Un par personne, partagé par l'équipe** ; la dernière écriture gagne, et
   l'écran dit quand et par qui.
 - **Jamais un panier écrasé** : sur un panier vide le brouillon s'ouvre ; sinon
   l'écran le propose. Une réponse arrivée après un changement de personne est
   jetée.
-- **Aucun prix gardé** : la reprise relit le rayon du jour, et nomme les
+- **Aucun prix repris** : le total TTC affiché à l'enregistrement est gardé pour
+  l'onglet seul (HT pour un pro) ; la reprise relit le rayon du jour, et nomme les
   articles qui n'y sont plus. Un point de retrait fermé depuis se rechoisit.
 - **Passer la commande efface** le brouillon repris ; un brouillon resté en
   attente, non repris, demeure.

@@ -12,7 +12,15 @@
     </fold-empty-state>
   }
   @default {
-    <!-- La table des autres listes : une ligne rouvre la saisie du compte. -->
+    @for (message of missing(); track message) {
+      <fold-callout variant="warning" data-drafts-missing>
+        {{ message }}
+        <button actions foldButton type="button" size="sm" emphasis="outline" (click)="load()">
+          Réessayer
+        </button>
+      </fold-callout>
+    }
+    <!-- La table des autres listes : une ligne rouvre la saisie du client. -->
     <fold-data-table
       hover
       clickable
@@ -26,7 +34,7 @@
       (rowClick)="resume($event)"
     >
       <ng-template foldCell="savedAt" let-row>
-        <span class="odl-stack" [attr.data-draft]="row.companyId">
+        <span class="odl-stack" [attr.data-draft]="row.customerId">
           <span>{{ date(row) }}</span>
           <span class="odl-time">{{ time(row) }}</span>
         </span>
@@ -46,18 +54,25 @@
           —
         }
       </ng-template>
-      <ng-template foldCell="companyName" let-row>{{ row.companyName }}</ng-template>
+      <ng-template foldCell="clientele" let-row>
+        <fold-badge
+          radius="square"
+          [variant]="row.clientele === 'pro' ? 'neutral' : 'accent'"
+          [content]="clientele(row)"
+        />
+      </ng-template>
+      <ng-template foldCell="customerName" let-row>{{ row.customerName }}</ng-template>
       <ng-template foldCell="itemCount" let-row>
         <span class="odl-count">{{ row.content?.itemCount ?? '—' }}</span>
       </ng-template>
-      <!-- Le Total HT tel que l'écran l'affichait à l'enregistrement, livraison
+      <!-- Le total tel que l'écran l'affichait à l'enregistrement, livraison
            comprise : un souvenir, pas le prix du jour — la reprise recompose. -->
-      <ng-template foldCell="pretax" let-row>
+      <ng-template foldCell="total" let-row>
         <span
           class="odl-count"
-          title="Total HT affiché à l’enregistrement, livraison comprise ; recalculé à la reprise"
+          title="Total affiché à l’enregistrement, livraison comprise ; recalculé à la reprise"
         >
-          {{ pretax(row) ?? '—' }}
+          {{ total(row) ?? '—' }}
         </span>
       </ng-template>
       <!-- Un brouillon est toujours une saisie de l'équipe : la boutique n'en
@@ -69,12 +84,12 @@
         </span>
       </ng-template>
       <!-- Sur un téléphone, une carte par brouillon : le compte en tête, le
-           jour et le mode dessous, le Total HT en gros, comme la liste. -->
+           jour et le mode dessous, le total en gros, comme la liste. -->
       <ng-template foldRowCard let-row>
-        <div class="odl-card" [attr.data-draft-card]="row.companyId">
-          <span class="odl-card-who">{{ row.companyName }}</span>
+        <div class="odl-card" [attr.data-draft-card]="row.customerId">
+          <span class="odl-card-who">{{ row.customerName }}</span>
           <span class="odl-card-meta">
-            Pour le {{ day(row) ?? '—' }}
+            {{ clientele(row) }} · pour le {{ day(row) ?? '—' }}
             @if (window(row); as slot) {
               · {{ slot }}
             }
@@ -88,7 +103,7 @@
                 {{ row.content?.itemCount ?? '—' }} article(s) · {{ date(row) }}
               </span>
             </span>
-            @if (pretax(row); as total) {
+            @if (total(row); as total) {
               <span class="odl-card-total">{{ total }}</span>
             }
           </span>

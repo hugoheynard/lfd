@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { FROM_ORDER_LIST } from '../order-list-return';
 import { SitePaletteService } from '../../shared/logistics-colors/site-palette.service';
 import { AdminOrdersService } from '../orders.service';
-import { OrderDraftsService } from '../order-drafts.service';
+import { OrderDraftBoardService } from '../order-draft-board.service';
 import { OpenShopCartsService } from '../open-shop-carts.service';
 import { PermissionsStore } from '../../auth/permissions.store';
 import { AccountingAdjustmentsService } from '../../comptabilite/accounting-adjustments.service';
@@ -94,7 +94,10 @@ async function open(
       ),
       { provide: AdminOrdersService, useValue: orders },
       { provide: SitePaletteService, useValue: { palette: () => Promise.resolve({ sites: [] }) } },
-      { provide: OrderDraftsService, useValue: { list: () => Promise.resolve([]) } },
+      {
+        provide: OrderDraftBoardService,
+        useValue: { read: () => Promise.resolve({ rows: [], missing: [] }) },
+      },
       { provide: OpenShopCartsService, useValue: { list: () => Promise.resolve(openCarts) } },
     ],
   });

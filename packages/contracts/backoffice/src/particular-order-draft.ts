@@ -8,6 +8,7 @@ import {
   orderLineInputSchema,
   orderOfferNatureSchema,
   windowModeSchema,
+  type OrderDraftSummaryContent,
 } from "@lfd/contracts";
 
 import type { CounterParticularCard } from "./counter-particular.js";
@@ -65,6 +66,11 @@ export const particularOrderDraftPayloadSchema = z.object({
   offerNote: z.string().max(ORDER_OFFER_NOTE_MAX_LENGTH).default(""),
   offerNotifiesCustomer: z.boolean().default(false),
   itemLimitOverrideReason: z.string().max(ITEM_LIMIT_OVERRIDE_REASON_MAX_LENGTH).default(""),
+  /**
+   * Le total TTC affiché à l'enregistrement, pour l'onglet « Brouillons » ;
+   * `null` : aucun n'était calculé. Un souvenir : la reprise recompose.
+   */
+  estimatedTotalCents: z.number().int().nonnegative().nullable().default(null),
   lines: z.array(orderLineInputSchema).default([]),
 });
 export type ParticularOrderDraftPayload = z.infer<typeof particularOrderDraftPayloadSchema>;
@@ -82,13 +88,20 @@ export interface ParticularOrderDraftResponse {
   readonly draft: ParticularOrderDraftView | null;
 }
 
-/** Un brouillon en attente, sans son contenu : pour qui, quand, par qui. */
+/** L'essentiel d'un brouillon, pour une liste : comme celui d'une société, au total TTC. */
+export interface ParticularOrderDraftSummaryContent extends Omit<
+  OrderDraftSummaryContent,
+  "estimatedPretaxCents"
+> {
+  readonly estimatedTotalCents: number | null;
+}
+
+/** Un brouillon en attente, sans ses articles : pour qui, quand, par qui. */
 export interface ParticularOrderDraftSummaryView {
   /** La personne, telle que la recherche la montre : la choisir suffit à reprendre. */
   readonly person: CounterParticularCard;
-  /** `null` : le contenu ne se relit plus. */
-  readonly itemCount: number | null;
-  readonly requestedDeliveryDate: string | null;
+  /** Ce que la saisie portait ; `null` : elle ne se relit plus. */
+  readonly content: ParticularOrderDraftSummaryContent | null;
   readonly savedAt: string;
   readonly savedByName: string | null;
 }

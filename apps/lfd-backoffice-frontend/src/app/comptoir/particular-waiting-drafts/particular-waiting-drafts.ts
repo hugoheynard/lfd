@@ -59,7 +59,9 @@ export class ParticularWaitingDrafts {
 
   /** « 06 •• •• •• 12 · 3 articles · pour le … · mis de côté le … par … ». */
   protected detailOf(draft: ParticularOrderDraftSummaryView): string {
-    const { itemCount, requestedDeliveryDate, savedByName } = draft;
+    const { content, savedByName } = draft;
+    const itemCount = content?.itemCount ?? null;
+    const requestedDeliveryDate = content?.requestedDeliveryDate ?? null;
     const by = savedByName === null ? '' : ` par ${savedByName}`;
     return [
       contactLineOf(draft.person),

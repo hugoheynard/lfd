@@ -1572,6 +1572,7 @@ export { particularOrderDraftPayloadSchema } from "./particular-order-draft.js";
 export type {
   ParticularOrderDraftPayload,
   ParticularOrderDraftResponse,
+  ParticularOrderDraftSummaryContent,
   ParticularOrderDraftSummaryView,
   ParticularOrderDraftView,
 } from "./particular-order-draft.js";

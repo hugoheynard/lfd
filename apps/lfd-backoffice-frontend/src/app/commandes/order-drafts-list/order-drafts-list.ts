@@ -1,11 +1,12 @@
 import { isExactWindow } from '@lfd/contracts';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import type { OrderDraftSummaryView, PickupAddressView } from '@lfd/contracts';
+import type { PickupAddressView } from '@lfd/contracts';
 import { formatCents, formatOrderDate } from '@lfd/b2b-ui/order';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldDataTableCellDirective,
   FoldDataTableComponent,
   FoldDataTableRowCardDirective,
@@ -21,7 +22,11 @@ import type { LogisticsCategory } from '../../shared/logistics-colors/logistics-
 import { LogisticsSwatch } from '../../shared/logistics-colors/logistics-swatch/logistics-swatch';
 import { COUNTER_ORDER_ENTRY_LINK } from '../nouvelle-commande/order-entry-origin';
 import { orderEntryParams } from '../nouvelle-commande/order-entry-return';
-import { OrderDraftsService } from '../order-drafts.service';
+import {
+  OrderDraftBoardService,
+  type DraftClientele,
+  type OrderDraftRow,
+} from '../order-draft-board.service';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -37,9 +42,10 @@ const COLUMNS: readonly FoldTableColumn[] = [
   { key: 'savedAt', label: 'Enregistré le', width: '9rem' },
   { key: 'fulfillmentDay', label: 'Pour le', width: '9rem' },
   { key: 'mode', label: 'Mode', width: '12rem' },
-  { key: 'companyName', label: 'Client' },
+  { key: 'clientele', label: 'Type', width: '7rem' },
+  { key: 'customerName', label: 'Client' },
   { key: 'itemCount', label: 'Articles', width: '6rem', align: 'right' },
-  { key: 'pretax', label: 'HT estimé', width: '8rem', align: 'right' },
+  { key: 'total', label: 'Total estimé', width: '8rem', align: 'right' },
   { key: 'savedByName', label: 'Par', width: '14rem' },
 ];
 
@@ -48,15 +54,27 @@ const EMPTY: FoldTableEmpty = {
   subtitle: 'Une saisie mise de côté par « Enregistrer le brouillon » se retrouve ici.',
 };
 
+/** La clientèle, dans les mots de la liste des commandes. */
+const CLIENTELE_LABELS: Readonly<Record<DraftClientele, string>> = {
+  pro: 'Pro',
+  particular: 'Particulier',
+};
+
+/** Ce qui n'a pas pu être lu, quand le reste est à l'écran. */
+const MISSING_LABELS: Readonly<Record<DraftClientele, string>> = {
+  pro: 'Les brouillons des pros n’ont pas pu être lus ; ils sont intacts.',
+  particular: 'Les brouillons des particuliers n’ont pas pu être lus ; ils sont intacts.',
+};
+
 /** Où la saisie ramène une fois finie : cet onglet-ci. */
 const DRAFTS_ORIGIN = '/commandes?view=drafts';
 
 /**
- * **Les saisies mises de côté**, un brouillon par compte, les plus récents
- * d'abord (décidé par Hugo le 2026-11-21) : on les retrouve depuis la liste
+ * **Les saisies mises de côté**, un brouillon par compte ou par personne,
+ * pros et particuliers mêlés, les plus récents d'abord (décidé par Hugo le 2026-11-21) : on les retrouve depuis la liste
  * des commandes, sans passer par le comptoir ni se souvenir du client.
  *
- * Une ligne rouvre la saisie du compte, qui reprend le brouillon d'elle-même,
+ * Une ligne rouvre la saisie du client, qui reprend le brouillon d'elle-même,
  * et y ramène quand elle est finie.
  */
 @Component({
@@ -65,6 +83,7 @@ const DRAFTS_ORIGIN = '/commandes?view=drafts';
   imports: [
     FoldBadgeComponent,
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldDataTableCellDirective,
     FoldDataTableComponent,
     FoldDataTableRowCardDirective,
@@ -76,12 +95,14 @@ const DRAFTS_ORIGIN = '/commandes?view=drafts';
   styleUrl: './order-drafts-list.scss',
 })
 export class OrderDraftsList {
-  private readonly drafts = inject(OrderDraftsService);
+  private readonly drafts = inject(OrderDraftBoardService);
   private readonly router = inject(Router);
   private readonly pickupsService = inject(PickupAddressesService);
 
   protected readonly state = signal<LoadState>('loading');
-  protected readonly rows = signal<readonly OrderDraftSummaryView[]>([]);
+  protected readonly rows = signal<readonly OrderDraftRow[]>([]);
+  /** Ce qui manque à la liste, dit au-dessus d'elle. */
+  protected readonly missing = signal<readonly string[]>([]);
   /** Les points de retrait, pour nommer celui d'un brouillon. */
   private readonly pickups = signal<readonly PickupAddressView[]>([]);
 
@@ -97,7 +118,9 @@ export class OrderDraftsList {
       () => this.pickups.set([]),
     );
     try {
-      this.rows.set(await this.drafts.list());
+      const { rows, missing } = await this.drafts.read();
+      this.rows.set(rows);
+      this.missing.set(missing.map((clientele) => MISSING_LABELS[clientele]));
       this.state.set('ready');
     } catch {
       this.state.set('error');
@@ -106,23 +129,23 @@ export class OrderDraftsList {
 
   protected readonly columns = COLUMNS;
   protected readonly empty = EMPTY;
-  protected readonly rowKey = (draft: OrderDraftSummaryView): string => draft.companyId;
+  protected readonly rowKey = (draft: OrderDraftRow): string => draft.key;
 
-  protected date(draft: OrderDraftSummaryView): string {
+  protected date(draft: OrderDraftRow): string {
     return formatOrderDate(draft.savedAt);
   }
 
-  protected time(draft: OrderDraftSummaryView): string {
+  protected time(draft: OrderDraftRow): string {
     return PARIS_TIME.format(new Date(draft.savedAt));
   }
 
   /** Le jour demandé, et le créneau dessous ; `null` tant qu'il n'est pas choisi. */
-  protected day(draft: OrderDraftSummaryView): string | null {
+  protected day(draft: OrderDraftRow): string | null {
     const day = draft.content?.requestedDeliveryDate ?? null;
     return day === null ? null : formatOrderDate(day);
   }
 
-  protected window(draft: OrderDraftSummaryView): string | null {
+  protected window(draft: OrderDraftRow): string | null {
     const window = draft.content?.requestedWindow ?? null;
     if (window === null) {
       return null;
@@ -134,7 +157,7 @@ export class OrderDraftsList {
   }
 
   /** Le mode, à la teinte des autres listes ; `null` si le contenu ne se relit plus. */
-  protected mode(draft: OrderDraftSummaryView): LogisticsCategory | null {
+  protected mode(draft: OrderDraftRow): LogisticsCategory | null {
     const content = draft.content;
     if (content === null) {
       return null;
@@ -146,15 +169,24 @@ export class OrderDraftsList {
     );
   }
 
-  /** Le Total HT affiché à l'enregistrement, `null` s'il n'a pas été gardé. */
-  protected pretax(draft: OrderDraftSummaryView): string | null {
-    const cents = draft.content?.estimatedPretaxCents ?? null;
-    return cents === null ? null : formatCents(cents);
+  protected clientele(draft: OrderDraftRow): string {
+    return CLIENTELE_LABELS[draft.clientele];
   }
 
-  protected resume(draft: OrderDraftSummaryView): void {
-    void this.router.navigate([COUNTER_ORDER_ENTRY_LINK, draft.companyId], {
-      queryParams: orderEntryParams(DRAFTS_ORIGIN),
-    });
+  /** Le total affiché à l'enregistrement, HT ou TTC selon le client ; `null` s'il n'a pas été gardé. */
+  protected total(draft: OrderDraftRow): string | null {
+    if (draft.totalCents === null) {
+      return null;
+    }
+    return `${formatCents(draft.totalCents)} ${draft.clientele === 'pro' ? 'HT' : 'TTC'}`;
+  }
+
+  protected resume(draft: OrderDraftRow): void {
+    const params = orderEntryParams(DRAFTS_ORIGIN);
+    void (draft.clientele === 'pro'
+      ? this.router.navigate([COUNTER_ORDER_ENTRY_LINK, draft.customerId], { queryParams: params })
+      : this.router.navigate([COUNTER_ORDER_ENTRY_LINK, 'particulier'], {
+          queryParams: { ...params, brouillon: draft.customerId },
+        }));
   }
 }

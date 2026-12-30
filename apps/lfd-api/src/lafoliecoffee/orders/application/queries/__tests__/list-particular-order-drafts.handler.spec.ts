@@ -77,6 +77,7 @@ describe("ListParticularOrderDraftsHandler", () => {
   it("montre la personne masquée, ses non-retraits et ses articles", async () => {
     const payload = particularOrderDraftPayloadSchema.parse({
       requestedDeliveryDate: "2026-01-05",
+      estimatedTotalCents: 1250,
       lines: [
         { sku: "A", quantity: 3 },
         { sku: "B", quantity: 400, saleUnit: "weight" },
@@ -85,18 +86,34 @@ describe("ListParticularOrderDraftsHandler", () => {
     const [draft] = await list([pendingFor("u1", payload)]);
     expect(draft).toMatchObject({
       person: { id: "u1", firstName: "Jeanne", noShowCount: 2 },
-      // Une ligne au poids compte pour un article.
-      itemCount: 4,
-      requestedDeliveryDate: "2026-01-05",
+      content: {
+        // Une ligne au poids compte pour un article.
+        itemCount: 4,
+        requestedDeliveryDate: "2026-01-05",
+        estimatedTotalCents: 1250,
+      },
     });
     expect(draft?.person.maskedEmail).not.toBe("jeanne@exemple.fr");
     expect(draft?.person.maskedPhone).not.toContain("0612345678");
   });
 
   it("garde un brouillon illisible sans inventer son contenu", async () => {
-    expect(await list([pendingFor("u1", null)])).toMatchObject([
-      { itemCount: null, requestedDeliveryDate: null },
-    ]);
+    expect(await list([pendingFor("u1", null)])).toMatchObject([{ content: null }]);
+  });
+
+  it("n'annonce pas l'heure d'une livraison, peut-être à moitié tapée", async () => {
+    const payload = particularOrderDraftPayloadSchema.parse({
+      fulfillmentMethod: "delivery",
+      pickupAddressId: "point",
+      requestedWindow: { start: "08:00", end: "09:00" },
+      deliveryWindow: { end: "09:" },
+    });
+    const [draft] = await list([pendingFor("u1", payload)]);
+    expect(draft?.content).toMatchObject({
+      fulfillmentMethod: "delivery",
+      pickupAddressId: null,
+      requestedWindow: null,
+    });
   });
 
   it("écarte une fiche qui n'est plus celle d'un particulier", async () => {

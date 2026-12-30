@@ -81,9 +81,22 @@ function draftFor(
   };
 }
 
+const CONTENT = {
+  itemCount: 4,
+  fulfillmentMethod: 'pickup',
+  pickupAddressId: null,
+  requestedDeliveryDate: null,
+  requestedWindow: null,
+  estimatedTotalCents: null,
+} as const;
+
 type Find = (id: string) => Promise<ParticularOrderDraftView | null>;
 
-async function open(find: Find, waiting: readonly ParticularOrderDraftSummaryView[] = []) {
+async function open(
+  find: Find,
+  waiting: readonly ParticularOrderDraftSummaryView[] = [],
+  brouillon?: string,
+) {
   const save = vi.fn((_id: string, _payload: ParticularOrderDraftPayload) => Promise.resolve());
   const discard = vi.fn((_id: string) => Promise.resolve());
   const place = vi.fn(() => Promise.resolve({ id: 'o1', orderNumber: 'CMD-1', totalCents: 1 }));
@@ -114,6 +127,7 @@ async function open(find: Find, waiting: readonly ParticularOrderDraftSummaryVie
     ],
   });
   const fixture = TestBed.createComponent(ParticularOrderPage);
+  fixture.componentRef.setInput('brouillon', brouillon);
   const settle = async (): Promise<void> => {
     await fixture.whenStable();
     fixture.detectChanges();
@@ -244,8 +258,7 @@ describe('ParticularOrderPage — le brouillon d’un particulier', () => {
       [
         {
           person: JEANNE,
-          itemCount: 4,
-          requestedDeliveryDate: null,
+          content: CONTENT,
           savedAt: '2026-01-02T09:00:00.000Z',
           savedByName: 'Céline B.',
         },
@@ -257,5 +270,20 @@ describe('ParticularOrderPage — le brouillon d’un particulier', () => {
     page['choose'](JEANNE);
     await settle();
     expect(page['cart'].lines()).toHaveLength(1);
+  });
+
+  it('s’ouvre sur la personne quand on vient de l’onglet « Brouillons »', async () => {
+    const waiting = [
+      { person: JEANNE, content: CONTENT, savedAt: '2026-01-02T09:00:00.000Z', savedByName: null },
+    ];
+    const { page } = await open((id) => Promise.resolve(draftFor(id)), waiting, 'u1');
+    expect(page['person']()).toEqual(JEANNE);
+    expect(page['cart'].lines()).toMatchObject([{ sku: 'OPEN', quantity: 4 }]);
+  });
+
+  it('un brouillon disparu entre-temps rouvre la recherche', async () => {
+    const { page } = await open(() => Promise.resolve(null), [], 'u1');
+    expect(page['person']()).toBeNull();
+    expect(page['state']()).toBe('ready');
   });
 });

@@ -1,4 +1,8 @@
-import type { ParticularOrderDraftSummaryView } from "@lfd/backoffice-contracts";
+import type {
+  ParticularOrderDraftPayload,
+  ParticularOrderDraftSummaryContent,
+  ParticularOrderDraftSummaryView,
+} from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
@@ -46,12 +50,25 @@ export class ListParticularOrderDraftsHandler implements IQueryHandler<
         : [
             {
               person: counterParticularCardOf(person, counts.get(person.id) ?? 0),
-              itemCount: draft.payload === null ? null : draftItemCount(draft.payload.lines),
-              requestedDeliveryDate: draft.payload?.requestedDeliveryDate ?? null,
+              content: draft.payload === null ? null : contentOf(draft.payload),
               savedAt: draft.savedAt.toISOString(),
               savedByName: authors.nameOf(draft.savedByStaffId),
             },
           ];
     });
   }
+}
+
+function contentOf(payload: ParticularOrderDraftPayload): ParticularOrderDraftSummaryContent {
+  // Le créneau d'un retrait est choisi ; l'heure d'une livraison, tapée et
+  // peut-être incomplète, ne s'affiche pas comme convenue.
+  const pickup = payload.fulfillmentMethod === "pickup";
+  return {
+    itemCount: draftItemCount(payload.lines),
+    fulfillmentMethod: payload.fulfillmentMethod,
+    pickupAddressId: pickup ? payload.pickupAddressId : null,
+    requestedDeliveryDate: payload.requestedDeliveryDate,
+    requestedWindow: pickup ? payload.requestedWindow : null,
+    estimatedTotalCents: payload.estimatedTotalCents,
+  };
 }

@@ -65,6 +65,7 @@ import {
 } from '../particular-offer-draft';
 import { ParticularEventSupply } from '../particular-event-supply';
 import { defaultPickupIdOf, particularPickupsOf } from '../particular-order-draft';
+import { ParticularOrderDraftsService } from '../particular-order-drafts.service';
 import { ParticularPicker } from '../particular-picker/particular-picker';
 import { particularShelfOf } from '../particular-shelf';
 import { ParticularEmailAdd } from '../particular-email-add/particular-email-add';
@@ -148,10 +149,13 @@ export class ParticularOrderPage {
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
   protected readonly draft = inject(ParticularDraftKeeper);
+  private readonly drafts = inject(ParticularOrderDraftsService);
   /** D'où l'on vient (`?retour=`) : « Terminer » y ramène. */
   readonly retour = input<string>();
   /** Le point du comptoir qui a ouvert la saisie (`?point=`) : le point par défaut. */
   readonly point = input<string>();
+  /** La personne dont on rouvre le brouillon (`?brouillon=`), depuis l'onglet « Brouillons ». */
+  readonly brouillon = input<string>();
   /** L'événement et le bon de l'atelier d'où part la commande (`?evenement=&bon=`). */
   readonly evenement = input<string>();
   readonly bon = input<string>();
@@ -308,10 +312,29 @@ export class ParticularOrderPage {
         },
         { catalogue: this.catalogue(), prices, pickups: open },
       );
+      await this.openFromDrafts();
       this.state.set('ready');
     } catch {
       this.state.set('error');
     }
+  }
+
+  /**
+   * Ouverte depuis l'onglet « Brouillons » : la personne du brouillon est déjà
+   * choisie. Sorti de la liste entre-temps, il se dit, et la recherche s'ouvre.
+   */
+  private async openFromDrafts(): Promise<void> {
+    const buyerUserId = this.brouillon();
+    if (buyerUserId === undefined || this.fromBon()) {
+      return;
+    }
+    const waiting = await this.drafts.list();
+    const found = waiting.find((draft) => draft.person.id === buyerUserId);
+    if (found === undefined) {
+      this.notify.info('Ce brouillon n’est plus en attente : il a été repris ou jeté.');
+      return;
+    }
+    this.choose(found.person);
   }
 
   /**
@@ -366,7 +389,9 @@ export class ParticularOrderPage {
   /** Met la saisie de côté, sur la personne : reprise depuis n'importe quel poste. */
   protected async onSaveDraft(buyerUserId: string): Promise<void> {
     try {
-      await this.draft.save(buyerUserId, particularDraftPayloadOf(this.entry));
+      // Le total affiché s'il répond à la saisie ; jamais celui d'une saisie d'avant.
+      const total = this.estimateReady() ? (this.estimate()?.amounts?.totalCents ?? null) : null;
+      await this.draft.save(buyerUserId, particularDraftPayloadOf(this.entry, total));
       this.notify.success('Brouillon enregistré.');
     } catch (error: unknown) {
       this.notify.error(error, 'Le brouillon n’a pas pu être enregistré.');
