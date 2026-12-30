@@ -1,9 +1,15 @@
-import { settlementGaps, unsettledOrderGaps } from "../bank-transfer-consistency.js";
+import {
+  recordedTransferGaps,
+  settlementGaps,
+  standaloneInvoiceGaps,
+  unsettledOrderGaps,
+} from "../bank-transfer-consistency.js";
 
 const SETTLEMENT = { invoiceId: "inv_1", transferId: "vir_1" };
 const INVOICE = {
   invoiceId: "inv_1",
   number: "FA-1",
+  standalone: false,
   orders: [
     { orderId: "o1", settledByTransferId: "vir_1" },
     { orderId: "o2", settledByTransferId: "vir_1" },
@@ -93,5 +99,41 @@ describe("le contrôle de cohérence du virement reçu — des bons vers le regi
     expect(unsettledOrderGaps([{ ...ORDER, invoiceId: null, invoiceNumber: null }], [])).toEqual(
       [],
     );
+  });
+});
+
+describe("le contrôle de cohérence du virement reçu — une facture libre", () => {
+  const FREE = { ...INVOICE, orders: [], standalone: true };
+  const OTHER = { ...SETTLEMENT, transferId: "vir_2" };
+
+  it("n'a pas de bon, et ce n'est pas un écart", () => {
+    expect(settlementGaps([SETTLEMENT], [FREE])).toEqual([]);
+    expect(
+      recordedTransferGaps(
+        [{ transferId: "vir_1", invoiceIds: ["inv_1"], otherSubjects: [] }],
+        [FREE],
+      ),
+    ).toEqual([]);
+    expect(standaloneInvoiceGaps([FREE], [SETTLEMENT], [SETTLEMENT])).toEqual([]);
+  });
+
+  it.each([
+    ["absente du registre", [SETTLEMENT], [], "standalone_without_settlement"],
+    ["au registre sous un autre virement", [SETTLEMENT], [OTHER], "standalone_without_settlement"],
+    ["sans argent reçu", [], [SETTLEMENT], "standalone_without_allocation"],
+  ])("%s : un écart la nomme", (_case, allocations, settlements, kind) => {
+    expect(standaloneInvoiceGaps([FREE], allocations, settlements)).toEqual([
+      {
+        kind,
+        transferId: "vir_1",
+        invoiceId: "inv_1",
+        invoiceNumber: "FA-1",
+        orderId: null,
+      },
+    ]);
+  });
+
+  it("ne juge pas une facture de bons", () => {
+    expect(standaloneInvoiceGaps([INVOICE], [SETTLEMENT], [])).toEqual([]);
   });
 });

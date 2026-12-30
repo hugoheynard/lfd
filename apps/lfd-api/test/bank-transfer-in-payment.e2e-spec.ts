@@ -13,8 +13,16 @@
  */
 import type { RecordedBankTransferView } from "@lfd/backoffice-contracts";
 import { FIRST_KEY, record, today, transferInvoice } from "./bank-transfer-scene.js";
-import { clock, ctx, useCollectionReturnScene } from "./collection-returns-scene.js";
+import {
+  clock,
+  ctx,
+  setUpEntity,
+  staff,
+  useCollectionReturnScene,
+} from "./collection-returns-scene.js";
 import { jsonBody } from "./e2e-harness.js";
+import { addBillingAddress, createCompany } from "./factories.js";
+import { INTENT_KEY, freshIntent } from "./intent-key.js";
 import { TEST_RECOMPUTE_TOKEN } from "./setup-env.js";
 
 useCollectionReturnScene();
@@ -40,6 +48,39 @@ async function recordedTransfer(): Promise<{ transferId: string; invoiceId: stri
     await record(entityId, body, FIRST_KEY).expect(201),
   );
   return { transferId, invoiceId: invoice.id };
+}
+
+/** Une facture libre au virement, émise par la vraie route : aucun bon. */
+async function manualInvoice() {
+  const entityId = await setUpEntity(staff);
+  const company = await createCompany(ctx.prisma, { raisonSociale: "Boulangerie du Port" });
+  await addBillingAddress(ctx.prisma, company.id);
+  await ctx.prisma.company.update({
+    where: { id: company.id },
+    data: { vatNumber: "FR40303265045" },
+  });
+  const line = {
+    label: "Buffet",
+    quantityThousandths: 1_000,
+    unitPriceMillicents: 18_000_000,
+    vatRate: 10,
+  };
+  const { id } = jsonBody<{ id: string }>(
+    await staff()
+      .post("/admin/accounting/manual-invoices")
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        legalEntityId: entityId,
+        activityId: "btob-sales-pf",
+        buyer: { kind: "company", companyId: company.id },
+        deliveredOn: today(),
+        payment: { choice: "transfer" },
+        entries: [{ kind: "line", line }],
+      })
+      .expect(201),
+  );
+  const invoice = await ctx.prisma.invoice.findUniqueOrThrow({ where: { id } });
+  return { entityId, invoice };
 }
 
 async function check(): Promise<ConsistencyReport> {
@@ -99,6 +140,25 @@ describe("le contrôle de cohérence de nuit (§3.6)", () => {
     expect(report.gaps).toBe(0);
     expect(report.checkedTransfers).toBe(1);
     expect(report.checkedOrders).toBeGreaterThan(0);
+    expect(
+      await ctx.prisma.staffNotification.count({ where: { kind: "bank_transfer.inconsistent" } }),
+    ).toBe(0);
+  });
+
+  /** Régression : une facture libre n'a pas de bon, et son virement sonnait deux écarts. */
+  it("un virement qui règle une facture libre ne sonne pas", async () => {
+    const { entityId, invoice } = await manualInvoice();
+    const body = {
+      amountCents: invoice.totalTtcCents,
+      receivedOn: today(),
+      reference: invoice.number,
+      invoiceIds: [invoice.id],
+    };
+    await record(entityId, body, FIRST_KEY).expect(201);
+
+    const report = await check();
+
+    expect(report).toMatchObject({ checkedTransfers: 1, gaps: 0 });
     expect(
       await ctx.prisma.staffNotification.count({ where: { kind: "bank_transfer.inconsistent" } }),
     ).toBe(0);

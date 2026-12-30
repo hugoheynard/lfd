@@ -19,6 +19,8 @@ export interface InvoiceTrace {
   readonly invoiceId: string;
   readonly number: string;
   readonly orders: readonly InvoiceOrderTrace[];
+  /** Une facture libre : elle n'a pas de bon, et ce n'est pas un écart. */
+  readonly standalone: boolean;
 }
 
 /**

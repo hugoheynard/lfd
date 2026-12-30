@@ -18,7 +18,11 @@ import type { InvoiceTrace, SettledOrderTrace } from "../ports/bank-transfer-tra
  *   virement) — l'écart que la fenêtre de transition peut créer ;
  * - `settlement_without_orders` : une facture que le registre du bloc
  *   `invoicing` dit réglée par un virement, sans que tous ses bons le soient
- *   par lui — l'écart qui la retirerait en silence de « à rapprocher ».
+ *   par lui — l'écart qui la retirerait en silence de « à rapprocher » ;
+ * - `standalone_without_settlement` : un virement enregistré règle une facture
+ *   libre que le registre ne dit pas réglée par lui ;
+ * - `standalone_without_allocation` : le registre dit une facture libre réglée
+ *   par un virement qui, au bloc `payment`, ne la règle pas.
  */
 export type BankTransferGapKind =
   | "order_without_allocation"
@@ -27,7 +31,9 @@ export type BankTransferGapKind =
   | "allocation_order_not_settled"
   | "allocation_unknown_subject"
   | "orders_without_settlement"
-  | "settlement_without_orders";
+  | "settlement_without_orders"
+  | "standalone_without_settlement"
+  | "standalone_without_allocation";
 
 /** Un écart entre la facturation et le bloc `payment`. Rien ne le corrige tout seul. */
 export interface BankTransferGap {
@@ -106,6 +112,10 @@ export function recordedTransferGaps(
         gaps.push(gap("allocation_unknown_invoice", transfer.transferId, invoiceId, null, null));
         continue;
       }
+      // Sans bon par nature : `standaloneInvoiceGaps` la juge sur les registres.
+      if (invoice.standalone) {
+        continue;
+      }
       const stray = invoice.orders.find(
         (order) => order.settledByTransferId !== transfer.transferId,
       );
@@ -161,6 +171,9 @@ export function settlementGaps(
   const byId = new Map(invoices.map((invoice) => [invoice.invoiceId, invoice]));
   return settlements.flatMap((settlement) => {
     const invoice = byId.get(settlement.invoiceId);
+    if (invoice?.standalone === true) {
+      return [];
+    }
     const stray = invoice?.orders.find(
       (order) => order.settledByTransferId !== settlement.transferId,
     );
@@ -177,6 +190,35 @@ export function settlementGaps(
       ),
     ];
   });
+}
+
+/**
+ * **Les factures libres** : sans bon, elles n'ont que deux registres. L'argent
+ * reçu (bloc `payment`) et la facture (bloc `invoicing`) doivent nommer le
+ * même virement.
+ */
+export function standaloneInvoiceGaps(
+  invoices: readonly InvoiceTrace[],
+  allocations: readonly InvoiceAllocationFact[],
+  settlements: readonly InvoiceSettlementFact[],
+): readonly BankTransferGap[] {
+  const allocated = new Map(allocations.map((fact) => [fact.invoiceId, fact.transferId]));
+  const settled = new Map(settlements.map((fact) => [fact.invoiceId, fact.transferId]));
+  return invoices
+    .filter((invoice) => invoice.standalone)
+    .flatMap(({ invoiceId, number }) => {
+      const received = allocated.get(invoiceId);
+      const recorded = settled.get(invoiceId);
+      if (received === recorded) {
+        return [];
+      }
+      if (received !== undefined) {
+        return [gap("standalone_without_settlement", received, invoiceId, number, null)];
+      }
+      return recorded === undefined
+        ? []
+        : [gap("standalone_without_allocation", recorded, invoiceId, number, null)];
+    });
 }
 
 function gap(

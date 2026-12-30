@@ -80,8 +80,19 @@ export class PrismaBankTransferTraceReader extends BankTransferTraceReader {
        WHERE io."invoice_id" = ANY(${invoices.map((header) => header.id)}::text[])
          AND (oc."state" IS NULL OR oc."state" <> 'nothing_due')
        ORDER BY io."invoice_id", io."position"`;
-    const traces = new Map<string, { number: string; orders: InvoiceTrace["orders"][number][] }>(
-      invoices.map((header) => [header.id, { number: header.number, orders: [] }]),
+    const manual = await this.prisma.manualInvoice.findMany({
+      where: { invoiceId: { in: invoices.map((header) => header.id) } },
+      select: { invoiceId: true },
+    });
+    const standalone = new Set(manual.map((row) => row.invoiceId));
+    const traces = new Map<
+      string,
+      { number: string; orders: InvoiceTrace["orders"][number][]; standalone: boolean }
+    >(
+      invoices.map((header) => [
+        header.id,
+        { number: header.number, orders: [], standalone: standalone.has(header.id) },
+      ]),
     );
     for (const row of rows) {
       traces.get(row.invoice_id)?.orders.push({

@@ -36,6 +36,12 @@ const WHAT: Readonly<Record<BankTransferGapKind, (gap: BankTransferGap) => strin
     (gap.orderId === null
       ? "aucun de ses bons ne l'est (elle n'apparaît plus dans « à rapprocher »)"
       : `son bon ${gap.orderId} n'est pas marqué réglé par ce virement (elle n'apparaît plus dans « à rapprocher »)`),
+  standalone_without_settlement: (gap) =>
+    `le virement enregistré règle la facture libre ${label(gap)}, mais le registre des factures ` +
+    "ne la dit pas réglée par lui",
+  standalone_without_allocation: (gap) =>
+    `le registre des factures dit la facture libre ${label(gap)} réglée par ce virement, mais ` +
+    "le virement enregistré ne la règle pas (elle n'apparaît plus dans « à rapprocher »)",
 };
 
 /**

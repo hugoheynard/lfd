@@ -105,6 +105,7 @@ const SETTLEMENT: InvoiceTransferSettlement = {
 const SETTLED_INVOICE: InvoiceTrace = {
   invoiceId: "inv_1",
   number: "FA-1",
+  standalone: false,
   orders: [{ orderId: "o1", settledByTransferId: "vir_1" }],
 };
 
@@ -200,6 +201,26 @@ describe("CheckBankTransferConsistencyHandler — le contrôle de nuit (§3.6)",
         invoiceId: "inv_1",
         invoiceNumber: "FA-1",
         orderId: "o1",
+      }),
+    ]);
+  });
+
+  it("une facture libre reçue mais absente du registre sonne une fois", async () => {
+    const { bankTransfers, events, run } = world(
+      [],
+      [{ ...SETTLED_INVOICE, orders: [], standalone: true }],
+    );
+    await recordedTransfer(bankTransfers);
+
+    await run();
+
+    expect(events.published).toEqual([
+      new BankTransferGapFoundEvent({
+        kind: "standalone_without_settlement",
+        transferId: "vir_1",
+        invoiceId: "inv_1",
+        invoiceNumber: "FA-1",
+        orderId: null,
       }),
     ]);
   });

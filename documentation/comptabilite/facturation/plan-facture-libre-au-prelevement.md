@@ -235,7 +235,7 @@ se branche.
 | Lecteur                                                                                                          | Avec une facture sans commande                                                                                                     | Lot |
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --- |
 | `transfer-trace.sql.ts` (payeur passé au virement)                                                               | 🔴 le garde « aucun bon engagé » est **toujours vrai** sans bon : une facture au lot, ou déjà prélevée, se proposerait en virement | P2b |
-| `bank-transfer-consistency.ts` (contrôle de nuit)                                                                | 🔴 « aucun bon » y est un écart. **Déjà vrai aujourd'hui**, voir § 7.4                                                             | P2b |
+| `bank-transfer-consistency.ts` (contrôle de nuit)                                                                | juge déjà une facture libre sur ses deux registres (§ 7.4) ; y ajouter `invoice_collection`                                        | P2b |
 | `prisma-collection-candidates.reader.ts`                                                                         | ne la voit pas : lecture à part, sur `invoice_collection`                                                                          | P2a |
 | `prisma-invoice-settlement-facts.reader.ts` (« Mes factures »)                                                   | débits et virements justes ; `blocked` toujours faux : écartée ou réglée autrement, elle s'afficherait à prélever                  | P2b |
 | `prisma-collection-batch.reader.ts` (`exclusions`)                                                               | invisible une fois écartée                                                                                                         | P2b |
@@ -258,11 +258,10 @@ se branche.
 - **Écrans touchés** : `excluded-orders`, `month-preview`, `simplified-procedure`,
   `batch-lines`, `settle-panel` et la liste des procédures.
 
-### 7.4 Vu en chemin : une fausse alerte déjà en production
+### 7.4 Le contrôle de nuit des virements
 
-Lu dans le code le 2026-12-30, **non reproduit**. Une facture libre au virement n'a pas de
-bon. Quand son virement est saisi, le contrôle de nuit y voit deux écarts
-(`allocation_order_not_settled` et `settlement_without_orders`) et sonne « Virement reçu
-incohérent » deux fois. L'argent est juste, seule l'alerte est fausse. Le code est sur `main`.
-La correction ne dépend pas de ce plan : reconnaître une facture libre (`manual_invoice`)
-et ne pas lui demander de bons.
+Une facture libre n'a pas de bon : `bank-transfer-consistency.ts` la reconnaît à sa ligne
+`manual_invoice` et compare ses deux registres restants, l'argent reçu (`payment`) et la
+facture (`invoicing`). Le virement qui la règle ne sonne donc plus, un vrai écart si
+(`standalone_without_settlement`, `standalone_without_allocation`). Avec P2b, l'état
+`invoice_collection` d'une facture au prélèvement devra y entrer aussi.

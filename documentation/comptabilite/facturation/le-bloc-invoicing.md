@@ -282,7 +282,10 @@ sequenceDiagram
   même virement sonnent `settlement_without_orders` : l'écart qui retirerait
   en silence une facture impayée de « à rapprocher ». Dans l'autre sens, un
   bon réglé dans la fenêtre dont la facture n'a pas sa ligne au registre
-  (`InvoiceTransferSettlements.of`) sonne `orders_without_settlement`.
+  (`InvoiceTransferSettlements.of`) sonne `orders_without_settlement`. Une
+  facture libre n'a pas de bon : ses deux registres doivent nommer le même
+  virement, sinon `standalone_without_settlement` ou
+  `standalone_without_allocation`.
 - **Où on en est** : le registre (X2) et le déménagement de Chorus (X1)
   sont en production depuis le 2026-12-04 (`c0f5180d3`). Le retrait des
   déclencheurs de transition (X3) est en production le même jour

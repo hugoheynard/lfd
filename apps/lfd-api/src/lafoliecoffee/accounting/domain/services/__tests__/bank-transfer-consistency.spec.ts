@@ -45,6 +45,7 @@ describe("le contrôle de cohérence du virement reçu — côté bloc", () => {
   const INVOICE = {
     invoiceId: "inv_1",
     number: "FA-1",
+    standalone: false,
     orders: [
       { orderId: "o1", settledByTransferId: "vir_1" },
       { orderId: "o2", settledByTransferId: "vir_1" },
@@ -88,7 +89,7 @@ describe("le contrôle de cohérence du virement reçu — côté bloc", () => {
     ]);
   });
 
-  it("une facture sans bon ne peut pas porter la trace", () => {
+  it("une facture de bons sans bon ne peut pas porter la trace", () => {
     expect(
       recordedTransferGaps([TRANSFER], [{ ...INVOICE, orders: [] }]).map((gap) => gap.kind),
     ).toEqual(["allocation_order_not_settled"]);

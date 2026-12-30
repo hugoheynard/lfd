@@ -14,10 +14,12 @@ import { BankTransferTraceReader } from "../../domain/ports/bank-transfer-trace.
 import {
   type BankTransferGap,
   type InvoiceAllocationFact,
+  type InvoiceSettlementFact,
   recordedTransferGaps,
   type RecordedTransferFact,
   settledOrderGaps,
   settlementGaps,
+  standaloneInvoiceGaps,
   unsettledOrderGaps,
 } from "../../domain/services/bank-transfer-consistency.js";
 import {
@@ -47,7 +49,8 @@ const ALLOCATION_BATCH = 500;
  * virement trouvent-ils, au bloc `payment`, la part de leur virement sur leur
  * facture ? Les virements qu'il a enregistrés tombent-ils sur des factures
  * connues, dont tous les bons sont réglés par eux ? Les règlements que le
- * bloc `invoicing` a rangés aussi ? Chaque écart : une ligne au journal technique, et la
+ * bloc `invoicing` a rangés aussi ? Une facture libre n'a pas de bon : ses
+ * deux registres restants doivent nommer le même virement. Chaque écart : une ligne au journal technique, et la
  * cloche. **Rien n'est corrigé** : un écart d'argent se regarde.
  */
 @CommandHandler(CheckBankTransferConsistencyCommand)
@@ -79,20 +82,26 @@ export class CheckBankTransferConsistencyHandler implements ICommandHandler<
     const invoiceIdsOfOrders = [
       ...new Set(orders.flatMap((order) => (order.invoiceId === null ? [] : [order.invoiceId]))),
     ];
-    const settledOfOrders = [...(await this.settlements.of(invoiceIdsOfOrders)).values()].map(
-      (settlement) => ({ invoiceId: settlement.invoiceId, transferId: settlement.bankTransferRef }),
-    );
+    const settledOfOrders = await this.settlementsOf(invoiceIdsOfOrders);
     const invoices = await this.trace.invoicesOf([
       ...new Set([
         ...transfers.flatMap((transfer) => transfer.invoiceIds),
         ...settlements.map((settlement) => settlement.invoiceId),
       ]),
     ]);
+    const standaloneIds = invoices
+      .filter((invoice) => invoice.standalone)
+      .map((invoice) => invoice.invoiceId);
     const gaps = [
       ...settledOrderGaps(orders, allocations),
       ...recordedTransferGaps(transfers, invoices),
       ...unsettledOrderGaps(orders, settledOfOrders),
       ...settlementGaps(settlements, invoices),
+      ...standaloneInvoiceGaps(
+        invoices,
+        await this.allocationsOf(standaloneIds),
+        await this.settlementsOf(standaloneIds),
+      ),
     ];
     for (const gap of gaps) {
       this.logger.error(`Virement reçu incohérent : ${describe(gap)}`);
@@ -104,6 +113,16 @@ export class CheckBankTransferConsistencyHandler implements ICommandHandler<
       checkedTransfers: transfers.length,
       gaps: gaps.length,
     };
+  }
+
+  /** Ce que le registre du bloc `invoicing` dit de chaque facture. */
+  private async settlementsOf(
+    invoiceIds: readonly string[],
+  ): Promise<readonly InvoiceSettlementFact[]> {
+    return [...(await this.settlements.of(invoiceIds)).values()].map((settlement) => ({
+      invoiceId: settlement.invoiceId,
+      transferId: settlement.bankTransferRef,
+    }));
   }
 
   /** La part de chaque facture citée, demandée au bloc par lots. */
