@@ -140,6 +140,7 @@ export const RESET_WIPED_TABLES: readonly CoveredTable[] = [
   },
   { table: "public.order_item_limit_overrides", referencedBy: [] },
   { table: "public.order_reviews", referencedBy: [] },
+  { table: "public.particular_order_drafts", referencedBy: [] },
   { table: "public.payer_in_house", referencedBy: [] },
   { table: "public.unrecorded_retail_sale", referencedBy: [] },
   { table: "public.payment_links", referencedBy: [] },

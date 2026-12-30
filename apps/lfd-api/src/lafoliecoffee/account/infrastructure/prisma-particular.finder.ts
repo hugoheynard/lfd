@@ -4,16 +4,8 @@ import { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ParticularFinder, type ParticularRecord } from "../domain/ports/particular-finder.js";
 import type { ParticularSearchTerm } from "../domain/value-objects/particular-search-term.js";
+import { particularRecordOf, type ParticularRow } from "./particular-row.js";
 import { PARTICULAR_WHERE, PHONE_KEY } from "./particular-sql.js";
-
-interface ParticularRow {
-  readonly id: string;
-  readonly first_name: string;
-  readonly last_name: string;
-  readonly email: string;
-  readonly phone: string;
-  readonly connectable: boolean;
-}
 
 /**
  * Adaptateur de la recherche des particuliers.
@@ -48,14 +40,6 @@ export class PrismaParticularFinder extends ParticularFinder {
       ORDER BY lower(u.first_name), u.created_at, u.id
       LIMIT ${limit}
     `;
-    return rows.map((row) => ({
-      id: row.id,
-      firstName: row.first_name,
-      lastName: row.last_name,
-      // `users.email` dit l'absence par la chaîne vide.
-      email: row.email === "" ? null : row.email,
-      phone: row.phone,
-      connectable: row.connectable,
-    }));
+    return rows.map(particularRecordOf);
   }
 }

@@ -134,6 +134,12 @@ const ADMITTED = new Map([
     "dit, sur la carte de recherche du comptoir, si le particulier a un compte connectable " +
       "(`auth0_sub IS NOT NULL` en SQL, 2026-11-20) ; un booléen en sort, le `sub` jamais",
   ],
+  [
+    `${ACCOUNT_DIR}infrastructure/prisma-particular-records.reader.ts`,
+    "dit, sur la carte d'un brouillon de particulier, si la personne a un compte connectable, " +
+      "comme la recherche du comptoir (`auth0_sub IS NOT NULL` en SQL, 2026-12-30) ; un booléen " +
+      "en sort, le `sub` jamais",
+  ],
   ["apps/lfd-api/src/dev/seeding/client.seed.ts", "le semis de développement crée des comptes"],
   [
     "apps/lfd-api/src/dev/seeding/neighbour-clients.seed.ts",

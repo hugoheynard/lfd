@@ -1317,6 +1317,24 @@ model OrderDraft {
   @@schema("public")
 }
 
+/// Le **brouillon** de la commande d'un particulier — celui d'une société est
+/// `OrderDraft`. **Un par personne**, partagé par l'équipe ; contenu validé par
+/// `particularOrderDraftPayloadSchema` à l'entrée comme à la sortie.
+model ParticularOrderDraft {
+  id             String   @id
+  buyerUserId    String   @unique @map("buyer_user_id")
+  payload        Json
+  // La fiche staff qui a enregistré.
+  savedByStaffId String?  @map("saved_by_staff_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  buyer User @relation(fields: [buyerUserId], references: [id], onDelete: Cascade)
+
+  @@map("particular_order_drafts")
+  @@schema("public")
+}
+
 /// Le dernier rang de numéro de commande attribué (`ORD-<n>`) — UNE ligne pour
 /// toute la plateforme, jamais remise à zéro. Pris dans la transaction de la
 /// passation (`20261023210000_le_numero_de_commande_court`).

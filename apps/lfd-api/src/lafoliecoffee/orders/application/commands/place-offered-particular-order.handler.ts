@@ -36,8 +36,6 @@ import {
  * {@link OfferedParticularPlacement}, que la transformation d'un reliquat
  * partage), puis la ligne d'offre la ramène à zéro : rien à encaisser, le règlement est
  * différé (`not_required`), sans lien ni intention de paiement.
- *
- * Pas de brouillon (O7-5) : la saisie tient en un appel.
  */
 @CommandHandler(PlaceOfferedParticularOrderCommand)
 export class PlaceOfferedParticularOrderHandler implements ICommandHandler<

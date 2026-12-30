@@ -243,6 +243,7 @@
   "packages/contracts/backoffice/src/packing-bag-labels.ts": "backoffice",
   "packages/contracts/backoffice/src/packing-resupplies.ts": "backoffice",
   "packages/contracts/backoffice/src/packing-simple-gestures.ts": "backoffice",
+  "packages/contracts/backoffice/src/particular-order-draft.ts": "backoffice",
   "packages/contracts/backoffice/src/pay-link-test.ts": "backoffice",
   "packages/contracts/backoffice/src/payer-card-invoicing.ts": "backoffice",
   "packages/contracts/backoffice/src/payment-link.ts": "backoffice",

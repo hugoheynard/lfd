@@ -18,6 +18,7 @@ import { CounterParticularsService } from '../counter-particulars.service';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { OTHER_APP_CHOICE } from '../particular-settlement-draft';
 import { ThirdPartyAppsService } from '../../reglages/commandes/third-party-apps.service';
+import { ParticularOrderDraftsService } from '../particular-order-drafts.service';
 import { ParticularOrderPage } from './particular-order-page';
 
 function point(id: string, b2c = true): PickupAddressView {
@@ -128,6 +129,13 @@ function mount(
         useValue: { list: () => Promise.resolve([point('a'), point('b'), point('pro', false)]) },
       },
       { provide: ThirdPartyAppsService, useValue: { list: () => Promise.resolve([]) } },
+      {
+        provide: ParticularOrderDraftsService,
+        useValue: {
+          list: () => Promise.resolve([]),
+          find: () => Promise.resolve(null),
+        },
+      },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
     ],
   });

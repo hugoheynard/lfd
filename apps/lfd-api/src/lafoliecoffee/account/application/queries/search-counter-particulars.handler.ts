@@ -2,12 +2,12 @@ import type { CounterParticularCard } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { ParticularNoShowCountsReader } from "../../../orders/domain/ports/particular-no-show-counts.reader.js";
-import { ParticularFinder, type ParticularRecord } from "../../domain/ports/particular-finder.js";
-import { maskEmail, maskPhone } from "../../domain/services/particular-contact-mask.js";
+import { ParticularFinder } from "../../domain/ports/particular-finder.js";
 import {
   PARTICULAR_SEARCH_LIMIT,
   ParticularSearchTerm,
 } from "../../domain/value-objects/particular-search-term.js";
+import { counterParticularCardOf } from "../counter-particular-card.js";
 import { SearchCounterParticularsQuery } from "./search-counter-particulars.query.js";
 
 /**
@@ -37,19 +37,6 @@ export class SearchCounterParticularsHandler implements IQueryHandler<
     const term = ParticularSearchTerm.create(query.text);
     const found = await this.particulars.search(term, PARTICULAR_SEARCH_LIMIT);
     const counts = await this.noShows.countsOf(found.map((record) => record.id));
-    return found.map((record) => toCard(record, counts.get(record.id) ?? 0));
+    return found.map((record) => counterParticularCardOf(record, counts.get(record.id) ?? 0));
   }
-}
-
-function toCard(record: ParticularRecord, noShowCount: number): CounterParticularCard {
-  return {
-    id: record.id,
-    firstName: record.firstName,
-    lastName: record.lastName,
-    maskedEmail: record.email === null ? "" : maskEmail(record.email),
-    hasEmail: record.email !== null,
-    maskedPhone: maskPhone(record.phone),
-    connectable: record.connectable,
-    noShowCount,
-  };
 }

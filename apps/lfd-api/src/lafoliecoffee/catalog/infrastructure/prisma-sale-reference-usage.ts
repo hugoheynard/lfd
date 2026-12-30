@@ -56,7 +56,7 @@ export class PrismaSaleReferenceUsage extends SaleReferenceUsage {
   private lookups(): readonly (readonly [SaleReferenceUse, Lookup])[] {
     return [
       ["order", (skus) => this.ordered(skus)],
-      ["order_draft", (skus) => this.inPayloads(this.prisma.orderDraft, skus)],
+      ["order_draft", (skus) => this.drafted(skus)],
       ["shop_cart", (skus) => this.carts.skusInCarts(skus)],
       ["subscription", (skus) => this.baskets.skusInBaskets(skus)],
       ["resupply", (skus) => this.resupplies(skus)],
@@ -68,6 +68,15 @@ export class PrismaSaleReferenceUsage extends SaleReferenceUsage {
       ["mercuriale", (skus) => this.mercuriales(skus)],
       ["volume_commitment", (skus) => this.scoped(this.prisma.volumeCommitment, skus)],
     ];
+  }
+
+  /** Les brouillons de commande, ceux des sociétés et ceux des particuliers. */
+  private async drafted(skus: readonly string[]): Promise<ReadonlySet<string>> {
+    const [companies, particulars] = await Promise.all([
+      this.inPayloads(this.prisma.orderDraft, skus),
+      this.inPayloads(this.prisma.particularOrderDraft, skus),
+    ]);
+    return new Set([...companies, ...particulars]);
   }
 
   /** Une table qui porte la référence dans une colonne `sku`. */

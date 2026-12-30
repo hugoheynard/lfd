@@ -7,6 +7,7 @@ import type {
   CounterParticularCard,
   CounterParticularPlacedOrderResponse,
   CustomerShelfPricesView,
+  ParticularOrderDraftView,
 } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 import {
@@ -38,8 +39,17 @@ import {
   type SourceKind,
 } from '../../commandes/nouvelle-commande/source-produits/source-produits';
 import { pointOf, returnTargetOf } from '../../commandes/nouvelle-commande/order-entry-return';
+import { NotifyService } from '../../notify.service';
 import { GestureIntents } from '../../shared/gesture-intents';
 import { CounterParticularsService } from '../counter-particulars.service';
+import { ParticularDraftKeeper } from '../particular-draft-keeper';
+import { ParticularDraftNotice } from '../particular-draft-notice/particular-draft-notice';
+import {
+  particularDraftPayloadOf,
+  restoreParticularEntry,
+  type ParticularEntry,
+} from '../particular-saved-draft';
+import { ParticularWaitingDrafts } from '../particular-waiting-drafts/particular-waiting-drafts';
 import { EventSupplyContact } from '../event-supply-contact/event-supply-contact';
 import { backLinkOf, opensFromBon, supplyHomeOf } from '../event-supply-draft';
 import { EventSupplyPlaced } from '../event-supply-placed/event-supply-placed';
@@ -98,7 +108,9 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
  * offrir est un choix dans la saisie, pas un autre écran.
  *
  * Ouverte depuis un bon de l'atelier (`?evenement=&bon=`), elle est préremplie et
- * son règlement est imposé : `ParticularEventSupply` tient cette reprise.
+ * son règlement est imposé : `ParticularEventSupply` tient cette reprise. Elle
+ * n'a pas de brouillon, son bon la garde ; toute autre saisie se met de côté sur
+ * la personne (`ParticularDraftKeeper`).
  */
 @Component({
   selector: 'app-particular-order-page',
@@ -116,14 +128,16 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     ParticularCart,
+    ParticularDraftNotice,
     ParticularEmailAdd,
     ParticularPicker,
+    ParticularWaitingDrafts,
     RouterLink,
     SourceProduits,
   ],
   templateUrl: './particular-order-page.html',
   styleUrl: './particular-order-page.scss',
-  providers: [ParticularEventSupply],
+  providers: [ParticularEventSupply, ParticularDraftKeeper],
 })
 export class ParticularOrderPage {
   private readonly api = inject(CounterParticularsService);
@@ -132,6 +146,8 @@ export class ParticularOrderPage {
   private readonly catalogService = inject(AdminCatalogService);
   private readonly pickupsService = inject(PickupAddressesService);
   private readonly router = inject(Router);
+  private readonly notify = inject(NotifyService);
+  protected readonly draft = inject(ParticularDraftKeeper);
   /** D'où l'on vient (`?retour=`) : « Terminer » y ramène. */
   readonly retour = input<string>();
   /** Le point du comptoir qui a ouvert la saisie (`?point=`) : le point par défaut. */
@@ -179,6 +195,19 @@ export class ParticularOrderPage {
   /** « Passer outre » la limite d'un produit, et pourquoi. */
   protected readonly limitOverriding = signal(false);
   protected readonly limitReason = signal('');
+
+  /** Tout ce que le brouillon garde et repose. */
+  private readonly entry: ParticularEntry = {
+    cart: this.cart,
+    route: this.offerDraft,
+    settlement: this.settlementDraft,
+    pickupId: this.pickupId,
+    requestedDate: this.requestedDate,
+    window: this.window,
+    note: this.note,
+    limitOverriding: this.limitOverriding,
+    limitReason: this.limitReason,
+  };
 
   protected readonly submitting = signal(false);
   protected readonly placeError = signal<string | null>(null);
@@ -301,10 +330,62 @@ export class ParticularOrderPage {
 
   protected choose(card: CounterParticularCard): void {
     this.person.set(card);
+    if (!this.fromBon()) {
+      void this.openDraft(card.id);
+    }
+  }
+
+  /** Le brouillon de la personne s'ouvre sur un panier vide ; sinon il se propose. */
+  protected async openDraft(buyerUserId: string): Promise<void> {
+    const saved = await this.draft.open(buyerUserId);
+    if (saved !== null && this.cart.isEmpty()) {
+      this.resume(saved);
+    }
+  }
+
+  protected onResumeDraft(): void {
+    const state = this.draft.state();
+    if (state.kind === 'waiting') {
+      this.resume(state.draft);
+    }
+  }
+
+  private resume(saved: ParticularOrderDraftView): void {
+    const dropped = restoreParticularEntry(this.entry, saved, {
+      catalogue: this.catalogue(),
+      pickups: this.pickups(),
+    });
+    this.draft.resumed(saved);
+    if (dropped.length > 0) {
+      this.notify.info(
+        `${String(dropped.length)} article(s) du brouillon ne sont plus au rayon : ${dropped.join(', ')}.`,
+      );
+    }
+  }
+
+  /** Met la saisie de côté, sur la personne : reprise depuis n'importe quel poste. */
+  protected async onSaveDraft(buyerUserId: string): Promise<void> {
+    try {
+      await this.draft.save(buyerUserId, particularDraftPayloadOf(this.entry));
+      this.notify.success('Brouillon enregistré.');
+    } catch (error: unknown) {
+      this.notify.error(error, 'Le brouillon n’a pas pu être enregistré.');
+    }
+  }
+
+  /** Jette le brouillon, puis vide la saisie : un refus laisse tout à l'écran. */
+  protected async onDropDraft(buyerUserId: string): Promise<void> {
+    try {
+      await this.draft.discard(buyerUserId);
+      this.clearEntry();
+    } catch (error: unknown) {
+      this.notify.error(error, 'Le brouillon n’a pas pu être jeté.');
+    }
   }
 
   /** Une autre personne : le panier reste, la personne se rechoisit. */
   protected changePerson(): void {
+    this.draft.forget();
     this.person.set(null);
   }
 
@@ -347,6 +428,7 @@ export class ParticularOrderPage {
     try {
       const placed = await placing;
       this.placeIntents.done(PLACE_INTENT);
+      this.draft.placed(request.payload.payload.buyerUserId);
       const choice = settlementChoiceOf(this.settlementDraft);
       this.placed.set({
         ...placed,
@@ -392,6 +474,14 @@ export class ParticularOrderPage {
   protected next(): void {
     this.placed.set(null);
     this.person.set(null);
+    this.draft.forget();
+    this.clearEntry();
+    // La tablette reste ouverte d'un client à l'autre : le réglage a pu changer.
+    void this.loadDeliveryAvailability();
+  }
+
+  /** Une saisie vide, sauf le point du comptoir et le mode de règlement. */
+  private clearEntry(): void {
     this.cart.clear();
     this.offerDraft.clear();
     this.settlementDraft.nextCustomer();
@@ -400,7 +490,5 @@ export class ParticularOrderPage {
     this.limitOverriding.set(false);
     this.limitReason.set('');
     this.requestedDate.set(tomorrowIso());
-    // La tablette reste ouverte d'un client à l'autre : le réglage a pu changer.
-    void this.loadDeliveryAvailability();
   }
 }

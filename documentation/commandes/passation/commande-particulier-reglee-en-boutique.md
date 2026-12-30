@@ -295,6 +295,32 @@ lui (Hugo, 2026-11-20).
   déclaré, qui a **demandé** l'e-mail, et quand — « demandé », jamais
   « envoyé ».
 
+### 5 ter. Le brouillon : mettre la saisie de côté
+
+« Enregistrer le brouillon », sur la carte de la personne, garde la saisie telle
+qu'elle est, même incomplète. Elle se reprend depuis n'importe quel poste : les
+brouillons en attente s'affichent avant la recherche, et choisir la personne
+suffit.
+
+- **Un par personne, partagé par l'équipe** ; la dernière écriture gagne, et
+  l'écran dit quand et par qui.
+- **Jamais un panier écrasé** : sur un panier vide le brouillon s'ouvre ; sinon
+  l'écran le propose. Une réponse arrivée après un changement de personne est
+  jetée.
+- **Aucun prix gardé** : la reprise relit le rayon du jour, et nomme les
+  articles qui n'y sont plus. Un point de retrait fermé depuis se rechoisit.
+- **Passer la commande efface** le brouillon repris ; un brouillon resté en
+  attente, non repris, demeure.
+- **Pas pour un bon de l'atelier** (§ 9) : le bon garde déjà sa commande.
+
+Table `particular_order_drafts` (`buyer_user_id` unique, contenu validé par
+`particularOrderDraftPayloadSchema`) ; routes
+`/admin/counter/particular-order-drafts` (`GET` liste, `GET`, `PUT`, `DELETE`
+par personne), sous le droit de la saisie, `b2b_place_order:write`. Le mur est
+celui de la passation (`ensureParticular`) ; la liste écarte une fiche qui n'est
+plus celle d'un particulier. Un article cité par un brouillon compte comme
+utilisé (`PrismaSaleReferenceUsage`).
+
 ### 6. Les tests qui le tiennent
 
 | Suite e2e                          | Ce qu'elle prouve                                                                    |
@@ -307,6 +333,7 @@ lui (Hugo, 2026-11-20).
 | `counter-particular-no-show`       | trop tôt refusé, déclaré après le créneau, sorti du retrait, e-mail sous supervision |
 | `counter-particular-prepaid`       | les deux modes prépayés : passation, régime, retrait, référence complétée une fois   |
 | `counter-particular-without-email` | fiche sans adresse, ajout de l'adresse, aucun e-mail demandé sans adresse            |
+| `admin-particular-order-drafts`    | brouillon gardé et remplacé, liste masquée, inconnu et membre de société refusés     |
 | `third-party-apps`                 | la liste réglable : doublon refusé sans casse, archivage, « Autre » déjà listé       |
 
 ### 7. Ce qui reste

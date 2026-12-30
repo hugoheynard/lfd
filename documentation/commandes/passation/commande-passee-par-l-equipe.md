@@ -247,6 +247,9 @@ une réponse ordinaire, pas un 404 ; et un `null` nu se sérialise en corps vide
 que le client relit en `{}` — un objet qui ressemble à un brouillon sans en être
 un.
 
+Le brouillon d'un particulier, qui n'a pas de société, a sa table et ses routes :
+[`commande-particulier-reglee-en-boutique.md`](commande-particulier-reglee-en-boutique.md), § 5 ter.
+
 ---
 
 ## 6. Le droit qui a changé

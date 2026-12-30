@@ -3211,6 +3211,15 @@
       "information": false
     },
     {
+      "colonne": "public.particular_order_drafts.saved_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`saved_by_staff_id`) sur `particular_order_drafts`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.order_gift_offers.created_by",
       "personne": "staff",
       "categorie": "auteur-geste",

@@ -51,6 +51,13 @@ async function seedOrders(userId: string, companyId: string): Promise<void> {
   await ctx.prisma.orderDraft.create({
     data: { companyId, payload: { lines: [{ sku: "U-DRAFT", quantity: 2 }] } },
   });
+  await ctx.prisma.particularOrderDraft.create({
+    data: {
+      id: "draft_particulier",
+      buyerUserId: userId,
+      payload: { lines: [{ sku: "U-DRAFT-PARTICULAR", quantity: 1 }] },
+    },
+  });
   await ctx.prisma.shopCart.create({
     data: { userId, payload: { lines: [{ sku: "U-CART", quantity: 1 }] } },
   });
@@ -205,6 +212,7 @@ describe("SaleReferenceUsage — l'implémentation du commerce", () => {
       // Le défaut se vend sous le SKU de sa FICHE : c'est lui que la commande porte.
       { sku: "VIE-001-1", productSku: "VIE-001", isDefault: true },
       own("U-DRAFT"),
+      own("U-DRAFT-PARTICULAR"),
       own("U-CART"),
       own("U-SUB"),
       own("U-RESUPPLY"),
@@ -224,6 +232,7 @@ describe("SaleReferenceUsage — l'implémentation du commerce", () => {
     expect(Object.fromEntries(uses)).toEqual({
       "VIE-001-1": ["order"],
       "U-DRAFT": ["order_draft"],
+      "U-DRAFT-PARTICULAR": ["order_draft"],
       "U-CART": ["shop_cart"],
       "U-SUB": ["subscription"],
       "U-RESUPPLY": ["resupply"],

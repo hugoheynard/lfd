@@ -54,6 +54,7 @@
   "test/admin-orders-list.e2e-spec.ts": 9471,
   "test/admin-orders-off-plan-retaken.e2e-spec.ts": 8000,
   "test/admin-orders.e2e-spec.ts": 4579,
+  "test/admin-particular-order-drafts.e2e-spec.ts": 5400,
   "test/admin-place-order.e2e-spec.ts": 7550,
   "test/admin-pricing.e2e-spec.ts": 23692,
   "test/admin-product-trend.e2e-spec.ts": 19061,

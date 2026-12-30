@@ -225,7 +225,7 @@ export interface RestoredLines {
  * comprendre pourquoi.
  */
 export function restoreLines(
-  view: OrderDraftView,
+  view: Pick<OrderDraftView, 'lines'>,
   catalogue: readonly CatalogItemView[],
 ): RestoredLines {
   const byId = new Map(catalogue.map((item) => [item.sku, item]));

@@ -130,8 +130,10 @@ import { ParticularFinder } from "./domain/ports/particular-finder.js";
 import { ParticularRegistry } from "./domain/ports/particular-registry.js";
 import { PrismaParticularFinder } from "./infrastructure/prisma-particular.finder.js";
 import { PrismaParticularRegistry } from "./infrastructure/prisma-particular.registry.js";
+import { ParticularRecordsReader } from "./domain/ports/particular-records.reader.js";
 import { ParticularStandingReader } from "./domain/ports/particular-standing.reader.js";
 import { ParticularLoginReader } from "./domain/ports/particular-login.reader.js";
+import { PrismaParticularRecordsReader } from "./infrastructure/prisma-particular-records.reader.js";
 import { PrismaParticularStandingReader } from "./infrastructure/prisma-particular-standing.reader.js";
 import { PrismaParticularLoginReader } from "./infrastructure/prisma-particular-login.reader.js";
 import { ListCompanyAddressesHandler } from "./application/queries/list-company-addresses.handler.js";
@@ -625,6 +627,7 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: CounterParticularFileRepository, useClass: PrismaCounterParticularFileRepository },
     { provide: EmailAddressHolders, useClass: PrismaEmailAddressHolders },
     // La fiche choisie est-elle un particulier ? Lu par la commande notée au comptoir.
+    { provide: ParticularRecordsReader, useClass: PrismaParticularRecordsReader },
     { provide: ParticularStandingReader, useClass: PrismaParticularStandingReader },
     // La fiche a-t-elle un compte ? Lu par la saisie d'une fiche pour figer le public des promotions.
     { provide: ParticularLoginReader, useClass: PrismaParticularLoginReader },
@@ -801,6 +804,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     CompanyMemberRepository,
     // La commande d'un particulier notée au comptoir vérifie la fiche choisie
     // (commande-particulier-reglee-en-boutique.md, § 3).
+    // Les brouillons de commande des particuliers montrent leur personne.
+    ParticularRecordsReader,
     ParticularStandingReader,
     // Le public des promotions d'une fiche saisie par l'équipe (plan-fiche-comptoir-et-promotions.md).
     ParticularLoginReader,

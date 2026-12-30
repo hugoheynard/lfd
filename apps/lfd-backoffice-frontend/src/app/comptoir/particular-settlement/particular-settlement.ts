@@ -2,10 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
-  type OnInit,
   signal,
+  untracked,
 } from '@angular/core';
 import type { ThirdPartyAppView } from '@lfd/backoffice-contracts';
 import {
@@ -59,7 +60,7 @@ const MODES: readonly ParticularSettlementMode[] = [
   templateUrl: './particular-settlement.html',
   styleUrl: './particular-settlement.scss',
 })
-export class ParticularSettlement implements OnInit {
+export class ParticularSettlement {
   private readonly api = inject(ThirdPartyAppsService);
 
   readonly draft = input.required<ParticularSettlementDraft>();
@@ -70,6 +71,7 @@ export class ParticularSettlement implements OnInit {
   protected readonly apps = signal<readonly ThirdPartyAppView[]>([]);
   protected readonly appsFailed = signal(false);
   private appsRequested = false;
+  private appsLoaded = false;
 
   protected readonly thirdParty = computed(() => this.draft().mode() === 'third_party_app');
   protected readonly other = computed(() => this.draft().appChoice() === OTHER_APP_CHOICE);
@@ -78,11 +80,26 @@ export class ParticularSettlement implements OnInit {
     { value: OTHER_APP_CHOICE, label: 'Autre…' },
   ]);
 
-  /** Un mode gardé du client précédent : la liste se relit pour vérifier l'application. */
-  ngOnInit(): void {
-    if (this.draft().mode() === 'third_party_app') {
-      void this.loadApps();
-    }
+  /**
+   * Un choix posé d'ailleurs — gardé du client précédent, ou repris d'un
+   * brouillon : la liste se lit une fois, et l'application s'y confronte.
+   */
+  constructor() {
+    effect(() => {
+      const draft = this.draft();
+      const apps = this.apps();
+      if (draft.mode() !== 'third_party_app') {
+        return;
+      }
+      draft.appChoice();
+      untracked(() => {
+        if (!this.appsRequested) {
+          void this.loadApps();
+        } else if (this.appsLoaded) {
+          draft.reconcileApps(apps);
+        }
+      });
+    });
   }
 
   /** Une carte choisie ; la carte grisée ne l'est jamais. */
@@ -110,6 +127,7 @@ export class ParticularSettlement implements OnInit {
     try {
       const apps = await this.api.list();
       this.apps.set(apps);
+      this.appsLoaded = true;
       this.draft().reconcileApps(apps);
     } catch {
       this.appsFailed.set(true);

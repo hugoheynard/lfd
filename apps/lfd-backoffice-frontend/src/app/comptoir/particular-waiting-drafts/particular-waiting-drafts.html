@@ -1,0 +1,35 @@
+@if (failed()) {
+  <fold-callout variant="warning" data-drafts-failed>
+    Les brouillons en attente n’ont pas pu être lus ; ils sont intacts.
+    <button
+      actions
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      (click)="load()"
+    >
+      Réessayer
+    </button>
+  </fold-callout>
+} @else if (drafts().length > 0) {
+  <section class="drafts" aria-label="Brouillons en attente">
+    <fold-element-title variant="title" title="Brouillons en attente" [level]="2" />
+    @for (draft of drafts(); track draft.person.id) {
+      <fold-card
+        interactive
+        [ariaLabel]="'Reprendre la commande de ' + nameOf(draft)"
+        (activated)="chosen.emit(draft.person)"
+        data-waiting-draft
+      >
+        <fold-element-title
+          variant="title"
+          [title]="nameOf(draft)"
+          [subtitle]="detailOf(draft)"
+          [level]="3"
+        />
+      </fold-card>
+    }
+  </section>
+}

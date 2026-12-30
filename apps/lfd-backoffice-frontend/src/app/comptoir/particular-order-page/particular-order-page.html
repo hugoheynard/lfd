@@ -85,6 +85,23 @@
                 [title]="'Pour ' + (who.firstName + ' ' + who.lastName).trim()"
                 [subtitle]="contactLineOf(who)"
               >
+                @if (!fromBon()) {
+                  <button
+                    titleAction
+                    foldButton
+                    type="button"
+                    size="sm"
+                    emphasis="outline"
+                    intent="neutral"
+                    icon="save"
+                    [loading]="draft.saving()"
+                    [disabled]="submitting() || cart.isEmpty()"
+                    (click)="onSaveDraft(who.id)"
+                    data-save-draft
+                  >
+                    Enregistrer le brouillon
+                  </button>
+                }
                 <button
                   titleAction
                   foldButton
@@ -102,6 +119,13 @@
                 <app-particular-email-add [person]="who" (added)="onEmailAdded($event)" />
               }
             </fold-card>
+
+            <app-particular-draft-notice
+              [state]="draft.state()"
+              (resume)="onResumeDraft()"
+              (drop)="onDropDraft(who.id)"
+              (retry)="openDraft(who.id)"
+            />
 
             @if (placeError(); as message) {
               <fold-callout variant="alert" announce data-place-error>{{ message }}</fold-callout>
@@ -148,6 +172,9 @@
               </app-particular-cart>
             </div>
           } @else {
+            @if (!fromBon()) {
+              <app-particular-waiting-drafts (chosen)="choose($event)" />
+            }
             <app-particular-picker [prefill]="supply.prefill()" (chosen)="choose($event)" />
           }
         </div>

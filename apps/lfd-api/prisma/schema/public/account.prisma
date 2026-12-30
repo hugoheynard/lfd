@@ -650,6 +650,8 @@ model User {
   loyaltyActs           LoyaltyLedgerEntry[]   @relation("LoyaltyEntryActor")
   loyaltyVouchers       LoyaltyVoucher[]       @relation("LoyaltyVoucherHolder")
   navPreferences        UserNavPrefs?
+  /// Sa commande en cours de saisie par l'équipe, mise de côté.
+  particularOrderDraft  ParticularOrderDraft?
 
   @@map("users")
   @@schema("public")

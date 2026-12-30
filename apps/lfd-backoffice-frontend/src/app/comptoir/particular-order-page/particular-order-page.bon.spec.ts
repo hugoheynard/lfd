@@ -17,6 +17,7 @@ import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CounterParticularsService } from '../counter-particulars.service';
 import { EventSupplyService } from '../event-supply.service';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
+import { ParticularOrderDraftsService } from '../particular-order-drafts.service';
 import { ParticularOrderPage } from './particular-order-page';
 
 const HALL = {
@@ -134,6 +135,8 @@ async function open(
       { provide: OfferedParticularOrdersService, useValue: {} },
       { provide: AdminCatalogService, useValue: { list: () => Promise.resolve([PIZZA]) } },
       { provide: PickupAddressesService, useValue: { list: () => Promise.resolve([COUNTER]) } },
+      // La commande d'un bon n'a pas de brouillon : tout appel ferait échouer le test.
+      { provide: ParticularOrderDraftsService, useValue: {} },
       { provide: PermissionsStore, useValue: { can: (p: StaffPermission) => granted.includes(p) } },
     ],
   });

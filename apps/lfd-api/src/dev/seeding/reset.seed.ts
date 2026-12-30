@@ -172,6 +172,7 @@ async function wipe(prisma: PrismaClient, companyIds: string[], userIds: string[
   await prisma.supportRequest.deleteMany({ where: { companyId: { in: companyIds } } });
   await prisma.orderCutoffWaiver.deleteMany({ where: { companyId: { in: companyIds } } });
   await prisma.orderDraft.deleteMany({ where: { companyId: { in: companyIds } } });
+  await prisma.particularOrderDraft.deleteMany({ where: { buyerUserId: { in: userIds } } });
   await prisma.paymentMandate.deleteMany({ where: { companyId: { in: companyIds } } });
   // La fiche Chorus pointe la société en `Restrict`.
   await prisma.companyChorusRouting.deleteMany({ where: { companyId: { in: companyIds } } });

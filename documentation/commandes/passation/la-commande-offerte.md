@@ -174,7 +174,8 @@ est celle du public : clientèle `public`, prix `exact_ht`, CGV particuliers ;
 retrait, ou livraison jugée par `deliveryRoute` (une livraison fermée aux
 particuliers ou un code postal non desservi est refusé). La commande porte
 l'origine `commercial`, `not_required`, et le délai d'annulation du
-particulier. Pas de brouillon : il est rangé par société.
+particulier. Sa saisie se met de côté comme toute saisie de particulier
+([`commande-particulier-reglee-en-boutique.md`](commande-particulier-reglee-en-boutique.md), § 5 ter).
 
 Les gestes communs aux deux passations vivent dans `order-offering.ts` :
 `ensureMayOffer`, `offerPartyOf`, `publishOrderOffered`.

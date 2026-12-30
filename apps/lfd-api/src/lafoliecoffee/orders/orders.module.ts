@@ -169,6 +169,8 @@ import {
   OrderCardRetrieval,
 } from "./domain/ports/order-card-payments.js";
 import { PrismaOrderCardStandingReader } from "./infrastructure/prisma-order-card-standing.reader.js";
+import { DiscardParticularOrderDraftHandler } from "./application/commands/discard-particular-order-draft.handler.js";
+import { SaveParticularOrderDraftHandler } from "./application/commands/save-particular-order-draft.handler.js";
 import { DiscardOrderDraftHandler } from "./application/commands/discard-order-draft.handler.js";
 import { PlaceOrderForCustomerHandler } from "./application/commands/place-order-for-customer.handler.js";
 import { SaveOrderDraftHandler } from "./application/commands/save-order-draft.handler.js";
@@ -235,6 +237,8 @@ import { GetOrderReceiptAvailabilityHandler } from "./application/queries/get-or
 import { GetAdminOrderHandler } from "./application/queries/get-admin-order.handler.js";
 import { GetOrderHandoverProofImageHandler } from "./application/queries/get-order-handover-proof-image.handler.js";
 import { GetOrderHandoverProofHandler } from "./application/queries/get-order-handover-proof.handler.js";
+import { GetParticularOrderDraftHandler } from "./application/queries/get-particular-order-draft.handler.js";
+import { ListParticularOrderDraftsHandler } from "./application/queries/list-particular-order-drafts.handler.js";
 import { GetOrderDraftHandler } from "./application/queries/get-order-draft.handler.js";
 import { ListOrderDraftSummariesHandler } from "./application/queries/list-order-draft-summaries.handler.js";
 import { ListCatalogHandler } from "./application/queries/list-catalog.handler.js";
@@ -314,6 +318,7 @@ import { PrismaOrderHistoryReader } from "./infrastructure/prisma-order-history.
 import { GetAdminOrderHistoryHandler } from "./application/queries/get-admin-order-history.handler.js";
 import { PrismaAdminOrderListReader } from "./infrastructure/prisma-admin-order-list.reader.js";
 import { PrismaAdminOrderAuthorReader } from "./infrastructure/prisma-admin-order-author.reader.js";
+import { ParticularOrderDraftRepository } from "./domain/ports/particular-order-draft.repository.js";
 import { OrderDraftRepository } from "./domain/ports/order-draft.repository.js";
 import { OrderIdempotencyStore } from "./domain/ports/order-idempotency.store.js";
 import { OrderRepository } from "./domain/ports/order.repository.js";
@@ -350,6 +355,7 @@ import {
 } from "./infrastructure/prisma-counter-account-ceiling-setting.js";
 import { PrismaPreferredPickupReader } from "./infrastructure/prisma-preferred-pickup.reader.js";
 import { PrismaOrderPayerReader } from "./infrastructure/prisma-order-payer.reader.js";
+import { PrismaParticularOrderDraftRepository } from "./infrastructure/prisma-particular-order-draft.repository.js";
 import { PrismaOrderDraftRepository } from "./infrastructure/prisma-order-draft.repository.js";
 import { PrismaOrderReader } from "./infrastructure/prisma-order.reader.js";
 import { PrismaOrderIdempotencyStore } from "./infrastructure/prisma-order-idempotency.store.js";
@@ -364,6 +370,7 @@ import { OrderMarketingConsent } from "./application/services/order-marketing-co
 import { PrismaOrderRepository } from "./infrastructure/prisma-order.repository.js";
 import { CompanyOrdersController } from "./http/company-orders.controller.js";
 import { AdminCatalogController } from "./http/admin-catalog.controller.js";
+import { AdminParticularOrderDraftsController } from "./http/admin-particular-order-drafts.controller.js";
 import { AdminOrderDraftsController } from "./http/admin-order-drafts.controller.js";
 import { AdminOpenShopCartsController } from "./http/admin-open-shop-carts.controller.js";
 import { EmptyOpenShopCartHandler } from "./application/commands/empty-open-shop-cart.handler.js";
@@ -508,6 +515,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     AdminOrderMailsController,
     AdminProductionController,
     AdminOrderDraftsController,
+    AdminParticularOrderDraftsController,
     AdminOpenShopCartsController,
     // Les points de retrait par clientèle (2026-10-15) : la caisse les filtre,
     // la liste aussi — client reconnu, et équipe pour un client choisi.
@@ -850,6 +858,10 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     EmptyOpenShopCartHandler,
     SaveOrderDraftHandler,
     DiscardOrderDraftHandler,
+    GetParticularOrderDraftHandler,
+    ListParticularOrderDraftsHandler,
+    SaveParticularOrderDraftHandler,
+    DiscardParticularOrderDraftHandler,
     { provide: OrderGuardReader, useClass: PrismaOrderGuardReader },
     // Le plafond d'un compte ouvert au comptoir et son encours (§ 3.3).
     CounterAccountCeilingCheck,
@@ -902,6 +914,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     { provide: GuestBuyerRegistrar, useClass: PrismaGuestBuyerRegistrar },
     { provide: GuestOrderNoticeReader, useClass: PrismaGuestOrderNoticeReader },
     { provide: OrderDraftRepository, useClass: PrismaOrderDraftRepository },
+    { provide: ParticularOrderDraftRepository, useClass: PrismaParticularOrderDraftRepository },
     { provide: CartOwnersReader, useClass: PrismaCartOwnersReader },
     { provide: OrderReader, useClass: PrismaOrderReader },
     { provide: AdminOrderListReader, useClass: PrismaAdminOrderListReader },
