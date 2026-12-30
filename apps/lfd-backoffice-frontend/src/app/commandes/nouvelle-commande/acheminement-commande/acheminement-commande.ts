@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import {
   FoldListboxComponent,
@@ -14,7 +15,8 @@ import {
   FoldViewToggleComponent,
   type FoldViewToggleOption,
 } from 'fold-ng';
-import { formatAdjustment, resolveZoneForPostalCode } from '@lfd/b2b-ui/order';
+import { resolveZoneForPostalCode } from '@lfd/b2b-ui/order';
+import { formatAdjustmentValue } from '@lfd/b2b-ui/pricing';
 import { NEW_ADDRESS, tomorrowIso, type DraftAddress, type DraftStore } from '../draft.store';
 import {
   clockOf,
@@ -211,6 +213,28 @@ export class AcheminementCommande {
    * particulier (Hugo, 2026-12-29). Pour une société, le mode est à l'adresse.
    */
   readonly timingChoice = input(false);
+  /**
+   * Le point se choisit toujours : ni présélection, ni « seul point ouvert ». La
+   * page pose elle-même celui qu'elle propose, et un point fermé reste à rechoisir.
+   */
+  readonly explicitPickup = input(false);
+  /** Les créneaux publics seuls : ceux « réservés aux pros » ne se montrent pas. */
+  readonly publicSlotsOnly = input(false);
+  /** Le premier créneau du point est-il proposé d'office, à confirmer ? */
+  readonly proposesSlot = input(true);
+  /** Le mode se choisit-il ? Faux quand la commande ne peut que se retirer. */
+  readonly methodOffered = input(true);
+  /** Pourquoi la livraison est fermée, quand la page le sait mieux que le réglage. */
+  readonly closedReason = input<string | null>(null);
+  /** Le client a-t-il un carnet d'adresses ? Sans lui, l'adresse se dicte. */
+  readonly addressBook = input(true);
+  /** Le complément d'une adresse dictée est-il demandé ? */
+  readonly complementAsked = input(false);
+  /**
+   * Les zones n'ont pas pu être lues : on ne dit pas « aucune tournée ne dessert »,
+   * qu'on n'en sait rien. Le serveur juge.
+   */
+  readonly zonesUnread = input(false);
   readonly choiceChange = output<FulfillmentChoice>();
 
   protected readonly method = computed(() => this.draft().method());
@@ -225,6 +249,10 @@ export class AcheminementCommande {
    * pourquoi « les pros » sont pourtant ouverts.
    */
   protected readonly deliveryClosedReason = computed<string | null>(() => {
+    const known = this.closedReason();
+    if (known !== null) {
+      return known;
+    }
     if (deliveryOpenTo(this.deliveryAvailability(), this.audience(), 'staff')) {
       return null;
     }
@@ -398,6 +426,9 @@ export class AcheminementCommande {
     if (chosen !== undefined) {
       return chosen;
     }
+    if (this.explicitPickup()) {
+      return null;
+    }
     // Au comptoir, le point où l'on se tient est le bon réglage par défaut
     // (Hugo, 2026-11-03) ; ailleurs, la présélection de la boutique.
     const here = points.find((point) => point.id === this.counterPlaceId());
@@ -451,7 +482,7 @@ export class AcheminementCommande {
     const name = zone.label || zone.postalPrefixes[0] || '';
     const fee = this.deliveryOffered()
       ? 'livraison offerte'
-      : `livraison ${formatAdjustment(zone.fee)}`;
+      : `livraison ${formatAdjustmentValue(zone.fee)}`;
     return `Secteur ${name} — ${fee}`.trim();
   });
 
@@ -487,7 +518,8 @@ export class AcheminementCommande {
    */
   protected readonly slots = computed<readonly PickupSlot[]>(() => {
     const point = this.pickup();
-    return point === null ? [] : pickupSlots(point.opening);
+    const slots = point === null ? [] : pickupSlots(point.opening);
+    return this.publicSlotsOnly() ? slots.filter((slot) => slot.access === 'public') : slots;
   });
 
   /** Les créneaux du point, et rien d'autre : il n'y a pas d'option « aucune ». */
@@ -501,8 +533,20 @@ export class AcheminementCommande {
   /** Le créneau retenu, ou `''` tant qu'aucun ne l'est. */
   protected readonly slotId = computed<string>(() => {
     const chosen = this.draft().window();
-    return chosen === null ? '' : idOf(chosen);
+    if (chosen === null) {
+      return '';
+    }
+    const id = idOf(chosen);
+    // Une heure reprise qui n'est pas un créneau public du point se rechoisit.
+    return this.publicSlotsOnly() && !this.slots().some((slot) => slot.id === id) ? '' : id;
   });
+
+  /** Pourquoi aucun créneau ne se propose à ce point. */
+  protected readonly noSlotLine = computed(() =>
+    this.publicSlotsOnly()
+      ? 'Ce point n’a aucun créneau ouvert aux particuliers — impossible de convenir d’une heure (Réglages › Sites).'
+      : 'Ce point n’a aucune heure d’ouverture déclarée — aucun créneau ne peut être convenu, et le client non plus ne peut pas y commander (Réglages › Sites).',
+  );
 
   private chosenWindow(): FulfillmentWindow | null {
     return this.draft().window();
@@ -533,7 +577,9 @@ export class AcheminementCommande {
    */
   private windowIssue(): string | null {
     if (this.slots().length === 0) {
-      return 'Ce point n’a aucune heure d’ouverture déclarée — impossible de convenir d’un créneau (Réglages › Sites).';
+      return this.publicSlotsOnly()
+        ? this.noSlotLine()
+        : 'Ce point n’a aucune heure d’ouverture déclarée — impossible de convenir d’un créneau (Réglages › Sites).';
     }
     return this.slotId() === '' ? 'Créneau de retrait à choisir.' : null;
   }
@@ -753,7 +799,14 @@ export class AcheminementCommande {
     return this.otherDeadlineOffered() ? OTHER_DEADLINE : '';
   });
 
-  protected readonly otherDeadline = computed(() => this.deadlineChoice() === OTHER_DEADLINE);
+  /** Sans carnet ni échéance à lister, l'heure limite se tape directement. */
+  protected readonly deadlineListed = computed(
+    () => this.addressBook() || this.dayDeadlines().length > 0,
+  );
+
+  protected readonly otherDeadline = computed(
+    () => !this.deadlineListed() || this.deadlineChoice() === OTHER_DEADLINE,
+  );
 
   /** L'heure tapée pour « une autre heure », ou `''`. */
   protected readonly typedDeadline = computed(() => {
@@ -838,8 +891,9 @@ export class AcheminementCommande {
       }
       return {
         window: null,
-        issue:
-          'Échéance de livraison à choisir — une de l’adresse, ou une autre heure. Une livraison ne part plus sans heure.',
+        issue: this.deadlineListed()
+          ? 'Échéance de livraison à choisir — une de l’adresse, ou une autre heure. Une livraison ne part plus sans heure.'
+          : 'Heure limite de livraison à saisir.',
       };
     }
     if (this.windowMode() === 'exact') {
@@ -865,8 +919,9 @@ export class AcheminementCommande {
       ? { window, issue: null }
       : {
           window: null,
-          issue:
-            'Créneau de livraison à convenir — l’adresse n’en déclare aucun pour ce jour. Une livraison ne part plus sans heure.',
+          issue: this.addressBook()
+            ? 'Créneau de livraison à convenir — l’adresse n’en déclare aucun pour ce jour. Une livraison ne part plus sans heure.'
+            : 'Créneau de livraison à saisir : de quelle heure à quelle heure.',
         };
   }
 
@@ -966,6 +1021,14 @@ export class AcheminementCommande {
     // les seules interactions aurait laissé le panier sans acheminement tant que
     // le commercial ne touche à rien, c'est-à-dire dans le cas le plus courant.
     effect(() => this.choiceChange.emit(this.choice()));
+    // Une saisie remplacée d'un bloc emporte les frappes gardées ici : l'heure
+    // montrée est toujours celle qui part.
+    effect(() => {
+      this.draft().replaced();
+      untracked(() => {
+        this.forgetTyping();
+      });
+    });
     // Les fenêtres de la zone livrée ce jour-là, relues quand l'adresse ou le
     // jour change. Une lecture en échec se lit comme « du commercial » : la
     // passation juge de toute façon, et son refus nomme les fenêtres admises.
@@ -987,6 +1050,7 @@ export class AcheminementCommande {
     // obligatoire et visible : c'est une proposition, pas une absence acceptée.
     effect(() => {
       if (
+        !this.proposesSlot() ||
         this.isCourier() ||
         this.immediate() ||
         this.shelfEntry() ||
@@ -1129,7 +1193,7 @@ export class AcheminementCommande {
       // reprend plus le carnet en silence).
       window: timing.window,
       issue:
-        this.zone() === null
+        this.zone() === null && !this.zonesUnread()
           ? `Aucune tournée ne dessert le ${address.codePostal.trim()} — choisissez le retrait.`
           : timing.issue,
     };
@@ -1191,6 +1255,15 @@ export class AcheminementCommande {
     this.shelfTiming.set('slot');
     this.fromTime.set('');
     this.draft().method.set(method);
+  }
+
+  /** Les frappes que le composant garde, oubliées. */
+  private forgetTyping(): void {
+    this.otherDeadlineOpen.set(false);
+    this.slotDraft.set({ start: '', end: '' });
+    this.chosenTiming.set(null);
+    this.shelfTiming.set('slot');
+    this.fromTime.set('');
   }
 
   private resetWindow(): void {

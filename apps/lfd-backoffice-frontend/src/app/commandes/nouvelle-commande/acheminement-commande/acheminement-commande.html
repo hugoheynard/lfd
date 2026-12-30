@@ -1,4 +1,6 @@
-@if (counterPlaceId() !== null) {
+@if (!methodOffered()) {
+  <!-- La commande ne peut que se retirer : aucun mode à choisir. -->
+} @else if (counterPlaceId() !== null) {
   <!-- Lot L6 : d'abord la nature de la commande (tout de suite, ou pour une
        date), ensuite son acheminement. -->
   <div class="ach-entry">
@@ -30,6 +32,7 @@
     [options]="methods()"
     [value]="methodValue()"
     (valueChange)="onMethod($event)"
+    data-method
   />
   @if (shelfEntry()) {
     <!-- La commande sur stock, en deux temps : retrait au point, ou livraison
@@ -45,18 +48,22 @@
   }
 }
 
-@if (deliveryClosedReason(); as reason) {
-  <p class="ach-line">{{ reason }}</p>
+@if (methodOffered()) {
+  @if (deliveryClosedReason(); as reason) {
+    <p class="ach-line" data-delivery-closed>{{ reason }}</p>
+  }
 }
 
 @if (isCourier()) {
   <!-- Le carnet de la société d'abord, la saisie ensuite. -->
-  <fold-listbox
-    label="Adresse de livraison"
-    [options]="addressOptions()"
-    [value]="addressId()"
-    (selectionChange)="onAddress($event)"
-  />
+  @if (addressBook()) {
+    <fold-listbox
+      label="Adresse de livraison"
+      [options]="addressOptions()"
+      [value]="addressId()"
+      (selectionChange)="onAddress($event)"
+    />
+  }
 
   @if (isNewAddress()) {
     <label class="ach-field">
@@ -67,8 +74,22 @@
         placeholder="N° et rue"
         [value]="address().ligne1"
         (input)="onField('ligne1', $event)"
+        data-delivery-street
       />
     </label>
+    @if (complementAsked()) {
+      <label class="ach-field">
+        <span class="ach-label">Complément (facultatif)</span>
+        <input
+          type="text"
+          autocomplete="address-line2"
+          placeholder="Bâtiment, étage, code"
+          [value]="address().ligne2"
+          (input)="onField('ligne2', $event)"
+          data-delivery-complement
+        />
+      </label>
+    }
     <div class="ach-row">
       <label class="ach-field ach-field--cp">
         <span class="ach-label">Code postal</span>
@@ -104,7 +125,11 @@
   }
 
   @if (zoneLabel(); as zone) {
-    <p class="ach-line">{{ zone }}</p>
+    <p class="ach-line" data-zone>{{ zone }}</p>
+  } @else if (zonesUnread()) {
+    <p class="ach-line" data-zones-unread>
+      Le secteur n’a pas pu être lu : la desserte et les frais seront vérifiés au calcul du montant.
+    </p>
   }
 
   @if (shelfDelivery()) {
@@ -128,15 +153,17 @@
     />
   }
   @if (windowMode() === 'deadline') {
-    <fold-listbox
-      label="Échéance de livraison"
-      required
-      placeholder="Livré avant quelle heure ?"
-      [options]="deadlineOptions()"
-      [value]="deadlineChoice()"
-      (selectionChange)="onDeadline($event)"
-      data-deadline
-    />
+    @if (deadlineListed()) {
+      <fold-listbox
+        label="Échéance de livraison"
+        required
+        placeholder="Livré avant quelle heure ?"
+        [options]="deadlineOptions()"
+        [value]="deadlineChoice()"
+        (selectionChange)="onDeadline($event)"
+        data-deadline
+      />
+    }
     @if (otherDeadline()) {
       <fold-time
         label="Livré avant"
@@ -267,6 +294,7 @@
       [options]="pickupOptions()"
       [value]="pickup()?.id ?? ''"
       (selectionChange)="onPickup($event)"
+      data-pickup
     />
     @if (pickup(); as chosen) {
       <!-- Au téléphone, l'adresse d'un point qu'on connaît saute (Hugo,
@@ -291,11 +319,9 @@
       [options]="slotOptions()"
       [value]="slotId()"
       (selectionChange)="onSlot($event)"
+      data-slot
     />
   } @else if (pickup() !== null) {
-    <p class="ach-line">
-      Ce point n’a aucune heure d’ouverture déclarée — aucun créneau ne peut être convenu, et le
-      client non plus ne peut pas y commander (Réglages › Sites).
-    </p>
+    <p class="ach-line">{{ noSlotLine() }}</p>
   }
 }

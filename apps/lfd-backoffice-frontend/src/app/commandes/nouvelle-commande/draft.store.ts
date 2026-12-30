@@ -174,6 +174,13 @@ export class DraftStore {
    */
   readonly fulfillment = signal<FulfillmentChoice | null>(null);
 
+  /**
+   * Combien de fois la saisie a été remplacée d'un bloc (brouillon repris, remise à
+   * zéro). Un écran qui garde des frappes à lui les oublie quand il change : sinon
+   * il montrerait une heure et en enverrait une autre.
+   */
+  readonly replaced = signal(0);
+
   /** Une saisie du numéro d'engagement : elle prend le pas sur la proposition. */
   typeCommitmentNumber(number: string): void {
     this.commitmentNumber.set(number);
@@ -237,6 +244,7 @@ export class DraftStore {
     // Un brouillon repris porte des choix : ils ne sont plus des propositions.
     this.windowProposed.set(false);
     this.dateProposed.set(false);
+    this.replaced.update((times) => times + 1);
   }
 
   reset(): void {
