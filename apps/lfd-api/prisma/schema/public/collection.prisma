@@ -173,14 +173,16 @@ model CollectionBatchLine {
   /// Dont commandes de cycles antérieurs — reprises.
   priorOrderCount  Int      @map("prior_order_count")
 
-  orders     OrderCollection[]
+  orders         OrderCollection[]
+  /// Ses factures libres, suivies par facture : elles n'ont pas de commande.
+  manualInvoices InvoiceCollection[]
   /// Son arrêté de facturation (F3) ; absent pour une ligne d'un lot d'avant,
   /// et pour une ligne qui encaisse des factures (E4).
-  statement  BillingStatement?
+  statement      BillingStatement?
   /// Les factures émises que la ligne encaisse (E4) ; aucune avant E4.
-  invoices   CollectionBatchLineInvoice[]
+  invoices       CollectionBatchLineInvoice[]
   /// Le retour bancaire de la ligne (R5a) ; un seul, par `end_to_end_id`.
-  bankReturn CollectionReturn?
+  bankReturn     CollectionReturn?
 
   @@id([batchId, rank])
   @@index([mandateId])
@@ -228,6 +230,56 @@ model OrderCollection {
   @@index([state])
   @@index([batchId])
   @@map("order_collection")
+  @@schema("public")
+}
+
+/// L'état d'encaissement d'une facture libre au prélèvement.
+enum InvoiceCollectionState {
+  due
+  batched
+  excluded
+  collected
+  returned
+  settled_otherwise
+  settled_by_transfer
+  written_off
+  /// Annulée par un avoir total avant tout prélèvement : TERMINAL, montant 0.
+  nothing_due
+
+  @@schema("public")
+}
+
+/// L'encaissement d'UNE facture libre au prélèvement ; née `due` à l'émission.
+/// Une facture de bons n'en a pas : elle garde ses états par commande. Les
+/// contraintes d'état sont en SQL (`20270105100000_l_encaissement_d_une_facture_libre`).
+model InvoiceCollection {
+  invoiceId     String        @id @map("invoice_id")
+  manualInvoice ManualInvoice @relation(fields: [invoiceId], references: [invoiceId], onDelete: Restrict, onUpdate: Restrict, map: "invoice_collection_manual_invoice_fkey")
+  /// Recopié à l'émission : les refus et les écrans la nomment.
+  invoiceNumber String        @map("invoice_number")
+  /// Le lot attend une clôture du payeur APRÈS cet instant.
+  issuedAt      DateTime      @map("issued_at") @db.Timestamptz(3)
+
+  state InvoiceCollectionState
+
+  batchId  String?              @map("batch_id")
+  lineRank Int?                 @map("line_rank")
+  line     CollectionBatchLine? @relation(fields: [batchId, lineRank], references: [batchId, rank], onDelete: Restrict, onUpdate: Restrict, map: "invoice_collection_line_fkey")
+
+  exclusionReason CollectionExclusionReason? @map("exclusion_reason")
+
+  amountCents Int @map("amount_cents")
+
+  settledNote      String? @map("settled_note")
+  settledByStaffId String? @map("settled_by_staff_id")
+  /// Opaque : un `payment.transfer_received.id`, sans clé étrangère.
+  bankTransferId   String? @map("bank_transfer_id")
+
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@index([state])
+  @@index([batchId, lineRank])
+  @@map("invoice_collection")
   @@schema("public")
 }
 

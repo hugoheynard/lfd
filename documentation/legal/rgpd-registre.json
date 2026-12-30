@@ -3166,6 +3166,15 @@
       "information": false
     },
     {
+      "colonne": "public.invoice_collection.settled_by_staff_id",
+      "personne": "staff",
+      "categorie": "auteur-geste",
+      "finalite": "Tracer quel membre du staff a fait le geste (`settled_by_staff_id`) sur `invoice_collection`.",
+      "conservation": "aucune-limite-decidee",
+      "purge": null,
+      "information": false
+    },
+    {
       "colonne": "public.order_collection.settled_by_staff_id",
       "personne": "staff",
       "categorie": "auteur-geste",

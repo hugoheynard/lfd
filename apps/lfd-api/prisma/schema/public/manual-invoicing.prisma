@@ -83,6 +83,8 @@ model ManualInvoice {
   activityId String             @map("activity_id")
   activity   AccountingActivity @relation(fields: [activityId], references: [id], onDelete: Restrict, onUpdate: Restrict, map: "manual_invoice_activity_fkey")
   createdAt  DateTime           @map("created_at") @db.Timestamptz(3)
+  /// Son encaissement, si elle est au prélèvement.
+  collection InvoiceCollection?
 
   @@index([activityId])
   @@map("manual_invoice")

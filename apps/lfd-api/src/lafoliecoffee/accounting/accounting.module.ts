@@ -108,6 +108,7 @@ import { InvoicePayLinkOpener } from "./application/services/invoice-pay-link-op
 import { OrderInvoiceRequests } from "./application/services/order-invoice-requests.js";
 import { IssuedCreditNotesReader } from "./domain/ports/issued-credit-notes.reader.js";
 import { PrismaIssuedCreditNotesReader } from "./infrastructure/prisma-issued-credit-notes.reader.js";
+import { InvoiceCollectionRepository } from "./domain/ports/invoice-collection.repository.js";
 import { OrderCollectionRepository } from "./domain/ports/order-collection.repository.js";
 import { OrderNumbersReader } from "./domain/ports/order-numbers.reader.js";
 import { RecordedClosureReader } from "./domain/ports/recorded-closure.reader.js";
@@ -179,6 +180,7 @@ import {
   PrismaCancelledOrdersReader,
   PrismaOrderNumbersReader,
 } from "./infrastructure/prisma-collection-orders.readers.js";
+import { PrismaInvoiceCollectionRepository } from "./infrastructure/prisma-invoice-collection.repository.js";
 import { PrismaOrderCollectionRepository } from "./infrastructure/prisma-order-collection.repository.js";
 import { PrismaOrderBillableAmountsReader } from "./infrastructure/prisma-order-billable-amounts.reader.js";
 import { OrderBillableAmountsReader } from "./domain/ports/order-billable-amounts.reader.js";
@@ -346,6 +348,8 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: RecordedClosureReader, useClass: PrismaRecordedClosureReader },
     { provide: CollectionBatchRepository, useClass: PrismaCollectionBatchRepository },
     { provide: OrderCollectionRepository, useClass: PrismaOrderCollectionRepository },
+    // Branché sur aucun geste (plan-facture-libre-au-prelevement.md, P1).
+    { provide: InvoiceCollectionRepository, useClass: PrismaInvoiceCollectionRepository },
     { provide: CollectionBatchReader, useClass: PrismaCollectionBatchReader },
     // Les débiteurs des lots, pour l'onglet 3 de la procédure (P4 révisé).
     { provide: LotDebtorsReader, useClass: PrismaLotDebtorsReader },

@@ -480,6 +480,7 @@
   "test/invoice-basket-discounts.e2e-spec.ts": 6207,
   "test/invoice-card-settlement.e2e-spec.ts": 6000,
   "test/invoice-changed-note-race.e2e-spec.ts": 25228,
+  "test/invoice-collection.e2e-spec.ts": 12000,
   "test/invoice-dossiers.e2e-spec.ts": 4060,
   "test/invoice-issuer-reading.e2e-spec.ts": 10783,
   "test/invoice-nothing-due.e2e-spec.ts": 23465,

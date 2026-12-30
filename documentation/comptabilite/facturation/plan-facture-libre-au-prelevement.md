@@ -1,7 +1,7 @@
 # Plan — la facture libre d'un client prélevé, dans son prochain prélèvement
 
-> 📝 **Plan validé par Hugo le 2026-12-30** (deux factures, un seul débit). **Lot P0 fait**
-> (le relevé, § 7) ; aucun code écrit. Demandé le 2026-12-29 : « comment je
+> 📝 **Plan validé par Hugo le 2026-12-30** (deux factures, un seul débit). **Lots P0 et P1 faits**
+> (le relevé, § 7, et la table, branchée sur rien) ; rien ne change à l'écran. Demandé le 2026-12-29 : « comment je
 > fais pour une facture qui s'ajouterait au compte d'un client qui a une
 > périodicité ? ». Touche **l'argent**. Il prolonge
 > [`plan-facture-libre.md`](plan-facture-libre.md) (§ 2.6, « lot hors plan »).
@@ -142,13 +142,13 @@ La date vient du serveur, jamais d'un calcul à l'écran. Sur la fiche de la fac
 
 ## 3. Les lots
 
-| Lot | Contenu                                                                                       |
-| --- | --------------------------------------------------------------------------------------------- |
-| P0  | ✅ 2026-12-30 — le relevé des lecteurs et des écrivains, § 7                                  |
-| P1  | La table, l'agrégat et le service unique du § 2.4, **branchés sur rien**                      |
-| P2a | Le lot, le nouveau CHECK, l'aperçu, le CSV, et les gestes du lot, de la banque et des retours |
-| P2b | Virement reçu, « réglée autrement » par facture, factures écartées, « Mes factures », récap   |
-| P3  | L'émission et l'avoir : le refus tombe ; la carte et la fiche                                 |
+| Lot | Contenu                                                                                                                                                                                                                                |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0  | ✅ 2026-12-30 — le relevé des lecteurs et des écrivains, § 7                                                                                                                                                                           |
+| P1  | ✅ 2026-12-30 — `invoice_collection`, l'agrégat `InvoiceCollection` et son dépôt, qui verrouille ce qu'il charge ; **branchés sur rien**. Pas de service à part : les gestes ont déjà leurs fichiers partagés (§ 7.1), P2a s'y branche |
+| P2a | Le lot, le nouveau CHECK, l'aperçu, le CSV, et les gestes du lot, de la banque et des retours                                                                                                                                          |
+| P2b | Virement reçu, « réglée autrement » par facture, factures écartées, « Mes factures », récap                                                                                                                                            |
+| P3  | L'émission et l'avoir : le refus tombe ; la carte et la fiche                                                                                                                                                                          |
 
 C'est une **seconde machine d'état**, avec tous ses gestes : un gros chantier.
 
@@ -227,8 +227,8 @@ Chemins sous `apps/lfd-api/src/lafoliecoffee/accounting/`.
 | Annulation, modification et solde d'une commande ; bon à zéro | `account-order-*.ts`, `nothing-due-recording.ts`                    | —   |
 
 La dernière ligne ne concerne que des commandes : rien à y ajouter. Les gestes du lot et
-des retours passent par **quatre fichiers partagés et trois handlers** : c'est là que le
-service de P1 se branche.
+des retours passent par **quatre fichiers partagés et trois handlers** : c'est là que P2a
+se branche.
 
 ### 7.2 Qui lit l'état, et ce qui casserait
 
