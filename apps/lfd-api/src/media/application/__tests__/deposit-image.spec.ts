@@ -185,6 +185,29 @@ describe("DepositImageHandler", () => {
     ).rejects.toThrow("historique en panne");
   });
 
+  it("l'étiquette d'une image neuve vient du nom du fichier, jamais sa clé", async () => {
+    const store = new FakeStore();
+    const library = new FakeLibrary();
+    const journal = new RecordingMediaJournal();
+    const handler = new DepositImageHandler(
+      store,
+      library,
+      new FakeSeries(),
+      journal,
+      new DepositRefusals(new RecordingFailures()),
+      new DirectUnitOfWork(),
+      new DepositPalette(new RecordingPalettes(), new RecordingMediaJournal()),
+    );
+
+    await handler.execute(new DepositImageCommand(png(400, 400), "croissant-beurre.png"));
+
+    expect(library.registered[0]).toMatchObject({
+      name: "croissant beurre",
+      storageKey: `images/${DEPOSITED_HASH}.png`,
+    });
+    expect(journal.entries[0]?.payload).toMatchObject({ subjectLabel: "croissant beurre" });
+  });
+
   it("n'inscrit rien si le rangement échoue", async () => {
     class FailingStore extends MediaStore {
       put(): Promise<StoredAsset> {

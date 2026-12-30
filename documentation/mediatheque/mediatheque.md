@@ -119,6 +119,14 @@ l'alternative et le point focal. Ils décrivent l'image, pas ses octets. **Et
 il ne change pas sa série** : une image garde celle de son premier dépôt, et
 le compte rendu du lot le dit.
 
+**Le nom du fichier devient l'étiquette d'une image neuve**
+(`labelFromFileName`) : extension retirée, tirets bas (ou tirets, à défaut
+d'autre séparateur) changés en espaces, accents recomposés, 120 caractères au
+plus. Un nom automatique (`IMG_4032`, `DSC0012`, une empreinte, « image »)
+laisse l'étiquette vide. Le nom ne sert à rien d'autre : la clé de stockage
+reste l'empreinte du contenu, deux fichiers de même nom ne s'écrasent pas, et
+le texte alternatif reste à écrire.
+
 ---
 
 ## 3. Les frontières

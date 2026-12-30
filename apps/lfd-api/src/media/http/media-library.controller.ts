@@ -70,10 +70,8 @@ const IMAGE_UPLOAD_HARD_LIMIT = MEDIA_LIMITS.transportMaxBytes;
 /**
  * Le peu qu'on lit du fichier Multer.
  *
- * Le nom d'origine ne sert à rien au DÉPÔT — la clé vient du hachage du
- * contenu, le type des octets. Il sert au REFUS (depuis le 2026-09-23) : sur
- * un lot de cinquante fichiers, « lequel n'est pas passé » n'a de réponse que
- * par lui.
+ * Le nom d'origine n'identifie rien — la clé vient du hachage du contenu, le
+ * type des octets. Il propose l'étiquette d'une image neuve et nomme un refus.
  *
  * 🔴 **Donnée d'utilisateur** : plafonnée à l'écriture, jamais interpolée dans
  * un message sans échappement.
@@ -324,7 +322,14 @@ export class MediaLibraryController {
   @Idempotent(
     "par sa propre clé : l'adresse du contenu (SHA-256 des octets) ; rejoué, le même fichier retombe sur la même image, rendue « déjà au fonds », sans ligne ni fait de plus",
   )
-  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: IMAGE_UPLOAD_HARD_LIMIT } }))
+  @UseInterceptors(
+    // Les navigateurs envoient le nom en UTF-8 ; le défaut de Multer (latin1)
+    // rendrait « Ã©clair » pour « éclair ».
+    FileInterceptor("file", {
+      limits: { fileSize: IMAGE_UPLOAD_HARD_LIMIT },
+      defParamCharset: "utf8",
+    }),
+  )
   async upload(
     @UploadedFile() file: UploadedFilePart | undefined,
     // La série et la palette sont des champs texte du MÊME multipart :
@@ -336,9 +341,6 @@ export class MediaLibraryController {
     }
     const { seriesId, palette } = fields;
     const deposited = await this.commands.execute<DepositImageCommand, DepositImageResult>(
-      // Le nom de fichier ne sert PAS au dépôt — la clé est le SHA-256 du
-      // contenu. Il sert au refus : sur un lot de cinquante, « lequel n'est
-      // pas passé » n'a de réponse que par lui.
       new DepositImageCommand(file.buffer, file.originalname, seriesId ?? null, palette ?? null),
     );
     return uploadedView(deposited);

@@ -17,6 +17,11 @@ export interface RegisteredMedia extends MediaFacts {
   readonly seriesId: string | null;
 }
 
+/** Ce qu'un dépôt inscrit : l'image, et l'étiquette de départ (`""` = aucune). */
+export interface NewMedia extends Omit<RegisteredMedia, "id"> {
+  readonly name: string;
+}
+
 /**
  * La bibliothèque de visuels — les fichiers, indépendamment des produits.
  *
@@ -37,10 +42,7 @@ export abstract class MediaLibrary {
    *   — un dépôt simultané des mêmes octets l'a précédé. L'adaptateur traduit
    *   l'unicité de la base : aucune erreur de persistance ne franchit le port.
    */
-  abstract register(
-    entry: Omit<RegisteredMedia, "id">,
-    ticket: WriteTicket,
-  ): Promise<RegisteredMedia>;
+  abstract register(entry: NewMedia, ticket: WriteTicket): Promise<RegisteredMedia>;
 
   /**
    * L'inscription qui porte DÉJÀ ces octets, ou `null` — retrouvée par

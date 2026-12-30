@@ -8,6 +8,7 @@ import { MediaAlreadyRegisteredError } from "../domain/errors/media-library-erro
 import {
   MediaLibrary,
   type MediaFacts,
+  type NewMedia,
   type RegisteredMedia,
 } from "../domain/ports/media-library.js";
 import { imageAlt } from "../domain/value-objects/alt-text.js";
@@ -21,7 +22,7 @@ export class PrismaMediaLibrary extends MediaLibrary {
     super();
   }
 
-  async register(entry: Omit<RegisteredMedia, "id">): Promise<RegisteredMedia> {
+  async register(entry: NewMedia): Promise<RegisteredMedia> {
     const id = this.ids.next();
     try {
       await this.insert(id, entry);
@@ -36,11 +37,12 @@ export class PrismaMediaLibrary extends MediaLibrary {
     return { id, ...entry };
   }
 
-  private async insert(id: string, entry: Omit<RegisteredMedia, "id">): Promise<void> {
+  private async insert(id: string, entry: NewMedia): Promise<void> {
     await this.prisma.mediaAsset.create({
       data: {
         id,
         url: entry.url,
+        name: entry.name,
         // Le texte alternatif se saisit à la médiathèque, sur l'image (plus
         // sur la fiche depuis le 2026-09-23). Au dépôt personne n'est là pour
         // l'écrire : la colonne est obligatoire, elle porte l'absence (source

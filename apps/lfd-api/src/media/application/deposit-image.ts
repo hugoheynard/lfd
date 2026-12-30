@@ -9,7 +9,8 @@ import { MediaSeriesReader, type MediaSeriesLabel } from "../domain/ports/media-
 import { MediaSeriesNotFoundError } from "../domain/errors/media-series-errors.js";
 import { MediaAlreadyRegisteredError } from "../domain/errors/media-library-errors.js";
 import type { ProductImage } from "../domain/value-objects/image-bytes.js";
-import { mediaFileName } from "../domain/value-objects/image.js";
+import { mediaLabel } from "../domain/value-objects/image.js";
+import { labelFromFileName } from "../domain/value-objects/label-from-file-name.js";
 import { contentAddressOf } from "../domain/value-objects/content-address.js";
 import {
   imagePalette,
@@ -50,11 +51,11 @@ export class DepositImageCommand {
     /**
      * Le nom que le navigateur a envoyé.
      *
-     * 🔴 Il ne sert **à rien au dépôt** — la clé de stockage est le SHA-256 du
-     * contenu, et le type est constaté dans les octets. Il sert au REFUS : sur
-     * un lot de cinquante fichiers, « lequel n'est pas passé » n'a de réponse
-     * que par ce nom-là. Le porter jusqu'ici est donc son seul emploi, et
-     * c'est pour ça qu'il est facultatif.
+     * 🔴 Il ne **range ni n'identifie** rien : la clé de stockage est le
+     * SHA-256 du contenu, et le type est constaté dans les octets. Il a deux
+     * emplois : proposer l'étiquette d'une image NEUVE (`labelFromFileName`),
+     * et nommer un REFUS — sur un lot de cinquante fichiers, « lequel n'est
+     * pas passé » n'a de réponse que par lui.
      */
     readonly fileName: string = "",
     /**
@@ -118,7 +119,9 @@ export class DepositImageHandler implements ICommandHandler<
     // il est adressé par son contenu, un second dépôt le réécrit à l'identique,
     // et le ramassage le prendra si personne ne l'attache.
     try {
-      return await this.uow.run(() => this.registered(stored, image, series, palette));
+      return await this.uow.run(() =>
+        this.registered(stored, image, labelFromFileName(command.fileName), series, palette),
+      );
     } catch (caught) {
       // Deux dépôts SIMULTANÉS des mêmes octets : tous deux ont lu « absente »,
       // celui-ci a perdu la course à l'unicité, sa transaction est annulée.
@@ -144,6 +147,7 @@ export class DepositImageHandler implements ICommandHandler<
   private async registered(
     stored: StoredAsset,
     image: ProductImage,
+    name: string,
     series: MediaSeriesLabel | null,
     palette: ImagePalette | null,
   ): Promise<DepositImageResult> {
@@ -151,10 +155,11 @@ export class DepositImageHandler implements ICommandHandler<
     if (existing !== null) {
       return existing;
     }
-    const ticket = await this.traceDeposit(stored, image, series);
+    const ticket = await this.traceDeposit(stored, image, name, series);
     const registered = await this.library.register(
       {
         url: stored.url,
+        name,
         storageKey: stored.storageKey,
         contentType: image.contentType,
         width: image.width,
@@ -169,8 +174,8 @@ export class DepositImageHandler implements ICommandHandler<
   }
 
   /**
-   * Les mêmes octets sont déjà au fonds : rien n'est écrit — ni série, ni
-   * fait, il ne s'est rien passé dans la bibliothèque. Seule une palette
+   * Les mêmes octets sont déjà au fonds : rien n'est écrit — ni étiquette, ni
+   * série, ni fait, il ne s'est rien passé dans la bibliothèque. Seule une palette
    * MANQUANTE se pose, parce qu'elle se déduit des octets.
    *
    * 🔴 Retrouvée par le CONTENU, pas par l'URL qu'on vient de fabriquer
@@ -193,6 +198,7 @@ export class DepositImageHandler implements ICommandHandler<
   private traceDeposit(
     stored: StoredAsset,
     image: ProductImage,
+    name: string,
     series: MediaSeriesLabel | null,
   ): Promise<WriteTicket> {
     return this.journal.trace({
@@ -201,7 +207,7 @@ export class DepositImageHandler implements ICommandHandler<
       // L'URL : c'est l'identité de l'image, celle que les porteurs citent.
       subjectId: stored.url,
       payload: {
-        subjectLabel: mediaFileName(stored.storageKey),
+        subjectLabel: mediaLabel(name, stored.storageKey),
         contentType: image.contentType,
         bytes: image.byteLength,
         width: image.width,

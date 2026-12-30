@@ -84,6 +84,14 @@ describe("POST /media — un redépôt sous un autre préfixe", () => {
     expect(await ctx.prisma.mediaAsset.count()).toBe(1);
   });
 
+  it("l'étiquette vient du nom de fichier, accents compris, et un redépôt ne l'écrase pas", async () => {
+    await staff().post("/media").attach("file", png(642, 480), "éclair-café.png").expect(201);
+    await staff().post("/media").attach("file", png(642, 480), "autre-nom.png").expect(201);
+
+    const assets = await ctx.prisma.mediaAsset.findMany({ select: { name: true, alt: true } });
+    expect(assets).toEqual([{ name: "éclair café", alt: { fr: "" } }]);
+  });
+
   it("des octets différents font bien une image neuve", async () => {
     store.forcedPrefix = "ancien-prefixe";
     await staff().post("/media").attach("file", png(640, 480), "a.png").expect(201);
