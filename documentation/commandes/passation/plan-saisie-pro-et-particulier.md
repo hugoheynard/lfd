@@ -1,6 +1,6 @@
 # Plan — une seule saisie pour les pros et les particuliers
 
-> **Plan, 2026-12-30. L0 et L1a bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
+> **Plan, 2026-12-30. L0 et L1 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
 > constaté que les capacités diffèrent entre pro et particulier. L'existant décrit
 > ici a été ouvert dans le code le même jour. Contredit par `vitruve` : trois
 > objections bloquantes et huit sérieuses, reprises dans les lots (§ 6).
@@ -257,7 +257,7 @@ Aucune donnée à défaire.
   `particular-estimate-parity.e2e-spec.ts`, `placement-write-order.spec.ts`.
 - **Retour arrière** : sans objet.
 
-#### L1 — Le calcul du montant, commun (L1a ✅, L1b à faire)
+#### L1 — Le calcul du montant, commun ✅
 
 - **Change** : une classe `EstimateDesk` tient le devis courant, sa fraîcheur, le
   délai maximal, l'échec dit, « Recalculer » et l'écart de total. Le particulier

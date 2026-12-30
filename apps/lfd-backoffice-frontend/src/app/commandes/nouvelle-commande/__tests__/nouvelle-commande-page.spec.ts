@@ -14,7 +14,7 @@ import {
 } from '@lfd/contracts';
 import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
-import { of, type Observable } from 'rxjs';
+import { of, throwError, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
@@ -416,6 +416,27 @@ describe('NouvelleCommandePage — le total vu', () => {
 
     expect(place.mock.calls.map(([body]) => body.expectedTotalCents)).toEqual([200, 250]);
     expect(place.mock.calls[1]?.[1]).toBe(place.mock.calls[0]?.[1]);
+  });
+
+  /** Régression : le nouveau devis illisible, l'ancien total restait et se faisait refuser encore. */
+  it('total changé, nouveau devis illisible : l’échec se dit, l’ancien total ne repart pas', async () => {
+    const { fixture, page, estimate, place } = await filled();
+    await quoted(fixture);
+    place.mockRejectedValueOnce(totalChanged());
+    estimate.mockReturnValue(throwError(() => new Error('réseau')));
+    await submit(page);
+    fixture.detectChanges();
+
+    expect(page['totalChange']()).toBeNull();
+    const el = fixture.nativeElement as HTMLElement;
+    await submit(page);
+    expect(place).toHaveBeenCalledTimes(1);
+
+    estimate.mockReturnValue(of(estimateOf(250)));
+    el.querySelector<HTMLButtonElement>('[data-retry-estimate]')?.click();
+    await fixture.whenStable();
+    expect(page['estimate']()?.amounts?.totalCents).toBe(250);
+    expect(page['estimateReady']()).toBe(true);
   });
 
   it('sans devis à jour, rien ne part', async () => {

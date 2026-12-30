@@ -17,10 +17,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, firstValueFrom, of, tap } from 'rxjs';
 
 import { buyerOf, composedDraftOf, placePayloadOf, plannedColumnPayloadOf } from './draft-payload';
 import { plannedDayLabel } from '../planned-column-words';
@@ -32,13 +30,8 @@ import {
 } from '../budget-commitment';
 import { externalOrderNumberPayloadOf } from '../external-order-number';
 import { separateInvoicePayloadOf } from '../separate-invoice';
-import {
-  estimateKeyOf,
-  estimatesOf,
-  failedEstimateOf,
-  isBlockingRefusal,
-  type EstimateRequest,
-} from './order-estimate';
+import { EstimateDesk } from './estimate-desk';
+import { estimateKeyOf, isBlockingRefusal, type EstimateRequest } from './order-estimate';
 import {
   backLinkOf,
   COUNTER_PLACED_ORDER_KEY,
@@ -52,7 +45,7 @@ import { HandoverQueueService } from '../../handover-shop/handover-queue.service
 import { pointOf } from './order-entry-return';
 import { ResupplyReceiptsService } from '../../comptoir/reassort-boutique-page/resupply-receipts.service';
 import { CounterDeliveryNoteService } from '../../comptoir/counter-delivery-note.service';
-import { boundedEstimate, boundedRead, SHELF_READ_TIMEOUT_MS } from './bounded-read';
+import { boundedRead, SHELF_READ_TIMEOUT_MS } from './bounded-read';
 import {
   entryKindOf,
   immediateCatalogueOf,
@@ -80,6 +73,7 @@ import {
 } from 'fold-ng';
 import {
   audienceOf,
+  type AdminOrderEstimatePayload,
   DEFAULT_DELIVERY_AVAILABILITY,
   type AdminOrderRow,
   type BillingAddressPayload,
@@ -96,7 +90,6 @@ import {
 } from '@lfd/contracts';
 import {
   type AdminOrderEstimateAmountsView,
-  type AdminOrderEstimateView,
   type CustomerShelfPricesView,
   type ShelfDeliverySourcePoint,
 } from '@lfd/backoffice-contracts';
@@ -555,10 +548,16 @@ export class NouvelleCommandePage {
     return { key: estimateKeyOf(payload), payload };
   });
 
-  /** L'estimation du serveur (lot P2), gardée jusqu'à la suivante — cf. `estimatesOf`. */
-  protected readonly estimate = signal<AdminOrderEstimateView | null>(null);
-  /** La clé de la saisie à laquelle {@link estimate} répond. */
-  private readonly estimatedKey = signal<string | null>(null);
+  /**
+   * L'estimation du serveur (lot P2), gardée jusqu'à la suivante. Elle seule donne
+   * le prix de ce client : aucun autre devis ne voit le jour et le mode, donc la
+   * promotion du jour.
+   */
+  private readonly estimates = new EstimateDesk(
+    this.estimateRequest,
+    (payload: AdminOrderEstimatePayload) => this.orders.estimate(payload),
+  );
+  protected readonly estimate = computed(() => this.estimates.view());
 
   /**
    * **L'estimation répond-elle à la saisie COURANTE ?** (Hugo, 2026-11-03,
@@ -566,10 +565,7 @@ export class NouvelleCommandePage {
    * en vol ou absente : c'est son total qui part comme total vu, et un autre
    * que celui qu'on montre ne doit pas partir.
    */
-  protected readonly estimateReady = computed(() => {
-    const request = this.estimateRequest();
-    return request !== null && this.estimate() !== null && this.estimatedKey() === request.key;
-  });
+  protected readonly estimateReady = computed(() => this.estimates.ready());
 
   /**
    * **Le total a changé à la passation** (409, T3) : le message, terme à
@@ -601,31 +597,6 @@ export class NouvelleCommandePage {
         untracked(() => void this.loadShelf(placeId));
       }
     });
-
-    // Le prix de ce client vient de l'estimation, et d'elle seule : le devis
-    // sans acheminement qui le donnait avant a quitté la saisie le 2026-11-04
-    // (É16). Il ne voyait ni le jour ni le mode, donc ni la promotion du jour.
-    this.watchEstimate();
-  }
-
-  /**
-   * **Ce que la saisie coûterait** (lot P2), dès qu'elle compose une commande :
-   * 400 ms d'accalmie, la requête en vol annulée au changement suivant, et
-   * seulement quand le corps entier change. Cf. `order-estimate.ts`.
-   */
-  private watchEstimate(): void {
-    estimatesOf(toObservable(this.estimateRequest), (payload, key) =>
-      boundedEstimate(this.orders.estimate(payload)).pipe(
-        // Un échec se dit, avec la raison du serveur, au lieu de laisser le
-        // bouton sur « Calcul du montant… » (Hugo, 2026-11-23).
-        catchError((error: unknown) => of(failedEstimateOf(error))),
-        tap(() => this.estimatedKey.set(key)),
-      ),
-    )
-      .pipe(takeUntilDestroyed())
-      .subscribe((estimate) => {
-        this.estimate.set(estimate);
-      });
   }
 
   /** Le reste du jour au point, rapporté au catalogue de la saisie. */
@@ -667,20 +638,7 @@ export class NouvelleCommandePage {
    * un nouvel échec se montrent comme la première fois.
    */
   protected async retryEstimate(): Promise<void> {
-    const request = this.estimateRequest();
-    if (request === null) {
-      return;
-    }
-    this.estimate.set(null);
-    const view = await firstValueFrom(
-      boundedEstimate(this.orders.estimate(request.payload)).pipe(
-        catchError((error: unknown) => of(failedEstimateOf(error))),
-      ),
-    );
-    if (this.estimateRequest()?.key === request.key) {
-      this.estimate.set(view);
-      this.estimatedKey.set(request.key);
-    }
+    await this.estimates.refresh();
   }
 
   protected retryShelf(): void {
@@ -859,7 +817,7 @@ export class NouvelleCommandePage {
       amounts: this.estimate()?.amounts ?? null,
       entry: this.entryKind(),
       currentKey: () => this.estimateRequest()?.key ?? null,
-      fetch: () => this.freshEstimate(),
+      fetch: () => this.estimates.refresh(),
     });
   }
 
@@ -919,7 +877,7 @@ export class NouvelleCommandePage {
         retryShelf: () => this.retryShelf(),
         retryEstimate: () => void this.retryEstimate(),
         shelfSourceLabel: this.shelfSourceLabel,
-        estimate: this.estimate.asReadonly(),
+        estimate: this.estimate,
         estimateReady: this.estimateReady,
         linkOffered: this.linkOffered(),
         payerIsPublic: this.payerIsPublic(),
@@ -1001,7 +959,7 @@ export class NouvelleCommandePage {
     // valide.
     this.lateDraft.set(null);
     this.waiverReason.set('');
-    await this.freshEstimate();
+    await this.estimates.refresh();
     this.notify.success('Dérogation accordée. Vérifiez le total, puis validez la commande.');
   }
 
@@ -1133,7 +1091,7 @@ export class NouvelleCommandePage {
         this.draft.itemLimitOverriding.set(true);
         this.draft.itemLimitReasonAsked.set(true);
         this.notify.refused(error, 'Indiquez pourquoi vous passez outre la limite du produit.');
-        void this.freshEstimate();
+        void this.estimates.refresh();
         if (this.narrow()) {
           void this.openPanier();
         }
@@ -1176,7 +1134,7 @@ export class NouvelleCommandePage {
     draft: OrderDraft,
     before: AdminOrderEstimateAmountsView,
   ): Promise<void> {
-    const after = await this.freshEstimate();
+    const after = await this.estimates.refresh();
     if (after === null) {
       this.notify.error(null, "Le total a changé, et la nouvelle estimation n'a pas pu être lue.");
       return;
@@ -1188,29 +1146,6 @@ export class NouvelleCommandePage {
   /** « Modifier la saisie » : l'écart n'est plus à confirmer. */
   protected onDismissTotalChange(): void {
     this.totalChange.set(null);
-  }
-
-  /**
-   * **Redemande l'estimation de la saisie courante, et l'attend** — le flux
-   * ordinaire ne redemande rien tant que le corps ne change pas, et c'est le
-   * serveur qui a bougé. Elle remplace l'estimation affichée si la saisie n'a
-   * pas changé entre-temps.
-   */
-  private async freshEstimate(): Promise<AdminOrderEstimateAmountsView | null> {
-    const request = this.estimateRequest();
-    if (request === null) {
-      return null;
-    }
-    try {
-      const view = await firstValueFrom(boundedEstimate(this.orders.estimate(request.payload)));
-      if (this.estimateRequest()?.key === request.key) {
-        this.estimate.set(view);
-        this.estimatedKey.set(request.key);
-      }
-      return view.amounts;
-    } catch {
-      return null;
-    }
   }
 
   /**
