@@ -22,64 +22,43 @@
   }
 }
 
-@if (canDeliver()) {
-  @if (routeDraft(); as draft) {
-    <fold-view-toggle
-      activeStyle="accent"
-      ariaLabel="Mode d'acheminement"
-      [options]="methods()"
-      [value]="draft.method()"
-      (valueChange)="onMethod($event)"
-      data-offer-method
-    />
-    @if (deliveryClosedReason(); as reason) {
-      <p class="hint" data-delivery-closed>{{ reason }}</p>
-    }
-  }
-}
-
 <div class="form">
+  <app-acheminement-commande
+    [pickups]="pickups()"
+    [addresses]="[]"
+    [zones]="zones()"
+    [zonesUnread]="zonesUnread()"
+    [deliveryAvailability]="deliveryAvailability()"
+    [closedReason]="deliveryClosedReason()"
+    audience="b2c"
+    [draft]="route()"
+    [canKeepAddress]="false"
+    [addressBook]="false"
+    [complementAsked]="true"
+    [timingChoice]="true"
+    [explicitPickup]="true"
+    [publicSlotsOnly]="true"
+    [proposesSlot]="false"
+    [methodOffered]="canDeliver()"
+    [deliveryOffered]="canOfferDelivery() && (offer()?.offerDelivery() ?? false)"
+    (choiceChange)="onFulfillment($event)"
+  />
   @if (delivered()) {
-    @if (routeDraft(); as draft) {
-      <app-particular-delivery-fields
-        [(address)]="draft.address"
-        [(window)]="draft.deliveryWindow"
-        [windowMode]="draft.windowMode()"
-      />
-      <ng-content select="[deliveryContact]" />
-      @if (canOfferDelivery()) {
-        <fold-checkbox
-          label="Offrir la livraison"
-          [checked]="draft.offerDelivery()"
-          (checkedChange)="onOfferDelivery($event)"
-          data-offer-delivery
-        />
-      }
-    }
-    <fold-date label="Livraison le" required [(value)]="requestedDate" />
-  } @else {
-    <fold-listbox
-      label="Point de retrait"
-      placeholder="Où le client retire-t-il ?"
-      [options]="pickupOptions()"
-      [value]="pickupId()"
-      (selectionChange)="onPickup($event)"
-      data-pickup
-    />
-    <fold-date label="Retrait le" required [(value)]="requestedDate" />
-    @if (slotOptions().length > 0) {
-      <!-- Obligatoire et jamais prérempli : une heure suggérée devient une promesse. -->
-      <fold-listbox
-        label="Créneau de retrait"
-        required
-        placeholder="Quand le client passe-t-il ?"
-        [options]="slotOptions()"
-        [value]="slotId()"
-        (selectionChange)="onSlot($event)"
-        data-slot
+    <ng-content select="[deliveryContact]" />
+    @if (canOfferDelivery()) {
+      <fold-checkbox
+        label="Offrir la livraison"
+        [checked]="offer()?.offerDelivery() ?? false"
+        (checkedChange)="onOfferDelivery($event)"
+        data-offer-delivery
       />
     }
   }
+  <fold-date
+    [label]="delivered() ? 'Livraison le' : 'Retrait le'"
+    required
+    [(value)]="route().requestedDate"
+  />
   @if (timeHint(); as hint) {
     <p class="hint" data-time-hint>{{ hint }}</p>
   }
@@ -87,7 +66,7 @@
     label="Note"
     placeholder="Ce que l'atelier doit savoir."
     [rows]="2"
-    [(value)]="note"
+    [(value)]="route().note"
   />
 </div>
 
@@ -142,28 +121,28 @@
   <!-- Un seul geste et un seul motif pour toutes ces lignes, comme pour un pro. -->
   <fold-callout variant="warning" data-item-limit-summary>
     {{ summary }}
-    @if (!limitOverriding()) {
+    @if (!route().itemLimitOverriding()) {
       <button
         actions
         foldButton
         type="button"
         size="sm"
         emphasis="outline"
-        (click)="limitOverriding.set(true)"
+        (click)="route().itemLimitOverriding.set(true)"
         data-item-limit-override
       >
         Passer outre
       </button>
     }
   </fold-callout>
-  @if (limitOverriding()) {
+  @if (route().itemLimitOverriding()) {
     <fold-textarea
       label="Motif du dépassement"
       required
       placeholder="Pourquoi l'équipe passe outre la limite de ces produits."
       [rows]="2"
       [hint]="limitReasonHint()"
-      [(value)]="limitReason"
+      [(value)]="route().itemLimitReason"
       data-item-limit-reason
     />
   }

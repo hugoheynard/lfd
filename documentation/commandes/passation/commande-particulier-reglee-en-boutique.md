@@ -108,8 +108,10 @@ La saisie particulier (`comptoir/particular-order-page/`) :
   promotion publique barrée ; sans rayon, la page ne s'ouvre pas. Le catalogue
   admin (`/admin/catalog/sellable`) n'y sert qu'à décrire les rangées (famille,
   unité, pas) ;
-- **le panier** (`particular-cart/`) : point de retrait (par défaut celui du
-  comptoir), jour, créneau public, note ; devis par `/estimate` ; la mention
+- **le panier** (`particular-cart/`) : l'acheminement est celui de la saisie pro
+  (`AcheminementCommande`), réglé pour une personne : point de retrait (par défaut
+  celui du comptoir), créneaux publics seuls, adresse dictée avec son complément,
+  secteur et frais ; puis le jour et la note ; devis par `/estimate` ; la mention
   choix du mode de règlement (§ 8) ; aucun champ de montant reçu ni de moyen
   de paiement ;
 - **la confirmation** : numéro, total TTC, lien vers la fiche.

@@ -249,7 +249,7 @@ il sert à la commerciale et au colisage.
   comptes actifs : un prospect se retrouve par la liste des comptes clients
   ou des brouillons.
 - Particulier : `apps/lfd-backoffice-frontend/src/app/comptoir/` —
-  `particular-order-page/`, `particular-cart/`, `particular-delivery-fields/`,
+  `particular-order-page/`, `particular-cart/`,
   `particular-offer-draft.ts`, `offered-particular-orders.service.ts`. Avec
   `b2b_offer_order:write`, la case « Offrir cette commande » ouvre le motif
   (`OfferReasonFields`, partagé avec le panier pro) et le choix retrait ou

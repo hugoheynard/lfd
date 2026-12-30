@@ -10,7 +10,7 @@ import { saleQuantityLabel, toCatalogProduct } from '@lfd/b2b-ui/catalog';
 import type { TotalRow } from '@lfd/b2b-ui/order';
 
 import { saleLineOf, type CartLine } from '../commandes/nouvelle-commande/cart.store';
-import type { DictatedAddress } from './particular-offer-draft';
+import type { DraftAddress } from '../commandes/nouvelle-commande/draft.store';
 
 /**
  * **Du bon de l'atelier à la saisie d'une commande particulier**
@@ -94,14 +94,15 @@ export function leftOutLabel({ label, quantity, note }: EventSupplyLeftOutView):
   return `${label}, ${quantity}${note === null ? '' : ` (${note})`}`;
 }
 
-/** L'adresse de l'événement, dans les trois champs du comptoir ; le complément reste lisible. */
-export function supplyAddressOf(draft: EventSupplyDraftView): DictatedAddress | null {
+/** L'adresse de l'événement ; son complément reste sur la ligne de la rue, lisible partout. */
+export function supplyAddressOf(draft: EventSupplyDraftView): DraftAddress | null {
   if (draft.fulfillment.method === 'pickup' || draft.fulfillment.address === null) {
     return null;
   }
   const { ligne1, ligne2, codePostal, ville } = draft.fulfillment.address;
   return {
     ligne1: [ligne1, ligne2].filter((part) => part.trim() !== '').join(', '),
+    ligne2: '',
     codePostal,
     ville,
   };

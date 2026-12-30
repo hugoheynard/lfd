@@ -1,6 +1,6 @@
 # Plan — une seule saisie pour les pros et les particuliers
 
-> **Plan, 2026-12-30. L0 et L1 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
+> **Plan, 2026-12-30. L0 à L2 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
 > constaté que les capacités diffèrent entre pro et particulier. L'existant décrit
 > ici a été ouvert dans le code le même jour. Contredit par `vitruve` : trois
 > objections bloquantes et huit sérieuses, reprises dans les lots (§ 6).
@@ -114,8 +114,8 @@ justifie, l'amélioration n'a pas traversé. « À décider » : renvoi à la qu
 | Points et créneaux                       | ceux de sa clientèle, pro compris | publics seulement                   | voulu                                |
 | Premier créneau proposé, « à confirmer » | oui                               | non                                 | D3                                   |
 | Carnet d'adresses                        | oui                               | non : adresse dictée                | voulu : pas de carnet lu à la saisie |
-| Complément d'adresse                     | oui                               | non                                 | **oubli**, L2                        |
-| Secteur et frais dits avant le devis     | oui                               | non                                 | **oubli**, L2                        |
+| Complément d'adresse                     | non : l'écran ne le demande pas   | oui, depuis L2                      | **oubli** pro                        |
+| Secteur et frais dits avant le devis     | oui                               | oui, depuis L2                      | commun                               |
 | Heures de la zone, quand elle les génère | proposées, imposées               | non proposées ; l'heure reste libre | voulu ; une aide en échéance, L2     |
 | Échéance, créneau ou heure fixe au choix | non : le mode est à l'adresse     | oui                                 | voulu (Hugo, 2026-12-29)             |
 | Livrer une commande à payer au retrait   | sans objet                        | non                                 | voulu                                |
@@ -267,7 +267,7 @@ Aucune donnée à défaire.
 - **Tests** : devis sans réponse ; devis refusé puis recalculé ; total changé, puis
   confirmé **sous la même clé** ; une réponse d'une saisie d'avant est ignorée.
 
-#### L2 — L'acheminement, commun
+#### L2 — L'acheminement, commun ✅
 
 - **En deux temps** : **L2a** donne au composant ses entrées explicites, sans rien
   changer à l'écran des pros ; **L2b** le fait adopter par le particulier.
@@ -296,7 +296,8 @@ Aucune donnée à défaire.
   brouillon.
 - **Contrat** : `address.ligne2`, facultatif et vide par défaut, au brouillon du
   particulier. **L'API se déploie avant l'écran**, sinon le complément se perd sans
-  rien dire.
+  rien dire. Une API d'avant ne le rend pas : l'écran le lit alors comme vide.
+- **Où** : `acheminement-reglages.spec.ts` et les specs de la page particulier.
 - **Tests** : les huit pièges ; un brouillon d'avant dans le nouvel écran, et
   l'inverse, ce qui rend le retour arrière sûr ; les specs d'`AcheminementCommande`, de
   « Modifier » et des reliquats, inchangées ; `counter-particular-order`,

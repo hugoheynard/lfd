@@ -1,129 +1,89 @@
 import { describe, expect, it } from 'vitest';
 
+import type { FulfillmentChoice } from '../commandes/nouvelle-commande/acheminement-commande/acheminement-commande';
 import {
-  EMPTY_ADDRESS,
-  EMPTY_WINDOW,
-  offeredParticularBlockersOf,
-  offeredParticularEstimatePayloadOf,
+  mayDeliverParticular,
+  ParticularOfferDraft,
   particularEstimateBodyOf,
-  type ParticularOfferChoice,
+  type ParticularOrderChoice,
 } from './particular-offer-draft';
-import type { ParticularOrderChoice } from './particular-order-draft';
 
-const CHOICE: ParticularOrderChoice = {
-  buyerUserId: 'u1',
+const PICKUP: FulfillmentChoice = {
+  method: 'pickup',
   pickupAddressId: 'p1',
-  requestedDate: '2026-12-01',
+  deliveryAddress: null,
+  saveToBook: false,
   window: { start: '08:00', end: '09:00' },
-  note: '',
+  issue: null,
 };
-
-const LINES = [{ sku: 'S1', quantity: 2 }];
-
-function offer(over: Partial<ParticularOfferChoice> = {}): ParticularOfferChoice {
-  return {
-    method: 'pickup',
-    address: EMPTY_ADDRESS,
-    deliveryWindow: EMPTY_WINDOW,
-    nature: 'tasting',
-    note: ' Dégustation ',
-    notifyCustomer: false,
-    ...over,
-  };
-}
-
-const DELIVERED = offer({
+const DELIVERY: FulfillmentChoice = {
   method: 'delivery',
-  address: { ligne1: '1 rue des Lilas', codePostal: '75011', ville: 'Paris' },
-  deliveryWindow: { start: '09:00', end: '11:00' },
+  pickupAddressId: null,
+  deliveryAddress: {
+    label: '',
+    ligne1: '1 rue des Lilas',
+    ligne2: '',
+    codePostal: '75011',
+    ville: 'Paris',
+    pays: 'France',
+  },
+  saveToBook: false,
+  window: { start: '09:00', end: '11:00' },
+  issue: null,
+};
+const LINES = [{ sku: 'S1', quantity: 2 }];
+const choice = (over: Partial<ParticularOrderChoice> = {}): ParticularOrderChoice => ({
+  buyerUserId: 'u1',
+  fulfillment: PICKUP,
+  requestedDate: '2026-12-01',
+  note: '',
+  ...over,
 });
-
-describe('offeredParticularEstimatePayloadOf', () => {
-  it('un retrait : le corps du comptoir, avec le motif rogné', () => {
-    const payload = offeredParticularEstimatePayloadOf(CHOICE, offer(), LINES);
-    expect(payload).toMatchObject({
-      fulfillmentMethod: 'pickup',
-      pickupAddressId: 'p1',
-      offer: { nature: 'tasting', note: 'Dégustation', notifyCustomer: false },
-    });
-  });
-
-  it('un motif incomplet ne part pas : le serveur chiffre la valeur pleine', () => {
-    const payload = offeredParticularEstimatePayloadOf(CHOICE, offer({ note: ' ' }), LINES);
-    expect(payload).not.toBeNull();
-    expect(payload !== null && 'offer' in payload).toBe(false);
-  });
-
-  it('une livraison : l’adresse dictée, en France, et la tranche tapée, sans point', () => {
-    const payload = offeredParticularEstimatePayloadOf(CHOICE, DELIVERED, LINES);
-    expect(payload).toMatchObject({
-      fulfillmentMethod: 'delivery',
-      pickupAddressId: null,
-      deliveryAddressId: null,
-      deliveryAddress: { ligne1: '1 rue des Lilas', codePostal: '75011', pays: 'France' },
-      requestedWindow: { start: '09:00', end: '11:00' },
-    });
-  });
-
-  it('une livraison sans adresse complète ou à la tranche à l’envers ne se compose pas', () => {
-    const noCity = { ...DELIVERED, address: { ...DELIVERED.address, ville: '' } };
-    const reversed = { ...DELIVERED, deliveryWindow: { start: '11:00', end: '09:00' } };
-    expect(offeredParticularEstimatePayloadOf(CHOICE, noCity, LINES)).toBeNull();
-    expect(offeredParticularEstimatePayloadOf(CHOICE, reversed, LINES)).toBeNull();
-  });
-});
+const REASON = { nature: 'tasting', note: 'Dégustation', notifyCustomer: false } as const;
 
 describe('particularEstimateBodyOf', () => {
-  it('sans offre, le corps du comptoir ; avec, le corps offert', () => {
-    expect(particularEstimateBodyOf(CHOICE, null, LINES)?.offered).toBe(false);
-    expect(particularEstimateBodyOf(CHOICE, offer(), LINES)?.offered).toBe(true);
-    expect(particularEstimateBodyOf(CHOICE, offer(), [])).toBeNull();
+  it('offrir la commande change de route ; un motif incomplet ne part pas', () => {
+    const offered = particularEstimateBodyOf(choice(), { kind: 'order', reason: REASON }, LINES);
+    expect(offered).toMatchObject({ offered: true, payload: { offer: REASON } });
+
+    const unsaid = particularEstimateBodyOf(choice(), { kind: 'order', reason: null }, LINES);
+    expect(unsaid?.offered).toBe(true);
+    expect(unsaid?.payload).not.toHaveProperty('offer');
+  });
+
+  it('offrir la livraison ne vaut que pour une livraison', () => {
+    const gift = { kind: 'delivery' } as const;
+    expect(particularEstimateBodyOf(choice(), gift, LINES)?.payload).not.toHaveProperty(
+      'offerDelivery',
+    );
+    expect(particularEstimateBodyOf(choice({ fulfillment: DELIVERY }), gift, LINES)).toMatchObject({
+      offered: false,
+      payload: { offerDelivery: true },
+    });
+  });
+
+  it('ne compose rien sans article, sans jour, ou sans acheminement complet', () => {
+    expect(particularEstimateBodyOf(choice(), null, [])).toBeNull();
+    expect(particularEstimateBodyOf(choice({ requestedDate: '' }), null, LINES)).toBeNull();
+    expect(particularEstimateBodyOf(choice({ fulfillment: null }), null, LINES)).toBeNull();
+    const missing = { ...PICKUP, window: null, issue: 'Créneau de retrait à choisir.' };
+    expect(particularEstimateBodyOf(choice({ fulfillment: missing }), null, LINES)).toBeNull();
   });
 });
 
-describe('offeredParticularBlockersOf', () => {
-  const facts = {
-    empty: false,
-    pickupAddressId: 'p1',
-    hasSlots: true,
-    window: CHOICE.window,
-    requestedDate: CHOICE.requestedDate,
-    refusal: null,
-  };
-
-  it('ne retient rien quand tout est là', () => {
-    expect(offeredParticularBlockersOf({ ...facts, offer: offer() })).toEqual([]);
+describe('l’offre d’un particulier', () => {
+  it('le motif part rogné, et seulement complet', () => {
+    const draft = new ParticularOfferDraft();
+    draft.nature.set('tasting');
+    draft.note.set('  ');
+    expect(draft.reason()).toBeNull();
+    draft.note.set(' Dégustation ');
+    expect(draft.reason()).toEqual(REASON);
   });
 
-  it('dit le motif manquant, avec les mots de la saisie pro', () => {
-    const blockers = offeredParticularBlockersOf({
-      ...facts,
-      offer: offer({ nature: null, note: '' }),
-    });
-    expect(blockers).toEqual([
-      'Une commande offerte dit pourquoi : choisissez sa nature.',
-      'Une commande offerte porte un motif : écrivez-le en quelques mots.',
-    ]);
-  });
-
-  it('en livraison, dit l’adresse et la tranche, jamais le point de retrait', () => {
-    const blockers = offeredParticularBlockersOf({
-      ...facts,
-      pickupAddressId: null,
-      offer: offer({ method: 'delivery' }),
-    });
-    expect(blockers).toEqual([
-      'Adresse de livraison à compléter : rue, code postal et ville.',
-      'Créneau de livraison à saisir : de quelle heure à quelle heure.',
-    ]);
-  });
-
-  it('dit le refus du devis, une seule fois', () => {
-    const blockers = offeredParticularBlockersOf({
-      ...facts,
-      refusal: { code: 'orders.delivery.closed_for_audience', message: 'Fermée.' },
-      offer: offer(),
-    });
-    expect(blockers).toEqual(['Fermée.']);
+  it('à payer au retrait, une commande se retire ; offerte ou déjà réglée, elle se livre', () => {
+    expect(mayDeliverParticular(false, 'shop_till')).toBe(false);
+    expect(mayDeliverParticular(true, 'shop_till')).toBe(true);
+    expect(mayDeliverParticular(false, 'third_party_app')).toBe(true);
   });
 });

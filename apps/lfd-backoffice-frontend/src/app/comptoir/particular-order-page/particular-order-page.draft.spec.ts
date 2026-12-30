@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_PICKUP_DISCOUNTS, type CatalogItemView, type PickupAddressView } from '@lfd/contracts';
+import {
+  NO_PICKUP_DISCOUNTS,
+  type CatalogItemView,
+  type DeliveryZoneView,
+  type PickupAddressView,
+} from '@lfd/contracts';
 import {
   particularOrderDraftPayloadSchema,
   type CounterParticularCard,
@@ -13,6 +18,7 @@ import { NEVER } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { ThirdPartyAppsService } from '../../reglages/commandes/third-party-apps.service';
@@ -20,6 +26,14 @@ import { CounterParticularsService } from '../counter-particulars.service';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { ParticularOrderDraftsService } from '../particular-order-drafts.service';
 import { ParticularOrderPage } from './particular-order-page';
+
+/** Un secteur desservi, à 20 € la livraison. */
+const VAL: DeliveryZoneView = {
+  id: 'z',
+  label: 'Val',
+  postalPrefixes: ['73'],
+  fee: { mode: 'amount', cents: 2000 },
+};
 
 const JEANNE: CounterParticularCard = {
   id: 'u1',
@@ -113,6 +127,7 @@ async function open(
         },
       },
       { provide: OfferedParticularOrdersService, useValue: {} },
+      { provide: DeliveryZonesService, useValue: { listFor: () => Promise.resolve([VAL]) } },
       { provide: AdminCatalogService, useValue: { list: () => Promise.resolve([CROISSANT]) } },
       { provide: PickupAddressesService, useValue: { list: () => Promise.resolve([POINT]) } },
       {
@@ -149,7 +164,7 @@ describe('ParticularOrderPage — le brouillon d’un particulier', () => {
     const { page, settle, click, save, el } = await open(() => Promise.resolve(null));
     page['choose'](JEANNE);
     page['cart'].add({ sku: 'OPEN', name: 'Croissant', unitPriceMillicents: 90_000 }, 3);
-    page['note'].set('pour 9 h');
+    page['route'].note.set('pour 9 h');
     await settle();
     await click('[data-save-draft]');
 
@@ -184,9 +199,9 @@ describe('ParticularOrderPage — le brouillon d’un particulier', () => {
     await settle();
 
     expect(page['cart'].lines()).toMatchObject([{ sku: 'OPEN', quantity: 4 }]);
-    expect(page['note']()).toBe('sans sucre');
-    expect(page['window']()).toEqual({ start: '08:00', end: '09:00' });
-    expect(page['limitOverriding']()).toBe(true);
+    expect(page['route'].note()).toBe('sans sucre');
+    expect(page['route'].window()).toEqual({ start: '08:00', end: '09:00' });
+    expect(page['route'].itemLimitOverriding()).toBe(true);
     // L'application reprise se confronte à la liste : son nom revient.
     expect(page['settlementDraft'].appChoice()).toBe('app1');
     expect(page['settlementDraft'].listedAppName()).toBe('Appli');
@@ -285,5 +300,75 @@ describe('ParticularOrderPage — le brouillon d’un particulier', () => {
     const { page } = await open(() => Promise.resolve(null), [], 'u1');
     expect(page['person']()).toBeNull();
     expect(page['state']()).toBe('ready');
+  });
+
+  const DELIVERED = {
+    fulfillmentMethod: 'delivery',
+    address: { ligne1: '1 rue', ligne2: '', codePostal: '73150', ville: 'Val' },
+    deliveryWindow: { start: '14:00', end: '16:00' },
+  } as const;
+  const PREPAID = {
+    mode: 'shop_till_prepaid',
+    appChoice: null,
+    otherName: '',
+    reference: '',
+  } as const;
+
+  /** Un brouillon d'avant garde la livraison choisie avant de changer de règlement. */
+  it('à payer au retrait, un brouillon livré rouvre au retrait, avec son créneau', async () => {
+    const { page, settle } = await open((id) =>
+      Promise.resolve(
+        draftFor(id, {
+          ...DELIVERED,
+          pickupAddressId: 'a',
+          requestedWindow: { start: '08:00', end: '09:00' },
+        }),
+      ),
+    );
+    page['choose'](JEANNE);
+    await settle();
+    expect(page['route'].fulfillment()).toMatchObject({
+      method: 'pickup',
+      pickupAddressId: 'a',
+      window: { start: '08:00', end: '09:00' },
+      issue: null,
+    });
+  });
+
+  it('un brouillon livré d’avant, sans mode ni complément, se reprend au réglage', async () => {
+    const { ligne2: _absent, ...address } = DELIVERED.address;
+    const before: Partial<ParticularOrderDraftPayload> = {
+      ...DELIVERED,
+      // Ce que rend une API qui ne connaît pas encore le complément.
+      address: address as ParticularOrderDraftPayload['address'],
+      settlement: PREPAID,
+    };
+    const { page, settle } = await open((id) => Promise.resolve(draftFor(id, before)));
+    page['choose'](JEANNE);
+    await settle();
+    expect(page['route'].fulfillment()).toMatchObject({
+      method: 'delivery',
+      deliveryAddress: { ligne1: '1 rue', ligne2: '' },
+      window: { start: '14:00', end: '16:00' },
+      issue: null,
+    });
+  });
+
+  it('enregistre l’heure de livraison là où un écran d’avant la relit', async () => {
+    const { page, settle, click, save } = await open(() => Promise.resolve(null));
+    page['choose'](JEANNE);
+    page['cart'].add({ sku: 'OPEN', name: 'Croissant', unitPriceMillicents: 90_000 }, 1);
+    page['settlementDraft'].mode.set('shop_till_prepaid');
+    page['route'].method.set('delivery');
+    page['route'].patchAddress(DELIVERED.address);
+    page['route'].window.set({ start: '14:00', end: '16:00' });
+    await settle();
+    await click('[data-save-draft]');
+    expect(save.mock.calls[0]?.[1]).toMatchObject({
+      fulfillmentMethod: 'delivery',
+      requestedWindow: null,
+      address: DELIVERED.address,
+      deliveryWindow: { start: '14:00', end: '16:00', mode: 'slot' },
+    });
   });
 });

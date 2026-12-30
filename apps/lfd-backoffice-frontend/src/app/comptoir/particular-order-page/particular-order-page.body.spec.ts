@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -45,9 +46,9 @@ const OFFER = { nature: 'tasting', note: 'Salon', notifyCustomer: false } as con
 const MAY_OFFER: readonly StaffPermission[] = ['b2b_offer_order:write'];
 
 function deliver(page: ParticularOrderPage): void {
-  page['offerDraft'].method.set('delivery');
-  page['offerDraft'].address.set({ ligne1: ' 1 rue ', codePostal: '73150', ville: 'Val' });
-  page['offerDraft'].deliveryWindow.set({ start: '17:30', end: '18:30' });
+  page['route'].method.set('delivery');
+  page['route'].patchAddress({ ligne1: ' 1 rue ', codePostal: '73150', ville: 'Val' });
+  page['route'].window.set({ start: '17:30', end: '18:30' });
 }
 
 function offer(page: ParticularOrderPage): void {
@@ -66,7 +67,14 @@ describe('ParticularOrderPage — le corps du devis et de la passation', () => {
     { name: 'à la caisse, au retrait', body: { ...PICKUP, settlement: { venue: 'shop_till' } } },
     {
       name: 'à la caisse : « Livraison » choisie avant ne compte plus',
-      enter: deliver,
+      enter: (page) => {
+        page['settlementDraft'].mode.set('shop_till_prepaid');
+        deliver(page);
+        TestBed.tick();
+        page['settlementDraft'].mode.set('shop_till');
+        TestBed.tick();
+        page['route'].window.set(PICKUP.requestedWindow);
+      },
       body: { ...PICKUP, settlement: { venue: 'shop_till' } },
     },
     {
@@ -100,6 +108,18 @@ describe('ParticularOrderPage — le corps du devis et de la passation', () => {
         page['offerDraft'].offerDelivery.set(true);
       },
       body: { ...DELIVERED, offerDelivery: true },
+    },
+    {
+      name: 'déjà réglée, livrée avec un complément d’adresse',
+      enter: (page) => {
+        page['settlementDraft'].mode.set('shop_till_prepaid');
+        deliver(page);
+        page['route'].patchAddress({ ligne2: ' Bât. B ' });
+      },
+      body: {
+        ...DELIVERED,
+        deliveryAddress: { ...DELIVERED.deliveryAddress, ligne2: 'Bât. B' },
+      },
     },
   ];
 

@@ -54,7 +54,7 @@ describe(BASE, () => {
       .put(`${BASE}/${id}`)
       .send({
         fulfillmentMethod: "delivery",
-        address: { ligne1: "1 rue des", codePostal: "7" },
+        address: { ligne1: "1 rue des", ligne2: "Bât. B", codePostal: "7" },
         deliveryWindow: { end: "09:" },
         settlement: { mode: "third_party_app", appChoice: "other", otherName: "Appli" },
         itemLimitOverrideReason: "vu avec le fournil",
@@ -66,7 +66,7 @@ describe(BASE, () => {
       buyerUserId: id,
       fulfillmentMethod: "delivery",
       // Une saisie interrompue est gardée telle que tapée, même incomplète.
-      address: { ligne1: "1 rue des", codePostal: "7", ville: "" },
+      address: { ligne1: "1 rue des", ligne2: "Bât. B", codePostal: "7", ville: "" },
       deliveryWindow: { start: "", end: "09:" },
       settlement: { mode: "third_party_app", appChoice: "other", otherName: "Appli" },
       itemLimitOverrideReason: "vu avec le fournil",

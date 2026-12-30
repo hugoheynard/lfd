@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal, type WritableSignal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import type { CatalogItemView, DeliveryContact, PickupAddressView } from '@lfd/contracts';
 import type {
   CounterParticularOrderEstimatePayload,
@@ -9,6 +9,7 @@ import type {
 import { httpErrorMessage } from '@lfd/endpoints';
 
 import type { CartStore } from '../commandes/nouvelle-commande/cart.store';
+import type { DraftStore } from '../commandes/nouvelle-commande/draft.store';
 import {
   contactStateOf,
   NO_CONTACT,
@@ -19,17 +20,14 @@ import {
   supplyTimeLabel,
 } from './event-supply-draft';
 import { EventSupplyService } from './event-supply.service';
-import type { ParticularOfferDraft } from './particular-offer-draft';
 import type { ParticularSettlementDraft } from './particular-settlement-draft';
 
 /** La saisie que le bon préremplit : celle de la page, que l'équipe corrige ensuite. */
 export interface SuppliedEntry {
   readonly cart: CartStore;
-  readonly route: ParticularOfferDraft;
+  /** L'acheminement, le jour et la note. */
+  readonly route: DraftStore;
   readonly settlement: ParticularSettlementDraft;
-  readonly pickupId: WritableSignal<string | null>;
-  readonly requestedDate: WritableSignal<string>;
-  readonly note: WritableSignal<string>;
 }
 
 /** Ce que la page a lu : le rayon des particuliers, ses prix, ses points ouverts. */
@@ -90,8 +88,8 @@ export class ParticularEventSupply {
       eventId: draft.eventId,
       eventPurchaseOrderId: draft.purchaseOrderId,
     });
-    entry.requestedDate.set(draft.day);
-    entry.note.set(draft.orderNote);
+    entry.route.requestedDate.set(draft.day);
+    entry.route.note.set(draft.orderNote);
     entry.route.method.set(draft.fulfillment.method);
     const address = supplyAddressOf(draft);
     if (address !== null) {
@@ -101,7 +99,7 @@ export class ParticularEventSupply {
     const { fulfillment } = draft;
     // Un point fermé aux particuliers se rechoisit : jamais celui du comptoir à sa place.
     const planned = fulfillment.method === 'pickup' ? fulfillment.pickupAddressId : null;
-    entry.pickupId.set(shelf.pickups.find(({ id }) => id === planned)?.id ?? null);
+    entry.route.pickupId.set(shelf.pickups.find(({ id }) => id === planned)?.id ?? '');
   }
 
   /** Ce qui empêche de valider en plus des règles du panier. */

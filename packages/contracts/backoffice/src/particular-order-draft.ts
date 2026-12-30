@@ -36,10 +36,12 @@ export const particularOrderDraftPayloadSchema = z.object({
   address: z
     .object({
       ligne1: z.string().max(200).default(""),
+      /** Le complément ; absent des brouillons d'avant, donc vide. */
+      ligne2: z.string().max(200).default(""),
       codePostal: z.string().max(20).default(""),
       ville: z.string().max(120).default(""),
     })
-    .default({ ligne1: "", codePostal: "", ville: "" }),
+    .default({ ligne1: "", ligne2: "", codePostal: "", ville: "" }),
   /** L'heure de livraison telle que tapée, même incomplète ; `mode` absent : le réglage. */
   deliveryWindow: z
     .object({

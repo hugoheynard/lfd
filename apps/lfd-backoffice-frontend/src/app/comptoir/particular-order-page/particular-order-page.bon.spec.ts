@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { NO_PICKUP_DISCOUNTS, type CatalogItemView, type PickupAddressView } from '@lfd/contracts';
+import {
+  NO_PICKUP_DISCOUNTS,
+  type CatalogItemView,
+  type DeliveryZoneView,
+  type PickupAddressView,
+} from '@lfd/contracts';
 import type {
   AdminOrderEstimateView,
   CounterParticularCard,
@@ -12,6 +17,7 @@ import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CounterParticularsService } from '../counter-particulars.service';
@@ -19,6 +25,14 @@ import { EventSupplyService } from '../event-supply.service';
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { ParticularOrderDraftsService } from '../particular-order-drafts.service';
 import { ParticularOrderPage } from './particular-order-page';
+
+/** Un secteur desservi, à 20 € la livraison. */
+const VAL: DeliveryZoneView = {
+  id: 'z',
+  label: 'Val',
+  postalPrefixes: ['73'],
+  fee: { mode: 'amount', cents: 2000 },
+};
 
 const HALL = {
   label: '',
@@ -133,6 +147,7 @@ async function open(
         },
       },
       { provide: OfferedParticularOrdersService, useValue: {} },
+      { provide: DeliveryZonesService, useValue: { listFor: () => Promise.resolve([VAL]) } },
       { provide: AdminCatalogService, useValue: { list: () => Promise.resolve([PIZZA]) } },
       { provide: PickupAddressesService, useValue: { list: () => Promise.resolve([COUNTER]) } },
       // La commande d'un bon n'a pas de brouillon : tout appel ferait échouer le test.
@@ -178,7 +193,7 @@ describe('ParticularOrderPage — commander à l’atelier depuis un bon', () =>
     expect(el.querySelector('[data-time-hint]')?.textContent).toContain('17 h 30');
     expect(el.textContent).toContain('Créneau de livraison à saisir');
 
-    page['offerDraft'].deliveryWindow.set({ start: '17:00', end: '18:00' });
+    page['route'].window.set({ start: '17:00', end: '18:00' });
     await settle(600);
     expect(el.textContent).toContain('Valeur au tarif de la boutique, non réclamée');
     expect(el.textContent).not.toMatch(/à payer|à régler/iu);
@@ -224,8 +239,13 @@ describe('ParticularOrderPage — commander à l’atelier depuis un bon', () =>
     const pickup = (pickupAddressId: string): Partial<EventSupplyDraftView> => ({
       fulfillment: { method: 'pickup', pickupAddressId, pickupName: 'Labo' },
     });
-    expect((await open(pickup('labo'))).page['pickupId']()).toBeNull();
-    expect((await open(pickup('comptoir'))).page['pickupId']()).toBe('comptoir');
+    const closed = await open(pickup('labo'));
+    expect(closed.page['route'].pickupId()).toBe('');
+    // Et l'acheminement ne prend pas d'office le seul point ouvert.
+    closed.page['choose'](CAMILLE);
+    await closed.settle();
+    expect(closed.page['route'].fulfillment()?.pickupAddressId).toBeNull();
+    expect((await open(pickup('comptoir'))).page['route'].pickupId()).toBe('comptoir');
   });
 
   it('bloqué, le bon dit pourquoi et n’ouvre ni la personne ni le panier', async () => {

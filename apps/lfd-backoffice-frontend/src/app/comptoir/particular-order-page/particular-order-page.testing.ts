@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_PICKUP_DISCOUNTS, type PickupAddressView } from '@lfd/contracts';
+import { NO_PICKUP_DISCOUNTS, type DeliveryZoneView, type PickupAddressView } from '@lfd/contracts';
 import type {
   AdminOrderEstimateView,
   CounterParticularCard,
@@ -16,6 +16,7 @@ import { of, type Observable } from 'rxjs';
 import { vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { ThirdPartyAppsService } from '../../reglages/commandes/third-party-apps.service';
@@ -25,6 +26,14 @@ import { ParticularOrderDraftsService } from '../particular-order-drafts.service
 import { ParticularOrderPage } from './particular-order-page';
 
 /** Le décor des specs de la saisie particulier : une personne, un point, deux articles. */
+
+/** Un secteur desservi, à 20 € la livraison. */
+const VAL: DeliveryZoneView = {
+  id: 'z',
+  label: 'Val',
+  postalPrefixes: ['73'],
+  fee: { mode: 'amount', cents: 2000 },
+};
 
 const POINT: PickupAddressView = {
   id: 'a',
@@ -121,6 +130,7 @@ export async function openedFor(
         provide: OfferedParticularOrdersService,
         useValue: { estimate: offeredEstimate, place: offeredPlace },
       },
+      { provide: DeliveryZonesService, useValue: { listFor: () => Promise.resolve([VAL]) } },
       { provide: AdminCatalogService, useValue: { list: () => Promise.resolve([]) } },
       { provide: PickupAddressesService, useValue: { list: () => Promise.resolve([POINT]) } },
       { provide: ThirdPartyAppsService, useValue: { list: () => Promise.resolve([]) } },
@@ -136,7 +146,7 @@ export async function openedFor(
   const page = fixture.componentInstance;
   page['choose'](JEANNE);
   page['cart'].add({ sku: 'S1', name: 'Baguette', unitPriceMillicents: 100_000 }, 2);
-  page['window'].set({ start: '08:00', end: '09:00' });
+  page['route'].window.set({ start: '08:00', end: '09:00' });
   const quoted = async (): Promise<void> => {
     fixture.detectChanges();
     TestBed.tick();

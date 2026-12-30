@@ -1,6 +1,11 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_PICKUP_DISCOUNTS, type CatalogItemView, type PickupAddressView } from '@lfd/contracts';
+import {
+  NO_PICKUP_DISCOUNTS,
+  type CatalogItemView,
+  type DeliveryZoneView,
+  type PickupAddressView,
+} from '@lfd/contracts';
 import {
   type AdminOrderEstimateView,
   type CounterParticularCard,
@@ -12,6 +17,7 @@ import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CounterParticularsService } from '../counter-particulars.service';
@@ -20,6 +26,14 @@ import { OTHER_APP_CHOICE } from '../particular-settlement-draft';
 import { ThirdPartyAppsService } from '../../reglages/commandes/third-party-apps.service';
 import { ParticularOrderDraftsService } from '../particular-order-drafts.service';
 import { ParticularOrderPage } from './particular-order-page';
+
+/** Un secteur desservi, à 20 € la livraison. */
+const VAL: DeliveryZoneView = {
+  id: 'z',
+  label: 'Val',
+  postalPrefixes: ['73'],
+  fee: { mode: 'amount', cents: 2000 },
+};
 
 function point(id: string, b2c = true): PickupAddressView {
   return {
@@ -123,6 +137,7 @@ function mount(
         provide: OfferedParticularOrdersService,
         useValue: { estimate: offeredEstimate, place: offeredPlace },
       },
+      { provide: DeliveryZonesService, useValue: { listFor: () => Promise.resolve([VAL]) } },
       { provide: AdminCatalogService, useValue: { list: () => Promise.resolve(CATALOGUE) } },
       {
         provide: PickupAddressesService,
@@ -163,7 +178,7 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
   it('prend par défaut le point du comptoir qui saisit', async () => {
     const { fixture } = mount();
     await settle(fixture);
-    expect(fixture.componentInstance['pickupId']()).toBe('b');
+    expect(fixture.componentInstance['route'].pickupId()).toBe('b');
   });
 
   it('note la commande sous une clé d’intention, au total du devis, puis la confirme', async () => {
@@ -172,7 +187,7 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
     const page = fixture.componentInstance;
     page['choose'](JEANNE);
     page['cart'].add({ sku: 'S1', name: 'Baguette', unitPriceMillicents: 100_000 }, 2);
-    page['window'].set({ start: '08:00', end: '09:00' });
+    page['route'].window.set({ start: '08:00', end: '09:00' });
     fixture.detectChanges();
     TestBed.tick();
     // L'accalmie du devis (400 ms), en vrai temps.
@@ -203,7 +218,7 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
     const page = fixture.componentInstance;
     page['choose'](JEANNE);
     page['cart'].add({ sku: 'S1', name: 'Bûche', unitPriceMillicents: 100_000 }, 1);
-    page['window'].set({ start: '08:00', end: '09:00' });
+    page['route'].window.set({ start: '08:00', end: '09:00' });
     const draft = page['settlementDraft'];
     draft.mode.set('third_party_app');
     draft.appChoice.set(OTHER_APP_CHOICE);
@@ -262,9 +277,10 @@ describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 202
     page['choose'](JEANNE);
     page['cart'].add({ sku: 'S1', name: 'Buffet', unitPriceMillicents: 100_000 }, 1);
     page['settlementDraft'].mode.set('shop_till_prepaid');
-    page['offerDraft'].method.set('delivery');
-    page['offerDraft'].address.set({ ligne1: '1 rue', codePostal: '73150', ville: 'Val' });
-    page['offerDraft'].deliveryWindow.set({ start: '17:30', end: '18:30' });
+    page['route'].method.set('delivery');
+    page['route'].patchAddress({ ligne1: '1 rue', codePostal: '73150', ville: 'Val' });
+    page['route'].window.set({ start: '17:30', end: '18:30' });
+    mounted.fixture.detectChanges();
     return { ...mounted, page };
   }
 
@@ -298,26 +314,30 @@ describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 202
   /** Régression : le comptoir envoyait une heure de début que le mode « échéance » refuse. */
   it('à échéance, ne demande et n’envoie que l’heure limite', async () => {
     const { fixture, page } = await delivering([]);
-    page['offerDraft'].windowMode.set('deadline');
-    page['offerDraft'].deliveryWindow.set({ start: '', end: '18:30' });
+    page['deliverySetting'].set({ open: true, windowMode: 'deadline' });
+    page['route'].window.set({ start: null, end: '18:30' });
     fixture.detectChanges();
 
     expect(page['request']()?.payload.payload).toMatchObject({
       requestedWindow: { start: null, end: '18:30' },
     });
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('[data-delivery-start]')).toBeNull();
-    expect(el.querySelector('[data-delivery-end]')).not.toBeNull();
+    expect(el.querySelector('[data-slot-start]')).toBeNull();
+    expect(el.querySelector('[data-deadline-other]')).not.toBeNull();
   });
 
   it('à payer au retrait, elle reste un retrait', async () => {
     const { fixture, page } = await delivering([]);
     page['settlementDraft'].mode.set('shop_till');
-    page['window'].set({ start: '08:00', end: '09:00' });
+    fixture.detectChanges();
+    // L'heure de la livraison ne devient pas celle du retrait : elle se rechoisit.
+    expect(page['route'].window()).toBeNull();
+    expect(page['request']()).toBeNull();
+    page['route'].window.set({ start: '08:00', end: '09:00' });
     fixture.detectChanges();
 
     expect(page['request']()?.payload.payload).toMatchObject({ fulfillmentMethod: 'pickup' });
-    expect((fixture.nativeElement as HTMLElement).querySelector('[data-offer-method]')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-method]')).toBeNull();
   });
 });
 
@@ -371,7 +391,7 @@ describe('ParticularOrderPage — offrir la commande (O7c)', () => {
     const page = fixture.componentInstance;
     page['choose'](JEANNE);
     page['cart'].add({ sku: 'S1', name: 'Baguette', unitPriceMillicents: 100_000 }, 2);
-    page['window'].set({ start: '08:00', end: '09:00' });
+    page['route'].window.set({ start: '08:00', end: '09:00' });
     const offer = page['offer']();
     offer?.offering.set(true);
     offer?.nature.set('tasting');

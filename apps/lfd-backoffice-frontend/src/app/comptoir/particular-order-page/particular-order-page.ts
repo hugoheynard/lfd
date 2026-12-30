@@ -1,9 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
-import type { CatalogItemView, FulfillmentWindow, PickupAddressView } from '@lfd/contracts';
+import type {
+  CatalogItemView,
+  DeliveryAvailabilityView,
+  DeliveryZoneView,
+  PickupAddressView,
+} from '@lfd/contracts';
 import type {
   CounterParticularCard,
+  CounterParticularDeliveryView,
   CounterParticularPlacedOrderResponse,
   CustomerShelfPricesView,
   ParticularOrderDraftView,
@@ -21,12 +36,13 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
+import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
 import { CartStore, saleLineOf } from '../../commandes/nouvelle-commande/cart.store';
 import { EstimateDesk } from '../../commandes/nouvelle-commande/estimate-desk';
 import { itemLimitReasonPayloadOf } from '../../commandes/nouvelle-commande/item-limits';
-import { tomorrowIso } from '../../commandes/nouvelle-commande/draft.store';
+import { DraftStore } from '../../commandes/nouvelle-commande/draft.store';
 import {
   estimateKeyOf,
   type EstimateRequest,
@@ -56,7 +72,7 @@ import { EventSupplySummary } from '../event-supply-summary/event-supply-summary
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { ParticularCart } from '../particular-cart/particular-cart';
 import {
-  offerChoiceOf,
+  mayDeliverParticular,
   particularDeliveryClosedReasonOf,
   particularEstimateBodyOf,
   ParticularOfferDraft,
@@ -145,6 +161,7 @@ export class ParticularOrderPage {
   private readonly permissions = inject(PermissionsStore);
   private readonly catalogService = inject(AdminCatalogService);
   private readonly pickupsService = inject(PickupAddressesService);
+  private readonly zonesService = inject(DeliveryZonesService);
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
   protected readonly draft = inject(ParticularDraftKeeper);
@@ -171,13 +188,25 @@ export class ParticularOrderPage {
   protected readonly offer = computed(() =>
     this.permissions.can('b2b_offer_order:write') ? this.offerDraft : null,
   );
-  /** L'acheminement vaut aussi sans le droit d'offrir : une commande déjà réglée se livre. */
   protected readonly offerDraft = new ParticularOfferDraft();
+  /** L'acheminement, le jour, la note et le dépassement d'une limite : l'état de toute saisie. */
+  protected readonly route = new DraftStore();
   /** L'équipe peut-elle livrer un particulier ; `null` tant que ce n'est pas lu. */
-  private readonly deliveryOpen = signal<boolean | null>(null);
+  private readonly deliverySetting = signal<CounterParticularDeliveryView | null>(null);
   protected readonly deliveryClosedReason = computed(() =>
-    particularDeliveryClosedReasonOf(this.deliveryOpen()),
+    particularDeliveryClosedReasonOf(this.deliverySetting()?.open ?? null),
   );
+  /** Le même réglage, dans la forme que lit l'acheminement ; fermé tant qu'il n'est pas lu. */
+  protected readonly deliveryAvailability = computed<
+    Pick<DeliveryAvailabilityView, 'openToB2b' | 'openToB2c' | 'openToB2cStaff' | 'windowMode'>
+  >(() => ({
+    openToB2b: false,
+    openToB2c: false,
+    openToB2cStaff: this.deliverySetting()?.open ?? false,
+    windowMode: this.deliverySetting()?.windowMode ?? 'slot',
+  }));
+  /** Les zones servies aux particuliers ; `null` : pas lues, le serveur juge. */
+  protected readonly zones = signal<readonly DeliveryZoneView[] | null>(null);
   /** Le mode de règlement : à la caisse au retrait par défaut. */
   protected readonly settlementDraft = new ParticularSettlementDraft();
   protected readonly contactLineOf = contactLineOf;
@@ -191,25 +220,12 @@ export class ParticularOrderPage {
   protected readonly source = signal<SourceKind>('catalogue');
 
   protected readonly person = signal<CounterParticularCard | null>(null);
-  protected readonly pickupId = signal<string | null>(null);
-  protected readonly requestedDate = signal(tomorrowIso());
-  protected readonly window = signal<FulfillmentWindow | null>(null);
-  protected readonly note = signal('');
-  /** « Passer outre » la limite d'un produit, et pourquoi. */
-  protected readonly limitOverriding = signal(false);
-  protected readonly limitReason = signal('');
-
   /** Tout ce que le brouillon garde et repose. */
   private readonly entry: ParticularEntry = {
     cart: this.cart,
-    route: this.offerDraft,
+    route: this.route,
+    offer: this.offerDraft,
     settlement: this.settlementDraft,
-    pickupId: this.pickupId,
-    requestedDate: this.requestedDate,
-    window: this.window,
-    note: this.note,
-    limitOverriding: this.limitOverriding,
-    limitReason: this.limitReason,
   };
 
   protected readonly submitting = signal(false);
@@ -223,19 +239,26 @@ export class ParticularOrderPage {
     if (person === null) {
       return null;
     }
+    const fulfillment = this.route.fulfillment();
+    if (fulfillment?.method === 'delivery' && !this.canDeliver()) {
+      return null;
+    }
     const offer = this.offer();
-    const offering = offer !== null && offer.offering();
     const body = particularEstimateBodyOf(
       {
         buyerUserId: person.id,
-        pickupAddressId: this.pickupId(),
-        requestedDate: this.requestedDate(),
-        window: this.window(),
-        note: this.note(),
+        fulfillment,
+        requestedDate: this.route.requestedDate(),
+        note: this.route.note(),
       },
-      offering ? offerChoiceOf(offer) : null,
+      offer === null
+        ? null
+        : offer.offering()
+          ? { kind: 'order', reason: offer.reason() }
+          : offer.offerDelivery()
+            ? { kind: 'delivery' }
+            : null,
       this.cart.toPayloadLines(),
-      this.settledDelivery(),
     );
     if (body !== null && !body.offered) {
       // Le règlement part tel que choisi ; incomplet, il ne part pas et le panier retient.
@@ -249,18 +272,10 @@ export class ParticularOrderPage {
       ? null
       : { key: `${String(body.offered)}:${estimateKeyOf(body.payload)}`, payload: body };
   });
-  /** La livraison d'une commande déjà réglée ; `null` : elle se retire. */
-  protected readonly settledDelivery = computed(() => {
-    const route = this.offerDraft;
-    return this.settlementDraft.mode() === 'shop_till' || route.method() !== 'delivery'
-      ? null
-      : {
-          address: route.address(),
-          deliveryWindow: route.deliveryWindow(),
-          windowMode: route.windowMode(),
-          offerDelivery: this.offer() !== null && route.offerDelivery(),
-        };
-  });
+  /** Offerte ou déjà réglée, elle peut se livrer ; à payer au retrait, elle se retire. */
+  protected readonly canDeliver = computed(() =>
+    mayDeliverParticular(this.offer()?.offering() ?? false, this.settlementDraft.mode()),
+  );
   /** Le devis de la saisie, par la route de son corps : au comptoir, ou offerte. */
   private readonly estimates = new EstimateDesk(this.request, (body: ParticularEstimateBody) =>
     body.offered ? this.offeredApi.estimate(body.payload) : this.api.estimate(body.payload),
@@ -287,6 +302,16 @@ export class ParticularOrderPage {
   });
 
   constructor() {
+    // « À payer au retrait » choisi après « Livraison » : la commande se retire, et
+    // l'heure d'une livraison n'est pas celle d'un retrait.
+    effect(() => {
+      if (!this.canDeliver() && this.route.method() === 'delivery') {
+        untracked(() => {
+          this.route.method.set('pickup');
+          this.route.window.set(null);
+        });
+      }
+    });
     void this.load();
   }
 
@@ -300,6 +325,7 @@ export class ParticularOrderPage {
         this.api.shelfPrices(),
         this.pickupsService.list(),
         this.loadDeliveryAvailability(),
+        this.loadZones(),
       ]);
       await this.supply.open(this.evenement(), this.bon());
       const open = particularPickupsOf(points);
@@ -309,16 +335,9 @@ export class ParticularOrderPage {
       const here = pointOf(this.point());
       // Le point du comptoir qui saisit ; sinon le seul ouvert ; sinon on choisit.
       const only = open.length === 1 ? (open[0]?.id ?? null) : null;
-      this.pickupId.set(defaultPickupIdOf(open, here) ?? only);
+      this.route.pickupId.set(defaultPickupIdOf(open, here) ?? only ?? '');
       this.supply.fill(
-        {
-          cart: this.cart,
-          route: this.offerDraft,
-          settlement: this.settlementDraft,
-          pickupId: this.pickupId,
-          requestedDate: this.requestedDate,
-          note: this.note,
-        },
+        { cart: this.cart, route: this.route, settlement: this.settlementDraft },
         { catalogue: this.catalogue(), prices, pickups: open },
       );
       await this.openFromDrafts();
@@ -352,11 +371,18 @@ export class ParticularOrderPage {
    */
   private async loadDeliveryAvailability(): Promise<void> {
     try {
-      const { open, windowMode } = await this.api.delivery();
-      this.deliveryOpen.set(open);
-      this.offerDraft.windowMode.set(windowMode);
+      this.deliverySetting.set(await this.api.delivery());
     } catch {
-      this.deliveryOpen.set(null);
+      this.deliverySetting.set(null);
+    }
+  }
+
+  /** Les secteurs et leurs frais : un confort. Un échec n'empêche pas la saisie. */
+  private async loadZones(): Promise<void> {
+    try {
+      this.zones.set(await this.zonesService.listFor('b2c'));
+    } catch {
+      this.zones.set(null);
     }
   }
 
@@ -386,6 +412,7 @@ export class ParticularOrderPage {
     const dropped = restoreParticularEntry(this.entry, saved, {
       catalogue: this.catalogue(),
       pickups: this.pickups(),
+      windowMode: this.deliveryAvailability().windowMode,
     });
     this.draft.resumed(saved);
     if (dropped.length > 0) {
@@ -494,7 +521,10 @@ export class ParticularOrderPage {
     body: ParticularEstimateBody,
     total: number,
   ): Promise<PlacedParticularOrder> | null {
-    const limits = itemLimitReasonPayloadOf(this.limitOverriding(), this.limitReason());
+    const limits = itemLimitReasonPayloadOf(
+      this.route.itemLimitOverriding(),
+      this.route.itemLimitReason(),
+    );
     if (!body.offered) {
       const key = this.placeIntents.keyFor(PLACE_INTENT);
       return this.api.place({ ...body.payload, ...limits, expectedTotalCents: total }, key);
@@ -522,6 +552,8 @@ export class ParticularOrderPage {
     this.person.set(null);
     this.draft.forget();
     this.clearEntry();
+    // Le panier n'est plus à l'écran : rien d'autre n'oublierait l'adresse d'avant.
+    this.route.fulfillment.set(null);
     // La tablette reste ouverte d'un client à l'autre : le réglage a pu changer.
     void this.loadDeliveryAvailability();
   }
@@ -531,10 +563,8 @@ export class ParticularOrderPage {
     this.cart.clear();
     this.offerDraft.clear();
     this.settlementDraft.nextCustomer();
-    this.window.set(null);
-    this.note.set('');
-    this.limitOverriding.set(false);
-    this.limitReason.set('');
-    this.requestedDate.set(tomorrowIso());
+    const point = this.route.pickupId();
+    this.route.reset();
+    this.route.pickupId.set(point);
   }
 }

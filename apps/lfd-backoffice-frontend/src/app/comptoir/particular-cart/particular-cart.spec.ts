@@ -1,8 +1,11 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { NO_PICKUP_DISCOUNTS, type PickupAddressView } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { AcheminementCommande } from '../../commandes/nouvelle-commande/acheminement-commande/acheminement-commande';
 import { CartStore } from '../../commandes/nouvelle-commande/cart.store';
+import { DraftStore } from '../../commandes/nouvelle-commande/draft.store';
 import { ParticularOfferDraft } from '../particular-offer-draft';
 import { OFFERED_MENTION, ParticularCart, SHOP_TILL_MENTION } from './particular-cart';
 
@@ -27,8 +30,16 @@ function mount(withLine = true): ComponentFixture<ParticularCart> {
   const fixture = TestBed.createComponent(ParticularCart);
   fixture.componentRef.setInput('cart', cart);
   fixture.componentRef.setInput('pickups', [POINT]);
-  fixture.componentInstance.pickupId.set('p1');
-  fixture.componentInstance.requestedDate.set('2026-12-01');
+  const route = new DraftStore();
+  route.pickupId.set('p1');
+  route.requestedDate.set('2026-12-01');
+  fixture.componentRef.setInput('route', route);
+  fixture.componentRef.setInput('deliveryAvailability', {
+    openToB2b: false,
+    openToB2c: false,
+    openToB2cStaff: true,
+    windowMode: 'slot',
+  });
   fixture.detectChanges();
   return fixture;
 }
@@ -52,14 +63,16 @@ describe('ParticularCart — le panier du particulier', () => {
 
   it('remet le créneau à choisir quand le point change', () => {
     const fixture = mount();
-    fixture.componentInstance.window.set({ start: '08:00', end: '09:00' });
-    fixture.componentInstance['onPickup']('p1');
-    expect(fixture.componentInstance.window()).toBeNull();
+    fixture.componentInstance.route().window.set({ start: '08:00', end: '09:00' });
+    fixture.debugElement
+      .query(By.directive(AcheminementCommande))
+      .componentInstance['onPickup']('p1');
+    expect(fixture.componentInstance.route().window()).toBeNull();
   });
 
   it('valide après confirmation, une fois le devis à jour', () => {
     const fixture = mount();
-    fixture.componentInstance.window.set({ start: '08:00', end: '09:00' });
+    fixture.componentInstance.route().window.set({ start: '08:00', end: '09:00' });
     fixture.componentRef.setInput('estimateReady', true);
     let placed = 0;
     fixture.componentInstance.place.subscribe(() => (placed += 1));
@@ -92,6 +105,8 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
     const fixture = mount();
     const offer = new ParticularOfferDraft();
     fixture.componentRef.setInput('offer', offer);
+    // La page ouvre la livraison dès que la commande est offerte.
+    fixture.componentRef.setInput('canDeliver', true);
     fixture.detectChanges();
     return { fixture, offer };
   }
@@ -108,7 +123,7 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
     fixture.detectChanges();
 
     expect(el(fixture).querySelector('[data-offer]')).not.toBeNull();
-    expect(el(fixture).querySelector('[data-offer-method]')).not.toBeNull();
+    expect(el(fixture).querySelector('[data-method]')).not.toBeNull();
     expect(el(fixture).querySelector('[data-shop-till-mention]')?.textContent).toContain(
       OFFERED_MENTION,
     );
@@ -117,12 +132,12 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
   it('en livraison : l’adresse dictée remplace le point de retrait', () => {
     const { fixture } = offering();
     fixture.componentInstance['onOffering'](true);
-    fixture.componentInstance['onMethod']('delivery');
+    fixture.componentInstance.route().method.set('delivery');
     fixture.detectChanges();
 
-    expect(el(fixture).querySelector('app-particular-delivery-fields')).not.toBeNull();
+    expect(el(fixture).querySelector('[data-delivery-street]')).not.toBeNull();
     expect(el(fixture).querySelector('[data-pickup]')).toBeNull();
-    expect(el(fixture).textContent).toContain('Adresse de livraison à compléter');
+    expect(el(fixture).textContent).toContain('Adresse de livraison incomplète');
   });
 
   it('livraison fermée aux particuliers : le choix est grisé, et dit pourquoi', () => {
@@ -135,7 +150,7 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
     fixture.detectChanges();
 
     const delivery = [
-      ...el(fixture).querySelectorAll<HTMLButtonElement>('[data-offer-method] button'),
+      ...el(fixture).querySelectorAll<HTMLButtonElement>('[data-method] button'),
     ].find((button) => button.textContent?.includes('Livraison'));
     expect(delivery?.disabled).toBe(true);
     expect(el(fixture).querySelector('[data-delivery-closed]')?.textContent).toContain(
@@ -179,7 +194,7 @@ describe('ParticularCart — offrir la commande (O7c)', () => {
 describe('ParticularCart — passer outre la limite d’un produit', () => {
   function limited(): ComponentFixture<ParticularCart> {
     const fixture = mount();
-    fixture.componentInstance.window.set({ start: '08:00', end: '09:00' });
+    fixture.componentInstance.route().window.set({ start: '08:00', end: '09:00' });
     fixture.componentRef.setInput('estimateReady', true);
     fixture.componentRef.setInput('estimate', {
       amounts: null,
@@ -205,11 +220,11 @@ describe('ParticularCart — passer outre la limite d’un produit', () => {
 
     el(fixture).querySelector<HTMLButtonElement>('[data-item-limit-override]')?.click();
     fixture.detectChanges();
-    expect(fixture.componentInstance.limitOverriding()).toBe(true);
+    expect(fixture.componentInstance.route().itemLimitOverriding()).toBe(true);
     expect(el(fixture).querySelector('[data-item-limit-reason]')).not.toBeNull();
     expect(el(fixture).querySelector('[data-validate]')).toBeNull();
 
-    fixture.componentInstance.limitReason.set('Accord de l’atelier');
+    fixture.componentInstance.route().itemLimitReason.set('Accord de l’atelier');
     fixture.detectChanges();
     expect(el(fixture).querySelector('[data-validate]')).not.toBeNull();
   });
