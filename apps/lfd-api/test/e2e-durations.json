@@ -690,6 +690,7 @@
   "test/packing-settings.e2e-spec.ts": 3040,
   "test/packing-shortfall.e2e-spec.ts": 3210,
   "test/packing-tracking-level.e2e-spec.ts": 5000,
+  "test/particular-estimate-parity.e2e-spec.ts": 6000,
   "test/password-link.e2e-spec.ts": 2766,
   "test/pay-link-test.e2e-spec.ts": 12000,
   "test/pay-links.e2e-spec.ts": 3200,
