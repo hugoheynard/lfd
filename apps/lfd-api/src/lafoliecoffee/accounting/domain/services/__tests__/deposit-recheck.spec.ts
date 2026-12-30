@@ -24,6 +24,7 @@ const LINE: CollectionBatchLine = {
   orderIds: ["o1"],
   invoices: [],
   priorOrderCount: 0,
+  manualInvoices: { count: 0, totalCents: 0 },
 };
 
 describe("depositRecheckProblems — ce qui a changé depuis la constitution", () => {

@@ -120,6 +120,11 @@ export interface CollectionProcedureRowView {
    */
   readonly orderCount: number | null;
   /**
+   * Les factures libres d'une clôture sans lot : à elles seules, elles font un
+   * fichier à préparer. Absent d'une réponse d'avant ce champ.
+   */
+  readonly manualInvoiceCount?: number;
+  /**
    * Les factures pas encore émises d'une clôture passée ; leurs commandes sont
    * dans `orderCount`. Absent d'une réponse d'avant ce champ.
    */

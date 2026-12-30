@@ -8,7 +8,7 @@ import { BillingStatementRepository } from "../../domain/ports/billing-statement
 import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js";
 import { CollectionBatchRepository } from "../../domain/ports/collection-batch.repository.js";
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
-import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
+import { LineCollections } from "../../domain/ports/line-collections.js";
 import { releaseBatch, saveReleaseAndPublish } from "../collection-batch-release.js";
 import { loadBatchOrFail } from "../collection-batch-support.js";
 import { CancelCollectionBatchCommand } from "./cancel-collection-batch.command.js";
@@ -35,7 +35,7 @@ export class CancelCollectionBatchHandler implements ICommandHandler<
   constructor(
     private readonly lock: CollectionBatchLock,
     private readonly batches: CollectionBatchRepository,
-    private readonly orders: OrderCollectionRepository,
+    private readonly orders: LineCollections,
     private readonly statements: BillingStatementRepository,
     private readonly entities: LegalEntityReader,
     private readonly clock: Clock,

@@ -13,7 +13,9 @@ import {
   ConstitutionNoticeReaders,
   ConstitutionWriters,
 } from "../../collection-constitution-ports.js";
+import type { ManualCollectionCandidatesReader } from "../../../domain/ports/manual-collection-candidates.reader.js";
 import type { PayersCollectionMeansReader } from "../../../domain/ports/payers-collection-means.reader.js";
+import { LinkedLineCollections } from "../../services/linked-line-collections.js";
 import { StorePayersMeansReader } from "./collection-means-doubles.js";
 import { CancelCollectionBatchHandler } from "../cancel-collection-batch.handler.js";
 import { ConstituteCollectionBatchesHandler } from "../constitute-collection-batches.handler.js";
@@ -22,12 +24,14 @@ import { RecordCollectionBatchDownloadHandler } from "../record-collection-batch
 import {
   FakeCancelled,
   FakeCandidates,
+  FakeManualCandidates,
   FakeMandates,
   FakeRecheck,
   FixedBuyers,
   FixedCreditors,
   FixedEntities,
   MemoryBatches,
+  MemoryInvoiceCollections,
   MemoryOrderCollections,
   MemoryStatements,
   RecordingLock,
@@ -63,6 +67,7 @@ export function world(payers: readonly PayerModeSegments[] = []) {
   const steps = new Steps();
   const batches = new MemoryBatches(steps);
   const noticeStore = new NoticeStore();
+  const invoices = new MemoryInvoiceCollections();
   const w = {
     noticeStore,
     contacts: new FixedNoticeContacts(),
@@ -74,12 +79,15 @@ export function world(payers: readonly PayerModeSegments[] = []) {
     batches,
     statements: new MemoryStatements(steps, batches),
     orders: new MemoryOrderCollections(),
+    invoices,
+    manual: new FakeManualCandidates(steps, invoices),
     recheck: new FakeRecheck(),
     cancelled: new FakeCancelled(),
     events: new RecordingPublisher(),
     clock: new FixedClock(AFTER_CLOSE),
     payerModes: new FixedPayerModes(payers),
   };
+  const collections = new LinkedLineCollections(w.orders, w.invoices);
   const constitute = new ConstituteCollectionBatchesHandler(
     new FixedCreditors(CREDITOR),
     assemblyReaders(w, w.payerModes),
@@ -92,7 +100,7 @@ export function world(payers: readonly PayerModeSegments[] = []) {
     new ConstitutionWriters(
       w.batches,
       w.statements,
-      w.orders,
+      collections,
       new MemoryNotices(noticeStore),
       w.durable,
     ),
@@ -107,7 +115,7 @@ export function world(payers: readonly PayerModeSegments[] = []) {
   const cancel = new CancelCollectionBatchHandler(
     new StepBatchLock(steps),
     w.batches,
-    w.orders,
+    collections,
     w.statements,
     new FixedEntities(),
     w.clock,
@@ -117,7 +125,7 @@ export function world(payers: readonly PayerModeSegments[] = []) {
   const deposit = new DepositCollectionBatchHandler(
     new StepBatchLock(steps),
     w.batches,
-    w.orders,
+    collections,
     w.recheck,
     w.cancelled,
     new MemoryBatchNoticeStates(noticeStore),
@@ -142,7 +150,11 @@ export function world(payers: readonly PayerModeSegments[] = []) {
  * joue les trois ports que l'adaptateur Prisma implémente (`useExisting`).
  */
 export function assemblyReaders(
-  w: { readonly candidates: FakeCandidates; readonly mandates: FakeMandates },
+  w: {
+    readonly candidates: FakeCandidates;
+    readonly mandates: FakeMandates;
+    readonly manual?: ManualCollectionCandidatesReader;
+  },
   payerModes: PayerBillingModesReader,
   means: PayersCollectionMeansReader = new StorePayersMeansReader(),
 ): CollectionAssemblyReaders {
@@ -155,5 +167,6 @@ export function assemblyReaders(
     payerModes,
     means,
     new FixedInHousePayers(),
+    w.manual ?? new FakeManualCandidates(new Steps(), new MemoryInvoiceCollections()),
   );
 }

@@ -4,13 +4,13 @@ import type { BatchNoticeStatesReader } from "../domain/ports/batch-notice-state
 import type { CancelledOrdersReader } from "../domain/ports/cancelled-orders.reader.js";
 import type { CollectionBatchRepository } from "../domain/ports/collection-batch.repository.js";
 import type { MandateRecheckReader } from "../domain/ports/mandate-recheck.reader.js";
-import type { OrderCollectionRepository } from "../domain/ports/order-collection.repository.js";
+import type { LineCollections } from "../domain/ports/line-collections.js";
 import { depositRecheckProblems } from "../domain/services/deposit-recheck.js";
 
 /** Ce que le dépôt d'un lot relit et écrit. */
 export interface BatchDepositPorts {
   readonly batches: CollectionBatchRepository;
-  readonly orders: OrderCollectionRepository;
+  readonly orders: LineCollections;
   readonly mandates: MandateRecheckReader;
   readonly cancelled: CancelledOrdersReader;
   readonly notices: BatchNoticeStatesReader;

@@ -11,7 +11,8 @@ import { CollectionMandatesReader } from "../domain/ports/collection-mandates.re
 import { CollectionNoticeRepository } from "../domain/ports/collection-notice.repository.js";
 import { CountedLotInputsReader } from "../domain/ports/counted-lot-inputs.reader.js";
 import { CycleNoticesReader } from "../domain/ports/cycle-notices.reader.js";
-import { OrderCollectionRepository } from "../domain/ports/order-collection.repository.js";
+import { LineCollections } from "../domain/ports/line-collections.js";
+import { ManualCollectionCandidatesReader } from "../domain/ports/manual-collection-candidates.reader.js";
 import { PayerBillingModesReader } from "../domain/ports/payer-billing-modes.reader.js";
 import { PayersCollectionMeansReader } from "../domain/ports/payers-collection-means.reader.js";
 import { PayerNoticeContactsReader } from "../domain/ports/payer-notice-contacts.reader.js";
@@ -47,6 +48,8 @@ export class CollectionAssemblyReaders {
     readonly means: PayersCollectionMeansReader,
     /** Nos restaurants : jamais prélevés. */
     readonly inHouse: InHousePayersReader,
+    /** Les factures libres au prélèvement, que personne ne voit par une commande. */
+    readonly manual: ManualCollectionCandidatesReader,
   ) {
     this.calendar = { modeDates, payerModes };
   }
@@ -72,7 +75,7 @@ export class ConstitutionWriters {
   constructor(
     readonly batches: CollectionBatchRepository,
     readonly statements: BillingStatementRepository,
-    readonly orders: OrderCollectionRepository,
+    readonly collections: LineCollections,
     readonly notices: CollectionNoticeRepository,
     readonly durable: DurablePublisher,
   ) {}

@@ -10,10 +10,14 @@ import { CollectionBatchAttestationsReader } from "../../domain/ports/collection
 import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js";
 import { CollectionBatchRepository } from "../../domain/ports/collection-batch.repository.js";
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
-import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
+import { LineCollections } from "../../domain/ports/line-collections.js";
 import { ReturnableLinesReader } from "../../domain/ports/returnable-lines.reader.js";
 import { standingAttestationOf } from "../../domain/services/collection-batch-attestations.js";
-import { releaseBatch, saveReleaseAndPublish } from "../collection-batch-release.js";
+import {
+  releaseBatch,
+  releasedOrderCount,
+  saveReleaseAndPublish,
+} from "../collection-batch-release.js";
 import { loadBatchOrFail } from "../collection-batch-support.js";
 import { DeclareCollectionBatchNeverSentCommand } from "./declare-collection-batch-never-sent.command.js";
 
@@ -36,7 +40,7 @@ export class DeclareCollectionBatchNeverSentHandler implements ICommandHandler<
     private readonly batches: CollectionBatchRepository,
     private readonly returns: ReturnableLinesReader,
     private readonly attestations: CollectionBatchAttestationsReader,
-    private readonly orders: OrderCollectionRepository,
+    private readonly orders: LineCollections,
     private readonly statements: BillingStatementRepository,
     private readonly entities: LegalEntityReader,
     private readonly clock: Clock,
@@ -62,7 +66,8 @@ export class DeclareCollectionBatchNeverSentHandler implements ICommandHandler<
         ports,
         batch,
         release,
-        (entity) => new CollectionBatchNeverSentEvent(batch, entity, at, release.released.length),
+        (entity) =>
+          new CollectionBatchNeverSentEvent(batch, entity, at, releasedOrderCount(release)),
         at,
       );
     });

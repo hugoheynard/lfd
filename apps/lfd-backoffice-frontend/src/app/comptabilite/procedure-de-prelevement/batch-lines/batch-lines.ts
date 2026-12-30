@@ -99,7 +99,8 @@ export function toRow(line: CollectionBatchLineView): BatchLineRow {
   return {
     ...head,
     orders: euros(ordersTotal),
-    gap: signedEuros(line.amountCents - ordersTotal),
+    // Une facture libre n'a pas de bon : elle n'est pas un écart.
+    gap: signedEuros(line.amountCents - ordersTotal - (line.manualInvoicesCents ?? 0)),
     statementId: line.billingStatementId,
     invoiceNumbers,
   };

@@ -8,7 +8,7 @@ import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-a
 import { ReturnableLineNotFoundError } from "../../domain/errors/collection-return-errors.js";
 import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js";
 import { CollectionReturnRepository } from "../../domain/ports/collection-return.repository.js";
-import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
+import { LineCollections } from "../../domain/ports/line-collections.js";
 import { ReturnableLinesReader } from "../../domain/ports/returnable-lines.reader.js";
 import { nameRejectionAuthor, recordReturn } from "../collection-return-support.js";
 import { RecordCollectionReturnCommand } from "./record-collection-return.command.js";
@@ -28,7 +28,7 @@ export class RecordCollectionReturnHandler implements ICommandHandler<
     private readonly locks: CollectionBatchLock,
     private readonly returns: CollectionReturnRepository,
     private readonly lines: ReturnableLinesReader,
-    private readonly orders: OrderCollectionRepository,
+    private readonly orders: LineCollections,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,

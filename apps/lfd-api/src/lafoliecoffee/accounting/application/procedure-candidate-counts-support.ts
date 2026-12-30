@@ -24,17 +24,34 @@ import { readAssembly, type AssemblyMode } from "./collection-constitution-suppo
  * (`missedRow`) —, et une clôture à venir plus lointaine que la prochaine
  * n'est assemblée par rien.
  */
-export async function readCandidateOrderCounts(
+export async function readCandidateCounts(
   readers: CollectionAssemblyReaders,
   legalEntityId: string,
   now: Date,
   toPrepare: boolean,
-): Promise<ReadonlyMap<string, number>> {
+): Promise<CandidateCounts> {
   const counted = await Promise.all([
     toPrepare ? countAt(readers, legalEntityId, now, TO_PREPARE) : null,
     countAt(readers, legalEntityId, now, RUNNING),
   ]);
-  return new Map(counted.filter((entry) => entry !== null));
+  const known = counted.filter((entry) => entry !== null);
+  return {
+    orders: new Map(known.map((entry) => [entry.closureDay, entry.orders])),
+    manualInvoices: new Map(known.map((entry) => [entry.closureDay, entry.manualInvoices])),
+  };
+}
+
+/** Par jour de clôture ; une clôture que rien n'assemble en est absente. */
+export interface CandidateCounts {
+  readonly orders: ReadonlyMap<string, number>;
+  /** Les factures libres : à elles seules, elles font un fichier à déposer. */
+  readonly manualInvoices: ReadonlyMap<string, number>;
+}
+
+interface ClosureCount {
+  readonly closureDay: string;
+  readonly orders: number;
+  readonly manualInvoices: number;
 }
 
 /** Ce que la constitution prendrait — sans verrou : une lecture ne verrouille rien. */
@@ -56,13 +73,15 @@ async function countAt(
   legalEntityId: string,
   now: Date,
   mode: AssemblyMode,
-): Promise<readonly [string, number] | null> {
+): Promise<ClosureCount | null> {
   try {
     const read = await readAssembly(readers, null, legalEntityId, now, mode);
-    const orders = [...read.assembly.debits.values()]
-      .flat()
-      .reduce((sum, debit) => sum + debit.orders.length, 0);
-    return [closureDayOf(read.cycle.closesAt), orders];
+    const debits = [...read.assembly.debits.values()].flat();
+    return {
+      closureDay: closureDayOf(read.cycle.closesAt),
+      orders: debits.reduce((sum, debit) => sum + debit.orders.length, 0),
+      manualInvoices: debits.reduce((sum, debit) => sum + debit.manualInvoices.count, 0),
+    };
   } catch (caught) {
     // Pas de plancher, ou cycle d'avant la mise en service : rien n'est
     // prélevable, la colonne dit « — ». Le détail de la procédure, lui,

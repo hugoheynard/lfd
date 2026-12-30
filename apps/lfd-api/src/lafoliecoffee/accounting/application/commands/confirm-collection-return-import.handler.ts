@@ -11,7 +11,7 @@ import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js
 import { CollectionReturnRepository } from "../../domain/ports/collection-return.repository.js";
 import { CollectionTestReturnTargetsReader } from "../../domain/ports/collection-test-return-targets.reader.js";
 import { CollectionTestRepository } from "../../domain/ports/collection-test.repository.js";
-import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
+import { LineCollections } from "../../domain/ports/line-collections.js";
 import { ReturnableLinesReader } from "../../domain/ports/returnable-lines.reader.js";
 import { readBankReturnFile, type BankReturnFile } from "../../domain/services/bank-return-file.js";
 import { classifyReturns, returnEntryOf } from "../collection-return-import-support.js";
@@ -46,7 +46,7 @@ export class ConfirmCollectionReturnImportHandler implements ICommandHandler<
     private readonly lines: ReturnableLinesReader,
     private readonly testTargets: CollectionTestReturnTargetsReader,
     private readonly tests: CollectionTestRepository,
-    private readonly orders: OrderCollectionRepository,
+    private readonly orders: LineCollections,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly events: DomainEventPublisher,

@@ -56,6 +56,7 @@ function prepared(): CollectionBatch {
         orderIds: ["o1"],
         invoices: [],
         priorOrderCount: 0,
+        manualInvoices: { count: 0, totalCents: 0 },
       },
     ],
     xml: "<xml/>",

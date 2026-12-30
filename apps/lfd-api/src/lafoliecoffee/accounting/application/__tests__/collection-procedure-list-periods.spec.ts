@@ -25,6 +25,7 @@ function row(): ProcedureRow {
     warnings: [],
     orderCount: null,
     invoicesToIssue: 0,
+    manualInvoiceCount: 0,
   };
 }
 

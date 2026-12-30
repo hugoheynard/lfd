@@ -55,7 +55,7 @@ import {
 import { countedPayerIdsOf } from "../counted-payers-support.js";
 import { readBillingDates } from "../invoicing-calendar-support.js";
 import { CollectionAssemblyReaders } from "../collection-constitution-ports.js";
-import { readCandidateOrderCounts } from "../procedure-candidate-counts-support.js";
+import { readCandidateCounts } from "../procedure-candidate-counts-support.js";
 import { missedClosuresToCome } from "../missed-closures-support.js";
 import { readLotPayerModes } from "../lot-payer-modes-support.js";
 import { lotModesByClosureDay, procedureRhythmsOf } from "../procedure-rhythms-support.js";
@@ -143,8 +143,8 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     const followed = BILLING_MODES.filter((mode) => isRhythmFollowed(mode, counts.get(mode) ?? 0));
     const toPrepare = toPrepareOf(entity.id, calendar, stored, now);
     const toPrepareAt = toPrepare === null ? null : new Date(toPrepare.closesAt);
-    const [candidateOrderCounts, issuable] = await Promise.all([
-      readCandidateOrderCounts(this.assembly, entity.id, now, toPrepareAt !== null),
+    const [candidates, issuable] = await Promise.all([
+      readCandidateCounts(this.assembly, entity.id, now, toPrepareAt !== null),
       toPrepareAt === null ? null : this.upcoming.count(entity.id, calendar, toPrepareAt),
     ]);
     const closedSince = query.includeClosed
@@ -162,7 +162,8 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
           : closureToCome(calendar, toPrepareAt, settings, calendar.modesClosingAt(toPrepareAt)),
       upcoming: upcomingClosures(dates.modes, followed, calendar, settings, now),
       closedSince,
-      candidateOrderCounts,
+      candidateOrderCounts: candidates.orders,
+      candidateManualInvoiceCounts: candidates.manualInvoices,
       ...(issuable === null || issuable.toIssue === 0
         ? {}
         : { toIssue: { invoices: issuable.toIssue, orders: issuable.ordersToIssue ?? 0 } }),

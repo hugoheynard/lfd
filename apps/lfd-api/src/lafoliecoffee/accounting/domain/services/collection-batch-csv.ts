@@ -14,6 +14,8 @@ export interface BatchCsvLine {
   readonly ordersTotalCents: number | null;
   readonly orderCount: number;
   readonly priorOrderCount: number;
+  /** Le total de ses factures libres, que l'écart ne compte pas. */
+  readonly manualInvoicesCents: number;
   /** Les numéros des commandes prélevées par cette ligne. */
   readonly orderNumbers: readonly string[];
 }
@@ -31,6 +33,7 @@ const HEADERS = [
   "Commandes",
   "Dont reprises",
   "Numéros de commande",
+  "Factures libres (€)",
 ] as const;
 
 /**
@@ -43,7 +46,8 @@ const HEADERS = [
  * cohérence du fichier stocké, elle, est tenue par son empreinte, vérifiée à
  * chaque téléchargement.
  *
- * Le montant est le total facturé ; « Σ bons » et « Écart » (facture − bons)
+ * Le montant est le total facturé ; « Σ bons » et « Écart » (facture − bons,
+ * factures libres mises à part : elles n'ont pas de bon)
  * le confrontent à la somme des bons (plan
  * `le-prelevement-suit-la-facture.md`). Le TOTAL reste Σ montants =
  * `CtrlSum`. Une ligne d'avant F2 n'a pas de Σ bons : cellules vides, et le
@@ -52,6 +56,7 @@ const HEADERS = [
 export function batchAuditCsv(lines: readonly BatchCsvLine[]): string {
   const total = lines.reduce((sum, line) => sum + line.amountCents, 0);
   const ordersTotal = knownOrdersTotal(lines);
+  const manualTotal = lines.reduce((sum, line) => sum + line.manualInvoicesCents, 0);
   const rows = [
     HEADERS.map(csvQuoted).join(CSV_SEPARATOR),
     ...lines.map((line) =>
@@ -63,10 +68,11 @@ export function batchAuditCsv(lines: readonly BatchCsvLine[]): string {
         csvQuoted(line.mandateReference),
         line.sequence,
         csvEuros(line.amountCents),
-        ...comparisonCells(line.amountCents, line.ordersTotalCents),
+        ...comparisonCells(line.amountCents - line.manualInvoicesCents, line.ordersTotalCents),
         String(line.orderCount),
         String(line.priorOrderCount),
         csvQuoted(line.orderNumbers.join(" ")),
+        csvEuros(line.manualInvoicesCents),
       ].join(CSV_SEPARATOR),
     ),
     [
@@ -77,10 +83,11 @@ export function batchAuditCsv(lines: readonly BatchCsvLine[]): string {
       "",
       "",
       csvEuros(total),
-      ...comparisonCells(total, ordersTotal),
+      ...comparisonCells(total - manualTotal, ordersTotal),
       String(lines.reduce((sum, line) => sum + line.orderCount, 0)),
       "",
       "",
+      csvEuros(manualTotal),
     ].join(CSV_SEPARATOR),
   ];
   return `${CSV_BOM}${rows.join("\r\n")}\r\n`;

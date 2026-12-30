@@ -172,6 +172,9 @@ model CollectionBatchLine {
   orderCount       Int      @map("order_count")
   /// Dont commandes de cycles antérieurs — reprises.
   priorOrderCount  Int      @map("prior_order_count")
+  /// Ses factures libres : leur nombre, et la part d'`amount_cents` qu'elles font.
+  manualInvoiceCount  Int @default(0) @map("manual_invoice_count")
+  manualInvoicesCents Int @default(0) @map("manual_invoices_cents")
 
   orders         OrderCollection[]
   /// Ses factures libres, suivies par facture : elles n'ont pas de commande.

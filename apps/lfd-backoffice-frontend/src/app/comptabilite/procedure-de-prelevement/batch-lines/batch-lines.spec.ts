@@ -74,6 +74,12 @@ describe('toRow', () => {
     expect(toRow(line({ amountCents: 10_019 })).gap).toMatch(/^0,00\s€$/u);
   });
 
+  it('une facture libre n’a pas de bon : elle n’est pas un écart', () => {
+    const row = toRow(line({ amountCents: 29_818, manualInvoicesCents: 19_800 }));
+
+    expect(row.gap).toMatch(/^−0,01\s€$/u);
+  });
+
   it('une ligne d’avant l’arrêté n’a ni Σ bons, ni écart, ni dossier — pas un zéro', () => {
     const row = toRow(line({ ordersTotalCents: null, billingStatementId: null }));
 

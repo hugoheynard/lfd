@@ -105,6 +105,7 @@ export class PrismaCollectionBatchRepository extends CollectionBatchRepository {
           .map((link) => ({ invoiceId: link.invoiceId, number: invoiceOf(link.invoiceId).number }))
           .sort((left, right) => left.number.localeCompare(right.number)),
         priorOrderCount: line.priorOrderCount,
+        manualInvoices: { count: line.manualInvoiceCount, totalCents: line.manualInvoicesCents },
       })),
       xml: row.xml,
       fileSha256: row.fileSha256,
@@ -204,6 +205,8 @@ export class PrismaCollectionBatchRepository extends CollectionBatchRepository {
       ordersTotalCents: line.ordersTotalCents,
       orderCount: line.orderIds.length,
       priorOrderCount: line.priorOrderCount,
+      manualInvoiceCount: line.manualInvoices.count,
+      manualInvoicesCents: line.manualInvoices.totalCents,
     };
   }
 }

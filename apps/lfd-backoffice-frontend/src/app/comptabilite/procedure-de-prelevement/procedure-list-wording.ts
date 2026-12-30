@@ -35,13 +35,14 @@ export function hasInvoicesToIssue(row: CollectionProcedureRowView): boolean {
 }
 
 /**
- * Une clôture ouverte, sans lot vivant ni commande : il n'y a rien à
+ * Une clôture ouverte, sans lot vivant, ni commande, ni facture libre : il n'y a rien à
  * prélever, donc ni fichier à préparer ni limite à tenir.
  */
 export function nothingToCollect(row: CollectionProcedureRowView): boolean {
   return (
     row.phase === 'open' &&
     row.orderCount === 0 &&
+    (row.manualInvoiceCount ?? 0) === 0 &&
     !hasInvoicesToIssue(row) &&
     row.batches.every(
       (batch) => batch.status === 'cancelled' || batch.status === 'rejected_by_bank',

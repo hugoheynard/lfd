@@ -31,6 +31,7 @@ function input(overrides: Partial<AssemblyInput>): AssemblyInput {
     companyNames: new Map([["c_port", "Boulangerie du Port"]]),
     liveSchemes: [],
     invoices: new Map(),
+    manualInvoices: [],
     invoicingFloor: SEPTEMBER.startsAt,
     ...overrides,
   };

@@ -1,4 +1,5 @@
 import type { CollectableOrder } from "../ports/collection-candidates.reader.js";
+import type { CollectableManualInvoice } from "../ports/manual-collection-candidates.reader.js";
 import type { CollectionMandate } from "../ports/collection-mandates.reader.js";
 import type { BillingFollow } from "../ports/statement-billing.reader.js";
 import type { CollectionFormName } from "../value-objects/collection-form.js";
@@ -8,6 +9,7 @@ import { billedPayerOf } from "./billed-payer.js";
 import {
   judgeMandate,
   leavesInvoiceAlone,
+  type JudgedOrder,
   type Verdict,
   type VerdictContext,
 } from "./collection-verdict.js";
@@ -96,6 +98,8 @@ export interface AssemblyInput {
    */
   readonly payerPeriodStartsAt: (payerCompanyId: string) => Date;
   readonly orders: readonly CollectableOrder[];
+  /** Les factures libres que ce lot prend, déjà triées sur la clôture de leur payeur. */
+  readonly manualInvoices: readonly CollectableManualInvoice[];
   readonly follows: readonly BillingFollow[];
   readonly mandates: readonly CollectionMandate[];
   /** La forme de prélèvement des sites à la clôture ; absent = `principal_mandate`. */
@@ -138,7 +142,7 @@ export interface AssemblyInput {
  * disparaître — « Réglée autrement » l'en sort. Jugé ici parce que le payeur
  * d'un vieux bon se résout par son suivi à date, que SQL ne connaît pas.
  */
-function judged(order: CollectableOrder, context: VerdictContext, input: AssemblyInput): Verdict {
+function judged(order: JudgedOrder, context: VerdictContext, input: AssemblyInput): Verdict {
   const verdict = judgeMandate(order, context);
   const payerId = billedPayerOf(order, input.follows);
   if (
@@ -182,7 +186,7 @@ export interface CollectableInvoice {
   readonly number: string;
   /** Son total TTC — ce que la ligne prélève pour elle. */
   readonly totalCents: number;
-  /** TOUS ses bons : elle ne se prélève qu'entière. */
+  /** TOUS ses bons : elle ne se prélève qu'entière. Vide pour une facture libre, et pour elle seule. */
   readonly orderIds: readonly string[];
   /**
    * Ses bons À PRÉLEVER : tous, sauf ceux qui n'ont rien à régler
@@ -231,6 +235,14 @@ export interface DebitDraft {
   /** Σ des totaux des bons — l'écart est `amountCents − ordersTotalCents`. */
   readonly ordersTotalCents: number;
   readonly priorOrderCount: number;
+  /** Ses factures libres : sans bon, elles sortent de l'écart. */
+  readonly manualInvoices: ManualInvoicesShare;
+}
+
+/** La part d'une ligne faite de factures libres. */
+export interface ManualInvoicesShare {
+  readonly count: number;
+  readonly totalCents: number;
 }
 
 export interface Exclusion {
@@ -238,10 +250,17 @@ export interface Exclusion {
   readonly reason: CollectionExclusionReason;
 }
 
+/** Une facture libre écartée : elle se représente au lot suivant. */
+export interface ManualExclusion {
+  readonly invoice: CollectableManualInvoice;
+  readonly reason: CollectionExclusionReason;
+}
+
 export interface Assembly {
   /** Par schéma, dans l'ordre des rangs (RCUR d'abord, puis par nom). */
   readonly debits: ReadonlyMap<SepaScheme, readonly DebitDraft[]>;
   readonly exclusions: readonly Exclusion[];
+  readonly manualExclusions: readonly ManualExclusion[];
   /** Les payeurs sans mandat, par leur nom — ils rendent le lot indéposable (Q2). */
   readonly unmandatedCompanies: readonly string[];
 }
@@ -258,12 +277,18 @@ export interface DebitGroup {
 /** Ce que l'assemblage accumule. */
 interface Accumulator {
   readonly exclusions: Exclusion[];
+  readonly manualExclusions: ManualExclusion[];
   readonly unmandated: Set<string>;
   readonly groups: Map<string, DebitGroup>;
 }
 
 export function assembleCollection(input: AssemblyInput): Assembly {
-  const acc: Accumulator = { exclusions: [], unmandated: new Set(), groups: new Map() };
+  const acc: Accumulator = {
+    exclusions: [],
+    manualExclusions: [],
+    unmandated: new Set(),
+    groups: new Map(),
+  };
   const invoiced = new Map<string, { invoice: CollectableInvoice; orders: CollectableOrder[] }>();
   for (const order of input.orders) {
     const invoice = input.invoices.get(order.orderId);
@@ -278,9 +303,13 @@ export function assembleCollection(input: AssemblyInput): Assembly {
   for (const { invoice, orders } of invoiced.values()) {
     collectInvoice(invoice, orders, input, acc);
   }
+  for (const invoice of input.manualInvoices) {
+    collectManualInvoice(invoice, input, acc);
+  }
   return {
     debits: debitsByScheme([...acc.groups.values()], input),
     exclusions: acc.exclusions,
+    manualExclusions: acc.manualExclusions,
     unmandatedCompanies: [...acc.unmandated].sort((left, right) => left.localeCompare(right, "fr")),
   };
 }
@@ -348,6 +377,50 @@ function collectInvoice(
   const group = groupOf(acc, `${first.mandate.mandateId}#invoices`, first, []);
   group.orders.push(...orders);
   group.invoices?.push(invoice);
+}
+
+/**
+ * **Une facture libre**, jugée comme la facture du mois que son client
+ * recevrait aujourd'hui : son mandat d'AUJOURD'HUI (la référence imprimée est
+ * une mention), « passé au virement depuis », et nos restaurants. Elle rejoint
+ * la ligne des factures du même mandat : deux factures, un seul débit.
+ *
+ * Seuls comptent les mandats de la société qui FACTURE. Un bon dont le mandat
+ * est ailleurs part avec le lot de l'autre société ; une facture libre n'a pas
+ * d'autre lot : sans mandat ici, elle est écartée et son client nommé, au lieu
+ * d'attendre sans que personne le sache.
+ */
+function collectManualInvoice(
+  invoice: CollectableManualInvoice,
+  input: AssemblyInput,
+  acc: Accumulator,
+): void {
+  const { payerId } = invoice;
+  const ownMandates = input.mandates.filter(
+    (mandate) => mandate.creditorId === input.legalEntityId,
+  );
+  const verdict = judged(
+    { companyId: payerId, placedAt: input.at, billedCompanyId: payerId },
+    { ...input, mandates: ownMandates, collectionMeansOf: () => "sepa_debit" },
+    input,
+  );
+  if (verdict.kind === "exclude") {
+    acc.manualExclusions.push({ invoice, reason: verdict.reason });
+    if (verdict.reason === "no_mandate") {
+      acc.unmandated.add(nameOf(verdict.payerId, input.companyNames));
+    }
+    return;
+  }
+  if (verdict.kind === "debit") {
+    groupOf(acc, `${verdict.mandate.mandateId}#invoices`, verdict, []).invoices?.push({
+      invoiceId: invoice.invoiceId,
+      number: invoice.number,
+      totalCents: invoice.amountCents,
+      orderIds: [],
+      collectableOrderIds: [],
+      means: "sepa_debit",
+    });
+  }
 }
 
 function exclude(

@@ -16,7 +16,7 @@ import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js
 import { CollectionBatchRepository } from "../../domain/ports/collection-batch.repository.js";
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
 import { MandateRecheckReader } from "../../domain/ports/mandate-recheck.reader.js";
-import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
+import { LineCollections } from "../../domain/ports/line-collections.js";
 import { constitutedBatchIds } from "../closure-batch-ids.js";
 import { depositLockedBatch, type BatchDepositPorts } from "../collection-batch-deposit.js";
 import { batchEntity, loadBatchOrFail } from "../collection-batch-support.js";
@@ -41,7 +41,7 @@ export class SendCollectionBatchesHandler implements ICommandHandler<
     private readonly closures: ClosureBatchesReader,
     private readonly lock: CollectionBatchLock,
     private readonly batches: CollectionBatchRepository,
-    private readonly orders: OrderCollectionRepository,
+    private readonly orders: LineCollections,
     private readonly mandates: MandateRecheckReader,
     private readonly cancelled: CancelledOrdersReader,
     private readonly notices: BatchNoticeStatesReader,

@@ -86,6 +86,8 @@ export interface ProcedureListInput {
    * compte calculé (« — »).
    */
   readonly candidateOrderCounts: ReadonlyMap<string, number>;
+  /** Les factures libres que le lot prendrait, par jour de clôture. */
+  readonly candidateManualInvoiceCounts: ReadonlyMap<string, number>;
   /**
    * Les factures que la clôture à préparer attend encore (`toPrepare`) ; ses
    * commandes n'entrent dans aucun lot tant qu'elles ne sont pas facturées,
@@ -111,6 +113,8 @@ export interface ProcedureRow {
    * candidates ; `null` quand elles ne sont pas calculées (Hugo, 2026-10-24).
    */
   readonly orderCount: number | null;
+  /** Les factures libres à prélever : à elles seules, elles font un fichier. */
+  readonly manualInvoiceCount: number;
   /** Les factures à émettre d'une clôture passée ; `0` ailleurs. */
   readonly invoicesToIssue: number;
 }
@@ -184,6 +188,8 @@ function batchRow(input: ProcedureListInput, batches: readonly ListedBatch[]): P
     depositDeadline: followed?.depositDeadline ?? null,
     warnings: batchWarnings(input, batches, followed, open),
     orderCount: liveOrderCountOf(batches),
+    // Un lot né porte ses lignes : ses factures libres s'y lisent.
+    manualInvoiceCount: 0,
     invoicesToIssue: 0,
   };
 }
@@ -230,11 +236,13 @@ function closureRow(
   }
   const toIssue = phase === "open" ? (input.toIssue ?? null) : null;
   const orderCount = toIssue === null ? candidates : (candidates ?? 0) + toIssue.orders;
-  // Sans commande, rien à déposer : aucune limite à tenir. Un compte inconnu
+  const manualInvoices =
+    input.candidateManualInvoiceCounts.get(closureDayOf(closure.closesAt)) ?? 0;
+  // Sans commande ni facture libre, rien à déposer : aucune limite à tenir. Un compte inconnu
   // (`null`) garde l'avertissement — dans le doute, on prévient.
   const deposit =
     phase === "open"
-      ? orderCount === 0
+      ? orderCount === 0 && manualInvoices === 0
         ? []
         : depositWarnings({ fromDay: input.now.day, deadline: closure.depositDeadline }, input.now)
       : closure.depositDeadline === null
@@ -253,6 +261,7 @@ function closureRow(
     depositDeadline: closure.depositDeadline,
     warnings: [...deposit, ...entityWarnings(input)],
     orderCount,
+    manualInvoiceCount: manualInvoices,
     invoicesToIssue: toIssue?.invoices ?? 0,
   };
 }

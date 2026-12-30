@@ -66,7 +66,7 @@ function judged(
   invoices: readonly CollectableInvoice[] = [],
 ): JudgedCollection {
   return {
-    assembly: { debits: new Map(), exclusions, unmandatedCompanies: [] },
+    assembly: { debits: new Map(), exclusions, manualExclusions: [], unmandatedCompanies: [] },
     invoices: new Map(
       invoices.flatMap((invoice) => invoice.orderIds.map((id) => [id, invoice] as const)),
     ),

@@ -121,6 +121,7 @@ export function procedureRowView(
       row.followed.attestationsWaived !== true,
     warnings: row.warnings,
     orderCount: row.orderCount,
+    manualInvoiceCount: row.manualInvoiceCount,
     invoicesToIssue: row.invoicesToIssue,
   };
 }

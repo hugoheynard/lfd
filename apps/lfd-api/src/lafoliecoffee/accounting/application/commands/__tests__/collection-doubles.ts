@@ -12,7 +12,16 @@ import type {
   CollectionBatchStatus,
 } from "../../../domain/entities/collection-batch.js";
 import { BatchNotConstitutedError } from "../../../domain/errors/collection-errors.js";
+import type {
+  InvoiceCollection,
+  InvoiceCollectionState,
+} from "../../../domain/entities/invoice-collection.js";
 import type { OrderCollection } from "../../../domain/entities/order-collection.js";
+import { InvoiceCollectionRepository } from "../../../domain/ports/invoice-collection.repository.js";
+import {
+  ManualCollectionCandidatesReader,
+  type CollectableManualInvoice,
+} from "../../../domain/ports/manual-collection-candidates.reader.js";
 import {
   BillingStatementRepository,
   type CancelledStatement,
@@ -219,6 +228,57 @@ export class MemoryOrderCollections extends OrderCollectionRepository {
       this.saved.set(collection.orderId, collection);
     }
     return Promise.resolve();
+  }
+}
+
+/** Les factures libres en mémoire ; le vrai dépôt verrouille, le double note qu'on l'a demandé. */
+export class MemoryInvoiceCollections extends InvoiceCollectionRepository {
+  readonly saved = new Map<string, InvoiceCollection>();
+  private where(keep: (state: InvoiceCollectionState) => boolean): Promise<InvoiceCollection[]> {
+    return Promise.resolve([...this.saved.values()].filter((it) => keep(it.toPersistence())));
+  }
+  lockAll(invoiceIds: readonly string[]): Promise<readonly InvoiceCollection[]> {
+    return this.where((state) => invoiceIds.includes(state.invoiceId));
+  }
+  lockOpen(): Promise<readonly InvoiceCollection[]> {
+    return this.where((state) => state.state === "due" || state.state === "excluded");
+  }
+  lockBatch(batchId: string): Promise<readonly InvoiceCollection[]> {
+    return this.where((state) => state.batchId === batchId);
+  }
+  lockLine(batchId: string, rank: number): Promise<readonly InvoiceCollection[]> {
+    return this.where((state) => state.batchId === batchId && state.lineRank === rank);
+  }
+  saveAll(collections: readonly InvoiceCollection[]): Promise<void> {
+    for (const collection of collections) {
+      this.saved.set(collection.invoiceId, collection);
+    }
+    return Promise.resolve();
+  }
+}
+
+/** Les factures libres ouvertes du dépôt en mémoire, toutes au même client. */
+export class FakeManualCandidates extends ManualCollectionCandidatesReader {
+  payerId = "";
+  constructor(
+    private readonly steps: Steps,
+    private readonly invoices: MemoryInvoiceCollections,
+  ) {
+    super();
+  }
+  async open(_legalEntityId: string, lock: boolean): Promise<readonly CollectableManualInvoice[]> {
+    this.steps.log.push(lock ? "lock:manual-invoices" : "read:manual-invoices");
+    return (await this.invoices.lockOpen()).map((invoice) => {
+      const collection = invoice.toPersistence();
+      return {
+        invoiceId: collection.invoiceId,
+        number: collection.invoiceNumber,
+        payerId: this.payerId,
+        issuedAt: collection.issuedAt,
+        amountCents: collection.amountCents,
+        collection,
+      };
+    });
   }
 }
 

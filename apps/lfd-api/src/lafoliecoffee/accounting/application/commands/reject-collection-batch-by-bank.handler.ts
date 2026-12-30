@@ -10,10 +10,11 @@ import { BillingStatementRepository } from "../../domain/ports/billing-statement
 import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js";
 import { CollectionBatchRepository } from "../../domain/ports/collection-batch.repository.js";
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
-import { OrderCollectionRepository } from "../../domain/ports/order-collection.repository.js";
+import { LineCollections } from "../../domain/ports/line-collections.js";
 import { ReturnableLinesReader } from "../../domain/ports/returnable-lines.reader.js";
 import {
   releaseBatch,
+  releasedOrderCount,
   saveReleaseAndPublish,
   type BatchReleasePorts,
 } from "../collection-batch-release.js";
@@ -45,7 +46,7 @@ export class RejectCollectionBatchByBankHandler implements ICommandHandler<
     private readonly lock: CollectionBatchLock,
     private readonly batches: CollectionBatchRepository,
     private readonly returns: ReturnableLinesReader,
-    private readonly orders: OrderCollectionRepository,
+    private readonly orders: LineCollections,
     private readonly statements: BillingStatementRepository,
     private readonly entities: LegalEntityReader,
     private readonly clock: Clock,
@@ -72,7 +73,7 @@ export class RejectCollectionBatchByBankHandler implements ICommandHandler<
         batch,
         release,
         (entity) =>
-          new CollectionBatchRejectedByBankEvent(batch, entity, at, release.released.length),
+          new CollectionBatchRejectedByBankEvent(batch, entity, at, releasedOrderCount(release)),
         at,
       );
     });

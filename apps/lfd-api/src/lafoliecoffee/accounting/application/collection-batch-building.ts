@@ -1,5 +1,6 @@
 import type { CreditorSnapshot } from "../domain/creditor-snapshot.js";
 import { CollectionBatch, type ConstitutionAuthor } from "../domain/entities/collection-batch.js";
+import { InvoiceCollection } from "../domain/entities/invoice-collection.js";
 import { OrderCollection } from "../domain/entities/order-collection.js";
 import type { CollectableOrder } from "../domain/ports/collection-candidates.reader.js";
 import { renderBatchFile } from "../domain/services/collection-batch-file.js";
@@ -93,6 +94,40 @@ export function orderStates(
   );
   const excluded = read.assembly.exclusions.map(({ order, reason }) => {
     const collection = collectionOf(order, at);
+    collection.exclude(reason, at);
+    return collection;
+  });
+  return [...batched, ...excluded];
+}
+
+/**
+ * Les mêmes états pour les factures libres. Le lot ne nomme que l'identifiant
+ * de ses factures : celle qui n'est pas une candidate libre est une facture de
+ * bons, suivie par commande.
+ */
+export function manualInvoiceStates(
+  read: ReadAssembly,
+  batches: readonly CollectionBatch[],
+  at: Date,
+): readonly InvoiceCollection[] {
+  const candidateOf = new Map(
+    read.manualInvoices.map((invoice) => [invoice.invoiceId, invoice.collection]),
+  );
+  const batched = batches.flatMap((batch) =>
+    batch.lines.flatMap((line) =>
+      line.invoices.flatMap(({ invoiceId }) => {
+        const state = candidateOf.get(invoiceId);
+        if (state === undefined) {
+          return [];
+        }
+        const collection = InvoiceCollection.rehydrate(state);
+        collection.batch(batch.id, line.rank, at);
+        return [collection];
+      }),
+    ),
+  );
+  const excluded = read.assembly.manualExclusions.map(({ invoice, reason }) => {
+    const collection = InvoiceCollection.rehydrate(invoice.collection);
     collection.exclude(reason, at);
     return collection;
   });

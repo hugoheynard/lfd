@@ -122,6 +122,7 @@ export function returnWorld(
       authors,
     ),
     represent: new RepresentCollectionReturnHandler(
+      locks,
       returns,
       lines,
       orders,
@@ -130,8 +131,16 @@ export function returnWorld(
       events,
       uow,
     ),
-    settle: new SettleCollectionReturnHandler(returns, lines, orders, clock, events, uow),
-    writeOff: new WriteOffCollectionReturnHandler(returns, lines, orders, clock, events, uow),
+    settle: new SettleCollectionReturnHandler(locks, returns, lines, orders, clock, events, uow),
+    writeOff: new WriteOffCollectionReturnHandler(
+      locks,
+      returns,
+      lines,
+      orders,
+      clock,
+      events,
+      uow,
+    ),
     confirm: new ConfirmCollectionReturnImportHandler(
       locks,
       returns,

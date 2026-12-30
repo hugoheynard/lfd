@@ -154,6 +154,8 @@ export interface CollectionBatchLineView {
   readonly amountCents: number;
   /** Σ des bons ; `null` pour une ligne d'un lot constitué avant F2. */
   readonly ordersTotalCents: number | null;
+  /** Ses factures libres, que l'écart ne compte pas. Absent d'une réponse d'avant ce champ. */
+  readonly manualInvoicesCents?: number;
   /**
    * L'arrêté de facturation de la ligne ; `null` pour un lot constitué avant
    * F3 — « lot d'avant l'arrêté de facturation », jamais zéro.
@@ -309,10 +311,13 @@ export interface CollectionPreviewLineView {
   /** Σ des totaux des bons. */
   readonly ordersTotalCents: number;
   /**
-   * L'écart `amountCents − ordersTotalCents`, signé, calculé par le serveur :
-   * l'écran ne refait pas d'arithmétique sur l'argent (2026-10-24).
+   * L'écart entre ce qui est prélevé et ses bons, factures libres mises à
+   * part, signé, calculé par le serveur : l'écran ne refait pas
+   * d'arithmétique sur l'argent (2026-10-24).
    */
   readonly gapCents: number;
+  /** Ses factures libres. Absent d'une réponse d'avant ce champ. */
+  readonly manualInvoicesCents?: number;
 }
 
 /** L'aperçu d'un mois prélevable : rien n'est écrit, rien n'est verrouillé. */

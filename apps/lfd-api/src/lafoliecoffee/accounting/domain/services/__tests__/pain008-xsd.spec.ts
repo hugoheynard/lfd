@@ -36,6 +36,7 @@ function batchXml(): string {
     ]),
     liveSchemes: [],
     invoices: new Map(),
+    manualInvoices: [],
     invoicingFloor: null,
   });
   return renderBatchFile({

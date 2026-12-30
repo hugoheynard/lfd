@@ -71,6 +71,7 @@ export function renderBatchFile(input: BatchFileInput): BatchFile {
           ? debit.settles.invoices.map(({ invoiceId, number }) => ({ invoiceId, number }))
           : [],
       priorOrderCount: debit.priorOrderCount,
+      manualInvoices: debit.manualInvoices,
     };
   });
   const documentDebits = input.debits.map((debit, index): DocumentDebit => ({

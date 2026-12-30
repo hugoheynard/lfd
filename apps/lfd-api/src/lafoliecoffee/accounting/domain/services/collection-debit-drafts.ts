@@ -1,5 +1,10 @@
 import type { SepaScheme } from "../value-objects/sepa-scheme.js";
-import type { AssemblyInput, DebitDraft, DebitGroup } from "./collection-assembly.js";
+import type {
+  AssemblyInput,
+  DebitDraft,
+  DebitGroup,
+  ManualInvoicesShare,
+} from "./collection-assembly.js";
 import { simulateInvoiceDossier } from "./invoice-dossier.js";
 import { SEQUENCE_ORDER, sequenceTypeOf } from "./pain008-document.js";
 
@@ -46,6 +51,7 @@ function draftOf(group: DebitGroup, input: AssemblyInput): DebitDraft {
       settles: { kind: "invoices", invoices },
       amountCents: invoices.reduce((sum, invoice) => sum + invoice.totalCents, 0),
       ordersTotalCents,
+      manualInvoices: manualShareOf(invoices),
     };
   }
   const dossier = simulateInvoiceDossier(orders.map((order) => order.frozen));
@@ -54,7 +60,26 @@ function draftOf(group: DebitGroup, input: AssemblyInput): DebitDraft {
     settles: { kind: "statement", invoice: dossier.invoice },
     amountCents: dossier.invoice.totalCents,
     ordersTotalCents: dossier.ordersTotalCents,
+    manualInvoices: { count: 0, totalCents: 0 },
   };
+}
+
+/** Une facture sans bon est une facture libre. */
+function manualShareOf(
+  invoices: readonly { readonly orderIds: readonly string[]; readonly totalCents: number }[],
+): ManualInvoicesShare {
+  const manual = invoices.filter((invoice) => invoice.orderIds.length === 0);
+  return {
+    count: manual.length,
+    totalCents: manual.reduce((sum, invoice) => sum + invoice.totalCents, 0),
+  };
+}
+
+/** L'écart d'une ligne : ce qui est prélevé, moins ses bons et ses factures libres. */
+export function gapCentsOf(
+  debit: Pick<DebitDraft, "amountCents" | "ordersTotalCents" | "manualInvoices">,
+): number {
+  return debit.amountCents - debit.ordersTotalCents - debit.manualInvoices.totalCents;
 }
 
 /** Les bons d'avant la période du payeur : repris d'un cycle antérieur. */

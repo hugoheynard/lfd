@@ -35,6 +35,7 @@ function input(overrides: Partial<AssemblyInput>): AssemblyInput {
     ]),
     liveSchemes: [],
     invoices: new Map(),
+    manualInvoices: [],
     invoicingFloor: SEPTEMBER.startsAt,
     ...overrides,
   };
@@ -190,6 +191,7 @@ describe("assembleCollection — un bon sans mandat d'un payeur passé au vireme
       input({
         orders: [bon],
         mandates: [],
+        manualInvoices: [],
         invoicingFloor: null,
         statementMeansOf: () => "sepa_debit",
         currentMeansOf: () => "bank_transfer",

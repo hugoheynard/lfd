@@ -41,6 +41,8 @@ export interface CollectionBatchLine {
   readonly invoices: readonly BatchLineInvoice[];
   /** Dont commandes d'un cycle antérieur, reprises. */
   readonly priorOrderCount: number;
+  /** Ses factures libres : une ligne peut n'avoir qu'elles, sans aucune commande. */
+  readonly manualInvoices: { readonly count: number; readonly totalCents: number };
 }
 
 /** Une facture encaissée par une ligne : son id, et le numéro que l'avis cite. */

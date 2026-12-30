@@ -12,6 +12,7 @@ function line(overrides: Partial<BatchCsvLine> = {}): BatchCsvLine {
     ordersTotalCents: 123_456,
     orderCount: 2,
     priorOrderCount: 1,
+    manualInvoicesCents: 0,
     orderNumbers: ["ORD-1", "ORD-2"],
     ...overrides,
   };
@@ -66,5 +67,24 @@ describe("le CSV de contrôle d'un lot", () => {
     expect(first?.slice(amount + 1, amount + 3)).toEqual(["", ""]);
     expect(second?.slice(amount + 1, amount + 3)).toEqual(["1234,56", "0,00"]);
     expect(total?.slice(amount, amount + 3)).toEqual(["2469,12", "", ""]);
+  });
+
+  it("une facture libre a sa colonne, et n'est pas un écart", () => {
+    const csv = batchAuditCsv([
+      line({
+        debtorName: "Port",
+        amountCents: 20_800,
+        ordersTotalCents: 1_000,
+        manualInvoicesCents: 19_800,
+      }),
+      line({ rank: 2, debtorName: "Quai", amountCents: 1_001, ordersTotalCents: 1_000 }),
+    ]);
+
+    const [header, first, , total] = rowsOf(csv);
+    const gap = header?.indexOf('"Écart (€)"') ?? -1;
+    expect(header?.at(-1)).toBe('"Factures libres (€)"');
+    expect([first?.[gap], first?.at(-1)]).toEqual(["0,00", "198,00"]);
+    expect([total?.[gap], total?.at(-1)]).toEqual(["0,01", "198,00"]);
+    expect(total).toHaveLength(header?.length ?? 0);
   });
 });

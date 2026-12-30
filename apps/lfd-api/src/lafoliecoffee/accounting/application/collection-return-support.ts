@@ -12,7 +12,7 @@ import {
 import { CollectionReturnedEvent } from "../domain/events/collection-return.events.js";
 import type { CollectionBatchLock } from "../domain/ports/collection-batch-lock.js";
 import type { CollectionReturnRepository } from "../domain/ports/collection-return.repository.js";
-import type { OrderCollectionRepository } from "../domain/ports/order-collection.repository.js";
+import type { LineCollections } from "../domain/ports/line-collections.js";
 import type { ReturnableLinesReader } from "../domain/ports/returnable-lines.reader.js";
 import type { DomainEventPublisher } from "../../../platform/events/domain-event-publisher.js";
 import type { StaffAuthorDirectory } from "../../../staff/directory/domain/staff-author-directory.js";
@@ -30,7 +30,7 @@ export interface ReturnWriters {
   readonly locks: CollectionBatchLock;
   readonly returns: CollectionReturnRepository;
   readonly lines: ReturnableLinesReader;
-  readonly orders: OrderCollectionRepository;
+  readonly orders: LineCollections;
   readonly events: DomainEventPublisher;
 }
 
@@ -39,7 +39,7 @@ export type ReturnEntry = Omit<RecordReturnInput, "id" | "recorded">;
 
 /**
  * Enregistre le retour d'une ligne : l'agrégat refuse ce qui ne se retourne
- * pas, puis TOUTES les commandes de la ligne passent `returned` — un retour
+ * pas, puis TOUTES ses commandes et factures libres passent `returned` — un retour
  * porte sur la ligne entière, jamais sur une partie (§ 2).
  */
 export async function recordReturn(
@@ -70,10 +70,31 @@ export async function recordReturn(
   return bankReturn;
 }
 
-/** Un retour et sa ligne, ou le 404 qui nomme ce qui manque. */
-export async function loadReturnWithLine(
-  returns: CollectionReturnRepository,
-  lines: ReturnableLinesReader,
+/** Ce que la résolution d'un retour lit, le verrou de son lot compris. */
+export interface ReturnReaders {
+  readonly locks: CollectionBatchLock;
+  readonly returns: CollectionReturnRepository;
+  readonly lines: ReturnableLinesReader;
+}
+
+/**
+ * Un retour et sa ligne, relus SOUS LE VERROU DU LOT, ou le 404 qui nomme ce
+ * qui manque. La première lecture ne sert qu'à connaître le lot. Sans ce
+ * verrou, « représenter » et « réglée autrement » au même instant jugeraient
+ * tous deux un retour en attente : la ligne serait réglée ET reprise au lot
+ * suivant.
+ */
+export async function lockReturnWithLine(
+  readers: ReturnReaders,
+  returnId: string,
+): Promise<{ readonly bankReturn: CollectionReturn; readonly line: ReturnableLine }> {
+  const { line: before } = await returnWithLine(readers, returnId);
+  await readers.locks.lock(before.batchId);
+  return returnWithLine(readers, returnId);
+}
+
+async function returnWithLine(
+  { returns, lines }: Pick<ReturnReaders, "returns" | "lines">,
   returnId: string,
 ): Promise<{ readonly bankReturn: CollectionReturn; readonly line: ReturnableLine }> {
   const bankReturn = await returns.load(returnId);

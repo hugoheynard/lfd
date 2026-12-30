@@ -9,7 +9,7 @@ import { Clock } from "../../../../platform/time/clock.js";
 import type { CreditorSnapshot } from "../../domain/creditor-snapshot.js";
 import type { CollectionBatch } from "../../domain/entities/collection-batch.js";
 import type { CollectionNotice } from "../../domain/entities/collection-notice.js";
-import type { OrderCollection } from "../../domain/entities/order-collection.js";
+import type { LineCollection } from "../../domain/ports/line-collections.js";
 import { LegalEntityNotFoundError } from "../../domain/errors/accounting-errors.js";
 import { NothingToCollectError } from "../../domain/errors/collection-errors.js";
 import { ClosureNotLatestError } from "../../domain/errors/collection-sending-errors.js";
@@ -24,7 +24,7 @@ import { CollectionLock } from "../../domain/ports/collection-lock.js";
 import { CreditorReader } from "../../domain/ports/creditor.reader.js";
 import { OrderRowsLock } from "../../domain/ports/order-rows-lock.js";
 import { buildStatements, type IssuedStatement } from "../billing-statement-support.js";
-import { buildBatches, orderStates } from "../collection-batch-building.js";
+import { buildBatches, manualInvoiceStates, orderStates } from "../collection-batch-building.js";
 import {
   CollectionAssemblyReaders,
   ConstitutionNoticeReaders,
@@ -69,7 +69,7 @@ import { unique } from "../unique-ids.js";
  *
  * Ordre des verrous (doc `documentation/commandes/annulation/annulation-par-le-staff.md`, C5.3) :
  * l'entité (consultatif), puis les lignes `orders` des candidats, dans
- * l'ordre unique de `OrderRowsLock` — c'est `readAssembly` qui les prend,
+ * l'ordre unique de `OrderRowsLock`, puis les factures libres — c'est `readAssembly` qui les prend,
  * entre la lecture des identifiants et leur relecture.
  *
  * ⚠️ L'entité est lue par `CreditorReader` AVANT la transaction : une entité qui
@@ -137,6 +137,7 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
       }
       await this.persist(made);
       const entity = { id: legalEntityId, name: creditor.name };
+      // Le journal compte des COMMANDES, ici comme quand un lot les rend.
       await this.publish(made.batches, made.issued, entity, at, read.assembly.exclusions.length);
       await this.queue(made.notices, entity, at);
       const batchIds = made.batches.map((batch) => batch.id);
@@ -155,7 +156,7 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
     const nextId = (): string => this.ids.next();
     const { legalEntityId, author } = command;
     const batches = buildBatches({ read, legalEntityId, creditor, at, author, nextId });
-    const states = orderStates(read, batches, at);
+    const states = [...orderStates(read, batches, at), ...manualInvoiceStates(read, batches, at)];
     const issued = buildStatements({
       batches,
       debits: read.assembly.debits,
@@ -176,7 +177,7 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
     for (const { statement } of issued) {
       await this.writers.statements.insert(statement);
     }
-    await this.writers.orders.saveAll(states);
+    await this.writers.collections.saveAll(states);
     await this.writers.notices.insertAll(notices);
   }
 
@@ -250,7 +251,7 @@ function assertExpectedClosure(expected: Date | null, latest: Date): void {
 /** Ce qu'une constitution fabrique avant d'écrire quoi que ce soit. */
 interface Constitution {
   readonly batches: readonly CollectionBatch[];
-  readonly states: readonly OrderCollection[];
+  readonly states: readonly LineCollection[];
   readonly issued: readonly IssuedStatement[];
   readonly notices: readonly CollectionNotice[];
 }

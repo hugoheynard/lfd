@@ -11,6 +11,10 @@ import type {
 } from "../domain/ports/collection-candidates.reader.js";
 import type { CollectionMandatesReader } from "../domain/ports/collection-mandates.reader.js";
 import type { CountedLotInputsReader } from "../domain/ports/counted-lot-inputs.reader.js";
+import type {
+  CollectableManualInvoice,
+  ManualCollectionCandidatesReader,
+} from "../domain/ports/manual-collection-candidates.reader.js";
 import type { OrderRowsLock } from "../domain/ports/order-rows-lock.js";
 import type { PayersCollectionMeansReader } from "../domain/ports/payers-collection-means.reader.js";
 import { PayersCollectionMeans } from "../domain/services/payers-collection-means.js";
@@ -52,6 +56,8 @@ export interface ConstitutionReaders {
   readonly means: PayersCollectionMeansReader;
   /** Nos restaurants, lus après le verrou des bons : jamais prélevés. */
   readonly inHouse: InHousePayersReader;
+  /** Les factures libres au prélèvement, lues après le verrou des bons. */
+  readonly manual: ManualCollectionCandidatesReader;
   /**
    * Le calendrier de la facture (M3) : le cycle du lot va de clôture en
    * clôture du calendrier — celles d'au moins un payeur.
@@ -67,6 +73,8 @@ export interface ReadAssembly {
   /** La mise en service du prélèvement : aucune commande antérieure n'entre. */
   readonly floor: Date;
   readonly assembly: Assembly;
+  /** Les factures libres que ce lot juge. */
+  readonly manualInvoices: readonly CollectableManualInvoice[];
   /** Les raisons sociales des payeurs et des sites lus — l'aperçu les nomme. */
   readonly companyNames: ReadonlyMap<string, string>;
   /** Les factures émises des candidats, par bon. */
@@ -146,7 +154,18 @@ export async function readAssembly(
     throw new CollectionNotYetOpenError(floor, calendar.closureAfter(floor));
   }
   const orders = await lockedCandidates(readers.candidates, rows, mode, floor, cycle.closesAt);
-  const { payers, ...parties } = await readParties(readers, orders, cycle.closesAt);
+  // Après les bons, toujours : c'est l'ordre des verrous de tous les gestes.
+  const manualInvoices = awaitingThisLot(
+    await readers.manual.open(legalEntityId, mode.lockRows),
+    calendar,
+    cycle.closesAt,
+  );
+  const { payers, ...parties } = await readParties(
+    readers,
+    orders,
+    manualInvoices.map((invoice) => invoice.payerId),
+    cycle.closesAt,
+  );
   const means = PayersCollectionMeans.of(
     await readers.means.entriesOfPayers(legalEntityId, payers),
   );
@@ -159,6 +178,7 @@ export async function readAssembly(
       means.at(payer, calendar.payerPeriodStartContaining(payer, settledDayStart(settledOn))),
     currentMeansOf: (payer) => means.latest(payer),
     orders,
+    manualInvoices,
     ...parties,
     inHousePayers: await readers.inHouse.inHouseAmong(payers),
     liveSchemes: await readers.cycle.liveSchemes(legalEntityId, cycle.closesAt),
@@ -171,11 +191,29 @@ export async function readAssembly(
     calendar,
     floor,
     assembly,
+    manualInvoices,
     companyNames,
     invoices,
     follows,
     means,
   };
+}
+
+/**
+ * Les factures libres que CE lot prend : une clôture du PAYEUR est passée
+ * depuis leur émission. Le lot du lundi, né d'un autre client à la semaine, ne
+ * débite donc pas à part la facture d'un client au mois : elle part avec sa
+ * facture du mois.
+ */
+function awaitingThisLot(
+  invoices: readonly CollectableManualInvoice[],
+  calendar: InvoicingCalendar,
+  closesAt: Date,
+): readonly CollectableManualInvoice[] {
+  return invoices.filter(
+    // La période du payeur ouverte à la clôture du lot commence à SA dernière clôture.
+    ({ payerId, issuedAt }) => issuedAt < calendar.payerPeriodStartContaining(payerId, closesAt),
+  );
 }
 
 /** Ce que les candidats appellent : factures, payeurs, sites, mandats et noms. */
@@ -192,6 +230,7 @@ type Parties = Pick<
 async function readParties(
   readers: ConstitutionReaders,
   orders: readonly CollectableOrder[],
+  manualPayers: readonly string[],
   closesAt: Date,
 ): Promise<
   Parties & {
@@ -203,7 +242,7 @@ async function readParties(
   const { candidates, sites: siteReader } = readers;
   const invoices = await candidates.invoicesOf(orders.map((order) => order.orderId));
   const follows = await candidates.billingFollowsOf(unique(orders.map((order) => order.companyId)));
-  const payers = unique(orders.map((order) => billedPayerOf(order, follows)));
+  const payers = unique([...orders.map((order) => billedPayerOf(order, follows)), ...manualPayers]);
   const sites = unique(
     orders
       .filter((order) => billedPayerOf(order, follows) !== order.companyId)

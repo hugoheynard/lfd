@@ -65,6 +65,7 @@ function input(over: Partial<ProcedureListInput> = {}): ProcedureListInput {
     upcoming: [],
     closedSince: null,
     candidateOrderCounts: new Map(),
+    candidateManualInvoiceCounts: new Map(),
     ...over,
   };
 }

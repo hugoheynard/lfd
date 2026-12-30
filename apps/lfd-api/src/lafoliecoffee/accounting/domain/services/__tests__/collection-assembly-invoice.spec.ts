@@ -38,6 +38,7 @@ function input(orders: readonly CollectableOrder[]): AssemblyInput {
     ]),
     liveSchemes: [],
     invoices: new Map(),
+    manualInvoices: [],
     invoicingFloor: null,
   };
 }

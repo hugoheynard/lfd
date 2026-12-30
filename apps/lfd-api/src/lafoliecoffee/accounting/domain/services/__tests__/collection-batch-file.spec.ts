@@ -21,6 +21,7 @@ function debits() {
     companyNames: new Map([["c_port", "Boulangerie du Port"]]),
     liveSchemes: [],
     invoices: new Map(),
+    manualInvoices: [],
     invoicingFloor: null,
   });
   return result.debits.get("B2B") ?? [];

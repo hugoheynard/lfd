@@ -108,6 +108,10 @@ import { InvoicePayLinkOpener } from "./application/services/invoice-pay-link-op
 import { OrderInvoiceRequests } from "./application/services/order-invoice-requests.js";
 import { IssuedCreditNotesReader } from "./domain/ports/issued-credit-notes.reader.js";
 import { PrismaIssuedCreditNotesReader } from "./infrastructure/prisma-issued-credit-notes.reader.js";
+import { LinkedLineCollections } from "./application/services/linked-line-collections.js";
+import { LineCollections } from "./domain/ports/line-collections.js";
+import { ManualCollectionCandidatesReader } from "./domain/ports/manual-collection-candidates.reader.js";
+import { PrismaManualCollectionCandidatesReader } from "./infrastructure/prisma-manual-collection-candidates.reader.js";
 import { InvoiceCollectionRepository } from "./domain/ports/invoice-collection.repository.js";
 import { OrderCollectionRepository } from "./domain/ports/order-collection.repository.js";
 import { OrderNumbersReader } from "./domain/ports/order-numbers.reader.js";
@@ -348,8 +352,13 @@ import { CompanySnapshotModule } from "../shared/company-snapshot/company-snapsh
     { provide: RecordedClosureReader, useClass: PrismaRecordedClosureReader },
     { provide: CollectionBatchRepository, useClass: PrismaCollectionBatchRepository },
     { provide: OrderCollectionRepository, useClass: PrismaOrderCollectionRepository },
-    // Branché sur aucun geste (plan-facture-libre-au-prelevement.md, P1).
+    // Les factures libres au prélèvement, suivies par facture (plan-facture-libre-au-prelevement.md).
     { provide: InvoiceCollectionRepository, useClass: PrismaInvoiceCollectionRepository },
+    { provide: LineCollections, useClass: LinkedLineCollections },
+    {
+      provide: ManualCollectionCandidatesReader,
+      useClass: PrismaManualCollectionCandidatesReader,
+    },
     { provide: CollectionBatchReader, useClass: PrismaCollectionBatchReader },
     // Les débiteurs des lots, pour l'onglet 3 de la procédure (P4 révisé).
     { provide: LotDebtorsReader, useClass: PrismaLotDebtorsReader },

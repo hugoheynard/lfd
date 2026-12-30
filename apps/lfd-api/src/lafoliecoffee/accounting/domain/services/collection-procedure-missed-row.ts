@@ -25,5 +25,6 @@ export function missedRow(
     warnings: [{ code: "missed_closure", count: null }],
     // Ses bons partent avec la dernière clôture : c'est elle qui les facture.
     invoicesToIssue: 0,
+    manualInvoiceCount: 0,
   };
 }

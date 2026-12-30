@@ -13,6 +13,7 @@ import { InvoicePeriodsReader } from "../../domain/ports/invoice-periods.reader.
 import { LegalEntityReader } from "../../domain/ports/legal-entity.reader.js";
 import { calendarCycleAt } from "../../domain/services/calendar-cycles.js";
 import type { DebitDraft } from "../../domain/services/collection-assembly.js";
+import { gapCentsOf } from "../../domain/services/collection-debit-drafts.js";
 import { excludedOrderName } from "../../domain/services/excluded-order-name.js";
 import type { LotPayerRef } from "../../domain/services/lot-payer-modes.js";
 import { readLotPayerModes } from "../lot-payer-modes-support.js";
@@ -108,7 +109,8 @@ function toView(read: ReadAssembly): Omit<CollectionPreviewOpenView, "payerModes
         orderCount: debit.orders.length,
         amountCents: debit.amountCents,
         ordersTotalCents: debit.ordersTotalCents,
-        gapCents: debit.amountCents - debit.ordersTotalCents,
+        gapCents: gapCentsOf(debit),
+        manualInvoicesCents: debit.manualInvoices.totalCents,
       })),
   );
   const exclusions: CollectionExclusionView[] = read.assembly.exclusions.map(

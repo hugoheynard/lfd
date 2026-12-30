@@ -60,6 +60,7 @@ function input(over: Partial<ProcedureListInput> = {}): ProcedureListInput {
     upcoming: [],
     closedSince: null,
     candidateOrderCounts: new Map(),
+    candidateManualInvoiceCounts: new Map(),
     ...over,
   };
 }
@@ -141,5 +142,28 @@ describe("procedureRowsOf — la colonne « Commandes »", () => {
 
     expect(empty[0]?.warnings).toEqual([]);
     expect(unknown[0]?.warnings).toEqual([{ code: "deadline_passed", count: null }]);
+  });
+});
+
+describe("procedureRowsOf — une clôture qui n'a que des factures libres", () => {
+  const late = { ...closure(OCT), depositDeadline: { day: addDays(TODAY, -1), time: "16:00" } };
+  const row = (manualInvoices: number) =>
+    procedureRowsOf(
+      input({
+        toPrepare: late,
+        candidateOrderCounts: new Map([["2026-10-01", 0]]),
+        candidateManualInvoiceCounts: new Map([["2026-10-01", manualInvoices]]),
+      }),
+    ).find((candidate) => candidate.id === "le1~2026-10-01");
+  const deadlines = (manualInvoices: number) =>
+    (row(manualInvoices)?.warnings ?? []).filter(({ code }) => code.startsWith("deadline"));
+
+  it("garde l'avertissement de date limite : il y a un fichier à déposer", () => {
+    expect(row(1)?.manualInvoiceCount).toBe(1);
+    expect(deadlines(1)).not.toEqual([]);
+  });
+
+  it("sans facture libre non plus : rien à déposer, aucun avertissement", () => {
+    expect(deadlines(0)).toEqual([]);
   });
 });

@@ -23,6 +23,7 @@ function input(overrides: Partial<AssemblyInput>): AssemblyInput {
     ]),
     liveSchemes: [],
     invoices: new Map(),
+    manualInvoices: [],
     invoicingFloor: null,
     ...overrides,
   };

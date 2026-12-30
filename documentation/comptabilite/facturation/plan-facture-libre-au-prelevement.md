@@ -1,6 +1,6 @@
 # Plan — la facture libre d'un client prélevé, dans son prochain prélèvement
 
-> 📝 **Plan validé par Hugo le 2026-12-30** (deux factures, un seul débit). **Lots P0 et P1 faits**
+> 📝 **Plan validé par Hugo le 2026-12-30** (deux factures, un seul débit). **Lots P0, P1 et P2a faits**
 > (le relevé, § 7, et la table, branchée sur rien) ; rien ne change à l'écran. Demandé le 2026-12-29 : « comment je
 > fais pour une facture qui s'ajouterait au compte d'un client qui a une
 > périodicité ? ». Touche **l'argent**. Il prolonge
@@ -142,13 +142,13 @@ La date vient du serveur, jamais d'un calcul à l'écran. Sur la fiche de la fac
 
 ## 3. Les lots
 
-| Lot | Contenu                                                                                                                                                                                                                                |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0  | ✅ 2026-12-30 — le relevé des lecteurs et des écrivains, § 7                                                                                                                                                                           |
-| P1  | ✅ 2026-12-30 — `invoice_collection`, l'agrégat `InvoiceCollection` et son dépôt, qui verrouille ce qu'il charge ; **branchés sur rien**. Pas de service à part : les gestes ont déjà leurs fichiers partagés (§ 7.1), P2a s'y branche |
-| P2a | Le lot, le nouveau CHECK, l'aperçu, le CSV, et les gestes du lot, de la banque et des retours                                                                                                                                          |
-| P2b | Virement reçu, « réglée autrement » par facture, factures écartées, « Mes factures », récap                                                                                                                                            |
-| P3  | L'émission et l'avoir : le refus tombe ; la carte et la fiche                                                                                                                                                                          |
+| Lot | Contenu                                                                                                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P0  | ✅ 2026-12-30 — le relevé des lecteurs et des écrivains, § 7                                                                                                                                                                                                                   |
+| P1  | ✅ 2026-12-30 — `invoice_collection`, l'agrégat `InvoiceCollection` et son dépôt, qui verrouille ce qu'il charge ; **branchés sur rien**. Pas de service à part : les gestes ont déjà leurs fichiers partagés (§ 7.1), P2a s'y branche                                         |
+| P2a | ✅ 2026-12-30 — le lot (nouveau CHECK, aperçu, CSV, avertissements de date limite) et les gestes du lot, de la banque et des retours (§ 8). **Sans effet tant que P3 n'émet rien au prélèvement**                                                                              |
+| P2b | Virement reçu, « réglée autrement » par facture, factures écartées (aperçu compris), « Mes factures », récap ; e-mail retenu signalé avant le dépôt (§ 2.3) ; nombre et montant des factures libres sur la carte du lot et l'aperçu ; « argent bloqué » (`blocked-revenue.ts`) |
+| P3  | L'émission et l'avoir : le refus tombe ; la carte et la fiche                                                                                                                                                                                                                  |
 
 C'est une **seconde machine d'état**, avec tous ses gestes : un gros chantier.
 
@@ -158,7 +158,7 @@ une facture émise au prélèvement ne serait jamais encaissée, ou le serait de
 **Retour arrière après P3** : l'image d'avant ignore les factures `due` sans les perdre.
 Tant qu'un lot vivant en contient, elle ne doit faire **aucun** geste sur lui : ni dépôt,
 ni envoi, ni annulation, ni rejet, ni retour. Le dépôt laisserait la facture `batched`
-pour toujours. La requête de réparation s'écrit avec P2a.
+pour toujours. La requête de réparation est au § 8.3.
 
 **Tests** : client au mois à côté d'un client à la semaine ; lot avec et sans facture du
 mois ; annulation puis nouvelle constitution ; mandat remplacé avant le lot ; écartée
@@ -265,3 +265,61 @@ Une facture libre n'a pas de bon : `bank-transfer-consistency.ts` la reconnaît 
 facture (`invoicing`). Le virement qui la règle ne sonne donc plus, un vrai écart si
 (`standalone_without_settlement`, `standalone_without_allocation`). Avec P2b, l'état
 `invoice_collection` d'une facture au prélèvement devra y entrer aussi.
+
+## 8. Le lot et ses gestes (P2a, au présent)
+
+### 8.1 Ce que le lot prend
+
+- `ManualCollectionCandidatesReader` rend les factures `due` et `excluded` de **la société
+  qui facture** ; en constitution, il les verrouille après les bons.
+- `readAssembly` garde celles dont le payeur a eu une clôture depuis l'émission.
+- `collectManualInvoice` (`collection-assembly.ts`) les juge au mandat du jour **chez la
+  société qui facture**, et les range sur la ligne des factures du même mandat. Un mandat
+  chez une autre société vaut « sans mandat » : la facture est écartée, jamais oubliée.
+- La ligne garde leur nombre et leur somme (`manual_invoice_count`,
+  `manual_invoices_cents`) : l'écart « facturé moins bons » les retire, à l'écran comme
+  dans le CSV (nouvelle dernière colonne « Factures libres (€) »).
+- Une facture suivie dans `invoice_collection` **est** au prélèvement : le lot ne relit pas
+  le moyen imprimé.
+
+### 8.2 Les gestes
+
+Le port `LineCollections` rend et écrit ensemble les commandes et les factures libres d'un
+lot ou d'une ligne. Annuler, déposer, envoyer, rejeter, « jamais envoyé », retour saisi ou
+importé, représenter, régler et passer en perte ne lisent plus que lui. Le journal continue
+de compter les **commandes** rendues ou écartées par un lot.
+
+Un retour se résout sous le verrou de son lot (`lockReturnWithLine`) : deux gestes au même
+instant se suivent, et le second est refusé.
+
+### 8.3 Après un retour à l'image d'avant
+
+L'ancienne image ne connaît pas `invoice_collection`. Si elle a fait un geste sur un lot qui
+contient une facture libre, l'état de la facture ne suit plus celui du lot. **Lire d'abord**,
+sans rien écrire :
+
+```sql
+SELECT ic."invoice_number", ic."state", b."id" AS lot, b."status",
+       r."resolution"
+  FROM "public"."invoice_collection" ic
+  JOIN "public"."collection_batch_line" l
+    ON l."batch_id" = ic."batch_id" AND l."rank" = ic."line_rank"
+  JOIN "public"."collection_batch" b ON b."id" = ic."batch_id"
+  LEFT JOIN "public"."collection_return" r ON r."end_to_end_id" = l."end_to_end_id"
+ WHERE (ic."state" = 'batched' AND b."status" <> 'constituted')
+    OR (ic."state" = 'collected' AND (b."status" <> 'deposited' OR r."resolution" IS NOT NULL))
+    OR (ic."state" = 'returned' AND r."resolution" IS DISTINCT FROM 'pending');
+```
+
+Puis les factures qu'un virement a déjà payées, et qui seraient prélevées quand même :
+
+```sql
+SELECT ic."invoice_number", ic."state", ta."transfer_id"
+  FROM "public"."invoice_collection" ic
+  JOIN "payment"."transfer_allocation" ta
+    ON ta."subject_type" = 'invoice' AND ta."subject_id" = ic."invoice_id"
+ WHERE ic."state" IN ('due', 'excluded', 'batched', 'collected');
+```
+
+Aucune ligne dans les deux : rien à réparer. Sinon, remettre d'abord l'image récente, puis corriger facture
+par facture avec Hugo : une facture remise `due` à tort serait prélevée deux fois.
