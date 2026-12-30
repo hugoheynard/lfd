@@ -330,9 +330,9 @@ describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 202
     const { fixture, page } = await delivering([]);
     page['settlementDraft'].mode.set('shop_till');
     fixture.detectChanges();
-    // L'heure de la livraison ne devient pas celle du retrait : elle se rechoisit.
-    expect(page['route'].window()).toBeNull();
-    expect(page['request']()).toBeNull();
+    // L'heure de la livraison ne devient pas celle du retrait : un créneau se propose.
+    expect(page['route'].window()).toEqual({ start: '08:00', end: '09:00' });
+    expect(page['route'].windowProposed()).toBe(true);
     page['route'].window.set({ start: '08:00', end: '09:00' });
     fixture.detectChanges();
 

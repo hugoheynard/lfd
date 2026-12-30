@@ -371,4 +371,19 @@ describe('ParticularOrderPage — le brouillon d’un particulier', () => {
       deliveryWindow: { start: '14:00', end: '16:00', mode: 'slot' },
     });
   });
+
+  it('un créneau choisi se garde ; proposé seulement, il se repropose à la reprise', async () => {
+    const { page, settle, click, save } = await open(() => Promise.resolve(null));
+    page['choose'](JEANNE);
+    page['cart'].add({ sku: 'OPEN', name: 'Croissant', unitPriceMillicents: 90_000 }, 1);
+    await settle();
+    expect(page['route'].windowProposed()).toBe(true);
+    await click('[data-save-draft]');
+    expect(save.mock.calls[0]?.[1].requestedWindow).toBeNull();
+
+    page['route'].window.set({ start: '09:00', end: '10:00' });
+    page['route'].windowProposed.set(false);
+    await click('[data-save-draft]');
+    expect(save.mock.calls[1]?.[1].requestedWindow).toEqual({ start: '09:00', end: '10:00' });
+  });
 });

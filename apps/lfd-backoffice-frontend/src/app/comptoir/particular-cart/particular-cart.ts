@@ -111,6 +111,12 @@ export class ParticularCart {
     >();
   /** Offerte ou déjà réglée, elle peut se livrer ; à payer au retrait, elle se retire. */
   readonly canDeliver = input(false);
+  /**
+   * Le premier créneau du point se propose, « à confirmer avec le client » : le
+   * total s'affiche sans attendre (décidé par Hugo le 2026-12-30). Faux quand
+   * l'heure est écrite ailleurs, sur un bon : elle se choisit alors.
+   */
+  readonly proposesSlot = input(true);
   readonly estimate = input<AdminOrderEstimateView | null>(null);
   /** Le devis courant répond à la saisie à l'écran. */
   readonly estimateReady = input(false);

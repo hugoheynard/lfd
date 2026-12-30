@@ -55,8 +55,18 @@ describe('ParticularCart — le panier du particulier', () => {
     expect(el(fixture).textContent).not.toContain('Règlement');
   });
 
-  it('retient la validation tant que le créneau n’est pas choisi', () => {
+  it('propose le premier créneau du point, et dit qu’il reste à confirmer', () => {
     const fixture = mount();
+    expect(fixture.componentInstance.route().window()).toEqual({ start: '08:00', end: '09:00' });
+    expect(el(fixture).textContent).toContain('À confirmer avec le client');
+    expect(el(fixture).textContent).not.toContain('Créneau de retrait à choisir.');
+  });
+
+  it('sans créneau proposé, retient la validation tant qu’il n’est pas choisi', () => {
+    const fixture = mount();
+    fixture.componentRef.setInput('proposesSlot', false);
+    fixture.componentInstance.route().window.set(null);
+    fixture.detectChanges();
     expect(el(fixture).textContent).toContain('Créneau de retrait à choisir.');
     expect(el(fixture).querySelector('[data-validate]')).toBeNull();
   });

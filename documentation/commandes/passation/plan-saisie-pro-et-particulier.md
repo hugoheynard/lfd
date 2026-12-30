@@ -1,6 +1,6 @@
 # Plan — une seule saisie pour les pros et les particuliers
 
-> **Plan, 2026-12-30. L0 à L2 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
+> **Plan, 2026-12-30. L0 à L3 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
 > constaté que les capacités diffèrent entre pro et particulier. L'existant décrit
 > ici a été ouvert dans le code le même jour. Contredit par `vitruve` : trois
 > objections bloquantes et huit sérieuses, reprises dans les lots (§ 6).
@@ -67,7 +67,7 @@ restent.
 | --- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----- |
 | D1  | Le 2026-11-20, « la saisie particulier et la saisie pro » est rangée parmi ce qui ne se mélange jamais. On lève la règle ? | **Oui, pour l'écran seulement.** Personnes, prix, règlements et routes du serveur restent séparés.                      | ✅    |
 | D2  | Une seule adresse au serveur, ou les trois d'aujourd'hui ?                                                                 | **Garder les trois.** Les réunir n'apporte rien à l'équipe, et rendrait possible un particulier « au compte ».          | L1    |
-| D3  | Le créneau de retrait : proposé d'office au pro, jamais au particulier. On aligne ?                                        | **Oui, proposé et marqué « à confirmer »** : le total s'affiche tout de suite. À part, après L3.                        | L3    |
+| D3  | Le créneau de retrait : proposé d'office au pro, jamais au particulier. On aligne ?                                        | **Oui, proposé et marqué « à confirmer »** : le total s'affiche tout de suite. À part, après L3.                        | ✅    |
 | D4  | Montrer à la saisie les commandes passées et les habitudes d'un particulier ?                                              | **Oui**, à qui peut saisir une commande, sans coordonnées en plus.                                                      | L6    |
 | D5  | « Commande sur stock » et « Retrait immédiat » pour un particulier ?                                                       | **Non.** Au comptoir, il achète à la caisse de la boutique.                                                             | —     |
 | D6  | Offrir la livraison dès la saisie d'un pro, comme pour un particulier ?                                                    | **Oui**, sous le droit d'offrir, en disant avant de valider que **c'est définitif**. Pas sur une commande déjà offerte. | L6    |
@@ -109,17 +109,17 @@ justifie, l'amélioration n'a pas traversé. « À décider » : renvoi à la qu
 
 #### 1.3 L'acheminement
 
-| Capacité                                 | Pro                               | Particulier                         | Verdict                              |
-| ---------------------------------------- | --------------------------------- | ----------------------------------- | ------------------------------------ |
-| Points et créneaux                       | ceux de sa clientèle, pro compris | publics seulement                   | voulu                                |
-| Premier créneau proposé, « à confirmer » | oui                               | non                                 | D3                                   |
-| Carnet d'adresses                        | oui                               | non : adresse dictée                | voulu : pas de carnet lu à la saisie |
-| Complément d'adresse                     | non : l'écran ne le demande pas   | oui, depuis L2                      | **oubli** pro                        |
-| Secteur et frais dits avant le devis     | oui                               | oui, depuis L2                      | commun                               |
-| Heures de la zone, quand elle les génère | proposées, imposées               | non proposées ; l'heure reste libre | voulu ; une aide en échéance, L2     |
-| Échéance, créneau ou heure fixe au choix | non : le mode est à l'adresse     | oui                                 | voulu (Hugo, 2026-12-29)             |
-| Livrer une commande à payer au retrait   | sans objet                        | non                                 | voulu                                |
-| « Offrir la livraison » à la saisie      | non                               | oui                                 | D6                                   |
+| Capacité                                 | Pro                               | Particulier                                | Verdict                              |
+| ---------------------------------------- | --------------------------------- | ------------------------------------------ | ------------------------------------ |
+| Points et créneaux                       | ceux de sa clientèle, pro compris | publics seulement                          | voulu                                |
+| Premier créneau proposé, « à confirmer » | oui                               | oui, sauf depuis un bon (Hugo, 2026-12-30) | commun                               |
+| Carnet d'adresses                        | oui                               | non : adresse dictée                       | voulu : pas de carnet lu à la saisie |
+| Complément d'adresse                     | non : l'écran ne le demande pas   | oui, depuis L2                             | **oubli** pro                        |
+| Secteur et frais dits avant le devis     | oui                               | oui, depuis L2                             | commun                               |
+| Heures de la zone, quand elle les génère | proposées, imposées               | non proposées ; l'heure reste libre        | voulu ; une aide en échéance, L2     |
+| Échéance, créneau ou heure fixe au choix | non : le mode est à l'adresse     | oui                                        | voulu (Hugo, 2026-12-29)             |
+| Livrer une commande à payer au retrait   | sans objet                        | non                                        | voulu                                |
+| « Offrir la livraison » à la saisie      | non                               | oui                                        | D6                                   |
 
 #### 1.4 Le règlement, le brouillon, l'écran
 
@@ -303,10 +303,12 @@ Aucune donnée à défaire.
   « Modifier » et des reliquats, inchangées ; `counter-particular-order`,
   `counter-particular-prepaid`, `offered-particular-order`.
 
-#### L3 — Le créneau proposé (si D3 est oui)
+#### L3 — Le créneau proposé ✅
 
 - **Change** : la règle « créneau proposé » s'allume pour le particulier, avec la
   mention « à confirmer avec le client ». Un lot à part, pour s'annuler seul.
+- **À tenir** : un créneau seulement proposé ne se garde pas au brouillon, il se
+  repropose à la reprise ; depuis un bon, l'heure est écrite et se choisit.
 - **Tests** : proposé et marqué ; changer de point ou reprendre un bon le remet à
   choisir.
 

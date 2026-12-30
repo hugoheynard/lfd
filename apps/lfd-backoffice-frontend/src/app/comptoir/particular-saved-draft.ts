@@ -72,7 +72,8 @@ export function particularDraftPayloadOf(
     pickupAddressId: route.pickupId() === '' ? null : route.pickupId(),
     requestedDeliveryDate: route.requestedDate() === '' ? null : route.requestedDate(),
     // L'heure va dans le champ de son mode : c'est là qu'un écran d'avant la relit.
-    requestedWindow: delivered ? null : route.window(),
+    // Un créneau seulement proposé ne se garde pas : repris, il passerait pour convenu.
+    requestedWindow: delivered || route.windowProposed() ? null : route.window(),
     address: { ...route.address() },
     deliveryWindow: savedWindowOf(delivered ? route.window() : null),
     offerDelivery: offer.offerDelivery(),

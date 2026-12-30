@@ -38,7 +38,7 @@
     [timingChoice]="true"
     [explicitPickup]="true"
     [publicSlotsOnly]="true"
-    [proposesSlot]="false"
+    [proposesSlot]="proposesSlot()"
     [methodOffered]="canDeliver()"
     [deliveryOffered]="canOfferDelivery() && (offer()?.offerDelivery() ?? false)"
     (choiceChange)="onFulfillment($event)"

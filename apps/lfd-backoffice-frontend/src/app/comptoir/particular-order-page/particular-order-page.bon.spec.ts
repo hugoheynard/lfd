@@ -239,6 +239,11 @@ describe('ParticularOrderPage — commander à l’atelier depuis un bon', () =>
     const pickup = (pickupAddressId: string): Partial<EventSupplyDraftView> => ({
       fulfillment: { method: 'pickup', pickupAddressId, pickupName: 'Labo' },
     });
+    // L'heure est sur le bon : aucun créneau ne se propose à sa place.
+    const reachable = await open(pickup('comptoir'));
+    reachable.page['choose'](CAMILLE);
+    await reachable.settle();
+    expect(reachable.page['route'].window()).toBeNull();
     const closed = await open(pickup('labo'));
     expect(closed.page['route'].pickupId()).toBe('');
     // Et l'acheminement ne prend pas d'office le seul point ouvert.
