@@ -1307,7 +1307,8 @@ contentType): Promise<{ url }>`. Adressé par le contenu (le hash des octets,
   (`AppConfig.mailImageOrigins`), et les copies vont dans le bucket des
   médias, sous `mail/`. Le jeton `media` écrit donc aussi les copies : un
   bucket à part ne se justifiait que par là, et Hugo l'a écarté.
-- **Les bornes** : 5 Mio, 10 s ; types admis PNG, JPEG, GIF, WebP (pas de
+- **Les bornes** : 10 Mio avant réduction (le plafond de dépôt de la
+  médiathèque), 10 s ; types admis PNG, JPEG, GIF, WebP (pas de
   SVG). Clés sous `mail/templates/<sha256>.<ext>` dans le bucket des médias
   (depuis le 2026-11-08).
 - **Non tranché, laissé tel que le texte le dit** : « `https://` seulement »

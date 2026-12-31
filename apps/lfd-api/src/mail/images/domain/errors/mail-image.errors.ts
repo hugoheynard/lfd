@@ -25,12 +25,12 @@ export class MailImageOriginNotAdmittedError extends DomainError {
   }
 }
 
-/** L'image dépasse la taille qu'un e-mail peut raisonnablement porter. */
+/** L'image d'origine dépasse ce que la copie accepte de télécharger pour la réduire. */
 export class MailImageTooLargeError extends DomainError {
   constructor(maxBytes: number) {
     super(
       "MAIL_IMAGE_TOO_LARGE",
-      `L'image dépasse ${Math.round(maxBytes / 1024)} Kio, la taille maximale d'une image d'e-mail : rien n'a été copié. ` +
+      `L'image d'origine dépasse ${Math.round(maxBytes / (1024 * 1024))} Mo, le maximum admis avant réduction : rien n'a été copié. ` +
         "Choisir une image plus légère dans la médiathèque.",
     );
   }

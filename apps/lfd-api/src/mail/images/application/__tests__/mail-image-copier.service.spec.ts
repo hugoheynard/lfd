@@ -8,6 +8,7 @@ import {
   MailImageDownloader,
 } from "../../domain/ports/mail-image.downloader.js";
 import type { ImageFraming, ImageShaping } from "@lfd/mail-blocks";
+import { MEDIA_LIMITS } from "@lfd/pim-contracts";
 
 import { MailImageReframer } from "../../domain/ports/mail-image.reframer.js";
 import { type MailImageCopy, MailImageStore } from "../../domain/ports/mail-image.store.js";
@@ -104,6 +105,17 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
       service.copy("http://media.lafoliecoffee.info/products/logo.png", PLAIN),
     ).rejects.toBeInstanceOf(MailImageOriginNotAdmittedError);
     expect(downloader.calls).toHaveLength(0);
+  });
+
+  /** Régression : une photo de 7 Mo, admise à la médiathèque, bloquait la publication. */
+  it("accepte la photo la plus lourde que la médiathèque admet", async () => {
+    const heaviest = Buffer.concat([PNG, Buffer.alloc(MEDIA_LIMITS.maxBytes - PNG.byteLength)]);
+    const downloader = new StubDownloader(heaviest);
+    const bytes = await downloader.download(new URL(SOURCE), {
+      maxBytes: MAIL_IMAGE_MAX_BYTES,
+      timeoutMs: 1,
+    });
+    expect(bytes.byteLength).toBe(MEDIA_LIMITS.maxBytes);
   });
 
   it("refuse une image trop lourde, et ne range rien", async () => {

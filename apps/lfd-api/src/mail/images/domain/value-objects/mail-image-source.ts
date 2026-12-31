@@ -4,11 +4,11 @@ import {
 } from "../errors/mail-image.errors.js";
 
 /**
- * Les bornes d'une copie d'image. Un logo ou une bannière d'e-mail pèse
- * quelques centaines de Kio ; 5 Mio laisse la marge sans laisser télécharger
- * n'importe quoi.
+ * Le poids maximal de l'image TÉLÉCHARGÉE, avant sa réduction — pas celui de
+ * l'image envoyée. C'est le plafond de dépôt de la médiathèque : toute photo
+ * qu'elle a acceptée peut donc aller dans un e-mail (tenu par la spec du copieur).
  */
-export const MAIL_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const MAIL_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
 /** Au-delà, la source est en panne : on n'attend pas plus longtemps. */
 export const MAIL_IMAGE_DOWNLOAD_TIMEOUT_MS = 10_000;
