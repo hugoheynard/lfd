@@ -8,6 +8,8 @@ export interface InvoiceCollectionFacts {
   readonly blocked: boolean;
   /** Le jour de réception du virement reçu qui la règle (V7) ; `null` sinon. */
   readonly transferReceivedOn: string | null;
+  /** Une facture libre qu'un avoir total a annulée : plus rien à payer. */
+  readonly creditedInFull?: boolean;
 }
 
 /**

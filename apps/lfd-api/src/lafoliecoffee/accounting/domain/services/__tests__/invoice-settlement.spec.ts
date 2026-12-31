@@ -270,3 +270,19 @@ describe("une facture représentée, puis réglée autrement", () => {
     expect(settlementOf(facts({ debits }))?.status).toBe("recollection_planned");
   });
 });
+
+describe("une facture libre au prélèvement, annulée par un avoir total", () => {
+  it("n'a plus rien à régler, sauf si elle avait été prélevée : elle l'a été", () => {
+    const creditedInFull = true;
+
+    expect(settlementOf(facts({ creditedInFull }))?.status).toBe("nothing_due");
+    expect(
+      settlementOf(facts({ creditedInFull, debits: [debit({ batchStatus: "deposited" })] }))
+        ?.status,
+    ).toBe("collected");
+    expect(
+      settlementOf(facts({ creditedInFull, debits: [debit({ returnResolution: "represented" })] }))
+        ?.status,
+    ).toBe("nothing_due");
+  });
+});

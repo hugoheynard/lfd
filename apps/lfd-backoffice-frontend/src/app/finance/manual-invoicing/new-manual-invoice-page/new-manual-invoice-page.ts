@@ -56,6 +56,7 @@ import {
   type BuyerDraft,
   type PaymentChoice,
 } from '../manual-invoice-issue';
+import { ManualInvoiceAccountTerms } from '../manual-invoice-account-terms';
 import { ManualInvoiceEntitySettings } from '../manual-invoice-entity-settings';
 import { ManualInvoiceReferenceLists } from '../manual-invoice-reference-lists';
 import { ManualInvoicePreviewScheduler } from '../manual-invoice-preview';
@@ -152,6 +153,7 @@ export class NewManualInvoicePage {
   private readonly entitySettings = new ManualInvoiceEntitySettings();
   protected readonly settingsError = this.entitySettings.error;
   protected readonly dueDays = this.entitySettings.dueDays;
+  protected readonly accountTerms = new ManualInvoiceAccountTerms();
   protected readonly validityDays = this.entitySettings.validityDays;
 
   protected readonly legalEntityId = signal<string | null>(null);
@@ -236,15 +238,25 @@ export class NewManualInvoicePage {
     },
   );
   protected readonly pricesError = this.prices.error;
+  private readonly billedCompanyId = computed(() =>
+    this.buyer().mode === 'company' ? this.buyer().companyId : null,
+  );
   protected readonly buyerIsCompany = computed(() => this.buyer().mode === 'company');
   /** « Au compte » encaisserait seul : jamais hors circuits. */
   protected readonly offersAccount = computed(() => this.buyerIsCompany() && !this.outsideLedger());
+  /**
+   * « Au compte » est choisi, mais le serveur le refuse à ce client. L'émission
+   * attend un autre choix : jamais un virement que l'écran n'a pas montré.
+   */
+  private readonly accountBlocked = computed(
+    () =>
+      this.paymentChoice() === 'on_account' &&
+      !this.isQuote() &&
+      (this.accountTerms.terms()?.refusal ?? null) !== null,
+  );
   private readonly payment = computed<PaymentChoice>(() => {
     const choice = this.paymentChoice();
-    if (choice === 'offered') {
-      return 'offered';
-    }
-    return choice === 'on_account' && this.offersAccount() ? 'on_account' : 'transfer';
+    return choice === 'offered' || choice === 'on_account' ? choice : 'transfer';
   });
   protected readonly offered = computed(() => this.payment() === 'offered');
 
@@ -275,6 +287,9 @@ export class NewManualInvoicePage {
 
   /** Ce qui manque encore pour émettre ; `null` quand tout y est. */
   protected readonly missing = computed(() => {
+    if (this.accountBlocked()) {
+      return '« Au compte » n’est pas possible ici : choisissez un autre moyen de paiement.';
+    }
     const issue = this.issue();
     return issue.ok ? null : issue.problem;
   });
@@ -282,6 +297,7 @@ export class NewManualInvoicePage {
   protected readonly canIssue = computed(
     () =>
       this.issue().ok &&
+      !this.accountBlocked() &&
       this.preview().state === 'ready' &&
       !this.prices.pending() &&
       this.pricesError() === null &&
@@ -310,6 +326,18 @@ export class NewManualInvoicePage {
       if (id !== null) {
         untracked(() => void this.applySettings(id));
       }
+    });
+    // Sa carte disparaît (acheteur ponctuel, hors circuits) : le virement se
+    // sélectionne à l'écran, avec son échéance, au lieu de partir sans se voir.
+    effect(() => {
+      if (this.loadState() === 'ready' && !this.offersAccount()) {
+        this.paymentChoice.update((choice) => (choice === 'on_account' ? 'transfer' : choice));
+      }
+    });
+    effect(() => {
+      const id = this.legalEntityId();
+      const companyId = this.billedCompanyId();
+      untracked(() => void this.accountTerms.read(id, companyId));
     });
   }
 

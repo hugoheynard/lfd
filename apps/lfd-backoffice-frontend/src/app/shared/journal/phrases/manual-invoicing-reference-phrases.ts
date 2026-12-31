@@ -122,6 +122,12 @@ const settingsChanged: Phrase = (fact) => {
             text(', envoi des e-mails '),
             valueIn(MANUAL_NOTICE_SENDING, fact.payload['noticeSending'], { inSentence: true }),
           ]),
+      ...(fact.payload['directDebitOpen'] === undefined
+        ? []
+        : [
+            text(', prélèvement des factures libres '),
+            value(fact.payload['directDebitOpen'] === true ? 'ouvert' : 'fermé'),
+          ]),
     ],
     [
       'subjectLabel',
@@ -130,6 +136,7 @@ const settingsChanged: Phrase = (fact) => {
       'quoteValidityDays',
       'sundryCustomersLedgerCode',
       'noticeSending',
+      'directDebitOpen',
     ],
   );
 };

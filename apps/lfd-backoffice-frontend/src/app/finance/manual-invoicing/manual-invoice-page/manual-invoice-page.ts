@@ -36,7 +36,8 @@ import { CreditNotePanel, type CreditNotePanelData } from '../credit-note-panel/
 import { ManualInvoiceCalculation } from '../manual-invoice-calculation/manual-invoice-calculation';
 import { ManualInvoiceLedger } from '../manual-invoice-ledger/manual-invoice-ledger';
 import { ManualInvoiceNotice } from '../manual-invoice-notice/manual-invoice-notice';
-import { BUYER_KIND_LABELS } from '../manual-invoice-format';
+import { collectionLabel } from '../manual-invoice-collection-label';
+import { BUYER_KIND_LABELS, parisDay } from '../manual-invoice-format';
 import { ManualInvoicesService } from '../manual-invoices.service';
 
 type PageState = 'loading' | 'not-found' | 'error' | 'ready';
@@ -116,6 +117,8 @@ export class ManualInvoicePage {
   protected readonly creditColumns = CREDIT_COLUMNS;
   protected readonly creditKey = (row: ManualCreditNoteDetailView): string => row.id;
   protected readonly buyerKinds = BUYER_KIND_LABELS;
+  protected readonly collectionLabel = collectionLabel;
+  protected readonly today = parisDay(new Date());
   protected readonly euros = euros;
   protected readonly day = day;
 

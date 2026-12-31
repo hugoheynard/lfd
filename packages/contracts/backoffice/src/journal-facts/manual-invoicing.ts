@@ -68,6 +68,8 @@ export const MANUAL_INVOICING_FACTS = {
       sundryCustomersLedgerCode: z.string().min(1).nullable(),
       /** Absent des faits écrits avant le réglage de l'envoi. */
       noticeSending: z.enum(MANUAL_NOTICE_SENDING_VALUES).optional(),
+      /** Absent des faits écrits avant ce réglage. */
+      directDebitOpen: z.boolean().optional(),
     }),
   ),
 } as const satisfies JournalFactFamily;

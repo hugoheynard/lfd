@@ -59,6 +59,11 @@
               <fold-field label="Échéance">
                 {{ bill.dueOn === null ? 'Rien à payer' : day(bill.dueOn) }}
               </fold-field>
+              @if (bill.collection; as collection) {
+                <fold-field label="Prélèvement" data-manual-invoice-collection>{{
+                  collectionLabel(collection, today)
+                }}</fold-field>
+              }
               @if (bill.deliveryPeriod !== null) {
                 <fold-field label="Livraison">{{ deliveryLabel(bill) }}</fold-field>
               }

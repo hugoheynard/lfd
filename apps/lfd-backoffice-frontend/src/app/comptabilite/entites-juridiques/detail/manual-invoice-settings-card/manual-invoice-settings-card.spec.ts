@@ -24,6 +24,7 @@ const SETTINGS: ManualInvoiceSettingsView = {
   quoteValidityDays: 30,
   sundryCustomersLedgerCode: 'CDIVERS',
   noticeSending: 'manual',
+  directDebitOpen: false,
 };
 
 class FakeApi {
@@ -86,6 +87,7 @@ describe('ManualInvoiceSettingsCard', () => {
         quoteValidityDays: 30,
         sundryCustomersLedgerCode: null,
         noticeSending: 'manual',
+        directDebitOpen: false,
       },
     ]);
   });

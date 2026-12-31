@@ -19,6 +19,7 @@ import { Clock } from "../../../../../platform/time/clock.js";
 import { OrderInvoiceRequests } from "../../../application/services/order-invoice-requests.js";
 import { ManualInvoiceToCreditNotFoundError } from "../../domain/errors/manual-credit-note-errors.js";
 import { ManualCreditNoteIssuedEvent } from "../../domain/events/manual-credit-note-issued.event.js";
+import { InvoiceCollectionRepository } from "../../../domain/ports/invoice-collection.repository.js";
 import {
   ManualInvoiceActivitiesReader,
   ManualInvoiceActivityRecorder,
@@ -73,9 +74,14 @@ function creditedEvent(
  * La facture est une facture libre si elle a une activité : une facture de
  * bons n'en a pas, et garde son propre chemin d'avoir.
  *
+ * Une facture au prélèvement ne se crédite pas dans n'importe quel état
+ * (`InvoiceCollection.assertCreditable`) : sinon le client serait débité du
+ * montant d'avant l'avoir.
+ *
  * @throws {ManualInvoiceToCreditNotFoundError} pièce inconnue, avoir, ou facture de bons.
  * @throws {OfferedManualInvoiceCreditError} @throws {ManualCreditAmountNotPositiveError}
  * @throws {ManualCreditExceedsRemainingError}
+ * @throws {CreditDuringCollectionError} à prélever (partiel), au lot, ou revenue impayée.
  * @throws {InvalidCreditNoteError} motif vide ou trop long.
  */
 @CommandHandler(CreditManualInvoiceCommand)
@@ -93,6 +99,7 @@ export class CreditManualInvoiceHandler implements ICommandHandler<
     private readonly intents: OncePerIntent,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
+    private readonly collections: InvoiceCollectionRepository,
   ) {}
 
   execute(command: CreditManualInvoiceCommand): Promise<string> {
@@ -126,6 +133,9 @@ export class CreditManualInvoiceHandler implements ICommandHandler<
       if (activityId === null) {
         throw new ManualInvoiceToCreditNotFoundError(invoiceId);
       }
+      // Verrouillé avant l'avoir : un lot constitué au même instant passe avant, et l'avoir est refusé.
+      const [collection] = await this.collections.lockAll([invoiceId]);
+      collection?.assertCreditable("total" in payload);
       const note = await this.issue({
         id,
         issuedOn: instantToLocal(at).day,
@@ -134,6 +144,10 @@ export class CreditManualInvoiceHandler implements ICommandHandler<
         reason: payload.reason,
       });
       await this.recorder.record({ invoiceId: id, activityId, recordedAt: at });
+      if (collection !== undefined) {
+        collection.credited(note.toState().vat.totalCents, at);
+        await this.collections.saveAll([collection]);
+      }
       await this.notices.holdOrSend({
         creditNoteId: id,
         legalEntityId: note.toState().legalEntityId,

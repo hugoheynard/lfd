@@ -11,6 +11,7 @@ import type {
   ManualInvoiceDetailView,
   ManualInvoicesQuery,
   ManualInvoicesView,
+  ManualOnAccountTermsView,
   OneOffBuyersView,
   PreviewManualInvoicePayload,
 } from '@lfd/backoffice-contracts';
@@ -39,6 +40,18 @@ export class ManualInvoicesService {
       }
     }
     return firstValueFrom(this.http.get<ManualInvoicesView>(URL, { params }));
+  }
+
+  /** Ce que « Au compte » fera pour ce client : son moyen, la date, ou le refus. */
+  async onAccountTerms(
+    legalEntityId: string,
+    companyId: string,
+  ): Promise<ManualOnAccountTermsView> {
+    return firstValueFrom(
+      this.http.get<ManualOnAccountTermsView>(`${URL}/on-account-terms`, {
+        params: { legalEntityId, companyId },
+      }),
+    );
   }
 
   async one(invoiceId: string): Promise<ManualInvoiceDetailView> {

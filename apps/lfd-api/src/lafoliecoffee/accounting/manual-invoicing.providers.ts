@@ -1,3 +1,7 @@
+import { InvoiceCollectionStandingReader } from "./domain/ports/invoice-collection-standing.reader.js";
+import { PrismaInvoiceCollectionStandingReader } from "./infrastructure/prisma-invoice-collection-standing.reader.js";
+import { ManualDirectDebit } from "./manual-invoicing/application/manual-direct-debit.js";
+import { GetManualOnAccountTermsHandler } from "./manual-invoicing/application/queries/get-manual-on-account-terms.handler.js";
 import type { Provider, Type } from "@nestjs/common";
 
 import { AddActivityAccountHandler } from "./manual-invoicing/application/commands/add-activity-account.handler.js";
@@ -112,6 +116,9 @@ export const MANUAL_INVOICING_PROVIDERS: readonly Provider[] = [
   PriceBillableArticlesHandler,
   ManualInvoiceBuyers,
   ManualInvoiceTerms,
+  ManualDirectDebit,
+  GetManualOnAccountTermsHandler,
+  { provide: InvoiceCollectionStandingReader, useClass: PrismaInvoiceCollectionStandingReader },
   ManualInvoicePreparation,
   ManualInvoiceEmission,
   ManualInvoiceNoticeStatus,

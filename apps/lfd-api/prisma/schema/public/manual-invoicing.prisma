@@ -132,6 +132,8 @@ model ManualInvoiceSettings {
   sundryCustomersLedgerCode String?  @map("sundry_customers_ledger_code")
   /// `automatic` | `manual` (défaut : rien ne part sans qu'on l'ait choisi).
   noticeSending             String   @default("manual") @map("notice_sending")
+  /// « Au compte » pour un client prélevé ; fermé tant que la comptabilité n'a pas vérifié ses mandats.
+  directDebitOpen           Boolean  @default(false) @map("direct_debit_open")
   updatedAt                 DateTime @map("updated_at") @db.Timestamptz(3)
   updatedByStaffId          String   @map("updated_by_staff_id")
 

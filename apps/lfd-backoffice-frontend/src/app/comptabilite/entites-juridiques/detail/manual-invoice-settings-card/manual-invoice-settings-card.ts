@@ -15,6 +15,7 @@ import type {
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldCheckboxComponent,
   FoldInputComponent,
   FoldListboxComponent,
   FoldLoadingStateComponent,
@@ -52,6 +53,7 @@ function payloadOf(draft: ManualInvoiceSettingsView): ManualInvoiceSettingsPaylo
     quoteValidityDays: draft.quoteValidityDays,
     sundryCustomersLedgerCode: draft.sundryCustomersLedgerCode,
     noticeSending: draft.noticeSending,
+    directDebitOpen: draft.directDebitOpen,
   };
 }
 
@@ -72,6 +74,7 @@ function payloadOf(draft: ManualInvoiceSettingsView): ManualInvoiceSettingsPaylo
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldCheckboxComponent,
     FoldInputComponent,
     FoldListboxComponent,
     FoldLoadingStateComponent,
@@ -104,6 +107,7 @@ export class ManualInvoiceSettingsCard {
   protected readonly quoteDays = signal<number | null>(null);
   protected readonly sundryCode = signal('');
   protected readonly noticeSending = signal<NoticeSending>('manual');
+  protected readonly directDebitOpen = signal(false);
   protected readonly saving = signal(false);
   protected readonly saveError = signal<string | null>(null);
 
@@ -121,6 +125,7 @@ export class ManualInvoiceSettingsCard {
       quoteValidityDays,
       sundryCustomersLedgerCode: code === '' ? null : code,
       noticeSending: this.noticeSending(),
+      directDebitOpen: this.directDebitOpen(),
     };
   });
 
@@ -135,7 +140,8 @@ export class ManualInvoiceSettingsCard {
         draft.defaultPaymentChoice !== saved.defaultPaymentChoice ||
         draft.quoteValidityDays !== saved.quoteValidityDays ||
         draft.sundryCustomersLedgerCode !== saved.sundryCustomersLedgerCode ||
-        draft.noticeSending !== saved.noticeSending)
+        draft.noticeSending !== saved.noticeSending ||
+        draft.directDebitOpen !== saved.directDebitOpen)
     );
   });
 
@@ -186,5 +192,6 @@ export class ManualInvoiceSettingsCard {
     this.quoteDays.set(settings.quoteValidityDays);
     this.sundryCode.set(settings.sundryCustomersLedgerCode ?? '');
     this.noticeSending.set(settings.noticeSending);
+    this.directDebitOpen.set(settings.directDebitOpen);
   }
 }

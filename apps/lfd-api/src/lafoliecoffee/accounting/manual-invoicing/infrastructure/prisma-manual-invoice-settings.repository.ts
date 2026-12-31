@@ -40,6 +40,7 @@ export class PrismaManualInvoiceSettingsReader extends ManualInvoiceSettingsRead
       quoteValidityDays: row.quoteValidityDays,
       sundryCustomersLedgerCode: row.sundryCustomersLedgerCode,
       noticeSending,
+      directDebitOpen: row.directDebitOpen,
     };
   }
 }

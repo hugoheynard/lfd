@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type {
   IssueManualInvoicePayload,
   ManualInvoiceCalculationView,
+  ManualOnAccountTermsView,
   PreviewManualInvoicePayload,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
@@ -37,6 +38,15 @@ class FakeApi {
   preview(payload: PreviewManualInvoicePayload): Promise<ManualInvoiceCalculationView> {
     this.previews.push(payload);
     return this.previewAnswer();
+  }
+
+  accountRefusal: string | null = null;
+  onAccountTerms(): Promise<ManualOnAccountTermsView> {
+    return Promise.resolve({
+      means: 'sepa_debit',
+      collectionDay: null,
+      refusal: this.accountRefusal,
+    });
   }
 
   issue(payload: IssueManualInvoicePayload, key: string): Promise<string> {
@@ -285,5 +295,32 @@ describe('NewManualInvoicePage', () => {
     });
     expect(host(fixture).textContent).toContain('Jeanne Martin · particulier');
     expect(host(fixture).querySelector('[data-kind-switch]')).toBeNull();
+  });
+
+  /** Régression : la carte « Au compte » restait choisie, et c'est un virement qui partait. */
+  it('« au compte » refusé : l’émission attend un autre moyen, jamais un virement caché', async () => {
+    const api = new FakeApi();
+    api.accountRefusal = 'Aucun mandat.';
+    const fixture = await render(api);
+    await fill(fixture);
+    const buyer: BuyerDraft = {
+      mode: 'company',
+      companyId: 'c1',
+      oneOffBuyerId: null,
+      newBuyer: blankNewBuyer('business'),
+    };
+    fixture.debugElement
+      .query(By.css('app-manual-invoice-buyer'))
+      .triggerEventHandler('buyerChange', buyer);
+    await settle(fixture);
+    fixture.debugElement
+      .query(By.css('app-manual-invoice-settlement'))
+      .triggerEventHandler('paymentChoiceChange', 'on_account');
+    await afterPreview(fixture);
+
+    const emit = host(fixture).querySelector<HTMLButtonElement>('[data-issue]');
+    expect(emit?.disabled).toBe(true);
+    expect(host(fixture).textContent).toContain('choisissez un autre moyen de paiement');
+    expect(api.issued).toEqual([]);
   });
 });

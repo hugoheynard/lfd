@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import type { AccountingActivityView, ManualQuoteDetailView } from '@lfd/backoffice-contracts';
 import { httpErrorMessage } from '@lfd/endpoints';
@@ -20,6 +22,7 @@ import {
 
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { LedgerChoiceCards } from '../ledger-choice-cards/ledger-choice-cards';
+import { accountDescription, ManualInvoiceAccountTerms } from '../manual-invoice-account-terms';
 import { ManualInvoicingReferencesService } from '../manual-invoicing-references.service';
 import { ManualQuoteSigned } from '../manual-quote-signed/manual-quote-signed';
 
@@ -66,10 +69,24 @@ export class ManualQuoteConversion {
     () => this.quote().payload.payment.choice === 'on_account',
   );
 
+  /** Ce que « Au compte » fera à l'instant de facturer : la date, ou le refus. */
+  private readonly accountTerms = new ManualInvoiceAccountTerms();
+  protected readonly accountText = computed(() =>
+    this.onAccount() ? accountDescription(this.accountTerms.terms(), false) : null,
+  );
+  protected readonly accountRefused = computed(
+    () => this.onAccount() && (this.accountTerms.terms()?.refusal ?? null) !== null,
+  );
+
   constructor() {
     if (this.canClassify()) {
       void this.load();
     }
+    effect(() => {
+      const { legalEntityId, buyer } = this.quote().payload;
+      const companyId = this.onAccount() && buyer.kind === 'company' ? buyer.companyId : null;
+      untracked(() => void this.accountTerms.read(legalEntityId, companyId));
+    });
   }
 
   private async load(): Promise<void> {

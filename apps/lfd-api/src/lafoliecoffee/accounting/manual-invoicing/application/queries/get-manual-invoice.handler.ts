@@ -1,4 +1,9 @@
-import type { ManualInvoiceDetailView, ManualInvoiceNoticeView } from "@lfd/backoffice-contracts";
+import type {
+  ManualInvoiceCollectionView,
+  ManualInvoiceDetailView,
+  ManualInvoiceNoticeView,
+} from "@lfd/backoffice-contracts";
+import { instantToLocal } from "@lfd/contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { INVOICE_BODY_V3 } from "../../../../../invoicing/channels/body/index.js";
@@ -8,6 +13,8 @@ import {
   SelectedInvoiceHeaders,
 } from "../../../../../invoicing/channels/readings/index.js";
 import { EntityNames } from "../../../../../legal-entities/channels/readings/index.js";
+import { Clock } from "../../../../../platform/time/clock.js";
+import { InvoiceCollectionStandingReader } from "../../../domain/ports/invoice-collection-standing.reader.js";
 import { ManualInvoiceNotFoundError } from "../../domain/errors/manual-invoice-issuance-errors.js";
 import { AccountingActivitiesReader } from "../../domain/ports/accounting-activity.repository.js";
 import {
@@ -43,6 +50,8 @@ export class GetManualInvoiceHandler implements IQueryHandler<
     private readonly activities: AccountingActivitiesReader,
     private readonly entities: EntityNames,
     private readonly notices: ManualInvoiceNoticeStatus,
+    private readonly collections: InvoiceCollectionStandingReader,
+    private readonly clock: Clock,
   ) {}
 
   async execute({ invoiceId }: GetManualInvoiceQuery): Promise<ManualInvoiceDetailView> {
@@ -79,6 +88,7 @@ export class GetManualInvoiceHandler implements IQueryHandler<
         vat: state.vat,
       }),
       notice: await this.notices.of(invoice),
+      collection: await this.collectionOf(invoiceId, state.dueOn),
       creditNotes: await Promise.all(
         summary.creditNotes.map(async (note) => ({
           ...note,
@@ -86,6 +96,27 @@ export class GetManualInvoiceHandler implements IQueryHandler<
         })),
       ),
     };
+  }
+
+  /**
+   * Le jour prévu est l'échéance ; une fois au lot, c'est le sien. Représentée
+   * ou rendue par un lot annulé, son échéance est passée : aucune date plutôt
+   * qu'une fausse.
+   */
+  private async collectionOf(
+    invoiceId: string,
+    dueOn: string | null,
+  ): Promise<ManualInvoiceCollectionView | null> {
+    const standing = await this.collections.of(invoiceId);
+    const today = instantToLocal(this.clock.now()).day;
+    const upcoming = dueOn !== null && dueOn >= today ? dueOn : null;
+    return standing === null
+      ? null
+      : {
+          state: standing.state,
+          day: standing.state === "due" ? upcoming : standing.batchCollectionDay,
+          debited: standing.debited,
+        };
   }
 
   /** L'état de l'e-mail d'un avoir que les têtes citent. */

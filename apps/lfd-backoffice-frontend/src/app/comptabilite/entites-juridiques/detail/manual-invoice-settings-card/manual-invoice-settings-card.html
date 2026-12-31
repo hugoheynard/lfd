@@ -52,6 +52,13 @@
           [(value)]="noticeSending"
         />
       </div>
+      <fold-checkbox
+        label="Prélever les factures libres « Au compte » des clients prélevés"
+        hint="À cocher seulement si leur mandat couvre ce qui n'est pas une commande (un buffet, une location) : à vérifier avec la banque ou le cabinet. Sans cette case, « Au compte » leur est refusé. La décocher n'arrête pas les factures déjà émises."
+        data-settings-direct-debit
+        [disabled]="!canWrite()"
+        [(checked)]="directDebitOpen"
+      />
       @if (saveError(); as message) {
         <fold-callout appearance="inset" variant="alert" announce data-settings-error>{{
           message

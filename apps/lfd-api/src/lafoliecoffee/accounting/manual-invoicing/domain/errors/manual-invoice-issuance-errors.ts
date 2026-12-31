@@ -70,12 +70,37 @@ export class OnAccountWithoutCompanyError extends DomainError {
   }
 }
 
-/** Au compte sur un payeur au prélèvement : une facture sans bon n'entre pas dans un lot. */
+/** Pourquoi « Au compte » est refusé à un client prélevé : le cas, et le geste de sortie. */
+const DIRECT_DEBIT_REFUSALS = {
+  closed:
+    "le prélèvement des factures libres est fermé pour cette société. L'ouvrir dans Comptabilité › Entités juridiques › Facture libre, ou choisir le virement",
+  no_mandate:
+    "aucun mandat de prélèvement récurrent actif avec cette société. Faire signer un mandat, ou choisir le virement",
+  follows_principal:
+    "une autre société règle ses factures. Facturer cette société-là, ou choisir le virement",
+  in_house: "c'est un de nos restaurants, il ne se prélève pas. Choisir le virement",
+} as const;
+export type DirectDebitRefusal = keyof typeof DIRECT_DEBIT_REFUSALS;
+
+/** « Au compte » impossible pour ce client prélevé. */
 export class OnAccountDirectDebitPayerError extends BusinessError {
-  constructor(payerName: string) {
+  constructor(
+    payerName: string,
+    readonly refusal: DirectDebitRefusal,
+  ) {
     super(
       "accounting.manual_invoice.on_account_direct_debit",
-      `${payerName} règle au prélèvement, et une facture libre n'entre pas dans un lot de prélèvement : choisir le virement.`,
+      `${payerName} règle au prélèvement, mais ${DIRECT_DEBIT_REFUSALS[refusal]} (pour un devis déjà envoyé : le dupliquer et changer le moyen).`,
+    );
+  }
+}
+
+/** Une facture au prélèvement serait encaissée hors de tout circuit comptable. */
+export class DirectDebitOutsideLedgerError extends BusinessError {
+  constructor(invoiceNumber: string) {
+    super(
+      "accounting.manual_invoice.direct_debit_outside_ledger",
+      `La facture ${invoiceNumber} est émise au prélèvement : elle ne peut pas être tenue hors circuits. Émettre un avoir total, puis une facture par virement.`,
     );
   }
 }

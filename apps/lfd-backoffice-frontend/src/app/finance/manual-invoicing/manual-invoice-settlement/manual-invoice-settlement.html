@@ -21,7 +21,8 @@
         <fold-choice-card
           value="on_account"
           [title]="labels.on_account"
-          description="Une facture à part, payée comme il paie d’habitude : virement ou lien de carte. Elle ne s’ajoute pas à sa facture de la semaine ou du mois. Refusé s’il est prélevé."
+          [description]="accountText()"
+          [disabled]="accountClosed()"
         />
       }
       <fold-choice-card

@@ -18,6 +18,7 @@ interface MutableFacts {
   debits: InvoiceDebitFact[];
   blocked: boolean;
   transferReceivedOn: string | null;
+  creditedInFull?: boolean;
 }
 
 interface DebitRow {
@@ -33,9 +34,9 @@ interface DebitRow {
 }
 
 /**
- * Les faits de prélèvement de « Mes factures », en TROIS lectures pour toutes
+ * Les faits de prélèvement de « Mes factures », en QUATRE lectures pour toutes
  * les pièces : leurs lignes (lot, avis, retour, factures de la ligne),
- * celles dont un bon a quitté `due`, et le jour du virement reçu qui les
+ * celles dont un bon a quitté `due`, les factures libres créditées, et le jour du virement reçu qui les
  * règle. Les deux premières lisent les tables de la comptabilité
  * (`order_collection.order_id` est opaque, la jointure passe par
  * `invoice_order`) ; le jour du virement se demande au bloc `payment`, par
@@ -56,10 +57,11 @@ export class PrismaInvoiceSettlementFactsReader extends InvoiceSettlementFactsRe
     if (invoiceIds.length === 0) {
       return new Map();
     }
-    const [debits, blocked, transfers] = await Promise.all([
+    const [debits, blocked, transfers, credited] = await Promise.all([
       this.debitsOf(invoiceIds),
       this.blockedOf(invoiceIds),
       this.transfersOf(invoiceIds),
+      this.creditedOf(invoiceIds),
     ]);
     const facts = new Map<string, MutableFacts>();
     const entry = (id: string): MutableFacts => {
@@ -72,6 +74,9 @@ export class PrismaInvoiceSettlementFactsReader extends InvoiceSettlementFactsRe
     }
     for (const id of blocked) {
       entry(id).blocked = true;
+    }
+    for (const { invoiceId } of credited) {
+      entry(invoiceId).creditedInFull = true;
     }
     for (const id of invoiceIds) {
       const allocation = transfers.get(movementSubjectKey({ type: INVOICE_PAYMENT_SUBJECT, id }));
@@ -106,6 +111,14 @@ export class PrismaInvoiceSettlementFactsReader extends InvoiceSettlementFactsRe
        WHERE li."invoice_id" = ANY(${[...invoiceIds]}::text[])`;
   }
 
+  /** Les factures libres au prélèvement qu'un avoir total a annulées. */
+  private creditedOf(invoiceIds: readonly string[]) {
+    return this.prisma.invoiceCollection.findMany({
+      where: { invoiceId: { in: [...invoiceIds] }, state: "nothing_due" },
+      select: { invoiceId: true },
+    });
+  }
+
   /** Le virement reçu qui règle chaque pièce, s'il y en a un (V7). */
   private transfersOf(invoiceIds: readonly string[]) {
     return this.bankTransfers.allocationsOf(
@@ -130,7 +143,7 @@ export class PrismaInvoiceSettlementFactsReader extends InvoiceSettlementFactsRe
       SELECT ic."invoice_id"
         FROM "public"."invoice_collection" ic
        WHERE ic."invoice_id" = ANY(${[...invoiceIds]}::text[])
-         AND ic."state" <> 'due'`;
+         AND ic."state" NOT IN ('due', 'nothing_due')`;
     return rows.map((row) => row.invoice_id);
   }
 }

@@ -44,6 +44,11 @@ export interface ManualInvoiceSettings {
   readonly sundryCustomersLedgerCode: string | null;
   /** L'envoi de ses factures libres et de leurs avoirs. */
   readonly noticeSending: ManualNoticeSending;
+  /**
+   * « Au compte » est ouvert aux clients prélevés. À n'ouvrir qu'une fois
+   * vérifié que leur mandat couvre ce qui n'est pas une commande.
+   */
+  readonly directDebitOpen: boolean;
 }
 
 /** Les défauts d'une société qui n'a rien réglé (J+30, virement, devis à 30 jours). */
@@ -58,6 +63,7 @@ export function defaultManualInvoiceSettings(legalEntityId: string): ManualInvoi
     quoteValidityDays: DEFAULT_QUOTE_VALIDITY_DAYS,
     sundryCustomersLedgerCode: null,
     noticeSending: DEFAULT_NOTICE_SENDING,
+    directDebitOpen: false,
   };
 }
 

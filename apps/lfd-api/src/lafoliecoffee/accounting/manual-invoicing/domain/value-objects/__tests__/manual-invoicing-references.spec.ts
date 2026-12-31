@@ -39,6 +39,7 @@ describe("les valeurs du référentiel de la facture libre", () => {
       quoteValidityDays: 30,
       sundryCustomersLedgerCode: null,
       noticeSending: "manual",
+      directDebitOpen: false,
     });
   });
 

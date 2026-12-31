@@ -4,6 +4,7 @@ import {
   creditManualInvoicePayloadSchema,
   issueManualInvoicePayloadSchema,
   manualInvoicesQuerySchema,
+  manualOnAccountTermsQuerySchema,
   previewManualInvoicePayloadSchema,
   type ClassifyManualInvoicePayload,
   type CreditManualInvoicePayload,
@@ -12,6 +13,8 @@ import {
   type ManualInvoiceDetailView,
   type ManualInvoicesQuery,
   type ManualInvoicesView,
+  type ManualOnAccountTermsQuery,
+  type ManualOnAccountTermsView,
   type PreviewManualInvoicePayload,
 } from "@lfd/backoffice-contracts";
 import {
@@ -44,6 +47,7 @@ import { IssueManualInvoiceCommand } from "../application/commands/issue-manual-
 import { SendManualInvoiceNoticeCommand } from "../application/commands/send-manual-invoice-notice.command.js";
 import { GetManualInvoiceDocumentQuery } from "../application/queries/get-manual-invoice-document.query.js";
 import { GetManualInvoiceQuery } from "../application/queries/get-manual-invoice.query.js";
+import { GetManualOnAccountTermsQuery } from "../application/queries/get-manual-on-account-terms.query.js";
 import { ListManualInvoicesQuery } from "../application/queries/list-manual-invoices.query.js";
 import { PreviewManualInvoiceQuery } from "../application/queries/preview-manual-invoice.query.js";
 import { invoicePdfResponse } from "../../http/invoice-pdf-response.js";
@@ -83,6 +87,19 @@ export class AdminManualInvoicesController {
   ): Promise<ManualInvoiceCalculationView> {
     return this.queries.execute<PreviewManualInvoiceQuery, ManualInvoiceCalculationView>(
       new PreviewManualInvoiceQuery(payload),
+    );
+  }
+
+  /** Ce que « Au compte » fera pour ce client : son moyen, la date, ou le refus. */
+  @Get("on-account-terms")
+  @AgentRead(
+    "Ce que « Au compte » ferait pour un client sur une facture libre : son moyen, le jour du prélèvement, ou le refus",
+  )
+  onAccountTerms(
+    @Query(new ZodQuery(manualOnAccountTermsQuerySchema)) query: ManualOnAccountTermsQuery,
+  ): Promise<ManualOnAccountTermsView> {
+    return this.queries.execute<GetManualOnAccountTermsQuery, ManualOnAccountTermsView>(
+      new GetManualOnAccountTermsQuery(query.legalEntityId, query.companyId),
     );
   }
 

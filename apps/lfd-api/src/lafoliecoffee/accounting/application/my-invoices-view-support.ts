@@ -64,6 +64,7 @@ export async function myInvoicesViewOf(
     const settlement = settlementOf({
       isCreditNote: invoice.isCreditNote,
       nothingDue: invoice.isNothingDue,
+      creditedInFull: known?.creditedInFull ?? false,
       paidOn: state.prepayment?.paidOn ?? null,
       // Une facture publique : l'échéance part du dépôt sur Chorus (T3′).
       dueOn: effectiveDueOn(dueFactsOf(state), standing),

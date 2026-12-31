@@ -1,4 +1,5 @@
 import {
+  CreditDuringCollectionError,
   InvoiceCollectionAmountError,
   InvoiceCollectionTransitionError,
   InvoiceSettlementNoteRequiredError,
@@ -28,7 +29,7 @@ const IN_STATE: Readonly<Record<InvoiceCollectionStateName, () => InvoiceCollect
   settled_otherwise: () => after(due(), (it) => it.settleOtherwise("chèque", STAMP)),
   settled_by_transfer: () => after(due(), (it) => it.settleByTransfer("vir", STAMP)),
   written_off: () => after(IN_STATE.returned(), (it) => it.writeOff(LATER)),
-  nothing_due: () => after(due(), (it) => it.creditInFull(LATER)),
+  nothing_due: () => after(due(), (it) => it.credited(19_800, LATER)),
 };
 
 function after(it: InvoiceCollection, gesture: (it: InvoiceCollection) => void): InvoiceCollection {
@@ -80,12 +81,6 @@ const GESTURES: readonly {
     run: (it) => it.settleByTransfer("vir", STAMP),
     from: ["due", "excluded"],
     to: "settled_by_transfer",
-  },
-  {
-    name: "creditInFull",
-    run: (it) => it.creditInFull(LATER),
-    from: ["due", "excluded"],
-    to: "nothing_due",
   },
 ];
 
@@ -148,6 +143,58 @@ describe("l'encaissement d'une facture libre", () => {
   });
 
   it("nomme la facture et son état dans le refus", () => {
-    expect(() => IN_STATE.collected().creditInFull(LATER)).toThrow(/FA-1 est prélevée/);
+    expect(() => IN_STATE.collected().represent(LATER)).toThrow(/FA-1 est prélevée/);
+  });
+
+  describe("un avoir", () => {
+    it.each([
+      ["due", true, true],
+      ["due", false, false],
+      ["excluded", true, true],
+      ["excluded", false, false],
+      ["batched", true, false],
+      ["returned", true, false],
+      ["collected", false, true],
+      ["settled_otherwise", false, true],
+      ["settled_by_transfer", false, true],
+      ["written_off", false, true],
+    ] as const)("« %s », total : %s → permis : %s", (state, total, allowed) => {
+      const act = (): void => IN_STATE[state]().assertCreditable(total);
+      if (allowed) {
+        expect(act).not.toThrow();
+      } else {
+        expect(act).toThrow(CreditDuringCollectionError);
+      }
+    });
+
+    it("partiel sur une facture prélevée : la banque la renvoie, on ne redébite que le reste", () => {
+      const invoice = IN_STATE.collected();
+      invoice.credited(5_000, LATER);
+      invoice.bounce(LATER);
+      invoice.represent(LATER);
+
+      expect(invoice.toPersistence()).toMatchObject({ state: "due", amountCents: 14_800 });
+    });
+
+    it("total sur une facture prélevée : plus rien ne se redébite", () => {
+      const invoice = IN_STATE.collected();
+      invoice.credited(19_800, LATER);
+
+      expect(invoice.toPersistence()).toMatchObject({
+        state: "nothing_due",
+        amountCents: 0,
+        batchId: null,
+      });
+    });
+
+    it("ne touche pas une facture réglée hors du prélèvement", () => {
+      const invoice = IN_STATE.settled_by_transfer();
+      invoice.credited(5_000, LATER);
+
+      expect(invoice.toPersistence()).toMatchObject({
+        state: "settled_by_transfer",
+        amountCents: 19_800,
+      });
+    });
   });
 });

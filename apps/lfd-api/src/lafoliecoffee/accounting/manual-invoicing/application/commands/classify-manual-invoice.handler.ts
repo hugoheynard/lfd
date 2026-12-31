@@ -3,6 +3,7 @@ import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
 import {
   COMMERCIAL_INVOICE,
   isCardToPay,
+  SEPA_DIRECT_DEBIT,
   type Invoice,
 } from "../../../../../invoicing/channels/body/index.js";
 import {
@@ -25,6 +26,7 @@ import {
 import { OUTSIDE_LEDGER_ACTIVITY_ID } from "../../domain/entities/accounting-activity.js";
 import {
   CardLinkOutsideLedgerError,
+  DirectDebitOutsideLedgerError,
   ManualInvoiceActivityNotFoundError,
   ManualInvoiceAlreadyExportedError,
   ManualInvoiceNotFoundError,
@@ -110,6 +112,12 @@ export class ClassifyManualInvoiceHandler implements ICommandHandler<
     }
     if (activityId === OUTSIDE_LEDGER_ACTIVITY_ID && isCardToPay(state)) {
       throw new CardLinkOutsideLedgerError(state.number);
+    }
+    if (
+      activityId === OUTSIDE_LEDGER_ACTIVITY_ID &&
+      state.paymentMeans?.code === SEPA_DIRECT_DEBIT
+    ) {
+      throw new DirectDebitOutsideLedgerError(state.number);
     }
     const moved = [invoiceId, ...(await this.creditNotesOf(invoiceId, current))];
     const exported = await this.exported.exportedInvoiceIds();

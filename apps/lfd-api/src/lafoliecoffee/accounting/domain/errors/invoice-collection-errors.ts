@@ -63,3 +63,25 @@ export class InvoiceNotAwaitingCollectionError extends ResourceNotFoundError {
     );
   }
 }
+
+/** Pourquoi l'avoir attend, et quoi faire avant. */
+const CREDIT_REFUSALS = {
+  partial:
+    "attend son prélèvement, qui débiterait le montant d'avant l'avoir. Choisir « avoir total », puis émettre une nouvelle facture",
+  batched: "est dans un lot de prélèvement. Annuler ce lot, ou attendre qu'il soit déposé",
+  returned:
+    "est revenue impayée de la banque. Traiter d'abord ce retour dans la procédure de prélèvement",
+} as const;
+
+/** Un avoir que le prélèvement en cours rendrait faux. */
+export class CreditDuringCollectionError extends BusinessError {
+  constructor(
+    readonly invoiceNumber: string,
+    readonly refusal: keyof typeof CREDIT_REFUSALS,
+  ) {
+    super(
+      "accounting.invoice_collection.credit_refused",
+      `La facture ${invoiceNumber} ${CREDIT_REFUSALS[refusal]}.`,
+    );
+  }
+}

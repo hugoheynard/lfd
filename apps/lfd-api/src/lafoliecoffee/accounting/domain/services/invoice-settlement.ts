@@ -79,6 +79,8 @@ export interface InvoiceSettlementFacts {
   readonly isCreditNote: boolean;
   /** Rien à payer : son total est nul, elle n'a ni échéance ni moyen. */
   readonly nothingDue: boolean;
+  /** Une facture libre au prélèvement qu'un avoir total a annulée. */
+  readonly creditedInFull?: boolean;
   readonly paidOn: string | null;
   readonly dueOn: string | null;
   readonly debits: readonly InvoiceDebitFact[];
@@ -129,9 +131,14 @@ export function settlementOf(facts: InvoiceSettlementFacts): InvoiceSettlement |
   }
   const debit = latestLiveDebit(facts.debits);
   // Représentée, puis réglée autrement ou écartée : plus aucun prélèvement à annoncer.
-  const stillAnnounced = debit?.returnResolution !== "represented" || !facts.blocked;
+  const credited = facts.creditedInFull === true;
+  const stillAnnounced = debit?.returnResolution !== "represented" || (!facts.blocked && !credited);
   if (debit !== null && stillAnnounced) {
     return debitSettlement(debit);
+  }
+  // Après le débit : une facture prélevée PUIS créditée a bien été payée.
+  if (credited) {
+    return settlement("nothing_due", null, 0);
   }
   return facts.blocked
     ? settlement("processing", null, 0)

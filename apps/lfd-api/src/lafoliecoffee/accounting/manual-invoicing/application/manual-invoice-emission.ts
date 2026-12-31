@@ -5,6 +5,8 @@ import type { Invoice, InvoiceBuyerKind } from "../../../../invoicing/channels/b
 import { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
 import { InvoicePayLinkOpener } from "../../application/services/invoice-pay-link-opener.js";
 import { OrderInvoiceRequests } from "../../application/services/order-invoice-requests.js";
+import { InvoiceCollection } from "../../domain/entities/invoice-collection.js";
+import { InvoiceCollectionRepository } from "../../domain/ports/invoice-collection.repository.js";
 import { InvoiceNoticeHolder } from "../../domain/ports/invoice-notice-holds.js";
 import { OUTSIDE_LEDGER_ACTIVITY_ID } from "../domain/entities/accounting-activity.js";
 import { OutsideLedgerOnAccountError } from "../domain/errors/manual-invoice-issuance-errors.js";
@@ -39,7 +41,7 @@ export interface ManualEmissionRequest {
  * l'unité de travail de l'appelant : l'acheteur (un ponctuel neuf est créé
  * avec son compte), le moyen et son échéance, la facture et son numéro,
  * le lien de paiement d'une facture à la carte par lien, son activité
- * (`manual_invoice`), la retenue de l'e-mail en envoi manuel, et le fait
+ * (`manual_invoice`), son suivi au prélèvement si le client est prélevé, la retenue de l'e-mail en envoi manuel, et le fait
  * `invoice.manually_issued`.
  *
  * Les montants arrivent faits : l'émission d'une saisie les calcule juste
@@ -57,6 +59,7 @@ export class ManualInvoiceEmission {
     private readonly holder: InvoiceNoticeHolder,
     private readonly events: DomainEventPublisher,
     private readonly payLinks: InvoicePayLinkOpener,
+    private readonly collections: InvoiceCollectionRepository,
   ) {}
 
   /** @throws les refus de l'acheteur, du moyen et de l'émission, nommés. */
@@ -74,7 +77,7 @@ export class ManualInvoiceEmission {
       staffId: request.staffId,
       at,
     });
-    const terms = await this.terms.of(request.payment, buyer, {
+    const { awaitsCollection, ...terms } = await this.terms.of(request.payment, buyer, {
       legalEntityId,
       issuedOn: request.issuedOn,
       at,
@@ -100,6 +103,18 @@ export class ManualInvoiceEmission {
       activityId: request.context.activity.id,
       recordedAt: at,
     });
+    if (awaitsCollection) {
+      const { number, vat } = invoice.toState();
+      // Après l'activité : le suivi ne prend qu'une facture libre (clé étrangère).
+      await this.collections.saveAll([
+        InvoiceCollection.await({
+          invoiceId: request.invoiceId,
+          invoiceNumber: number,
+          amountCents: vat.totalCents,
+          issuedAt: at,
+        }),
+      ]);
+    }
     if (settings.noticeSending === "manual") {
       await this.holder.hold({
         invoiceId: request.invoiceId,

@@ -22,7 +22,8 @@ function sameSettings(left: ManualInvoiceSettings, right: ManualInvoiceSettings)
     left.defaultPaymentChoice === right.defaultPaymentChoice &&
     left.quoteValidityDays === right.quoteValidityDays &&
     left.sundryCustomersLedgerCode === right.sundryCustomersLedgerCode &&
-    left.noticeSending === right.noticeSending
+    left.noticeSending === right.noticeSending &&
+    left.directDebitOpen === right.directDebitOpen
   );
 }
 
@@ -30,7 +31,8 @@ function sameSettings(left: ManualInvoiceSettings, right: ManualInvoiceSettings)
  * **Règle la facture libre d'une société** (`plan-facture-libre.md`,
  * § 2.6 ter, § 2.10) : délai d'échéance, moyen proposé, validité d'un
  * devis, code « clients divers », envoi des factures (automatique ou
- * manuel ; absent de la saisie, celui en place est gardé). Des défauts : une
+ * manuel) et prélèvement ouvert ou non (l'un et l'autre, absents de la
+ * saisie, restent ceux en place). Des défauts : une
  * facture émise garde son échéance et sa retenue. Les réglages et leur fait au journal partent dans une
  * transaction ; des valeurs inchangées n'écrivent rien.
  *
@@ -62,11 +64,12 @@ export class SaveManualInvoiceSettingsHandler implements ICommandHandler<
     const at = this.clock.now();
     await this.uow.run(async () => {
       const current = await this.current.of(legalEntityId);
-      const { noticeSending, ...payload } = command.payload;
+      const { noticeSending, directDebitOpen, ...payload } = command.payload;
       const next = enteredManualInvoiceSettings({
         legalEntityId,
         ...payload,
         noticeSending: noticeSending ?? current.noticeSending,
+        directDebitOpen: directDebitOpen ?? current.directDebitOpen,
       });
       if (sameSettings(current, next)) {
         return;

@@ -1,7 +1,7 @@
 # Plan — la facture libre d'un client prélevé, dans son prochain prélèvement
 
-> 📝 **Plan validé par Hugo le 2026-12-30** (deux factures, un seul débit). **Lots P0, P1, P2a et P2b faits**
-> (le relevé, § 7, et la table, branchée sur rien) ; rien ne change à l'écran. Demandé le 2026-12-29 : « comment je
+> 📝 **Plan validé par Hugo le 2026-12-30** (deux factures, un seul débit). **Les cinq lots
+> sont faits** ; le prélèvement reste fermé tant que la société ne l'a pas allumé (§ 10). Demandé le 2026-12-29 : « comment je
 > fais pour une facture qui s'ajouterait au compte d'un client qui a une
 > périodicité ? ». Touche **l'argent**. Il prolonge
 > [`plan-facture-libre.md`](plan-facture-libre.md) (§ 2.6, « lot hors plan »).
@@ -148,7 +148,7 @@ La date vient du serveur, jamais d'un calcul à l'écran. Sur la fiche de la fac
 | P1  | ✅ 2026-12-30 — `invoice_collection`, l'agrégat `InvoiceCollection` et son dépôt, qui verrouille ce qu'il charge ; **branchés sur rien**. Pas de service à part : les gestes ont déjà leurs fichiers partagés (§ 7.1), P2a s'y branche |
 | P2a | ✅ 2026-12-30 — le lot (nouveau CHECK, aperçu, CSV, avertissements de date limite) et les gestes du lot, de la banque et des retours (§ 8). **Sans effet tant que P3 n'émet rien au prélèvement**                                      |
 | P2b | ✅ 2026-12-30 — virement reçu et contrôle de nuit, « réglée autrement » par facture, factures écartées, « Mes factures », argent bloqué, e-mail retenu signalé avant le dépôt (§ 9)                                                    |
-| P3  | L'émission et l'avoir : le refus tombe ; la carte et la fiche                                                                                                                                                                          |
+| P3  | ✅ 2026-12-31 — l'émission, l'avoir, la carte et la fiche (§ 10), derrière un réglage par société **éteint**                                                                                                                           |
 
 C'est une **seconde machine d'état**, avec tous ses gestes : un gros chantier.
 
@@ -189,11 +189,11 @@ l'arrêterait pour tout le monde.
 
 ## 5. Questions
 
-| #   | Question                                                                       | Pour            | Défaut              |
-| --- | ------------------------------------------------------------------------------ | --------------- | ------------------- |
-| Q1  | Deux factures et un seul débit ?                                               | Hugo            | ✅ oui (2026-12-30) |
-| Q2  | Une facture libre émise après la clôture attend-elle le prélèvement suivant ?  | Hugo            | oui                 |
-| Q3  | Le mandat signé couvre-t-il ce qui n'est pas une commande (buffet, location) ? | cabinet, banque | à vérifier avant P3 |
+| #   | Question                                                                       | Pour            | Défaut                                       |
+| --- | ------------------------------------------------------------------------------ | --------------- | -------------------------------------------- |
+| Q1  | Deux factures et un seul débit ?                                               | Hugo            | ✅ oui (2026-12-30)                          |
+| Q2  | Une facture libre émise après la clôture attend-elle le prélèvement suivant ?  | Hugo            | oui                                          |
+| Q3  | Le mandat signé couvre-t-il ce qui n'est pas une commande (buffet, location) ? | cabinet, banque | à vérifier avant d'allumer le réglage (§ 10) |
 
 ## 6. Ce que la contradiction a changé
 
@@ -343,3 +343,40 @@ par facture avec Hugo : une facture remise `due` à tort serait prélevée deux 
 - **Argent bloqué** : une facture libre écartée y compte, sauf celle d'un de nos restaurants.
 - **Avant le dépôt** : la carte du lot nomme les factures libres dont l'e-mail est encore
   retenu. C'est un avertissement, le dépôt reste possible.
+
+## 10. L'émission et l'avoir (P3, au présent)
+
+### 10.1 Le réglage
+
+« Prélever les factures libres « Au compte » des clients prélevés » : une case par société,
+dans Comptabilité › Entités juridiques › Facture libre (`direct_debit_open`), **éteinte par
+défaut**. À allumer quand la banque ou le cabinet a confirmé que le mandat couvre ce qui
+n'est pas une commande (Q3). L'éteindre n'arrête pas les factures déjà émises : elles sont
+prélevées. Pour en sortir une, avoir total ou « réglée autrement ».
+
+### 10.2 L'émission
+
+`ManualDirectDebit` juge, pour l'émission comme pour l'écran
+(`GET …/manual-invoices/on-account-terms`) : réglage allumé, pas un de nos restaurants,
+aucune autre société ne règle ses factures, mandat récurrent actif chez la société qui
+facture. L'échéance est le jour du prélèvement de la prochaine clôture **du client**. La
+facture (moyen `59`) et son suivi naissent dans la même transaction.
+
+Un refus bloque l'émission et se dit sur la carte : l'écran n'émet jamais un autre moyen que
+celui qu'il montre. Un devis se juge en devenant facture ; sa fiche annonce la date ou le
+refus.
+
+### 10.3 L'avoir
+
+| État                                     | Avoir                                                                                         |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `due`, `excluded`                        | total seulement : `nothing_due`, elle ne part plus                                            |
+| `batched`, `returned`                    | refusé : annuler le lot, ou traiter le retour d'abord                                         |
+| `collected`                              | permis ; le suivi **baisse d'autant** : renvoyée par la banque, elle ne redébite que le reste |
+| réglée autrement, par virement, en perte | permis, le suivi ne bouge pas                                                                 |
+
+Le remboursement d'une facture déjà prélevée se fait hors du système : sa fiche dit « à
+rembourser au client ». ⚠️ Ne pas rembourser avant le jour du débit : si la banque rejette le
+fichier entier, le client n'aura pas été débité.
+
+Une facture au prélèvement ne se range pas « Hors circuits ».

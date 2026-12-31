@@ -312,6 +312,41 @@ export interface ManualInvoiceDetailView extends ManualInvoiceSummaryView {
   readonly calculation: ManualInvoiceCalculationView;
   readonly notice: ManualInvoiceNoticeView;
   readonly creditNotes: readonly ManualCreditNoteDetailView[];
+  /** Son prélèvement ; `null` : elle n'y est pas. Absent d'une réponse d'avant ce champ. */
+  readonly collection?: ManualInvoiceCollectionView | null;
+}
+
+/** Où en est le prélèvement d'une facture libre émise « au compte ». */
+export interface ManualInvoiceCollectionView {
+  readonly state:
+    | "due"
+    | "batched"
+    | "excluded"
+    | "collected"
+    | "returned"
+    | "settled_otherwise"
+    | "settled_by_transfer"
+    | "written_off"
+    | "nothing_due";
+  /** `AAAA-MM-JJ` : le jour prévu, ou celui de son lot ; `null` : pas encore connu. */
+  readonly day: string | null;
+  /** Débitée, et pas renvoyée : un avoir total laisse alors une somme à rembourser. */
+  readonly debited: boolean;
+}
+
+/** `GET …/manual-invoices/on-account-terms` : ce que « Au compte » fera pour ce client. */
+export const manualOnAccountTermsQuerySchema = z.strictObject({
+  legalEntityId: z.string().min(1),
+  companyId: z.string().min(1),
+});
+export type ManualOnAccountTermsQuery = z.infer<typeof manualOnAccountTermsQuerySchema>;
+
+export interface ManualOnAccountTermsView {
+  readonly means: "sepa_debit" | "bank_transfer" | "card_link";
+  /** `AAAA-MM-JJ` du prochain prélèvement du client ; `null` hors prélèvement, ou refusé. */
+  readonly collectionDay: string | null;
+  /** Pourquoi « Au compte » est refusé, et quoi faire ; `null` : il est possible. */
+  readonly refusal: string | null;
 }
 
 /** Un acheteur ponctuel déjà saisi, pour pré-remplir une saisie. */

@@ -15,6 +15,14 @@
         [(value)]="choice"
       />
     }
+    @if (accountText(); as text) {
+      <fold-callout
+        appearance="inset"
+        [variant]="accountRefused() ? 'alert' : 'info'"
+        data-quote-account-terms
+        >{{ text }}</fold-callout
+      >
+    }
     @if (error(); as message) {
       <fold-callout appearance="inset" variant="alert" announce>{{ message }}</fold-callout>
     }
@@ -29,7 +37,9 @@
         [loading]="busy()"
         (confirmed)="convert.emit(choice())"
       >
-        <button foldButton icon="receipt" data-quote-invoice-action>Transformer en facture</button>
+        <button foldButton icon="receipt" data-quote-invoice-action [disabled]="accountRefused()">
+          Transformer en facture
+        </button>
       </fold-inline-confirm>
     </div>
   </div>

@@ -117,10 +117,13 @@ export const manualInvoiceSettingsPayloadSchema = z.object({
   sundryCustomersLedgerCode: z.string().max(CODE_MAX).nullable(),
   /** Absent (un écran d'avant l'envoi) : le réglage en place est gardé. */
   noticeSending: z.enum(MANUAL_NOTICE_SENDING_VALUES).optional(),
+  /** « Au compte » ouvert aux clients prélevés. Absent : le réglage en place est gardé. */
+  directDebitOpen: z.boolean().optional(),
 });
 export type ManualInvoiceSettingsPayload = z.infer<typeof manualInvoiceSettingsPayloadSchema>;
 
 export interface ManualInvoiceSettingsView extends ManualInvoiceSettingsPayload {
   readonly legalEntityId: string;
   readonly noticeSending: ManualNoticeSending;
+  readonly directDebitOpen: boolean;
 }

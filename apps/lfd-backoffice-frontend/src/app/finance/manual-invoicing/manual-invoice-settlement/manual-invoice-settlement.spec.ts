@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import type { FoldChoiceCardComponent } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
 import { ManualInvoiceSettlement } from './manual-invoice-settlement';
@@ -38,12 +39,20 @@ describe('ManualInvoiceSettlement', () => {
     ]);
   });
 
-  /** Hugo, 2026-12-29 : rien ne disait qu'elle ne rejoint pas la facture de période. */
-  it('dit que « au compte » reste à part de la facture de période', async () => {
-    const fixture = await render({ onAccount: true });
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Elle ne s’ajoute pas à sa facture de la semaine ou du mois',
-    );
+  it('ferme « au compte » avec le motif du serveur, sauf pour un devis', async () => {
+    const accountTerms = { means: 'sepa_debit', collectionDay: null, refusal: 'Aucun mandat.' };
+    const card = async (quote: boolean) => {
+      TestBed.resetTestingModule();
+      const fixture = await render({ onAccount: true, accountTerms, quote });
+      return fixture.debugElement
+        .queryAll(By.css('fold-choice-card'))
+        .map((node) => node.componentInstance as FoldChoiceCardComponent)
+        .find((candidate) => candidate.value() === 'on_account');
+    };
+
+    expect((await card(false))?.disabled()).toBe(true);
+    expect((await card(false))?.description()).toBe('Aucun mandat.');
+    expect((await card(true))?.disabled()).toBe(false);
   });
 
   it('montre l’échéance d’un virement, avec le délai de l’entité', async () => {

@@ -78,4 +78,18 @@ describe('le référentiel de la facture libre', () => {
     expect(sentence).toContain('virement par défaut');
     expect(sentence).toContain('clients divers non réglé');
   });
+
+  it('dit si le prélèvement des factures libres est ouvert', () => {
+    const { sentence } = renderFact(
+      fact('legal_entity.manual_invoice_settings_changed', 'legal_entity', {
+        subjectLabel: 'La Folie Douce SAS',
+        paymentDueDays: 30,
+        defaultPaymentChoice: 'transfer',
+        quoteValidityDays: 15,
+        sundryCustomersLedgerCode: null,
+        directDebitOpen: true,
+      }),
+    );
+    expect(sentence).toContain('prélèvement des factures libres ouvert');
+  });
 });

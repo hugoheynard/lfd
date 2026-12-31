@@ -1,4 +1,5 @@
 import {
+  CreditDuringCollectionError,
   InvoiceCollectionAmountError,
   InvoiceCollectionTransitionError,
   InvoiceSettlementNoteRequiredError,
@@ -15,7 +16,7 @@ export type InvoiceCollectionStateName =
   | "settled_otherwise"
   | "settled_by_transfer"
   | "written_off"
-  /** Annulée par un avoir total avant tout prélèvement : TERMINAL, montant 0. */
+  /** Annulée par un avoir total : TERMINAL, montant 0. */
   | "nothing_due";
 
 export interface InvoiceCollectionState {
@@ -154,10 +155,38 @@ export class InvoiceCollection {
     );
   }
 
-  /** `due` ou `excluded` → `nothing_due` : un avoir total l'a annulée. */
-  creditInFull(at: Date): void {
-    this.assertIn(OPEN, "sortir du prélèvement par un avoir total");
-    this.move({ ...OUT_OF_LINE, state: "nothing_due", amountCents: 0 }, at);
+  /**
+   * Un avoir est-il possible maintenant ? À demander AVANT de prendre son
+   * numéro. À prélever, seul l'avoir total l'est : le lot débiterait le montant
+   * d'avant un avoir partiel. Dans un lot ou revenue impayée, le geste en cours
+   * se finit d'abord.
+   *
+   * @throws {CreditDuringCollectionError}
+   */
+  assertCreditable(total: boolean): void {
+    const { state, invoiceNumber } = this.state;
+    if (state === "batched" || state === "returned") {
+      throw new CreditDuringCollectionError(invoiceNumber, state);
+    }
+    if ((state === "due" || state === "excluded") && !total) {
+      throw new CreditDuringCollectionError(invoiceNumber, "partial");
+    }
+  }
+
+  /**
+   * L'avoir vient d'être émis. Il baisse ce qui serait débité si la banque
+   * renvoyait une facture déjà prélevée ; entier, plus rien ne se prélève.
+   * Réglée hors du prélèvement ou passée en perte : rien à changer ici.
+   */
+  credited(creditedCents: number, at: Date): void {
+    if (!["due", "excluded", "collected"].includes(this.state.state)) {
+      return;
+    }
+    const left = this.state.amountCents - creditedCents;
+    this.move(
+      left > 0 ? { amountCents: left } : { ...OUT_OF_LINE, state: "nothing_due", amountCents: 0 },
+      at,
+    );
   }
 
   get invoiceId(): string {

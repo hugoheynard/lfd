@@ -58,6 +58,18 @@ import { ManualInvoiceTerms } from "../../manual-invoice-terms.js";
 import { ManualCreditNoteNotice } from "../../manual-credit-note-notice.js";
 import { CreditManualInvoiceHandler } from "../credit-manual-invoice.handler.js";
 import { IssueManualInvoiceHandler } from "../issue-manual-invoice.handler.js";
+import {
+  FakeCandidates,
+  FakeMandates,
+  MemoryInvoiceCollections,
+  Steps,
+} from "../../../../application/commands/__tests__/collection-doubles.js";
+import {
+  FixedModeDates,
+  FixedPayerModes,
+} from "../../../../application/commands/__tests__/monthly-invoice-doubles.js";
+import { FixedInHousePayers } from "../../../../../account/application/commands/__tests__/in-house-doubles.js";
+import { ManualDirectDebit } from "../../manual-direct-debit.js";
 import { recordingPayLinkOpener } from "../../../../application/services/__tests__/invoice-pay-link-doubles.js";
 
 /**
@@ -111,11 +123,13 @@ class Articles extends ManualInvoiceArticlesReader {
 export class Settings extends ManualInvoiceSettingsReader {
   sundryCode: string | null = "CDIVERS";
   noticeSending: ManualNoticeSending = "manual";
+  directDebitOpen = false;
   of(legalEntityId: string): Promise<ManualInvoiceSettings> {
     return Promise.resolve({
       ...defaultManualInvoiceSettings(legalEntityId),
       sundryCustomersLedgerCode: this.sundryCode,
       noticeSending: this.noticeSending,
+      directDebitOpen: this.directDebitOpen,
     });
   }
 }
@@ -240,14 +254,29 @@ export function manualWorld() {
     ids,
   );
   const payLinkOpener = recordingPayLinkOpener();
+  const collections = new MemoryInvoiceCollections();
+  const mandates = new FakeMandates();
+  const inHouse = new FixedInHousePayers();
+  const candidates = new FakeCandidates(new Steps());
+  const payerModes = new FixedPayerModes([]);
+  const directDebit = new ManualDirectDebit(
+    mandates,
+    new Creditors(),
+    inHouse,
+    candidates,
+    new FixedModeDates(),
+    payerModes,
+  );
+  const terms = new ManualInvoiceTerms(means, new Creditors(), directDebit);
   const emission = new ManualInvoiceEmission(
     requests,
     buyers,
-    new ManualInvoiceTerms(means, new Creditors()),
+    terms,
     recorder,
     holds,
     events,
     payLinkOpener.opener,
+    collections,
   );
   const handler = new IssueManualInvoiceHandler(
     preparation,
@@ -269,8 +298,14 @@ export function manualWorld() {
     new OncePerIntent(new InMemoryGestureIntentLedger(), clock),
     clock,
     ids,
+    collections,
   );
   return {
+    collections,
+    mandates,
+    candidates,
+    terms,
+    directDebit,
     handler,
     payLinks: payLinkOpener.links,
     preparation,

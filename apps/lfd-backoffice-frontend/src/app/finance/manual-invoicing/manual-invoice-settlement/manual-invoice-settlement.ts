@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import type { ManualOnAccountTermsView } from '@lfd/backoffice-contracts';
 import {
   FoldCardComponent,
   FoldChoiceCardComponent,
@@ -8,14 +9,15 @@ import {
   FoldTextareaComponent,
 } from 'fold-ng';
 
+import { accountDescription } from '../manual-invoice-account-terms';
 import { PAYMENT_CHOICE_LABELS } from '../manual-invoice-format';
 
 /**
  * **Règlement et livraison d'une saisie libre** (`plan-facture-libre.md`,
  * § 2.7, § 2.12 decies) : le moyen, l'échéance d'une facture par virement
  * ou la validité d'un devis — vides, celles de l'entité —, et la livraison.
- * « Au compte » n'est offert qu'à un client de l'annuaire, et sa carte dit que
- * la facture reste à part de celle de sa période.
+ * « Au compte » n'est offert qu'à un client de l'annuaire, et sa carte dit ce
+ * qui arrivera à ce client, ou pourquoi c'est refusé.
  */
 @Component({
   selector: 'app-manual-invoice-settlement',
@@ -44,6 +46,8 @@ export class ManualInvoiceSettlement {
   readonly quote = input(false);
   /** L'acheteur est un client de l'annuaire : « au compte » est offert. */
   readonly onAccount = input(false);
+  /** Ce que « au compte » fera pour lui, dit par le serveur ; `null` : pas encore lu. */
+  readonly accountTerms = input<ManualOnAccountTermsView | null>(null);
   /** Le moyen retenu est « offert ». */
   readonly offered = input(false);
   /** Le délai de paiement de l'entité, en jours. */
@@ -52,6 +56,14 @@ export class ManualInvoiceSettlement {
   readonly validityDays = input<number | null>(null);
 
   protected readonly labels = PAYMENT_CHOICE_LABELS;
+
+  protected readonly accountText = computed(() =>
+    accountDescription(this.accountTerms(), this.quote()),
+  );
+  /** Un devis se juge en devenant facture : sa carte prévient sans se fermer. */
+  protected readonly accountClosed = computed(
+    () => !this.quote() && (this.accountTerms()?.refusal ?? null) !== null,
+  );
 
   protected choosePayment(choice: string | null): void {
     if (choice !== null) {
