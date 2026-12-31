@@ -21,7 +21,7 @@ import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { FixedIdGenerator } from "../../../../../platform/id/fixed-id-generator.js";
 import { RecordedOverrides } from "../../../domain/ports/__tests__/item-limit-override-doubles.js";
 import { ShopTillParticularPlacement } from "../shop-till-particular-placement.js";
-import type { StaffPlacementBinding } from "../staff-order-placement.js";
+import type { StaffPlacementBinding } from "../staff-order-writing.js";
 
 /**
  * **Les passations du particulier saisies par l'équipe, partagées** par la

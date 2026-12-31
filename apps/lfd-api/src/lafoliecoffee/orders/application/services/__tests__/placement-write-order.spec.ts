@@ -35,7 +35,8 @@ import { openPlanGate } from "../../commands/__tests__/plan-doubles.js";
 import { OfferedParticularPlacement } from "../offered-particular-placement.js";
 import { type OrderDrafting, PLACEMENT_POLICY } from "../order-drafting.service.js";
 import { ShopTillParticularPlacement } from "../shop-till-particular-placement.js";
-import { type StaffPlacementBinding, StaffOrderPlacement } from "../staff-order-placement.js";
+import { StaffOrderPlacement } from "../staff-order-placement.js";
+import { type StaffPlacementBinding } from "../staff-order-writing.js";
 import { counterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.doubles.js";
 import { shelfCircuitOf } from "./shelf-circuit-doubles.js";
 

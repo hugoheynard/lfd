@@ -15,7 +15,7 @@ import type { DraftPolicy } from "../../../application/services/order-drafting.s
 import { OrderDrafting } from "../../../application/services/order-drafting.service.js";
 import { ensureMayOffer } from "../../../application/services/order-offering.js";
 import { ShopTillParticularPlacement } from "../../../application/services/shop-till-particular-placement.js";
-import type { StaffPlacementBinding } from "../../../application/services/staff-order-placement.js";
+import type { StaffPlacementBinding } from "../../../application/services/staff-order-writing.js";
 import { IdGenerator } from "../../../../../platform/id/id-generator.js";
 import { ItemLimitOverrideRecorder } from "../../../domain/ports/item-limit-override.recorder.js";
 import { OrderRepository } from "../../../domain/ports/order.repository.js";

@@ -5,7 +5,7 @@ import type {
   EventSupplyRequest,
 } from "../../../../events/channels/commerce/index.js";
 import { EventOrderNotPermittedError } from "../../domain/errors/event-order-errors.js";
-import { ORDINARY_STAFF_PLACEMENT, type StaffPlacementBinding } from "./staff-order-placement.js";
+import { ORDINARY_STAFF_PLACEMENT, type StaffPlacementBinding } from "./staff-order-writing.js";
 
 /** Ce que la saisie du comptoir dit de son règlement et de son jour. */
 interface CounterEntry {

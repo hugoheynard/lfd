@@ -1,24 +1,13 @@
-import { orderPretaxCents } from "@lfd/money";
-
 import type { AppConfig } from "../../../../platform/config/app-config.js";
-import type { UnitOfWork } from "../../../../platform/database/unit-of-work.js";
-import type { DomainEventPublisher } from "../../../../platform/events/domain-event-publisher.js";
-import type { IdGenerator } from "../../../../platform/id/id-generator.js";
-import type { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
-import type { Clock } from "../../../../platform/time/clock.js";
-import { CommerceOrderPlacedFact } from "../../../../delivery/channels/commerce/index.js";
 import type { PlannedColumnRecovery } from "../../../../recurring/channels/commerce/index.js";
 import type {
   CardPayments,
   PreparedCardPayment,
 } from "../../../../payment/channels/requests/index.js";
-import type { ExceededItemLimit } from "../../../order-cutoffs/index.js";
 import type { Order } from "../../domain/entities/order.js";
-import { OrderPlacedEvent } from "../../domain/events/order-placed.event.js";
-import type { ItemLimitOverrideRecorder } from "../../domain/ports/item-limit-override.recorder.js";
 import type { OrderCutoffWaiverGate } from "../../domain/ports/order-cutoff-waiver.gate.js";
 import type { OrderGuardReader } from "../../domain/ports/order-guard.reader.js";
-import type { OrderRepository, PlacedOrder } from "../../domain/ports/order.repository.js";
+import type { PlacedOrder } from "../../domain/ports/order.repository.js";
 import type { OrderRecipientReader } from "../../domain/ports/order-recipient.reader.js";
 import type { PayerCommitmentRequirements } from "../../domain/ports/payer-commitment-requirements.js";
 import {
@@ -26,8 +15,6 @@ import {
   NO_EXTERNAL_ORDER_NUMBER,
 } from "../../domain/ports/external-order-number-policy.js";
 import type { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
-import { justifyItemLimitOverrides } from "../../domain/services/item-limit-overrides.js";
-import { recordPlacementOverrides } from "./item-limit-override-recording.js";
 import { isCounterEntry } from "../../domain/services/order-supply-rules.js";
 import { paymentUrlFor } from "../../domain/services/payment-link.js";
 import { ensureTotalSeen } from "../../domain/services/seen-total.js";
@@ -38,9 +25,15 @@ import { takeExternalOrderNumber } from "./order-external-order-number.js";
 import { orderCardLabel, orderCardPayer } from "./order-card-label.js";
 import { ORDER_CARD_SUBJECT_TYPE, orderCardSubject, orderCardTag } from "./order-card-subject.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
-import { publishOrderOffered } from "./order-offering.js";
 import type { ShelfCircuit } from "./shelf-circuit.service.js";
 import { prepareStaffOrder } from "./staff-order-preparation.js";
+import {
+  passedLimitsOf,
+  type StaffOrderToWrite,
+  StaffOrderWriting,
+  type StaffOrderWritingPorts,
+  type StaffPlacementBinding,
+} from "./staff-order-writing.js";
 import { staffSettlementRefusal } from "./staff-settlement-refusal.js";
 import {
   NO_COUNTER_CEILING_CHECK,
@@ -50,21 +43,14 @@ import type { AdminPlaceOrderPayload } from "@lfd/contracts";
 import { PlannedColumnRecoveryUnwiredError } from "../../domain/errors/planned-column-recovery-unwired.error.js";
 
 /** Ce que la passation de l'équipe lit et écrit. */
-export interface StaffOrderPlacementPorts {
+export interface StaffOrderPlacementPorts extends StaffOrderWritingPorts {
   readonly guard: OrderGuardReader;
   readonly drafting: OrderDrafting;
-  readonly orders: OrderRepository;
   readonly payments: CardPayments;
-  readonly events: DomainEventPublisher;
   readonly config: AppConfig;
   readonly waivers: OrderCutoffWaiverGate;
-  readonly clock: Clock;
-  readonly unitOfWork: UnitOfWork;
-  readonly durable: DurablePublisher;
   readonly shelf: ShelfCircuit;
   readonly commitments: PayerCommitmentRequirements;
-  readonly overrides: ItemLimitOverrideRecorder;
-  readonly ids: IdGenerator;
   /** Le client de la commande, nommé chez le prestataire (le-pointage-stripe.md, § 7). */
   readonly recipients: OrderRecipientReader;
   /** Le plafond d'un compte du comptoir (§ 3.3) ; absent, aucun plafond n'est jugé. */
@@ -106,30 +92,6 @@ export interface StaffPlacementRequest {
 }
 
 /**
- * Ce qu'un cas d'usage écrit avec la commande, dans SA transaction : au début,
- * avant la journée tenue ; puis la commande écrite, avant que la clé
- * d'intention se scelle. Un refus de l'un annule la commande.
- */
-export interface StaffPlacementBinding {
-  readonly beforePlace: () => Promise<void>;
-  readonly afterPlace: (placed: PlacedOrder) => Promise<void>;
-}
-
-/** La saisie ordinaire : rien d'autre ne s'écrit avec la commande. */
-export const ORDINARY_STAFF_PLACEMENT: StaffPlacementBinding = {
-  beforePlace: () => Promise.resolve(),
-  afterPlace: () => Promise.resolve(),
-};
-
-/** Ce que la commande doit à son heure limite, à solder dans sa transaction. */
-interface DeadlineDebts {
-  readonly waiverUsed: string | null;
-  readonly exceeded: readonly ExceededItemLimit[];
-  /** Le motif des dépassements, `null` quand rien n'est dépassé. */
-  readonly overrideReason: string | null;
-}
-
-/**
  * **La passation par l'équipe, une fois l'intention réclamée** — partagée par
  * la saisie ordinaire (`PlaceOrderForCustomerHandler`) et la transformation
  * d'un reliquat (`ConvertBackorderHandler`), qui ne diffèrent que par leur
@@ -139,12 +101,16 @@ interface DeadlineDebts {
  *
  * Dans l'ordre : la composition ({@link prepareStaffOrder}), le motif d'une
  * limite passée, l'engagement budgétaire, la facture à part, le total vu, le règlement (le lien
- * part au prestataire HORS transaction), puis la transaction — la journée
- * tenue, la commande, la dérogation consommée, les limites consignées, la
- * carte rattachée, les faits, la clé scellée — et le fait de domaine.
+ * part au prestataire HORS transaction), puis l'écriture commune
+ * ({@link StaffOrderWriting}), où elle ajoute la dérogation consommée, la
+ * carte rattachée et la commande planifiée soldée.
  */
 export class StaffOrderPlacement {
-  constructor(private readonly ports: StaffOrderPlacementPorts) {}
+  private readonly writing: StaffOrderWriting;
+
+  constructor(private readonly ports: StaffOrderPlacementPorts) {
+    this.writing = new StaffOrderWriting(ports);
+  }
 
   async place(
     request: StaffPlacementRequest,
@@ -163,11 +129,7 @@ export class StaffOrderPlacement {
     );
     // Le motif d'une limite de produit passée, avant tout règlement : un
     // refus ici ne crée aucun lien et rend la clé d'intention.
-    const overrideReason = justifyItemLimitOverrides(
-      exceeded,
-      payload.itemLimitOverrideReason,
-      order.amounts().lines,
-    );
+    const passed = passedLimitsOf(order, exceeded, payload.itemLimitOverrideReason);
     // L'engagement budgétaire d'un payeur public (E2′) : l'estimation ne le
     // juge pas, la passation si — avant le règlement et le lien.
     await commitOrderBudget(order, payload.budgetCommitment, this.ports.commitments);
@@ -193,28 +155,17 @@ export class StaffOrderPlacement {
     // précède celui du compte sans crédit et ne crée aucun lien.
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);
     const intent = await this.settle(order, payload, request.chargesCounterAccounts ?? false);
-    const { placed, result } = await this.persist(
-      order,
-      request,
-      intent,
-      { waiverUsed, exceeded, overrideReason },
-      { binding, seal },
+    return this.write(
+      {
+        order,
+        staffUserId: request.staffUserId,
+        buyerUserId: payload.buyerUserId,
+        companyId: payload.companyId,
+        serviceDay: payload.requestedDeliveryDate,
+        passed,
+      },
+      { request, intent, waiverUsed, binding, seal },
     );
-    // Le fait de domaine porte l'ACHETEUR, pas le commercial : c'est bien ce
-    // client-là qui vient de commander, et le journal croissance compte des
-    // clients. Qui a saisi est sur la commande, où c'est une trace, pas un signal.
-    this.ports.events.publish(
-      new OrderPlacedEvent(
-        placed.id,
-        placed.orderNumber,
-        payload.buyerUserId,
-        payload.companyId,
-        order.totalCents,
-        orderPretaxCents(order.amounts()),
-        order.clientele,
-      ),
-    );
-    return result;
   }
 
   /** La réponse de la passation — celle que le rejeu rendra à l'identique. */
@@ -237,53 +188,39 @@ export class StaffOrderPlacement {
   }
 
   /**
-   * La commande et le fait qui fait situer son adresse (CA0), ensemble. La
-   * journée — ou, sur stock, la vitrine (plan du jour J, §12) — d'abord, sous
-   * son verrou : l'arrêt du plan ou une passation concurrente ne passent plus
-   * entre la composition et l'écriture (lot O3, S5). Un refus annule
-   * l'intention du lien, qui ne servirait plus à rien. La clé d'intention se
-   * scelle dans la même transaction : une commande écrite a toujours sa clé
-   * résolue.
+   * L'écriture commune, avec ce qu'une société a seule. Un refus annule l'intention du
+   * lien, qui ne servirait plus à rien.
    */
-  private async persist(
-    order: Order,
-    request: StaffPlacementRequest,
-    intent: PreparedCardPayment | null,
-    debts: DeadlineDebts,
-    {
-      binding,
-      seal,
-    }: {
+  private async write(
+    entry: StaffOrderToWrite,
+    own: {
+      readonly request: StaffPlacementRequest;
+      readonly intent: PreparedCardPayment | null;
+      readonly waiverUsed: string | null;
       readonly binding: StaffPlacementBinding;
       readonly seal: (result: PlaceOrderForCustomerResult) => Promise<void>;
     },
-  ): Promise<{ readonly placed: PlacedOrder; readonly result: PlaceOrderForCustomerResult }> {
-    const { payload } = request;
+  ): Promise<PlaceOrderForCustomerResult> {
     const { ports } = this;
+    const { request, intent, waiverUsed, binding, seal } = own;
     try {
-      return await ports.unitOfWork.run(async () => {
-        await binding.beforePlace();
-        await ports.drafting.holdSupply(order, payload.requestedDeliveryDate);
-        const written = await this.placeWithProvenance(order, request);
-        // La dérogation se dépense avec la commande : une course perdue
-        // annule l'une et l'autre, et la clé d'intention est rendue.
-        if (debts.waiverUsed !== null) {
-          await ports.waivers.consume(debts.waiverUsed, written.id, ports.clock.now());
-        }
-        await this.recordOverrides(written.id, request, debts);
-        if (intent !== null) {
-          await ports.payments.attach(orderCardSubject(written.id), intent, "first");
-        }
-        await ports.durable.publish(new CommerceOrderPlacedFact(written.id).durableFact());
-        // Le témoin d'une commande offerte : dans la même transaction que la commande.
-        await publishOrderOffered(ports.durable, order, written, {
-          buyerUserId: payload.buyerUserId,
-          staffUserId: request.staffUserId,
-        });
-        await binding.afterPlace(written);
-        const result = this.resultOf(written, order, payload, intent !== null);
-        await seal(result);
-        return { placed: written, result };
+      return await this.writing.write(entry, {
+        binding,
+        seal,
+        place: (order) => this.placeWithProvenance(order, request),
+        // La dérogation se dépense avec la commande : une course perdue annule
+        // l'une et l'autre, et la clé d'intention est rendue.
+        spend: async (placed) => {
+          if (waiverUsed !== null) {
+            await ports.waivers.consume(waiverUsed, placed.id, ports.clock.now());
+          }
+        },
+        attachPayment: async (placed) => {
+          if (intent !== null) {
+            await ports.payments.attach(orderCardSubject(placed.id), intent, "first");
+          }
+        },
+        resultOf: (placed) => this.resultOf(placed, entry.order, request.payload, intent !== null),
       });
     } catch (error) {
       if (intent !== null) {
@@ -320,24 +257,6 @@ export class StaffOrderPlacement {
       serviceDay: request.payload.requestedDeliveryDate,
     });
     return written;
-  }
-
-  /**
-   * Les limites de produit passées, consignées avec la commande : une ligne
-   * par SKU, qui, pourquoi et la limite telle qu'elle jugeait.
-   */
-  private async recordOverrides(
-    orderId: string,
-    request: StaffPlacementRequest,
-    debts: DeadlineDebts,
-  ): Promise<void> {
-    await recordPlacementOverrides(this.ports, {
-      orderId,
-      staffUserId: request.staffUserId,
-      serviceDay: request.payload.requestedDeliveryDate,
-      exceeded: debts.exceeded,
-      reason: debts.overrideReason,
-    });
   }
 
   /**

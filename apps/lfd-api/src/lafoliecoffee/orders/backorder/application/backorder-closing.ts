@@ -1,6 +1,6 @@
 import type { Journal } from "../../../../platform/journal/journal.js";
 import type { Clock } from "../../../../platform/time/clock.js";
-import type { StaffPlacementBinding } from "../../application/services/staff-order-placement.js";
+import type { StaffPlacementBinding } from "../../application/services/staff-order-writing.js";
 import type { Backorder } from "../domain/entities/backorder.js";
 import { BackorderNotFoundError } from "../domain/errors/backorder-errors.js";
 import type { BackorderRepository } from "../domain/ports/backorder.repository.js";

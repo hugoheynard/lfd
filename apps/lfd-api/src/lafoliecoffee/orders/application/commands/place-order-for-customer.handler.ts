@@ -15,10 +15,8 @@ import { ShelfCircuit } from "../services/shelf-circuit.service.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
 import { PayerCommitmentRequirements } from "../../domain/ports/payer-commitment-requirements.js";
 import { ensureMayOffer } from "../services/order-offering.js";
-import {
-  ORDINARY_STAFF_PLACEMENT,
-  StaffOrderPlacement,
-} from "../services/staff-order-placement.js";
+import { StaffOrderPlacement } from "../services/staff-order-placement.js";
+import { ORDINARY_STAFF_PLACEMENT } from "../services/staff-order-writing.js";
 import {
   PlaceOrderForCustomerCommand,
   type PlaceOrderForCustomerResult,

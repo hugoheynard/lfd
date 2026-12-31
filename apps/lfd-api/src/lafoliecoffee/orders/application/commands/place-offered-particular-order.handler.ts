@@ -14,7 +14,7 @@ import { OrderRepository } from "../../domain/ports/order.repository.js";
 import { OfferedParticularPlacement } from "../services/offered-particular-placement.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
 import { ensureMayOffer } from "../services/order-offering.js";
-import { ORDINARY_STAFF_PLACEMENT } from "../services/staff-order-placement.js";
+import { ORDINARY_STAFF_PLACEMENT } from "../services/staff-order-writing.js";
 import {
   OFFERED_PARTICULAR_PLACEMENT_REPLAY,
   offeredParticularPlacementIntent,
