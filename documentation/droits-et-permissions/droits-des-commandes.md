@@ -308,7 +308,7 @@ les routes des bacs avec le colisage.
 | `DELETE /admin/order-cutoff-waivers/:id`     | `b2b_order_waivers:write` |
 
 **Back-office** : la saisie de commande propose la dérogation si
-`can('b2b_order_waivers:write')` (`nouvelle-commande-page.ts`).
+`can('b2b_order_waivers:write')` (`late-order/late-order.ts`).
 
 ## `b2b_settings` — Ouverture de la boutique et heures limites
 

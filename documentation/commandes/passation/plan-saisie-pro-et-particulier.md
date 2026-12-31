@@ -1,6 +1,6 @@
 # Plan — une seule saisie pour les pros et les particuliers
 
-> **Plan, 2026-12-30. L0 à L5a bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
+> **Plan, 2026-12-30. L0 à L5 et L7 bâtis sur `dev` ; reste L6 et D7.** Demandé par Hugo le 2026-12-30, qui a
 > constaté que les capacités diffèrent entre pro et particulier. L'existant décrit
 > ici a été ouvert dans le code le même jour. Contredit par `vitruve` : trois
 > objections bloquantes et huit sérieuses, reprises dans les lots (§ 6).
@@ -208,7 +208,7 @@ flowchart TB
   | `order-entry-shell/`                                     | refus, articles, panier à droite ou barre du bas          |
   | `EstimateDesk`                                           | le montant, son délai, son échec, « Recalculer »          |
   | `OrderPlacing`                                           | l'envoi, une fois par geste, et la sortie de chaque refus |
-  | `DraftKeeper`                                            | le brouillon du client, quand et par qui                  |
+  | `DraftKeeper`, `draft-notice/`                           | le brouillon du client, quand et par qui                  |
   | `AcheminementCommande`                                   | retrait et livraison                                      |
   | `panier-lines/`, `limit-override/`, `panier-validation/` | le panier                                                 |
 
@@ -330,18 +330,20 @@ Aucune donnée à défaire.
   par les deux paniers ; `ParticularCart` ne fait plus que les assembler.
   La validation du particulier passe en tête, comme pour un pro.
 
-#### L5 — La page, commune (L5a ✅, L5b à faire)
+#### L5 — La page, commune ✅
 
-- **Change** : les pièces communes de la page. Le particulier passe d'abord
-  (**L5a**), le pro ensuite (**L5b**), quand L5a a servi en production. Le
-  brouillon commun prend le meilleur des deux : l'auteur dit (l'API ne rend au pro
-  que l'identifiant du salarié, `savedByStaffId` : un nom s'y ajoute), une lecture en échec
-  dite sans fermer la page, jamais un panier écrasé.
+- **Change** : les pièces communes de la page. Le particulier d'abord
+  (**L5a**), le pro ensuite (**L5b**), dans son propre commit : il se met en production
+  à part. Le brouillon commun prend le meilleur des deux : une lecture en échec dite
+  sans fermer la page, jamais un panier écrasé. Reste à dire l'auteur chez un pro :
+  l'API ne rend que `savedByStaffId`.
 - **Découpé** : l'acheminement sépare ses règles (`acheminement-commande/state/` : nature
   de la commande, point de retrait, retrait sur stock, adresse, heure de livraison) de
   ses champs ; la page du particulier sépare ses lectures (`particular-readings.ts`), sa
-  saisie (`particular-entry-state.ts`), son brouillon (`particular-drafting.ts`) et son
-  tiroir (`particular-cart-drawer.ts`). Les deux pages de reliquat prennent
+  saisie (`particular-entry-state.ts`), son brouillon (`particular-drafting.ts`) ;
+  celle des pros, dans `pro/`, ses lectures, sa vente sur stock, son brouillon et ce qui
+  suit la commande. `cart-drawer.ts` et `draft-notice/` servent aux deux, et
+  `panier-commande/state/` tient les règles du panier d'un pro. Les deux pages de reliquat prennent
   `EstimateDesk` : un montant qui ne vient pas se dit et se recalcule.
 - **À tenir** : les adresses, `?point=`, `?retour=`, `?brouillon=`,
   `?evenement=&bon=` et les gardes de routes ne changent pas. « Client suivant » et
@@ -371,11 +373,12 @@ API ancienne ignorerait une livraison offerte et la facturerait.
   d'un pro. Une e2e suit une telle commande jusqu'à sa facture.
 - **Retour arrière** : l'écran d'abord, l'API ensuite.
 
-#### L7 — L'écriture, au serveur (D7, D8)
+#### L7 — L'écriture, au serveur (D8 ✅, D7 à faire)
 
 - **Change** : les trois passations écrivent la même suite — le cas d'usage, la
   journée tenue, la commande, les limites consignées, le fait, la clé scellée, puis
-  l'événement. Cette suite devient un seul service. Chacune garde sa préparation,
+  l'événement. Cette suite est un seul service, `StaffOrderWriting`
+  (`staff-order-writing.ts`). Chacune garde sa préparation,
   son mur, son règlement et sa route. La saisie pro y ajoute ce qu'elle a seule : la
   dérogation dépensée, la carte rattachée et rendue en cas d'échec, la commande
   planifiée soldée.
