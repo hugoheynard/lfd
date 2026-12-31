@@ -1,0 +1,56 @@
+@if (inputs().payerIsInHouse()) {
+  <fold-callout variant="info" data-in-house-payer>
+    <strong>Commande interne — sans facturation</strong>&nbsp;: un de nos restaurants, rien à
+    régler.
+  </fold-callout>
+} @else if (inputs().payerIsPublic()) {
+  <fold-callout variant="info" data-public-payer>
+    <strong>Organisme public</strong>&nbsp;: au compte, facture Chorus.
+  </fold-callout>
+  <app-budget-commitment-fields
+    [requirements]="inputs().commitmentRequirements()"
+    [requirementsFailed]="inputs().commitmentRequirementsFailed()"
+    [standing]="rules().commitmentStanding()"
+    [number]="rules().commitmentNumber()"
+    (numberChange)="inputs().draft().typeCommitmentNumber($event)"
+    [(serviceCode)]="inputs().draft().commitmentServiceCode"
+  />
+} @else {
+  <fieldset class="pan-settle">
+    <legend class="pan-label">Règlement</legend>
+    @for (mode of rules().modes(); track mode) {
+      <label class="pan-radio" [class.is-off]="mode === 'account' && !inputs().settlesOnAccount()">
+        <input
+          type="radio"
+          name="settlement"
+          [value]="mode"
+          [checked]="rules().settlement() === mode"
+          [disabled]="mode === 'account' && !inputs().settlesOnAccount()"
+          (change)="settlementChange.emit(mode)"
+        />
+        <span>{{ labels[mode] }}</span>
+      </label>
+    }
+  </fieldset>
+  @if (shelfEntry() && rules().modes().includes('link')) {
+    <!-- Le lien tient la part de vitrine le temps du règlement, puis la rend. -->
+    <p class="pan-proposed" data-shelf-link-hold>
+      Par lien : à régler sous 30 min, sinon la commande est annulée et le stock remis en vitrine.
+    </p>
+  }
+  @if (rules().settlement() === 'offered') {
+    <app-offer-reason-fields
+      data-offer
+      [(nature)]="inputs().draft().offerNature"
+      [(note)]="inputs().draft().offerNote"
+      [(notifyCustomer)]="inputs().draft().offerNotifiesCustomer"
+    />
+  }
+}
+@if (rules().separateInvoiceOffered()) {
+  <fold-checkbox
+    [label]="separateInvoiceLabel"
+    [(checked)]="inputs().draft().separateInvoice"
+    data-separate-invoice
+  />
+}

@@ -1,10 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
-  type ElementRef,
   inject,
   Injector,
   input,
@@ -13,88 +13,53 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import type {
+  BudgetCommitmentRequirementsView,
+  CustomerAudience,
+  DeliveryAddressView,
+  DeliveryAvailabilityView,
+  DeliveryZoneView,
+  PickupAddressView,
+} from '@lfd/contracts';
+import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
   FoldCardComponent,
-  FoldCheckboxComponent,
   FoldElementTitleComponent,
-  FoldInputComponent,
-  FoldSelectComponent,
   FoldTabPanelComponent,
   FoldTabsComponent,
   type FoldTabItem,
 } from 'fold-ng';
-import {
-  STAFF_SETTLEMENT_LABELS,
-  type BudgetCommitmentRequirementsView,
-  type CustomerAudience,
-  type DeliveryAddressView,
-  type DeliveryAvailabilityView,
-  type DeliveryZoneView,
-  type PickupAddressView,
-  type StaffSettlement,
-} from '@lfd/contracts';
-import { type AdminOrderEstimateView } from '@lfd/backoffice-contracts';
-import { NgTemplateOutlet } from '@angular/common';
-import { narrowViewport } from '../../../shared/viewport/narrow-viewport';
-import { PermissionsStore } from '../../../auth/permissions.store';
 
-import {
-  budgetCommitmentGaps,
-  commitmentOnQuote,
-  commitmentStandingOf,
-  proposedCommitmentNumber,
-} from '../../budget-commitment';
-import {
-  EXTERNAL_ORDER_NUMBER_HINT,
-  EXTERNAL_ORDER_NUMBER_LABEL,
-  externalOrderNumberLengthIssue,
-} from '../../external-order-number';
-import { SEPARATE_INVOICE_LABEL, separateInvoiceOffered } from '../../separate-invoice';
-import { BudgetCommitmentFields } from '../../budget-commitment-fields/budget-commitment-fields';
+import { PermissionsStore } from '../../../auth/permissions.store';
+import { narrowViewport } from '../../../shared/viewport/narrow-viewport';
 import type { CartStore } from '../cart.store';
+import type { OrderDraft } from '../draft-payload';
 import type { DraftStore } from '../draft.store';
-import { buyerOf, composedDraftOf, type OrderDraft } from '../draft-payload';
-import { entryKindOf, todayLabelOf } from '../immediate-pickup';
-import {
-  estimatedLines,
-  estimateRowsOf,
-  estimateSummary,
-  isBlockingRefusal,
-  planArrestNoteOf,
-} from '../order-estimate';
-import { buyerName } from '../buyer-name';
-import type { OrderEntryBuyer } from '../order-entry-customer';
-import {
-  AcheminementCommande,
-  type FulfillmentChoice,
-} from '../acheminement-commande/acheminement-commande';
-import {
-  closedProductsText,
-  exceededSummaryOf,
-  itemLimitBlockerOf,
-  itemLimitNoticesOf,
-} from '../item-limits';
 import { LimitOverride } from '../limit-override/limit-override';
 import { MontantsPanier } from '../montants-panier/montants-panier';
-import { OfferReasonFields } from '../offer-reason-fields/offer-reason-fields';
+import type { OrderEntryBuyer } from '../order-entry-customer';
+import type { PanierView } from '../panier-blockers';
 import { PanierLines } from '../panier-lines/panier-lines';
 import { PanierValidation } from '../panier-validation/panier-validation';
-import { panierBlockersOf, type PanierBlocker, type PanierView } from '../panier-blockers';
+import { PanierSettings } from './panier-settings/panier-settings';
+import { PanierEntry } from './state/panier-entry';
+import { PanierEstimate } from './state/panier-estimate';
+import type { PanierInputs } from './state/panier-inputs';
+import { panierIssuesOf } from './state/panier-issues';
+import { PanierSettlementRules } from './state/panier-settlement-rules';
 
 export type { OrderDraft } from '../draft-payload';
 export type { PanierBlocker, PanierView } from '../panier-blockers';
 
-/** L'acheminement tant que le sélecteur n'a rien émis — le temps d'un rendu. */
-const NO_FULFILLMENT: FulfillmentChoice = {
-  method: 'pickup',
-  pickupAddressId: null,
-  deliveryAddress: null,
-  saveToBook: false,
-  window: null,
-  issue: 'Acheminement non déterminé.',
-};
+/** Le tiroir d'un téléphone : une colonne, donc la bascule. */
+const SPLIT_MIN_MEDIA = '(max-width: 767px)';
+
+/** Ce que l'écran ne calcule PAS, dit près du titre ; en une ligne au téléphone. */
+const TOTALS_LATER =
+  'Prix du catalogue en attendant ceux de ce client : ils s’affichent, avec les remises, la livraison et le total, dès que le retrait ou la livraison est choisi.';
+const TOTALS_LATER_SHORT = 'Prix du catalogue jusqu’au choix du retrait.';
 
 /**
  * La colonne de droite : **le panier et ce qui l'accompagne**.
@@ -117,35 +82,27 @@ const NO_FULFILLMENT: FulfillmentChoice = {
  * TVA et TTC tels que la passation les écrirait. Les recopier ici donnerait deux
  * règles d'arrondi, donc un écart d'un centime devant le client.
  */
-/** Le tiroir d'un téléphone : une colonne, donc la bascule. */
-const SPLIT_MIN_MEDIA = '(max-width: 767px)';
-
 @Component({
   selector: 'app-panier-commande',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
-    AcheminementCommande,
-    BudgetCommitmentFields,
     FoldButtonComponent,
     FoldCalloutComponent,
     FoldCardComponent,
-    FoldCheckboxComponent,
     FoldElementTitleComponent,
-    FoldInputComponent,
-    FoldSelectComponent,
-    LimitOverride,
-    MontantsPanier,
-    OfferReasonFields,
-    PanierLines,
-    PanierValidation,
     FoldTabPanelComponent,
     FoldTabsComponent,
+    LimitOverride,
+    MontantsPanier,
+    PanierLines,
+    PanierSettings,
+    PanierValidation,
   ],
   templateUrl: './panier-commande.html',
   styleUrl: './panier-commande.scss',
 })
-export class PanierCommande {
+export class PanierCommande implements PanierInputs {
   readonly cart = input.required<CartStore>();
   /** Le brouillon : les décisions qui ne sont pas des articles. */
   readonly draft = input.required<DraftStore>();
@@ -215,86 +172,6 @@ export class PanierCommande {
    */
   readonly externalOrderNumberAccepted = input(false);
 
-  protected readonly externalOrderNumberLabel = EXTERNAL_ORDER_NUMBER_LABEL;
-  protected readonly externalOrderNumberHint = EXTERNAL_ORDER_NUMBER_HINT;
-  /** Trop longue : dit sous le champ, et la validation attend. */
-  protected readonly externalOrderNumberIssue = computed(() =>
-    this.externalOrderNumberAccepted()
-      ? externalOrderNumberLengthIssue(this.draft().externalOrderNumber())
-      : null,
-  );
-
-  /** L'engagement en cours de la société, jugé contre la journée choisie. */
-  protected readonly commitmentStanding = computed(() =>
-    commitmentStandingOf(
-      this.commitmentRequirements()?.currentCommitment ?? null,
-      this.draft().requestedDate(),
-    ),
-  );
-  /** Le numéro saisi, sinon celui de l'engagement en cours. */
-  protected readonly commitmentNumber = computed(() =>
-    this.draft().commitmentNumberFor(proposedCommitmentNumber(this.commitmentStanding())),
-  );
-
-  /** Ce que l'écran ne calcule PAS, dit près du sous-total. */
-  protected readonly TOTALS_LATER =
-    'Prix du catalogue en attendant ceux de ce client : ils s’affichent, avec les remises, la livraison et le total, dès que le retrait ou la livraison est choisi.';
-
-  protected readonly amounts = computed(() => this.estimate()?.amounts ?? null);
-
-  /**
-   * Le détail des montants, par la règle de toute commande (`orderTotalRows`) :
-   * au compte le seul HT (F5), au lien TVA et TTC. `null` sans estimation.
-   */
-  protected readonly totalRows = computed(() =>
-    estimateRowsOf(this.amounts(), {
-      settlement: this.settlement(),
-      method: this.fulfillment().method,
-      pickupAddressId: this.fulfillment().pickupAddressId,
-      pickups: this.pickups(),
-    }),
-  );
-
-  /** « 7 articles · Total HT … » au compte, « … Total TTC … » au lien. */
-  protected readonly summary = computed(() =>
-    estimateSummary(this.cart().itemCount(), this.totalRows()),
-  );
-
-  /** La phrase « calculés à la validation » — sans objet dès que l'estimation est là. */
-  /** La même chose en une ligne, pour le téléphone (Hugo, 2026-11-28). */
-  protected readonly TOTALS_LATER_SHORT = 'Prix du catalogue jusqu’au choix du retrait.';
-  protected readonly later = computed(() =>
-    this.amounts() === null
-      ? this.handheld()
-        ? this.TOTALS_LATER_SHORT
-        : this.TOTALS_LATER
-      : null,
-  );
-  /** La note du téléphone, ouverte sur un geste. */
-  protected readonly noteOpen = signal(false);
-
-  /** Les lignes au prix de l'estimation, prix barré compris, quand elle est là. */
-  protected readonly shownLines = computed(() =>
-    estimatedLines(this.cart().pricedLines(), this.amounts()),
-  );
-
-  /** Ce que la passation jugera sous verrou : dit, sans retenir la validation. */
-  protected readonly warnings = computed(() => {
-    const estimate = this.estimate();
-    if (estimate === null) {
-      return [];
-    }
-    const refusal = estimate.refusal;
-    const soft = refusal !== null && !isBlockingRefusal(refusal) ? [refusal] : [];
-    return [...soft, ...estimate.warnings].map((notice) => notice.message);
-  });
-  /** L'heure limite est passée et le plan attend : ce que devient la commande. */
-  protected readonly planArrestNote = computed(() =>
-    planArrestNoteOf(
-      this.estimate()?.cutoff ?? null,
-      this.settlement() === 'link' && !this.payerIsPublic() && !this.payerIsInHouse(),
-    ),
-  );
   /** Le point du comptoir quand le « Retrait immédiat » est proposé — relayé à l'acheminement. */
   readonly counterPlaceId = input<string | null>(null);
   /**
@@ -324,20 +201,52 @@ export class PanierCommande {
   /** Mettre la saisie de côté — c'est la page qui enregistre. */
   readonly saveDraft = output();
 
-  /** Le mot de chaque ligne fermée par la limite de son produit, par SKU. */
-  protected readonly limitNotices = computed(() =>
-    itemLimitNoticesOf(this.estimate()?.cutoff ?? null),
+  private readonly permissions = inject(PermissionsStore);
+
+  /** Ses entrées, telles que ses parties les lisent. */
+  protected readonly self: PanierInputs = this;
+  protected readonly entry = new PanierEntry(this);
+  protected readonly rules = new PanierSettlementRules(
+    this,
+    computed(() => this.permissions.can('b2b_offer_order:write')),
   );
+  protected readonly estimated = new PanierEstimate(this, this.entry);
+  protected readonly blockers = computed(() =>
+    panierIssuesOf(this, this.entry, this.rules, this.estimated),
+  );
+
+  /** La validation demande une confirmation explicite. */
+  protected readonly confirming = signal(false);
+
   /**
-   * « Des produits ont dépassé leur limite… » : les lignes que l'équipe peut
-   * passer outre, nommées ensemble en tête, ou `null` s'il n'y en a pas.
+   * Les deux vues du panier (Hugo, 2026-11-03). Pas de bascule automatique au premier
+   * ajout : retirer les réglages de sous les yeux du commercial serait la surprise.
    */
-  protected readonly exceededSummary = computed(() =>
-    exceededSummaryOf(
-      this.shownLines().filter((line) => this.limitNotices().get(line.sku)?.kind === 'exceeded'),
-      this.draft().requestedDate(),
-    ),
-  );
+  protected readonly viewTabs: FoldTabItem<PanierView>[] = [
+    { key: 'settings', label: 'Paramétrer la commande', icon: 'sliders' },
+    { key: 'lines', label: 'Voir le panier', icon: 'list' },
+  ];
+  readonly view = signal<PanierView>('settings');
+  private readonly injector = inject(Injector);
+  private readonly settings = viewChild(PanierSettings);
+
+  /** Sous cette largeur, le tiroir est trop étroit pour deux colonnes. */
+  protected readonly handheld = narrowViewport(SPLIT_MIN_MEDIA);
+
+  /**
+   * Réglages et lignes côte à côte, sans bascule : dans le tiroir (sans en-tête) d'un
+   * écran de tablette (Hugo, 2026-11-21). Ailleurs, la bascule.
+   */
+  protected readonly split = computed(() => !this.headed() && !this.handheld());
+
+  /** Pourquoi le prix attend — `null` dès que l'estimation est là. */
+  protected readonly later = computed(() => {
+    if (this.estimated.amounts() !== null) {
+      return null;
+    }
+    return this.handheld() ? TOTALS_LATER_SHORT : TOTALS_LATER;
+  });
+
   constructor() {
     // Un refus « motif manquant » ramène au champ, qui vit dans la vue des lignes.
     effect(() => {
@@ -351,193 +260,22 @@ export class PanierCommande {
     });
   }
 
-  /**
-   * L'acheminement résolu par le sélecteur. Le seul état que la colonne garde
-   * pour elle : c'est une **dérivation** du brouillon et des points/zones connus,
-   * pas une décision de plus.
-   */
-  protected readonly fulfillment = computed<FulfillmentChoice>(
-    () => this.draft().fulfillment() ?? NO_FULFILLMENT,
-  );
-  /** La validation demande une confirmation explicite — cf. `blockers`. */
-  protected readonly confirming = signal(false);
-
-  protected readonly requestedDate = computed(() => this.draft().requestedDate());
-  protected readonly note = computed(() => this.draft().note());
-  protected readonly settlement = computed(() => this.draft().settlement());
-
-  protected readonly separateInvoiceLabel = SEPARATE_INVOICE_LABEL;
-  /** La case « Facturer cette commande à part » a lieu d'être. */
-  protected readonly separateInvoiceOffered = computed(() =>
-    separateInvoiceOffered({
-      settlement: this.settlement(),
-      payerIsInHouse: this.payerIsInHouse(),
-      onPeriodQuote: commitmentOnQuote(this.commitmentRequirements()),
-    }),
-  );
-
-  private readonly permissions = inject(PermissionsStore);
-  /**
-   * Offrir est un droit à part (`b2b_offer_order:write`) : saisir une commande
-   * ne suffit pas. Sans lui, le choix « Offerte » n'est pas montré — le serveur
-   * le refuserait de toute façon.
-   */
-  protected readonly canOffer = computed(() => this.permissions.can('b2b_offer_order:write'));
-
-  protected readonly labels = STAFF_SETTLEMENT_LABELS;
-  /**
-   * L'ordre des modes à l'écran : le compte d'abord, quand il est ouvert, parce
-   * que c'est le régime négocié. Une liste typée et non deux littéraux dans le
-   * gabarit — le compilateur vérifie alors l'indexation des libellés.
-   */
-  protected readonly settlementModes = computed<readonly StaffSettlement[]>(() => [
-    'account',
-    ...(this.linkOffered() ? (['link'] as const) : []),
-    ...(this.canOffer() ? (['offered'] as const) : []),
-  ]);
-
-  /** Le choix par défaut : le détenteur, sinon le premier membre venu. */
-  protected readonly buyer = computed<string | null>(() =>
-    buyerOf(this.draft().buyerUserId(), this.buyers()),
-  );
-
-  /** La nature que la saisie applique — chaque raccourci à sa porte. */
-  protected readonly entryKind = computed(() =>
-    entryKindOf(this.draft().entry(), this.counterPlaceId() !== null),
-  );
-
-  /** Le raccourci du comptoir est-il choisi ? */
-  protected readonly immediate = computed(() => this.entryKind() === 'immediate');
-
-  /** La « Commande sur stock », retrait ou livraison : le jour est aujourd'hui, imposé. */
-  protected readonly shelfEntry = computed(() => this.entryKind() === 'shelf');
-
-  /** « aujourd’hui, dimanche 29 novembre » — le jour imposé, dit au lieu d'être choisi. */
-  protected readonly todayLabel = todayLabelOf(new Date());
-
-  /** Retrait ou livraison : la date demandée ne désigne pas la même chose. */
-  protected readonly dateLabel = computed(() =>
-    this.fulfillment().method === 'delivery' ? 'Livraison souhaitée le' : 'Retrait souhaité le',
-  );
-
-  /**
-   * Ce qui empêche de valider, dit en clair. Une liste et non un booléen : un
-   * bouton grisé sans raison oblige à deviner ce qui manque.
-   */
-  protected readonly blockers = computed<readonly PanierBlocker[]>(() => {
-    const limit = itemLimitBlockerOf(
-      this.estimate()?.cutoff ?? null,
-      this.draft().itemLimitOverriding(),
-      this.draft().itemLimitReason(),
-    );
-    const issues = panierBlockersOf({
-      empty: this.cart().isEmpty(),
-      hasBuyer: this.buyer() !== null,
-      requestedDate: this.draft().requestedDate(),
-      fulfillmentIssue: this.fulfillment().issue,
-      shelfIssue: this.entryKind() === 'scheduled' ? null : this.shelfIssue(),
-      settlement: this.settlement(),
-      linkOffered: this.linkOffered(),
-      settlesOnAccount: this.settlesOnAccount(),
-      canOffer: this.canOffer(),
-      offerNature: this.draft().offerNature(),
-      offerNote: this.draft().offerNote(),
-      payerIsPublic: this.payerIsPublic(),
-      payerIsInHouse: this.payerIsInHouse(),
-      commitmentGaps: budgetCommitmentGaps(
-        this.commitmentRequirements(),
-        this.commitmentNumber(),
-        this.draft().commitmentServiceCode(),
-      ),
-      refusal: this.estimate()?.refusal ?? null,
-      closedProducts: closedProductsText(
-        this.estimate()?.cutoff ?? null,
-        this.cart().pricedLines(),
-      ),
-    });
-    const reference = this.externalOrderNumberIssue();
-    return [
-      ...issues,
-      ...(limit === null ? [] : [{ text: limit, view: 'lines' as const }]),
-      ...(reference === null ? [] : [{ text: reference, view: 'settings' as const }]),
-    ];
-  });
-
-  protected readonly canPlace = computed(
-    () => this.blockers().length === 0 && !this.submitting() && this.estimateReady(),
-  );
-
-  /**
-   * Les deux vues du panier (Hugo, 2026-11-03). Pas de bascule automatique au
-   * premier ajout : l'ajout se fait depuis la colonne de gauche, et l'en-tête
-   * dit déjà le compte et le sous-total — retirer les réglages de sous les yeux
-   * du commercial serait la surprise.
-   */
-  protected readonly viewTabs: FoldTabItem<PanierView>[] = [
-    { key: 'settings', label: 'Paramétrer la commande', icon: 'sliders' },
-    { key: 'lines', label: 'Voir le panier', icon: 'list' },
-  ];
-  readonly view = signal<PanierView>('settings');
-
-  private readonly injector = inject(Injector);
-  private readonly dateInput = viewChild<ElementRef<HTMLInputElement>>('dateInput');
-
-  /**
-   * « Changer la date », depuis le refus « trop tard » : la vue du paramétrage,
-   * et le curseur sur le jour — le champ n'existe qu'une fois la vue rendue.
-   */
+  /** « Changer la date », depuis le refus « trop tard » : les réglages, curseur sur le jour. */
   protected changeDate(): void {
     this.view.set('settings');
-    afterNextRender(() => this.dateInput()?.nativeElement.focus(), { injector: this.injector });
-  }
-
-  /** Sous cette largeur, le tiroir est trop étroit pour deux colonnes. */
-  protected readonly handheld = narrowViewport(SPLIT_MIN_MEDIA);
-
-  /**
-   * Réglages et lignes côte à côte, sans bascule : dans le tiroir (sans
-   * en-tête) d'un écran de tablette, qui a la largeur de deux colonnes
-   * (Hugo, 2026-11-21). La colonne du large et le téléphone gardent la bascule.
-   */
-  protected readonly split = computed(() => !this.headed() && !this.handheld());
-
-  /** Une date tapée est un choix : elle cesse d'être une proposition. */
-  protected onDate(value: string): void {
-    this.draft().requestedDate.set(value);
-    this.draft().dateProposed.set(false);
-  }
-
-  protected onFulfillment(choice: FulfillmentChoice): void {
-    this.draft().fulfillment.set(choice);
-    // Changer d'acheminement change ce qu'on s'apprêtait à confirmer.
-    this.confirming.set(false);
-  }
-
-  protected onSettlement(value: StaffSettlement): void {
-    this.draft().chooseSettlement(value);
-    // Changer de mode de règlement rouvre la confirmation : c'est précisément la
-    // décision qu'on demandait de confirmer.
-    this.confirming.set(false);
+    // Les réglages n'existent qu'une fois leur vue rendue.
+    afterNextRender(() => this.settings()?.focusDate(), { injector: this.injector });
   }
 
   protected submit(): void {
-    const draft = composedDraftOf({
-      buyerUserId: this.buyer(),
-      fulfillment: this.draft().fulfillment(),
-      requestedDate: this.requestedDate(),
-      note: this.note(),
-      settlement: this.settlement(),
-      offerNature: this.draft().offerNature(),
-      offerNote: this.draft().offerNote(),
-      offerNotifiesCustomer: this.draft().offerNotifiesCustomer(),
-      entry: this.entryKind(),
-      empty: this.cart().isEmpty(),
-    });
-    if (draft === null || !this.canPlace()) {
-      return;
+    const draft = this.entry.composed();
+    if (
+      draft !== null &&
+      this.blockers().length === 0 &&
+      !this.submitting() &&
+      this.estimateReady()
+    ) {
+      this.place.emit(draft);
     }
-    this.place.emit(draft);
   }
-
-  protected readonly nameOf = buyerName;
 }

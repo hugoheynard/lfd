@@ -1,0 +1,108 @@
+<div class="pan-form">
+  <fold-select
+    label="Commande portée par"
+    [hint]="
+      handheld()
+        ? ''
+        : 'Elle appartient au compte ' +
+          inputs().companyName() +
+          ' ; cette personne en est l’interlocuteur, et la destinataire d’un éventuel lien de règlement.'
+    "
+    [value]="entry().buyer() ?? ''"
+    (valueChange)="draft().buyerUserId.set($event)"
+  >
+    @for (member of inputs().buyers(); track member.userId) {
+      <option [value]="member.userId">{{ nameOf(member) }}</option>
+    }
+  </fold-select>
+
+  <app-acheminement-commande
+    [pickups]="inputs().pickups()"
+    [addresses]="inputs().addresses()"
+    [zones]="inputs().zones()"
+    [deliveryAvailability]="inputs().deliveryAvailability()"
+    [audience]="inputs().audience()"
+    [preferredPickupId]="inputs().preferredPickupId()"
+    [draft]="draft()"
+    [canKeepAddress]="inputs().canKeepAddress()"
+    [counterPlaceId]="inputs().counterPlaceId()"
+    [shelfOffered]="true"
+    [shelfSourceLabel]="inputs().shelfSourceLabel()"
+    (choiceChange)="onFulfillment($event)"
+  />
+
+  <!-- `<input type="date">` en natif : Signal Forms ne couvre pas les dates, et
+     le contrôle du navigateur bat tout masque maison. Absent au retrait
+     immédiat : la journée y est aujourd'hui, posée par le raccourci. Dit,
+     et non choisi, au retrait sur stock : la vitrine est celle du jour. -->
+  @if (entry().shelfEntry()) {
+    <p class="pan-field" data-shelf-today>
+      <span class="pan-label">Jour</span>
+      <span>{{ todayLabel }}</span>
+    </p>
+  } @else if (!entry().immediate()) {
+    <label class="pan-field">
+      <span class="pan-label">{{ dateLabel() }}</span>
+      <input
+        #dateInput
+        type="date"
+        [value]="draft().requestedDate()"
+        (change)="onDate($any($event.target).value)"
+      />
+      @if (draft().dateProposed()) {
+        <span class="pan-proposed" data-date-proposed>
+          Proposée : demain. À confirmer avec le client.
+        </span>
+      }
+    </label>
+  }
+
+  <!-- Au téléphone, la note s'ouvre sur un geste (Hugo, 2026-11-28) ; une
+       note déjà écrite reste ouverte. -->
+  @if (handheld() && !noteOpen() && draft().note() === '') {
+    <button
+      foldButton
+      emphasis="soft"
+      intent="neutral"
+      size="sm"
+      icon="plus"
+      class="pan-note-open"
+      (click)="noteOpen.set(true)"
+    >
+      Ajouter une note
+    </button>
+  } @else {
+    <label class="pan-field">
+      <span class="pan-label">Note</span>
+      <textarea
+        rows="2"
+        placeholder="Ce que l'atelier doit savoir."
+        [value]="draft().note()"
+        (input)="draft().note.set($any($event.target).value)"
+      ></textarea>
+    </label>
+  }
+
+  <!-- La référence de commande du client, si sa société en donne (plan du
+       numéro externe, § 2) : facultative, elle part avec la passation. -->
+  @if (inputs().externalOrderNumberAccepted()) {
+    <fold-input
+      [label]="referenceLabel"
+      [hint]="referenceHint"
+      [optional]="true"
+      [value]="draft().externalOrderNumber()"
+      (valueChange)="draft().externalOrderNumber.set($event)"
+      data-external-order-number
+    />
+    @if (rules().referenceIssue(); as issue) {
+      <fold-callout variant="warning" data-external-order-number-too-long>{{ issue }}</fold-callout>
+    }
+  }
+
+  <app-panier-settlement
+    [inputs]="inputs()"
+    [rules]="rules()"
+    [shelfEntry]="entry().shelfEntry()"
+    (settlementChange)="onSettlement($event)"
+  />
+</div>
