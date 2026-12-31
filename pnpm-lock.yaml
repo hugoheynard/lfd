@@ -331,6 +331,9 @@ importers:
       '@lfd/folie-event-contracts':
         specifier: workspace:*
         version: link:../../packages/folie-event-contracts
+      '@lfd/front-ops':
+        specifier: workspace:*
+        version: link:../../packages/front-ops
       '@stripe/stripe-js':
         specifier: 'catalog:'
         version: 9.13.0

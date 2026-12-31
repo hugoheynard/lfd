@@ -1,7 +1,14 @@
 @if (found(); as evening) {
   <main>
     @if (evening.posterUrl; as poster) {
-      <img class="poster" [src]="poster" alt="" width="1200" height="675" fetchpriority="high" />
+      <img
+        class="poster"
+        [src]="poster | mediaWidth: 900"
+        alt=""
+        width="1200"
+        height="675"
+        fetchpriority="high"
+      />
     }
     <header>
       <h1>{{ evening.title.fr }}</h1>

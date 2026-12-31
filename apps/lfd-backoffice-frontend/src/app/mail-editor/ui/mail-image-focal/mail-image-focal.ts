@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import { DEFAULT_IMAGE_FOCAL, type ImageFocal } from '@lfd/mail-blocks';
 import { FoldIdService } from 'fold-ng';
 
@@ -18,6 +19,7 @@ import { focalLabel, nudgedFocal } from '../../rules/mail-image-framing';
 @Component({
   selector: 'app-mail-image-focal',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MediaWidthPipe],
   templateUrl: './mail-image-focal.html',
   styleUrl: './mail-image-focal.scss',
 })

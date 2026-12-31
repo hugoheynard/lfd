@@ -977,6 +977,14 @@
       "watch": ["apps/**", "packages/**", "dev-toolbox/gates/tolerant-search-debt.json"]
     },
     {
+      "name": "light-images",
+      "script": "dev-toolbox/gates/light-images.mjs",
+      "holds": "Une image du fonds se demande à la largeur où on l'affiche (`mediaWidth` dans la balise, ou `sizedMedia`), jamais dans son format d'origine ; une image qui n'en vient pas est inscrite avec sa raison.",
+      "since": "2026-12-31",
+      "doc": "documentation/ops/cloudflare-images.md",
+      "watch": ["apps/**", "packages/**"]
+    },
+    {
       "name": "gate-quality",
       "script": "dev-toolbox/gates/gate-quality.mjs",
       "holds": "Une porte rouge dit où, au même format partout : ✗ et ✓ seulement, une `doc` au catalogue, chaque violation par `flag()` avec sa ligne (ou `// sans ligne : <raison>`) ; la dette des portes pas encore au format ne peut que décroître.",

@@ -69,7 +69,7 @@
           ) {
             <li class="choice">
               @if (choice.thumbnailUrl; as url) {
-                <img class="thumb" [src]="url" alt="" />
+                <img class="thumb" [src]="url | mediaWidth: 360" alt="" />
               } @else {
                 <span class="thumb thumb-none"><fold-icon name="package" [size]="16" /></span>
               }

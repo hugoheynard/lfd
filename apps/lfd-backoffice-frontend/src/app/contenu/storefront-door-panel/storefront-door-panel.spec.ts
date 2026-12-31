@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { StorefrontImage } from '@lfd/contracts';
+import { sizedMedia } from '@lfd/front-ops/media-source';
 import { FoldPanelHostService } from 'fold-ng';
 import { describe, expect, it } from 'vitest';
 
@@ -75,7 +76,7 @@ describe('StorefrontDoorPanel', () => {
   it('avec photo : l’aperçu, son alternative, et « Retirer » rend `null`', () => {
     const { root, emitted, button } = setup(DOOR);
     const img = root.querySelector('img');
-    expect(img?.getAttribute('src')).toBe(DOOR.url);
+    expect(img?.getAttribute('src')).toBe(sizedMedia(DOOR.url, 720));
     expect(img?.getAttribute('alt')).toBe('La porte');
     button('Retirer')?.click();
     expect(emitted).toEqual([null]);

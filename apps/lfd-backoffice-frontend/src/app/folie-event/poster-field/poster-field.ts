@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import { FoldButtonComponent, FoldElementTitleComponent, FoldPanelHostService } from 'fold-ng';
 
 import { PosterPicker, type PosterPickerData } from '../poster-picker/poster-picker';
@@ -7,7 +8,7 @@ import { PosterPicker, type PosterPickerData } from '../poster-picker/poster-pic
 @Component({
   selector: 'app-fe-poster-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, FoldElementTitleComponent],
+  imports: [FoldButtonComponent, FoldElementTitleComponent, MediaWidthPipe],
   templateUrl: './poster-field.html',
   styleUrl: './poster-field.scss',
 })

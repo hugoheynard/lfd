@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import type { FocalPoint } from '@lfd/pim-contracts';
 import { FoldButtonComponent, FoldPageSectionComponent } from 'fold-ng';
 
@@ -16,7 +17,7 @@ import { focalAt, percentLabel } from '../../rules/image-pointing';
 @Component({
   selector: 'app-focal-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldPageSectionComponent, FoldButtonComponent],
+  imports: [FoldPageSectionComponent, FoldButtonComponent, MediaWidthPipe],
   templateUrl: './focal-section.html',
   styleUrl: './focal-section.scss',
 })

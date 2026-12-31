@@ -35,7 +35,7 @@
       <span class="event" [attr.data-event]="row.id">
         @if (row.posterUrl) {
           <!-- Le titre est à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
-          <img class="poster" [src]="row.posterUrl" alt="" loading="lazy" />
+          <img class="poster" [src]="row.posterUrl | mediaWidth: 360" alt="" loading="lazy" />
         } @else {
           <span class="poster none"><fold-icon name="calendar" size="sm" /></span>
         }

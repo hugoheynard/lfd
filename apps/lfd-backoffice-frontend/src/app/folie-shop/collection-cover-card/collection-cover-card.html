@@ -21,7 +21,7 @@
     </fold-element-title>
 
     @if (coverUrl(); as url) {
-      <img class="cover" [src]="url" alt="" loading="lazy" />
+      <img class="cover" [src]="url | mediaWidth: 720" alt="" loading="lazy" />
       @if (editable()) {
         <div class="actions">
           <button

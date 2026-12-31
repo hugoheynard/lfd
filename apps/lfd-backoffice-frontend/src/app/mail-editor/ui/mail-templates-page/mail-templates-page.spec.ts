@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import type { MailCharterSettings, MailEditorListItem, MailSpace } from '@lfd/mail-blocks';
 import { HttpErrorResponse } from '@angular/common/http';
 import type { StaffPermission } from '@lfd/backoffice-contracts';
+import { sizedMedia } from '@lfd/front-ops/media-source';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../../auth/permissions.store';
@@ -139,7 +140,7 @@ describe('MailTemplatesPage — les e-mails', () => {
     expect(lfc?.querySelectorAll('[data-swatch]')).toHaveLength(4);
     expect(lfc?.querySelector('[data-logo]')).toBeNull();
     const logo = element.querySelector<HTMLImageElement>('[data-space="lfd"] [data-logo]');
-    expect(logo?.getAttribute('src')).toBe('https://img/lfd.png');
+    expect(logo?.getAttribute('src')).toBe(sizedMedia('https://img/lfd.png', 360));
     expect(logo?.getAttribute('alt')).toBe('LFD');
   });
 

@@ -6,6 +6,7 @@ import {
   CdkDropList,
 } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,
@@ -66,6 +67,7 @@ export function movedImages(
     FoldCardComponent,
     FoldElementTitleComponent,
     ReorderHandle,
+    MediaWidthPipe,
   ],
   templateUrl: './product-gallery-card.html',
   styleUrl: './product-gallery-card.scss',

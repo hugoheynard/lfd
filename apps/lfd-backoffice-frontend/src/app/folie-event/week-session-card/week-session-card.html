@@ -9,7 +9,7 @@
   <time class="hours" [attr.datetime]="session().startsAt">{{ hours() }}</time>
   @if (session().posterUrl; as poster) {
     <!-- Le titre est écrit dessous : l'affiche n'ajoute rien pour qui ne la voit pas. -->
-    <img class="poster" [src]="poster" alt="" loading="lazy" />
+    <img class="poster" [src]="poster | mediaWidth: 720" alt="" loading="lazy" />
   } @else {
     <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
   }

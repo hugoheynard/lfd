@@ -27,11 +27,13 @@ flowchart LR
 - **La lecture ne passe jamais par nous** : le domaine média pointe sur le
   bucket. La sortie R2 est gratuite, et le coût de service ne dépend pas du
   trafic du backend.
-- **Ni la boutique, ni la grille de la médiathèque, ni les visuels d’une fiche
-  (galerie, sélecteur, aperçu) ne demandent l’original** :
-  `packages/front-ops/src/media-source.ts` réécrit
-  l'URL en transformation (`width`, `format=auto`, `fit=scale-down`,
-  `onerror=redirect`) et pose un `srcset`.
+- **Aucun écran ne demande l’original** : l’URL est réécrite en transformation
+  (`width`, `format=auto`, `fit=scale-down`, `onerror=redirect`) par
+  `packages/front-ops/src/media-source.ts`, ou dans la balise par le pipe
+  `mediaWidth` (`packages/front-ops/src/media-width.pipe.ts`), qui n’accepte que
+  les largeurs communes. La porte `light-images` refuse une balise qui l’oublie.
+- **Deux chemins servent encore l’original** : le repli `onerror=redirect`, quand
+  la transformation échoue (§3), et le HTML des e-mails, que la porte ne lit pas.
 
 ---
 

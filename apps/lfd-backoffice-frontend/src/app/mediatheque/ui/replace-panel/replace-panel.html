@@ -10,7 +10,7 @@
   <fold-page-section title="L’image actuelle" [headingLevel]="3" stack>
     <div class="current">
       <span class="thumb">
-        <img [src]="from().url" alt="" [style.object-position]="fromPosition()" />
+        <img [src]="from().url | mediaWidth: 720" alt="" [style.object-position]="fromPosition()" />
       </span>
       <span class="name">{{ fromLabel() }}</span>
     </div>
@@ -48,14 +48,22 @@
       <div class="swap">
         <figure class="side">
           <span class="frame">
-            <img [src]="from().url" alt="" [style.object-position]="fromPosition()" />
+            <img
+              [src]="from().url | mediaWidth: 720"
+              alt=""
+              [style.object-position]="fromPosition()"
+            />
           </span>
           <figcaption>Avant · {{ fromLabel() }}</figcaption>
         </figure>
         <fold-icon name="arrow-right" class="arrow" />
         <figure class="side">
           <span class="frame">
-            <img [src]="chosen.image.url" alt="" [style.object-position]="toPosition()" />
+            <img
+              [src]="chosen.image.url | mediaWidth: 720"
+              alt=""
+              [style.object-position]="toPosition()"
+            />
           </span>
           <figcaption>Après · {{ labelOf(chosen.image) }}</figcaption>
         </figure>

@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 import type { FolieEventCompanyView, FolieEventEventRowView } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   type FoldBadgeVariant,
   FoldBadgeComponent,
@@ -51,6 +52,7 @@ interface Badge {
     FoldIconComponent,
     FoldMeterComponent,
     WeekSessionCard,
+    MediaWidthPipe,
   ],
   templateUrl: './event-week-list.html',
   styleUrl: './event-week-list.scss',

@@ -1,7 +1,7 @@
 <figure class="figure">
   <img
     class="picture"
-    [src]="image().url"
+    [src]="image().url | mediaWidth: 720"
     [alt]="image().alt"
     [style.object-position]="position()"
   />

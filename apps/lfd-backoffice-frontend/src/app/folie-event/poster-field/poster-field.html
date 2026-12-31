@@ -1,7 +1,7 @@
 <div class="poster">
   <fold-element-title [title]="title()" />
   @if (url(); as source) {
-    <img class="image" [src]="source" [alt]="alt()" loading="lazy" />
+    <img class="image" [src]="source | mediaWidth: 720" [alt]="alt()" loading="lazy" />
   } @else {
     <p class="none">{{ none() }}</p>
   }

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { FolieEventWeekSessionView } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -31,6 +32,7 @@ import { fillingRate } from '../data/week';
     FoldMeterComponent,
     FoldSurfaceDirective,
     RouterLink,
+    MediaWidthPipe,
   ],
   providers: [DoorScan],
   templateUrl: './week-headliner.html',

@@ -1,6 +1,6 @@
 <div class="headliner" foldSurface="chrome" [attr.data-headliner]="session().sessionId">
   @if (session().posterUrl; as poster) {
-    <img class="backdrop" [src]="poster" alt="" />
+    <img class="backdrop" [src]="poster | mediaWidth: 360" alt="" />
   }
   <span class="veil"></span>
   <span class="words">
@@ -54,7 +54,7 @@
   </span>
   @if (session().posterUrl; as poster) {
     <!-- Le titre est écrit à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
-    <img class="poster" [src]="poster" alt="" />
+    <img class="poster" [src]="poster | mediaWidth: 720" alt="" />
   } @else {
     <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
   }

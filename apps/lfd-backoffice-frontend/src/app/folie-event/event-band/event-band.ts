@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { FolieEventEventView, FolieEventSeatsView } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   type FoldBadgeVariant,
   FoldBadgeComponent,
@@ -43,6 +44,7 @@ import { TicketingService } from '../data/ticketing.service';
     FoldIconComponent,
     FoldMeterComponent,
     RouterLink,
+    MediaWidthPipe,
   ],
   providers: [DoorScan],
   templateUrl: './event-band.html',

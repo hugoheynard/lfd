@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import type { FolieEventDashboardView } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import { FoldMeterComponent, type FoldMeterTone } from 'fold-ng';
 
 import { startLabel } from '../data/labels';
@@ -14,7 +15,7 @@ const NEARLY_FULL = 90;
 @Component({
   selector: 'app-fe-week-figures',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldMeterComponent, RouterLink],
+  imports: [FoldMeterComponent, RouterLink, MediaWidthPipe],
   templateUrl: './week-figures.html',
   styleUrl: './week-figures.scss',
 })

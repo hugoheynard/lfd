@@ -77,7 +77,7 @@
       @if (storedImage(); as image) {
         <app-operation-image [image]="image" />
       } @else if (imageUrl(); as url) {
-        <img class="preview" [src]="url" alt="" />
+        <img class="preview" [src]="url | mediaWidth: 720" alt="" />
         <p class="said">Nouvelle image : son texte alternatif sera celui de la médiathèque.</p>
       }
       @if (!locked()) {

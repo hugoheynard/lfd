@@ -124,7 +124,7 @@
     @if (info().image; as image) {
       <img
         class="preview"
-        [src]="image.url"
+        [src]="image.url | mediaWidth: 720"
         [alt]="textIn(image.alt, 'fr')"
         [style.object-position]="positionOf(image.focal)"
       />
@@ -148,7 +148,7 @@
       @if (inheritedImage(); as image) {
         <img
           class="preview"
-          [src]="image.url"
+          [src]="image.url | mediaWidth: 720"
           [alt]="image.alt"
           [style.object-position]="positionOf(image.focal)"
         />

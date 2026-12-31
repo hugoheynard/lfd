@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { CommerceOperationView } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 
 /**
  * L'image d'une opération, avec le texte alternatif de la MÉDIATHÈQUE et
@@ -9,6 +10,7 @@ import type { CommerceOperationView } from '@lfd/backoffice-contracts';
 @Component({
   selector: 'app-operation-image',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MediaWidthPipe],
   templateUrl: './operation-image.html',
   styleUrl: './operation-image.scss',
 })

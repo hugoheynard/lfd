@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import type { LibraryMediaView } from '@lfd/pim-contracts';
 import {
   FoldButtonComponent,
@@ -72,6 +73,7 @@ import {
     FoldLoadingStateComponent,
     LibraryChoice,
     ReplaceDeposit,
+    MediaWidthPipe,
   ],
   // La recherche dans le fonds vit ICI, pas dans `app-library-choice` : revenir
   // au choix après une désignation retrouve la recherche telle qu'on l'a laissée.

@@ -88,7 +88,12 @@
               @if (charterOf(space) !== null) {
                 <div class="mt-charter" data-charter-preview>
                   @if (logoOf(space); as logo) {
-                    <img class="mt-logo" data-logo [src]="logo.src" [alt]="logo.alt" />
+                    <img
+                      class="mt-logo"
+                      data-logo
+                      [src]="logo.src | mediaWidth: 360"
+                      [alt]="logo.alt"
+                    />
                   }
                   <ul class="mt-swatches" aria-label="Couleurs de la charte">
                     @for (swatch of swatchesOf(space); track swatch.label) {

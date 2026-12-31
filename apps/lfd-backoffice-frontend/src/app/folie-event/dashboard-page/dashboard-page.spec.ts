@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { FolieEventDashboardView, StaffPermission } from '@lfd/backoffice-contracts';
+import { sizedMedia } from '@lfd/front-ops/media-source';
 import { describe, expect, it, vi } from 'vitest';
 
 import { dashboard, weekSession } from '../__tests__/dashboard-fixtures';
@@ -48,7 +49,7 @@ describe('DashboardPage', () => {
     const tuesday = root.querySelector('[data-day="2027-01-05"]');
     expect(root.querySelectorAll('[data-day]')).toHaveLength(7);
     expect(tuesday?.querySelector('img')?.getAttribute('src')).toBe(
-      'https://media.test/fondance.jpg',
+      sizedMedia('https://media.test/fondance.jpg', 720),
     );
     for (const text of ['mardi', '5 janvier', '19:30 – 23:30', 'Fondance', '30 / 120']) {
       expect(tuesday?.textContent).toContain(text);

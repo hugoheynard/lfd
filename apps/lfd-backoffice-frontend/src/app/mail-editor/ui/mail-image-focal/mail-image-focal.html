@@ -10,7 +10,7 @@
       (keydown)="onKeydown($event)"
       data-focal-target
     >
-      <img [src]="src()" alt="" />
+      <img [src]="src() | mediaWidth: 720" alt="" />
       <span
         class="reticle"
         [style.left.%]="point().x * 100"

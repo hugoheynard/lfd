@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import type { FolieShopProductView, FolieShopVocabulariesView } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   type FoldPanelDefaults,
   FoldButtonComponent,
@@ -35,6 +36,7 @@ export interface ProductPreviewData {
     FoldCalloutComponent,
     FoldPanelBodyComponent,
     FoldPanelHeaderComponent,
+    MediaWidthPipe,
   ],
   templateUrl: './product-preview.html',
   styleUrl: './product-preview.scss',

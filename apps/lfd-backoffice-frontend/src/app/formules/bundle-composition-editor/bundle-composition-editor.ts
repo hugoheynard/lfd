@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import type { BundleChoiceCandidateView } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -40,6 +41,7 @@ import {
     FoldEmptyStateComponent,
     FoldIconComponent,
     FoldInputComponent,
+    MediaWidthPipe,
   ],
   templateUrl: './bundle-composition-editor.html',
   styleUrl: './bundle-composition-editor.scss',

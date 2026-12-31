@@ -8,7 +8,7 @@
        fraction fausse. Le fond de scène, lui, porte les bandes. -->
   <div class="stage">
     <span class="target" (click)="point($event)">
-      <img [src]="url()" alt="" />
+      <img [src]="url() | mediaWidth: 720" alt="" />
       @if (focal(); as point) {
         <span class="reticle" [style.left.%]="point.x * 100" [style.top.%]="point.y * 100"></span>
       }
@@ -19,7 +19,7 @@
     @for (crop of crops; track crop.format.short) {
       <figure class="crop">
         <span class="frame" [style.aspect-ratio]="crop.format.css">
-          <img [src]="url()" alt="" [style.object-position]="objectPosition()" />
+          <img [src]="url() | mediaWidth: 720" alt="" [style.object-position]="objectPosition()" />
         </span>
         <figcaption>{{ crop.label }} · {{ crop.format.short }}</figcaption>
       </figure>

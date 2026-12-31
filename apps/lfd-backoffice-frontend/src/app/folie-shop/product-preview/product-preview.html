@@ -19,7 +19,7 @@
     @if (gallery().length > 0) {
       <ul class="gallery" aria-label="Galerie">
         @for (url of gallery(); track url) {
-          <li><img class="image" [src]="url" alt="" loading="lazy" /></li>
+          <li><img class="image" [src]="url | mediaWidth: 720" alt="" loading="lazy" /></li>
         }
       </ul>
     } @else {

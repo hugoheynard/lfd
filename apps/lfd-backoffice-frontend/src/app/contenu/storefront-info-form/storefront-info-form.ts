@@ -12,6 +12,7 @@ import type {
   StorefrontInfoAction,
   StorefrontText,
 } from '@lfd/contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldButtonComponent,
   FoldButtonIconComponent,
@@ -101,6 +102,7 @@ type InheritedField = 'badge' | 'title' | 'lede' | 'image';
     FoldListboxComponent,
     FoldTextareaComponent,
     FoldViewToggleComponent,
+    MediaWidthPipe,
   ],
   templateUrl: './storefront-info-form.html',
   styleUrl: './storefront-info-form.scss',

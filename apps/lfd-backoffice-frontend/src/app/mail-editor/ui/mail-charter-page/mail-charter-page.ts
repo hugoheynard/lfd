@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { httpErrorMessage } from '@lfd/endpoints';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   isMailSpace,
   MAIL_SPACE_LABELS,
@@ -112,6 +113,7 @@ const NO_VIOLATIONS: readonly MailCharterViolation[] = [];
     MailCharterHistory,
     MailCharterPreview,
     MailSpaceTabs,
+    MediaWidthPipe,
   ],
   templateUrl: './mail-charter-page.html',
   styleUrl: './mail-charter-page.scss',

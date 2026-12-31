@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldButtonComponent,
   FoldCardComponent,
@@ -22,7 +23,7 @@ import {
 @Component({
   selector: 'app-collection-cover-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, FoldCardComponent, FoldElementTitleComponent],
+  imports: [FoldButtonComponent, FoldCardComponent, FoldElementTitleComponent, MediaWidthPipe],
   templateUrl: './collection-cover-card.html',
   styleUrl: './collection-cover-card.scss',
 })

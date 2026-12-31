@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { afterNextRender, Component, computed, effect, inject, input, signal } from '@angular/core';
 import type { FolieEventLiveSaleView } from '@lfd/folie-event-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -47,6 +48,7 @@ const resaleKey = (ticketTypeId: string): string => `revente:${ticketTypeId}`;
     MissingPage,
     PurchaseForm,
     RegistrationForm,
+    MediaWidthPipe,
   ],
   templateUrl: './event-page.html',
   styleUrl: './event-page.scss',

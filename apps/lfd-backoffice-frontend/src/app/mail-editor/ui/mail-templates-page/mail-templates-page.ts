@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { httpErrorMessage } from '@lfd/endpoints';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   MAIL_SPACES,
   type MailCharterSettings,
@@ -62,6 +63,7 @@ interface CharterSwatch {
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     RouterLink,
+    MediaWidthPipe,
   ],
   templateUrl: './mail-templates-page.html',
   styleUrl: './mail-templates-page.scss',

@@ -17,7 +17,7 @@
     <ng-template #option let-o>
       <span class="option">
         @if (o.value.thumbnailUrl; as url) {
-          <img class="thumb" [src]="url" alt="" />
+          <img class="thumb" [src]="url | mediaWidth: 360" alt="" />
         } @else {
           <span class="thumb thumb-none"><fold-icon name="package" [size]="16" /></span>
         }

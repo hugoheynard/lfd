@@ -7,6 +7,7 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldBadgeComponent,
   FoldButtonIconComponent,
@@ -35,6 +36,7 @@ import { hoursOfSession, shortDate } from '../data/week';
     FoldIconComponent,
     FoldMeterComponent,
     RouterLink,
+    MediaWidthPipe,
   ],
   providers: [DoorScan],
   templateUrl: './week-session-card.html',

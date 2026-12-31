@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import type { StorefrontImage } from '@lfd/contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldButtonComponent,
   FoldCardComponent,
@@ -58,6 +59,7 @@ function isLocale(value: string): value is StorefrontLocale {
     FoldElementTitleComponent,
     FoldInputComponent,
     FoldViewToggleComponent,
+    MediaWidthPipe,
   ],
   templateUrl: './storefront-door-panel.html',
   styleUrl: './storefront-door-panel.scss',

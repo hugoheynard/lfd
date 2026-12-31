@@ -16,6 +16,10 @@
     "./media-source": {
       "types": "./src/media-source.ts",
       "default": "./src/media-source.ts"
+    },
+    "./media-width": {
+      "types": "./src/media-width.pipe.ts",
+      "default": "./src/media-width.pipe.ts"
     }
   },
   "scripts": {

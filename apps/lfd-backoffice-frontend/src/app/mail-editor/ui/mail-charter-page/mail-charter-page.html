@@ -105,7 +105,7 @@
                     <img
                       class="cp-logo"
                       data-logo
-                      [src]="logo.src"
+                      [src]="logo.src | mediaWidth: 360"
                       [alt]="logo.alt[locale()] ?? ''"
                     />
                   }

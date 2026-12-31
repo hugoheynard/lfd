@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import type { BundleChoiceCandidateView } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldCalloutComponent,
   FoldComboboxComponent,
@@ -27,7 +28,7 @@ import { BundlesService } from '../bundles.service';
 @Component({
   selector: 'app-bundle-choice-search',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldCalloutComponent, FoldComboboxComponent, FoldIconComponent],
+  imports: [FoldCalloutComponent, FoldComboboxComponent, FoldIconComponent, MediaWidthPipe],
   templateUrl: './bundle-choice-search.html',
   styleUrl: './bundle-choice-search.scss',
 })

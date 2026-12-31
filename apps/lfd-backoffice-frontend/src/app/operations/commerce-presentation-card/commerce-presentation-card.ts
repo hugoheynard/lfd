@@ -12,6 +12,7 @@ import type {
   CommerceOperationView,
   EditCommerceOperationPayload,
 } from '@lfd/backoffice-contracts';
+import { MediaWidthPipe } from '@lfd/front-ops/media-width';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -58,6 +59,7 @@ import {
     FoldInputComponent,
     FoldTextareaComponent,
     OperationImage,
+    MediaWidthPipe,
   ],
   templateUrl: './commerce-presentation-card.html',
   styleUrl: './commerce-presentation-card.scss',

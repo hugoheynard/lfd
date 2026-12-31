@@ -7,13 +7,17 @@
           @if (partner.website; as website) {
             <a [href]="website" target="_blank" rel="noopener noreferrer sponsored">
               @if (partner.logoUrl; as logo) {
-                <img [src]="logo" [alt]="partner.name + ' (nouvel onglet)'" loading="lazy" />
+                <img
+                  [src]="logo | mediaWidth: 360"
+                  [alt]="partner.name + ' (nouvel onglet)'"
+                  loading="lazy"
+                />
               } @else {
                 {{ partner.name }}
               }
             </a>
           } @else if (partner.logoUrl) {
-            <img [src]="partner.logoUrl" [alt]="partner.name" loading="lazy" />
+            <img [src]="partner.logoUrl | mediaWidth: 360" [alt]="partner.name" loading="lazy" />
           } @else {
             {{ partner.name }}
           }

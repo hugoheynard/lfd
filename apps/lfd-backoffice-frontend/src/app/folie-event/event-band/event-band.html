@@ -2,7 +2,7 @@
   <div class="back"><ng-content select="[bandBack]" /></div>
   @if (event().posterUrl; as poster) {
     <!-- Le titre est à côté : l'affiche n'ajoute rien pour qui ne la voit pas. -->
-    <img class="poster" [src]="poster" alt="" />
+    <img class="poster" [src]="poster | mediaWidth: 720" alt="" />
   } @else {
     <span class="poster none" data-no-poster><fold-icon name="calendar" size="lg" /></span>
   }

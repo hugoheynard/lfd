@@ -37,7 +37,7 @@
       >
         @for (url of images(); track url; let index = $index) {
           <li class="item" cdkDrag [cdkDragStartDelay]="dragDelay" data-gallery-image>
-            <img class="thumb" [src]="url" alt="" loading="lazy" />
+            <img class="thumb" [src]="url | mediaWidth: 360" alt="" loading="lazy" />
             <div class="bar">
               <span class="rank">{{ index + 1 }}</span>
               @if (editable()) {
