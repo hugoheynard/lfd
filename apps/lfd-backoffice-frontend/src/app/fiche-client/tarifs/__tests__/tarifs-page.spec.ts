@@ -161,4 +161,25 @@ describe('<app-client-tarifs-page> — droit d’écriture', () => {
     const host = await render(WRITE, [MERCURIALE], DRAFT);
     expect(host.querySelector('app-mercuriale-composer')).not.toBeNull();
   });
+
+  /** Régression : chaque réouverture d'un brouillon reculait ses dates d'un jour. */
+  it('un brouillon rouvre sur les jours saisis, et dit le dernier jour au tarif', async () => {
+    const host = await render(WRITE, [], {
+      ...DRAFT,
+      validFrom: '2026-12-31T23:00:00.000Z',
+      validTo: '2027-12-30T23:00:00.000Z',
+    });
+    const valueOf = (field: string) =>
+      host.querySelector<HTMLInputElement>(`[${field}] input`)?.value;
+    expect(valueOf('data-pose-from')).toBe('2027-01-01');
+    expect(valueOf('data-pose-to')).toBe('2027-12-31');
+    expect(host.querySelector('[data-pose-to]')?.textContent).toContain(
+      'jusqu’au 30/12/2027 inclus',
+    );
+  });
+
+  it('une mercuriale posée montre son dernier jour au tarif', async () => {
+    const host = await render(READ, [{ ...MERCURIALE, validTo: '2026-12-30T23:00:00.000Z' }]);
+    expect(host.querySelector('.tf-meta')?.textContent).toContain('30/12/2026 inclus');
+  });
 });

@@ -23,6 +23,7 @@
       label="Fin"
       optional
       optionalLabel="vide : sans date de fin"
+      [hint]="endHint()"
       [min]="endMin()"
       [value]="toDay()"
       (valueChange)="setTo($event)"

@@ -21,9 +21,10 @@
     data-pose-from
   />
   <fold-date
-    label="Jusqu'au"
+    label="Fin"
     optional
     optionalLabel="vide : sans fin"
+    [hint]="endHint()"
     [min]="validFrom()"
     [value]="validTo()"
     (valueChange)="validTo.set($event)"

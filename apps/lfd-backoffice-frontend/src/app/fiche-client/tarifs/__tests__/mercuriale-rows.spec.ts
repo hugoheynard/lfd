@@ -152,7 +152,7 @@ describe('les lignes datées à part (avenants, 2026-10-29)', () => {
       CATEGORIES,
     );
 
-    expect(grid?.lineNote).toBe('jusqu’au 01/11/2026 · Terminée');
+    expect(grid?.lineNote).toBe('jusqu’au 31/10/2026 inclus · Terminée');
     expect(amended?.lineNote).toBe('Avenant du 01/11/2026 · En vigueur');
     expect(grid && amended && mercurialeRowKey(grid) !== mercurialeRowKey(amended)).toBe(true);
   });

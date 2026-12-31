@@ -5,6 +5,7 @@ import { staffAuthor } from '../../shared/staff-author';
 import type { ArticleDiscount } from './general-discount-pricing';
 import { discountLabel, discountPhrase } from './general-discount-reading';
 import type { MercurialeRowView } from './mercuriale-rows';
+import { tariffPeriod } from '../../shared/last-day';
 
 /**
  * **Une mercuriale en CSV** — ce qu'on envoie au client, ou ce qu'on relit hors
@@ -94,7 +95,7 @@ export function mercurialeCsv(
   discounted: readonly DiscountedCsvRow[] = [],
 ): string {
   const discount = mercuriale.generalDiscount ?? null;
-  const window = `du ${day(mercuriale.validFrom)} au ${day(mercuriale.validTo)}`;
+  const window = tariffPeriod(mercuriale.validFrom, mercuriale.validTo);
   const lines = [
     [
       cell(mercuriale.label),
@@ -136,17 +137,6 @@ export function mercurialeCsv(
 function discountGap(row: DiscountedCsvRow): string {
   const gap = gapBp(row.canonicalMillicents, row.finalMillicents);
   return gap === null ? '' : percent(gap);
-}
-
-/** `2026-01-01T…` → `01/01/2026`, ou « sans terme » quand la fenêtre est ouverte. */
-function day(iso: string | null): string {
-  if (iso === null) {
-    return 'sans terme';
-  }
-  const date = new Date(iso);
-  const d = `${date.getDate()}`.padStart(2, '0');
-  const m = `${date.getMonth() + 1}`.padStart(2, '0');
-  return `${d}/${m}/${date.getFullYear()}`;
 }
 
 /**

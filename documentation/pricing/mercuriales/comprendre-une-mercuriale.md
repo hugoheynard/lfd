@@ -50,6 +50,10 @@ flowchart LR
 **Une seule mercuriale court à la fois chez un client** ; on peut en préparer
 une pour la période suivante.
 
+**Le jour de fin est exclu** : une mercuriale de fin « 31/12 » ne s'applique plus le 31.
+Les écrans montrent donc son dernier jour au tarif, « au 30/12 inclus », et le champ
+« Fin » le dit pendant la saisie (`apps/lfd-backoffice-frontend/src/app/shared/last-day.ts`).
+
 ## Ce qu'elle n'efface jamais
 
 Une commande garde la trace du prix qu'elle a facturé : la mercuriale qui l'a

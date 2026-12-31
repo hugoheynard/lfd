@@ -3,13 +3,14 @@ import type { PromotionView } from '@lfd/backoffice-contracts';
 
 import { discountPhrase } from '../general-discount-reading';
 import { POLICY_SUMMARY_LABEL, policyPhrase } from '../promotion-policy';
+import { lastDayLabel } from '../../../shared/last-day';
 
 const DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: 'Europe/Paris' });
 
 /** Un avenant tel que la liste le montre : quand, ce qu'il change, pourquoi et qui. */
 export interface AmendmentEntry {
   readonly key: string;
-  /** « Depuis le 01/11/2026 » ou « Du 01/11/2026 au 01/12/2026 ». */
+  /** « Depuis le 01/11/2026 » ou « Du 01/11/2026 au 30/11/2026 inclus ». */
   readonly period: string;
   /** Une puce courte par changement. */
   readonly changes: readonly string[];
@@ -37,7 +38,7 @@ export function amendmentEntry(
   const period =
     amendment.validTo === null
       ? `Depuis le ${from}`
-      : `Du ${from} au ${DAY.format(new Date(amendment.validTo))}`;
+      : `Du ${from} au ${lastDayLabel(amendment.validTo)}`;
   const changes: string[] = [];
   if (amendment.openedSkus.length > 0) {
     changes.push(`Prix ferme ouvert : ${skuNames(amendment.openedSkus, names)}`);

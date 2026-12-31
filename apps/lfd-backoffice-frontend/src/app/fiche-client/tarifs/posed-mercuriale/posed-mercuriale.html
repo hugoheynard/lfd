@@ -36,12 +36,12 @@
       }
     </div>
     <p class="tf-meta">
-      @if (mercuriale().validTo === null) {
+      @if (mercuriale().validTo; as end) {
+        Du <strong>{{ day(mercuriale().validFrom) }}</strong> au
+        <strong>{{ lastDay(end) }}</strong>
+      } @else {
         Depuis le <strong>{{ day(mercuriale().validFrom) }}</strong
         >, sans fin
-      } @else {
-        Du <strong>{{ day(mercuriale().validFrom) }}</strong> au
-        <strong>{{ day(mercuriale().validTo) }}</strong>
       }
       · établie par
       <strong>{{ author(mercuriale().createdBy, mercuriale().createdByName) }}</strong>
@@ -114,7 +114,7 @@
             </p>
             <p>
               La période
-              <strong>{{ day(mercuriale().validFrom) }} — {{ day(mercuriale().validTo) }}</strong>
+              <strong>{{ period() }}</strong>
               redevient libre : c'est ce qui permet d'en reposer une autre dessus.
             </p>
           </fold-danger-zone>

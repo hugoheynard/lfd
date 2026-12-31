@@ -4,6 +4,7 @@ import { FoldDateComponent, FoldTextareaComponent } from 'fold-ng';
 import { AMENDMENT_REASON_MAX_LENGTH } from '../amendment-body';
 import { NO_END_REASON } from '../amendment-effect';
 import { nativeValue } from '../../../shared/native-input';
+import { endDayHint } from '../../../shared/last-day';
 
 /**
  * **Dater l'avenant** (étape 3) : la date d'effet — aujourd'hui par défaut,
@@ -35,6 +36,9 @@ export class AmendmentDating {
   protected readonly noEnd = NO_END_REASON;
   protected readonly maxLength = AMENDMENT_REASON_MAX_LENGTH;
   protected readonly tooLong = computed(() => this.reason().trim().length > this.maxLength);
+  protected readonly endHint = computed(
+    () => `${endDayHint(this.toDay())} Ensuite, la remise d’avant reparle.`,
+  );
   /** La fin vient après la date d'effet. */
   protected readonly endMin = computed(() => this.fromDay() || this.today());
 }

@@ -13,6 +13,7 @@ import type { AdminCompany } from '../../../comptes-clients/admin-company';
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { nativeValue } from '../../../shared/native-input';
 import { businessDayStart } from '../../../shared/business-day';
+import { endDayHint } from '../../../shared/last-day';
 import { parisToday } from '../../../shared/paris-today';
 
 /** Chez qui, et sur quelle fenêtre. */
@@ -52,6 +53,8 @@ export class PoseBar {
   protected readonly companyId = signal('');
   protected readonly validFrom = signal(parisToday());
   protected readonly validTo = signal('');
+
+  protected readonly endHint = computed(() => endDayHint(this.validTo()));
 
   protected readonly canPose = computed(
     () => this.companyId() !== '' && this.validFrom() !== '' && !this.busy(),

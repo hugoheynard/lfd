@@ -28,7 +28,7 @@ function view(over: Partial<SaleReferenceDecisionView> = {}): SaleReferenceDecis
 describe('decisionLine', () => {
   it('nomme la famille, la décision, la société et la fenêtre', () => {
     expect(decisionLine(view())).toBe(
-      'Mercuriale « Mercuriale Ancolie » — Hôtel du Col — du 01/11/2026 au 30/11/2026',
+      'Mercuriale « Mercuriale Ancolie » — Hôtel du Col — du 01/11/2026 au 30/11/2026 inclus',
     );
   });
 

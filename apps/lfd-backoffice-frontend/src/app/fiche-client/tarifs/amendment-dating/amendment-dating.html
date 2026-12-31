@@ -9,10 +9,10 @@
 />
 @if (endAllowed()) {
   <fold-date
-    label="Jusqu’au"
+    label="Fin"
     optional
     optionalLabel="vide : jusqu’à la fin de la mercuriale"
-    hint="À cette date, les prix ajoutés s’arrêtent et la remise d’avant reparle."
+    [hint]="endHint()"
     [min]="endMin()"
     [value]="toDay()"
     (valueChange)="toDay.set($event)"

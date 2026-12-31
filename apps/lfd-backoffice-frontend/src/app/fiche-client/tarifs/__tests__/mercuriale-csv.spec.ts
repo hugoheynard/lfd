@@ -90,7 +90,7 @@ describe('ce qui rattache le fichier à quelqu’un', () => {
     const [first] = mercurialeCsv(MERCURIALE, [row()]).split('\r\n');
 
     expect(first).toContain('Mercuriale Club Med');
-    expect(first).toContain('du 01/01/2026 au 31/12/2026');
+    expect(first).toContain('du 01/01/2026 au 30/12/2026 inclus');
     expect(first).toContain('staff|marie');
   });
 
@@ -105,10 +105,10 @@ describe('ce qui rattache le fichier à quelqu’un', () => {
     expect(first).not.toContain('staff|marie');
   });
 
-  it('dit « sans terme » plutôt que de laisser un vide', () => {
+  it('dit « sans fin » plutôt que de laisser un vide', () => {
     const csv = mercurialeCsv({ ...MERCURIALE, validTo: null }, [row()]);
 
-    expect(csv).toContain('sans terme');
+    expect(csv).toContain('depuis le 01/01/2026, sans fin');
   });
 });
 

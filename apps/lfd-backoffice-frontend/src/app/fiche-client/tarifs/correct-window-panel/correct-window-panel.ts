@@ -20,6 +20,7 @@ import { AMENDMENT_REASON_MAX_LENGTH } from '../amendment-body';
 import { CompanyPricingService } from '../company-pricing.service';
 import { SendingIntent } from '../sending-intent';
 import { nativeValue } from '../../../shared/native-input';
+import { endDayHint } from '../../../shared/last-day';
 
 /** La mercuriale à venir dont on corrige les dates, et son client. */
 export interface CorrectWindowPanelData {
@@ -89,6 +90,7 @@ export class CorrectWindowPanel implements FoldPanelContent<CorrectWindowPanelDa
     const validTo = this.data().mercuriale.validTo;
     return validTo === null ? '' : parisToday(new Date(validTo));
   });
+  protected readonly endHint = computed(() => endDayHint(this.toDay()));
   /** La fin vient après le début. */
   protected readonly endMin = computed(() => this.fromDay() || this.today);
   protected readonly tooLong = computed(() => this.reason().trim().length > this.maxLength);

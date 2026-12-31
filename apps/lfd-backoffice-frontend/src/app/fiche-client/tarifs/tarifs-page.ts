@@ -17,6 +17,8 @@ import type { CompanyPricingView, PosedMercurialeView } from '@lfd/contracts';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { PricingFollow } from '../pricing-follow/pricing-follow';
+import { tariffPeriod } from '../../shared/last-day';
+import { parisToday } from '../../shared/paris-today';
 import { CompanyPricingService } from './company-pricing.service';
 import { draftFromLines, draftFromView, type DraftPrices } from './draft-prices';
 import { NO_PROMOTION_POLICY, type PromotionPolicyForm } from './promotion-policy';
@@ -156,7 +158,7 @@ export class ClientTarifsPage implements HasPendingChanges {
    * de reposer. Une mercuriale terminée n'en occupe aucune.
    */
   protected readonly periodOf = (mercuriale: PosedMercurialeView): string =>
-    periodText(mercuriale.validFrom, mercuriale.validTo);
+    tariffPeriod(mercuriale.validFrom, mercuriale.validTo);
 
   protected readonly amending = computed(
     () => this.mercuriales().find((entry) => entry.id === this.amendingId()) ?? null,
@@ -297,15 +299,7 @@ export class ClientTarifsPage implements HasPendingChanges {
   }
 }
 
-/** `2026-01-01T…` → `2026-01-01`, ce qu'un `<input type="date">` attend. */
-/** « du 01/01/2027 au 31/12/2027 », ou « depuis le …, sans fin ». */
-function periodText(validFrom: string, validTo: string | null): string {
-  const day = (iso: string): string => new Date(iso).toLocaleDateString('fr-FR');
-  return validTo === null
-    ? `depuis le ${day(validFrom)}, sans fin`
-    : `du ${day(validFrom)} au ${day(validTo)}`;
-}
-
+/** L'instant d'un brouillon → son jour à Paris, ce qu'un `<input type="date">` attend. */
 function dayOf(iso: string | null): string {
-  return iso === null ? '' : iso.slice(0, 10);
+  return iso === null ? '' : parisToday(new Date(iso));
 }

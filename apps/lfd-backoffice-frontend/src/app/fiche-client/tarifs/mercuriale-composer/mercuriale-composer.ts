@@ -61,6 +61,7 @@ import {
   templateRefusal,
   type Composition,
 } from '../mercuriale-composition';
+import { endDayHint } from '../../../shared/last-day';
 
 /**
  * **La composition d'une mercuriale** : le nom, la fenêtre, la grille de
@@ -107,6 +108,7 @@ export class MercurialeComposer {
   readonly label = model.required<string>();
   readonly validFrom = model.required<string>();
   readonly validTo = model.required<string>();
+  protected readonly endHint = computed(() => endDayHint(this.validTo()));
   readonly draft = model.required<DraftPrices>();
   /** « Promotions pour ce client » — « Aucune promotion » par défaut (§ 7). */
   readonly promotionPolicy = model.required<PromotionPolicyForm>();

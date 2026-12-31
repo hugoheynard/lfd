@@ -5,6 +5,7 @@ import {
   type PosedMercurialeLineView,
   type PosedMercurialeView,
 } from '@lfd/contracts';
+import { lastDayLabel } from '../../shared/last-day';
 
 /**
  * **Une ligne de la mercuriale telle qu'on la relit** — l'article, ce qu'il
@@ -69,7 +70,7 @@ export function lineNoteOf(line: PosedMercurialeLineView): string | null {
     parts.push(`Avenant du ${DAY.format(new Date(line.validFrom))}`);
   }
   if (line.validTo !== undefined && line.validTo !== null) {
-    parts.push(`jusqu’au ${DAY.format(new Date(line.validTo))}`);
+    parts.push(`jusqu’au ${lastDayLabel(line.validTo)}`);
   }
   if (line.status !== undefined) {
     parts.push(POSED_MERCURIALE_STATUS_LABELS[line.status]);

@@ -64,6 +64,7 @@ import {
   type CorrectWindowPanelData,
 } from '../correct-window-panel/correct-window-panel';
 import { mercurialeRowKey, mercurialeRows, type MercurialeRowView } from '../mercuriale-rows';
+import { lastDayLabel, tariffPeriod } from '../../../shared/last-day';
 
 /** La couleur d'un état de mercuriale — jamais l'information seule. */
 const STATUS_TONE: Readonly<Record<PosedMercurialeStatus, 'success' | 'neutral' | 'warning'>> = {
@@ -375,9 +376,14 @@ export class PosedMercuriale implements OnInit {
     }
   }
 
+  protected readonly lastDay = lastDayLabel;
+  protected readonly period = computed(() =>
+    tariffPeriod(this.mercuriale().validFrom, this.mercuriale().validTo),
+  );
+
   /** Une date ISO rendue au jour, pour l'afficher sans heure. */
-  protected day(iso: string | null): string {
-    return iso === null ? 'sans terme' : new Date(iso).toLocaleDateString('fr-FR');
+  protected day(iso: string): string {
+    return new Date(iso).toLocaleDateString('fr-FR');
   }
 }
 

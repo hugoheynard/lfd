@@ -35,7 +35,7 @@ describe('amendmentEntry', () => {
       createdBy: 'system',
       createdByName: null,
     });
-    expect(entry.period).toBe('Du 01/11/2026 au 01/12/2026');
+    expect(entry.period).toBe('Du 01/11/2026 au 30/11/2026 inclus');
     expect(entry.byline).toBe('« Prix revu » — system');
   });
 

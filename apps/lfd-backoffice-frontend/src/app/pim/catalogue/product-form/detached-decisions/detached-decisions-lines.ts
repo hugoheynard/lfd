@@ -2,6 +2,7 @@ import type {
   SaleReferenceDecisionKind,
   SaleReferenceDecisionView,
 } from '@lfd/backoffice-contracts';
+import { lastDayLabel } from '../../../../shared/last-day';
 
 const KIND_LABELS: Readonly<Record<SaleReferenceDecisionKind, string>> = {
   mercuriale: 'Mercuriale',
@@ -18,7 +19,7 @@ export function decisionKindLabel(kind: SaleReferenceDecisionKind): string {
   return KIND_LABELS[kind];
 }
 
-/** La fenêtre lisible : « du 01/11/2026 au 30/11/2026 », « depuis le … », ou rien. */
+/** La fenêtre lisible : « du 01/11/2026 au 30/11/2026 inclus », « depuis le … », ou rien. */
 export function decisionWindow(view: SaleReferenceDecisionView): string {
   if (view.validFrom === null) {
     return '';
@@ -26,7 +27,7 @@ export function decisionWindow(view: SaleReferenceDecisionView): string {
   const from = DATE.format(new Date(view.validFrom));
   return view.validTo === null
     ? `depuis le ${from}`
-    : `du ${from} au ${DATE.format(new Date(view.validTo))}`;
+    : `du ${from} au ${lastDayLabel(view.validTo)}`;
 }
 
 /** Une ligne de la liste : famille, nom, société visée, fenêtre, pause. */
