@@ -146,6 +146,33 @@ describe("Folie Events — les inscrits d'un événement", () => {
     expect(await guestsOf(event.id, "?offset=10")).toMatchObject({ total: 3, items: [] });
   });
 
+  it("tolère accents, ordre des mots et fautes, sans mêler les approchés aux exacts", async () => {
+    const event = await published();
+    await registered(event, "Zoé Lefèvre", nextEmail("a"));
+    await registered(event, "Ana Martin", nextEmail("b"));
+    await registered(event, "Bruno Martini", nextEmail("c"));
+    const namesFor = async (query: string): Promise<string[]> =>
+      (await guestsOf(event.id, `?q=${encodeURIComponent(query)}`)).items.map(({ name }) => name);
+
+    expect(await namesFor("lefevre zoe")).toEqual(["Zoé Lefèvre"]);
+    expect(await namesFor("lefevrre")).toEqual(["Zoé Lefèvre"]);
+    // « martini » répond exactement : « Martin », à une lettre près, ne sort pas.
+    expect(await namesFor("martini")).toEqual(["Bruno Martini"]);
+    expect(await namesFor("dupuis")).toEqual([]);
+    expect(await guestsOf(event.id, "?q=matrin&limit=1&offset=5")).toMatchObject({
+      total: 2,
+      items: [],
+    });
+  });
+
+  it("une faute de frappe ne franchit pas le mur entre sociétés ni l'événement", async () => {
+    const event = await published();
+    const other = await published(isere);
+    await registered(other, "Zoé Lefèvre", nextEmail("a"));
+
+    expect(await guestsOf(event.id, "?q=lefevrre")).toMatchObject({ total: 0, items: [] });
+  });
+
   it("un filtre inconnu ou une page trop grande : 400 ; un événement inconnu : 404", async () => {
     const event = await published();
     await guests(event.id, "?search=ana").expect(400);

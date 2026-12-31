@@ -27,6 +27,11 @@ import {
   GESTURE_SUPPLEMENT_KIND,
 } from "../supplement/infrastructure/substitution-of-supplement.select.js";
 import { fulfillmentOf, windowOf } from "./order-fulfillment.parse.js";
+import {
+  customersBarringAccents,
+  customersNearlyNamed,
+  type NamedCustomers,
+} from "./order-search-names.js";
 import { pickupLabelOf, siteIdOf } from "./pickup-site.parse.js";
 
 const ADMIN_ROW_SELECT = {
@@ -94,6 +99,10 @@ type AdminRow = StoredRow & { readonly company: CompanyNames | null };
  * contexte, aucune frontière franchie). La recherche passe par ces MÊMES
  * jointures : un particulier se trouve par son prénom ou son nom, jamais par
  * une table d'un autre bloc.
+ *
+ * La recherche ignore la casse et les accents. Les fautes de frappe ne se
+ * cherchent que si rien ne répond exactement : les noms ne se lisent alors
+ * qu'une fois, et la liste se relit sur les clients trouvés.
  */
 @Injectable()
 export class PrismaAdminOrderListReader extends AdminOrderListReader {
@@ -139,10 +148,38 @@ export class PrismaAdminOrderListReader extends AdminOrderListReader {
   }
 
   async page(criteria: AdminOrderListCriteria): Promise<AdminOrderListSlice> {
+    const { searchTerms } = criteria;
     const filters = [
       await viewWhere(this.prisma, criteria.view, criteria.today),
       ...whereOf(criteria),
     ];
+    if (searchTerms.length === 0) {
+      return this.read(filters, criteria);
+    }
+    const barringAccents = await customersBarringAccents(this.prisma, searchTerms);
+    const exact = await this.read(
+      [...filters, ...searchTerms.map((term, i) => searchWhere(term, [barringAccents[i]]))],
+      criteria,
+    );
+    if (exact.total > 0) {
+      return exact;
+    }
+    const near = await customersNearlyNamed(this.prisma, searchTerms);
+    return near === null
+      ? exact
+      : this.read(
+          [
+            ...filters,
+            ...searchTerms.map((term, i) => searchWhere(term, [barringAccents[i], near[i]])),
+          ],
+          criteria,
+        );
+  }
+
+  private async read(
+    filters: Prisma.OrderWhereInput[],
+    criteria: AdminOrderListCriteria,
+  ): Promise<AdminOrderListSlice> {
     const { sort } = criteria;
     if (isCustomerSort(sort)) {
       return this.pageByCustomer(filters, criteria, sort);
@@ -199,12 +236,9 @@ export class PrismaAdminOrderListReader extends AdminOrderListReader {
   }
 }
 
-/** Chaque filtre posé est une clause ; aucune ne s'écrase l'une l'autre. */
+/** Chaque filtre posé, hors recherche, est une clause ; aucune ne s'écrase l'une l'autre. */
 function whereOf(criteria: AdminOrderListCriteria): Prisma.OrderWhereInput[] {
-  const clauses: Prisma.OrderWhereInput[] = [
-    companyWhere(criteria),
-    ...criteria.searchTerms.map(searchWhere),
-  ];
+  const clauses: Prisma.OrderWhereInput[] = [companyWhere(criteria)];
   if (criteria.totalCents !== null) clauses.push({ totalCents: criteria.totalCents });
   if (criteria.status !== null) clauses.push({ status: criteria.status });
   if (
@@ -258,9 +292,13 @@ function companyWhere(criteria: AdminOrderListCriteria): Prisma.OrderWhereInput 
 
 /**
  * Un mot : dans la référence, la référence de commande du client (il appelle
- * avec la sienne), la raison sociale, l'enseigne, le prénom ou le nom.
+ * avec la sienne), la raison sociale, l'enseigne, le prénom ou le nom — ou une
+ * commande de l'un des clients `named`, que `contains` ne sait pas trouver.
  */
-function searchWhere(term: string): Prisma.OrderWhereInput {
+function searchWhere(
+  term: string,
+  named: readonly (NamedCustomers | undefined)[],
+): Prisma.OrderWhereInput {
   const contains = { contains: term, mode: "insensitive" } as const;
   return {
     OR: [
@@ -270,6 +308,8 @@ function searchWhere(term: string): Prisma.OrderWhereInput {
       { company: { enseigne: contains } },
       { placedBy: { firstName: contains } },
       { placedBy: { lastName: contains } },
+      { companyId: { in: named.flatMap((customers) => customers?.companyIds ?? []) } },
+      { placedByUserId: { in: named.flatMap((customers) => customers?.userIds ?? []) } },
     ],
   };
 }

@@ -285,6 +285,34 @@ describe("GET /admin/orders — tri", () => {
   });
 });
 
+describe("GET /admin/orders — recherche tolérante", () => {
+  it("trouve un client sans ses accents, et à une faute près, dans chaque tri", async () => {
+    const scene = await seedScene();
+    const lea = [scene.publicPickup, scene.delivery].sort();
+
+    expect(numbersOf((await list("?q=lea")).rows)).toEqual(lea);
+    expect(numbersOf((await list("?q=cafe")).rows)).toEqual([scene.pro]);
+    expect(numbersOf((await list("?q=lea%20matrin")).rows)).toEqual(lea);
+    expect(numbersOf((await list("?q=comptior&sort=customer_asc&page=1")).rows)).toEqual([
+      scene.pro,
+    ]);
+    expect(await list("?q=matrin&limit=1&page=2")).toMatchObject({ total: 2 });
+    expect((await list("?q=dupuis")).total).toBe(0);
+  });
+
+  it("une faute ne contourne pas les autres filtres", async () => {
+    await seedScene();
+    expect((await list("?q=matrin&clientele=pro")).total).toBe(0);
+  });
+
+  it("n'approche jamais un numéro de commande", async () => {
+    const scene = await seedScene();
+    const digits = /\d+$/u.exec(scene.pro)?.[0] ?? "";
+    expect((await list(`?q=${scene.pro}`)).total).toBe(1);
+    expect((await list(`?q=${scene.pro.replace(digits, `${digits}7`)}`)).total).toBe(0);
+  });
+});
+
 describe("GET /admin/orders — filtres", () => {
   it("filtre par clientèle, et l'historique sans clientèle ne répond à aucune", async () => {
     const scene = await seedScene();

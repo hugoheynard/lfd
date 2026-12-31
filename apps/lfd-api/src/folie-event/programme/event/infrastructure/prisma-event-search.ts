@@ -2,6 +2,7 @@ import { searchTermsOf } from "@lfd/contracts/text-search";
 import { Injectable } from "@nestjs/common";
 
 import { Prisma } from "../../../../platform/database/client/client.js";
+import { foldedText } from "../../../../platform/database/folded-text.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import type { CompanyScope } from "../../access/domain/company-scope.js";
 import {
@@ -116,6 +117,6 @@ function conditions(criteria: EventCriteria, scope: CompanyScope): Prisma.Sql[] 
 }
 
 /** Sans majuscules ni accents : « fondance » trouve « Fondancé ». En SQL, donc sans tolérance de faute. */
-const HAYSTACK = Prisma.sql`REGEXP_REPLACE(NORMALIZE(LOWER(CONCAT_WS(' ',
+const HAYSTACK = foldedText(Prisma.sql`CONCAT_WS(' ',
   "event"."title"->>'fr', "event"."title"->>'en', "event"."number",
-  "venue"."name", "theme"."name", "recurring"."title"->>'fr')), NFD), '[\\u0300-\\u036f]', '', 'g')`;
+  "venue"."name", "theme"."name", "recurring"."title"->>'fr')`);

@@ -1,7 +1,4 @@
 {
   "$comment": "Les recherches écrites à la main d'avant la porte, comptées par fichier (pnpm gate tolerant-search). Une dette qui ne peut que décroître : `node dev-toolbox/gates/tolerant-search.mjs --write-debt` la réécrit à la baisse, jamais à la main pour ajouter.",
-  "files": {
-    "apps/lfd-api/src/folie-event/ticketing/guests/infrastructure/prisma-guest-list.reader.ts": 12,
-    "apps/lfd-api/src/lafoliecoffee/orders/infrastructure/prisma-admin-order-list.reader.ts": 1
-  }
+  "files": {}
 }

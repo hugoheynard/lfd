@@ -72,6 +72,10 @@ export const NOT_A_SEARCH = {
   // est écrit, caractère par caractère, ce que le moteur ne dit pas.
   [`${OFFICE}admin/roles/grants-grid/grant-search.ts`]: "surlignage",
   [`${OFFICE}commandes/rattrapages/delivered-review-wording.ts`]: "surlignage",
+  // La requête trouve ce qui est écrit tel quel ; les accents et les fautes y
+  // entrent par les clients que rend `order-search-names.ts`, avec le moteur.
+  [`${API}lafoliecoffee/orders/infrastructure/prisma-admin-order-list.reader.ts`]:
+    "complétée par le moteur",
   "packages/storefront-layout/src/template-name.ts": "refus des doublons",
   "packages/contracts/shared/src/document-file-name.ts": "nom de fichier",
   "packages/storage/src/sanitise-file-name.ts": "nom de fichier",

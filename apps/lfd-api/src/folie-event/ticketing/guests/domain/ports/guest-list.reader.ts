@@ -39,7 +39,11 @@ export interface GuestSearch {
   readonly eventId: string;
   /** Le mur : seule cette société est lue. */
   readonly legalEntityId: string;
-  /** Un morceau du nom ou de l'e-mail, ceux des personnes attribuées et des nouveaux porteurs compris, sans égard à la casse ; `null` : tous. */
+  /**
+   * Des mots du nom ou de l'e-mail, ceux des personnes attribuées et des nouveaux
+   * porteurs compris, sans casse ni accents ; à une ou deux fautes près si rien ne
+   * répond exactement. `null` : tous.
+   */
   readonly text: string | null;
   readonly offset: number;
   readonly limit: number;
