@@ -7,7 +7,12 @@ import type {
 import { catchError, firstValueFrom, type Observable, of } from 'rxjs';
 
 import { boundedEstimate } from './bounded-read';
-import { estimatesOf, failedEstimateOf, type EstimateRequest } from './order-estimate';
+import {
+  ESTIMATE_FAILED,
+  estimatesOf,
+  failedEstimateOf,
+  type EstimateRequest,
+} from './order-estimate';
 
 /** Une réponse du serveur, et la saisie à laquelle elle répond. */
 interface Answer {
@@ -55,6 +60,11 @@ export class EstimateDesk<P> {
   ready(): boolean {
     const request = this.request();
     return request !== null && this.answer()?.key === request.key;
+  }
+
+  /** Le montant de la saisie courante n'est pas venu : « Recalculer » est la sortie. */
+  failed(): boolean {
+    return this.ready() && this.view()?.refusal?.code === ESTIMATE_FAILED;
   }
 
   /**

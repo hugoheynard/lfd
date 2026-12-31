@@ -337,6 +337,12 @@ Aucune donnée à défaire.
   brouillon commun prend le meilleur des deux : l'auteur dit (l'API ne rend au pro
   que l'identifiant du salarié, `savedByStaffId` : un nom s'y ajoute), une lecture en échec
   dite sans fermer la page, jamais un panier écrasé.
+- **Découpé** : l'acheminement sépare ses règles (`acheminement-commande/state/` : nature
+  de la commande, point de retrait, retrait sur stock, adresse, heure de livraison) de
+  ses champs ; la page du particulier sépare ses lectures (`particular-readings.ts`), sa
+  saisie (`particular-entry-state.ts`), son brouillon (`particular-drafting.ts`) et son
+  tiroir (`particular-cart-drawer.ts`). Les deux pages de reliquat prennent
+  `EstimateDesk` : un montant qui ne vient pas se dit et se recalcule.
 - **À tenir** : les adresses, `?point=`, `?retour=`, `?brouillon=`,
   `?evenement=&bon=` et les gardes de routes ne changent pas. « Client suivant » et
   « Changer de personne » restent des gestes du particulier.

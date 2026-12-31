@@ -105,6 +105,17 @@
                     blocker
                   }}</fold-callout>
                 }
+                @if (estimates.failed()) {
+                  <button
+                    foldButton
+                    type="button"
+                    emphasis="outline"
+                    (click)="estimates.refresh()"
+                    data-retry-estimate
+                  >
+                    Recalculer
+                  </button>
+                }
                 <fold-inline-confirm
                   [message]="words().confirm"
                   [labels]="{ confirm: 'Confirmer', cancel: 'Revenir' }"

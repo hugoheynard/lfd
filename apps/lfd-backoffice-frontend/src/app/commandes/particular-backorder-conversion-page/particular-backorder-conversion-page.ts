@@ -8,9 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { catchError, of, tap } from 'rxjs';
+import { of } from 'rxjs';
 import type {
   AdminBackorderParticularQuotePayload,
   AdminBackorderView,
@@ -19,7 +18,6 @@ import type {
   OrderOfferNature,
   PickupAddressView,
 } from '@lfd/contracts';
-import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
@@ -47,11 +45,8 @@ import { AdminBackordersService } from '../backorders.service';
 import { tomorrowIso } from '../nouvelle-commande/draft.store';
 import { MontantsPanier } from '../nouvelle-commande/montants-panier/montants-panier';
 import { OfferReasonFields } from '../nouvelle-commande/offer-reason-fields/offer-reason-fields';
-import {
-  estimatesOf,
-  failedEstimateOf,
-  type EstimateRequest,
-} from '../nouvelle-commande/order-estimate';
+import { failedEstimateOf, type EstimateRequest } from '../nouvelle-commande/order-estimate';
+import { EstimateDesk } from '../nouvelle-commande/estimate-desk';
 import { isTotalChangedRefusal } from '../nouvelle-commande/total-changed-refusal';
 import { AdminOrdersService } from '../orders.service';
 import {
@@ -179,12 +174,12 @@ export class ParticularBackorderConversionPage {
     },
   );
 
-  protected readonly estimate = signal<AdminOrderEstimateView | null>(null);
-  private readonly estimatedKey = signal<string | null>(null);
-  protected readonly estimateReady = computed(() => {
-    const request = this.request();
-    return request !== null && this.estimate() !== null && this.estimatedKey() === request.key;
-  });
+  protected readonly estimates = new EstimateDesk(
+    this.request,
+    (payload: AdminBackorderParticularQuotePayload) => this.quote(payload),
+  );
+  protected readonly estimate = computed(() => this.estimates.view());
+  protected readonly estimateReady = computed(() => this.estimates.ready());
 
   /** Le détail du devis : au régime `shop_till` (TVA et TTC), ou offert. */
   protected readonly totalRows = computed(() =>
@@ -219,14 +214,6 @@ export class ParticularBackorderConversionPage {
       const orderId = this.orderId();
       untracked(() => void this.load(orderId));
     });
-    estimatesOf(toObservable(this.request), (payload, key) =>
-      this.quote(payload).pipe(
-        catchError((error: unknown) => of(failedEstimateOf(error))),
-        tap(() => this.estimatedKey.set(key)),
-      ),
-    )
-      .pipe(takeUntilDestroyed())
-      .subscribe((estimate) => this.estimate.set(estimate));
   }
 
   protected async load(orderId: string): Promise<void> {
@@ -297,26 +284,13 @@ export class ParticularBackorderConversionPage {
       this.confirming.set(false);
       if (isTotalChangedRefusal(error)) {
         this.notify.refused(error, 'Le total a changé : vérifiez le nouveau montant.');
-        this.refreshEstimate(request);
+        await this.estimates.refresh();
       } else {
         this.notify.error(error, "La commande n'a pas pu être créée depuis le reliquat.");
       }
     } finally {
       this.submitting.set(false);
     }
-  }
-
-  /** Redemande l'estimation : le flux ne la redemande pas tant que la saisie ne change pas. */
-  private refreshEstimate(request: EstimateRequest<AdminBackorderParticularQuotePayload>): void {
-    this.estimatedKey.set(null);
-    this.quote(request.payload)
-      .pipe(catchError((error: unknown) => of(failedEstimateOf(error))))
-      .subscribe((view) => {
-        if (this.request()?.key === request.key) {
-          this.estimate.set(view);
-          this.estimatedKey.set(request.key);
-        }
-      });
   }
 
   private quote(payload: AdminBackorderParticularQuotePayload) {

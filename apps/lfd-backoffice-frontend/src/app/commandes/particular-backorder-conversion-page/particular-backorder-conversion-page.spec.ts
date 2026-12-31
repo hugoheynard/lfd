@@ -3,7 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { AdminBackorderView, PickupAddressView } from '@lfd/contracts';
 import type { AdminOrderEstimateView, StaffPermission } from '@lfd/backoffice-contracts';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
@@ -145,6 +145,23 @@ describe('ParticularBackorderConversionPage — réglée en boutique', () => {
     expect(payload).toMatchObject({ venue: 'shop_till', pickupAddressId: 'pickup_1' });
     expect(payload).not.toHaveProperty('lines');
     expect(payload).not.toHaveProperty('offer');
+  });
+
+  /** Un montant qui ne vient pas se dit, et se redemande sans changer la saisie. */
+  it('propose « Recalculer » quand le montant n’est pas venu', async () => {
+    const { fixture, quote } = await mount(undefined);
+    quote.mockReturnValueOnce(throwError(() => new Error('coupure')));
+    await pickSlot(fixture);
+    expect(text(fixture)).toContain('Le montant n’a pas pu être calculé');
+
+    el(fixture).querySelector<HTMLButtonElement>('[data-retry-estimate]')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el(fixture).querySelector('[data-retry-estimate]')).toBeNull();
+    expect(el(fixture).querySelector<HTMLButtonElement>('[data-backorder-convert]')?.disabled).toBe(
+      false,
+    );
   });
 
   it('transforme avec la clé d’intention et le total vu, puis ouvre la commande', async () => {
