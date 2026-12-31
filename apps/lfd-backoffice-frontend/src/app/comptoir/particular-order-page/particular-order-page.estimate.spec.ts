@@ -44,11 +44,11 @@ describe('ParticularOrderPage — le total', () => {
     place.mockRejectedValueOnce(totalChanged());
     estimate.mockReturnValue(of(estimateOf(2100)));
     await page['onPlace']();
-    expect(page['totalChange']()).not.toBeNull();
+    expect(page['placing'].totalChange()).not.toBeNull();
 
     page['cart'].setQuantity('S1', 3);
 
-    expect(page['totalChange']()).toBeNull();
+    expect(page['placing'].totalChange()).toBeNull();
     expect(page['estimateReady']()).toBe(false);
   });
 

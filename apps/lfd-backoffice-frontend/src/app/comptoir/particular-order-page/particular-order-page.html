@@ -107,7 +107,7 @@
                     intent="neutral"
                     icon="save"
                     [loading]="draft.saving()"
-                    [disabled]="submitting() || cart.isEmpty()"
+                    [disabled]="placing.submitting() || cart.isEmpty()"
                     (click)="onSaveDraft(who.id)"
                     data-save-draft
                   >
@@ -138,44 +138,24 @@
               (retry)="openDraft(who.id)"
             />
 
-            @if (placeError(); as message) {
-              <fold-callout variant="alert" announce data-place-error>{{ message }}</fold-callout>
-            }
-
-            @if (totalChange(); as message) {
-              <fold-callout variant="warning" announce data-total-changed>
-                {{ message }}
-                <button
-                  actions
-                  foldButton
-                  type="button"
-                  size="sm"
-                  [disabled]="submitting() || !estimateReady()"
-                  (click)="onPlace()"
-                  data-place-new-total
-                >
-                  Valider au nouveau total
-                </button>
-              </fold-callout>
-            }
-
-            <div class="columns">
-              <app-source-produits
-                class="col"
-                [kind]="source()"
-                [catalogue]="catalogue()"
-                [habits]="[]"
-                [orders]="[]"
-                [cart]="cart"
-                [shelfPrices]="shelfPrices()"
-                (kindChange)="source.set($event)"
-                (add)="onAdd($event)"
-                (addAll)="onAddAll($event)"
-                (quantityChange)="cart.setQuantity($event.product.id, $event.quantity)"
-              />
+            <app-order-entry-shell
+              [cart]="cart"
+              [draft]="route"
+              [catalogue]="catalogue()"
+              [shelfPrices]="shelfPrices()"
+              [pickups]="pickups()"
+              [estimate]="estimate()"
+              [estimateReady]="estimateReady()"
+              [rows]="totalRows()"
+              [submitting]="placing.submitting()"
+              [placeError]="placing.error()"
+              [totalChange]="placing.totalChange()"
+              [narrow]="narrow()"
+              (placeAtNewTotal)="onPlace()"
+              (openCart)="openCart(who)"
+            >
               @if (!narrow()) {
                 <app-particular-cart
-                  class="col cart"
                   [cart]="cart"
                   [pickups]="pickups()"
                   [route]="route"
@@ -184,7 +164,7 @@
                   [deliveryAvailability]="deliveryAvailability()"
                   [estimate]="estimate()"
                   [estimateReady]="estimateReady()"
-                  [submitting]="submitting()"
+                  [submitting]="placing.submitting()"
                   [offer]="offer()"
                   [canDeliver]="canDeliver()"
                   [proposesSlot]="!fromBon()"
@@ -200,18 +180,7 @@
                   }
                 </app-particular-cart>
               }
-            </div>
-            @if (narrow()) {
-              <app-barre-panier
-                class="bar"
-                [cart]="cart"
-                [draft]="route"
-                [pickups]="pickups()"
-                [estimate]="estimate()"
-                [rows]="totalRows()"
-                (open)="openCart(who)"
-              />
-            }
+            </app-order-entry-shell>
           } @else {
             @if (!fromBon()) {
               <app-particular-waiting-drafts (chosen)="choose($event)" />

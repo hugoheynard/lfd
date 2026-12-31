@@ -67,6 +67,6 @@ describe('ParticularOrderPage — les refus de la passation', () => {
     place.mockRejectedValueOnce(refusal('orders.cutoff.item_limit_reason_required'));
     await page['onPlace']();
     expect(page['route'].itemLimitOverriding()).toBe(true);
-    expect(page['placeError']()).toContain('Refus du serveur.');
+    expect(page['placing'].error()).toContain('Refus du serveur.');
   });
 });

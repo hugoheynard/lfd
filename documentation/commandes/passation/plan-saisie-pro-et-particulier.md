@@ -1,6 +1,6 @@
 # Plan — une seule saisie pour les pros et les particuliers
 
-> **Plan, 2026-12-30. L0 à L4 bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
+> **Plan, 2026-12-30. L0 à L5a bâtis sur `dev`, le reste non.** Demandé par Hugo le 2026-12-30, qui a
 > constaté que les capacités diffèrent entre pro et particulier. L'existant décrit
 > ici a été ouvert dans le code le même jour. Contredit par `vitruve` : trois
 > objections bloquantes et huit sérieuses, reprises dans les lots (§ 6).
@@ -183,9 +183,9 @@ Trois faits orientent le plan :
 
 ```mermaid
 flowchart TB
-  A1["/nouvelle-commande/:id"] --> K1["CompanyOrderDesk"]
-  A2["/nouvelle-commande/particulier"] --> CH["Choix de LA personne, ou bon de l'atelier"] --> K2["ParticularOrderDesk"]
-  K1 & K2 --> PA["Page de saisie unique"]
+  A1["/nouvelle-commande/:id"] --> K1["Page pro"]
+  A2["/nouvelle-commande/particulier"] --> CH["Choix de LA personne, ou bon de l'atelier"] --> K2["Page particulier"]
+  K1 & K2 --> PA["Pièces communes de la saisie"]
   PA --> B1["Articles"]
   PA --> B2["Acheminement"]
   PA --> B3["Panier et validation"]
@@ -199,17 +199,21 @@ flowchart TB
   K2 --> R3["/admin/offered-orders/particular"]
 ```
 
-- **Le client** : `OrderEntryClient`, une union `{ kind: 'company', … }` ou
-  `{ kind: 'person', … }`. Une personne n'a ni `companyId` vide ni société fictive.
-- **Le guichet** (`OrderEntryDesk`, classe abstraite, deux implémentations) : ce que
-  la page demande sans savoir à qui — lire le client, estimer, passer, garder le
-  brouillon. Chaque guichet appelle **ses routes d'aujourd'hui, avec leur corps
-  d'aujourd'hui**. Il prolonge `OrderEntrySource`, qui fait déjà cela pour la fiche
-  et le comptoir.
-- **Les règles** (`OrderEntryRules`, données que le guichet rend) : dérogation
-  possible, vitrine proposée, carnet, créneaux pro montrés, créneau proposé, heure
-  libre, livraison offerte, champs de société. La page lit une règle ; elle ne
-  demande jamais « est-ce un particulier ? ».
+- **Deux pages minces, les mêmes pièces.** Chaque page garde ce qui est à elle :
+  choisir son client, le lire, composer SON corps, appeler SES routes. Tout le reste
+  est monté, pas recopié :
+
+  | Pièce                                                    | Ce qu'elle porte                                          |
+  | -------------------------------------------------------- | --------------------------------------------------------- |
+  | `order-entry-shell/`                                     | refus, articles, panier à droite ou barre du bas          |
+  | `EstimateDesk`                                           | le montant, son délai, son échec, « Recalculer »          |
+  | `OrderPlacing`                                           | l'envoi, une fois par geste, et la sortie de chaque refus |
+  | `DraftKeeper`                                            | le brouillon du client, quand et par qui                  |
+  | `AcheminementCommande`                                   | retrait et livraison                                      |
+  | `panier-lines/`, `limit-override/`, `panier-validation/` | le panier                                                 |
+
+- **Les règles sont les entrées de ces pièces** (créneaux publics seuls, carnet,
+  créneau proposé…). Aucune ne demande « est-ce un particulier ? » : la page règle.
 - **Le règlement** reste deux composants, projetés dans le panier.
 - **HT ou TTC** suit le règlement (`orderTotalRows`), comme aujourd'hui, jamais le
   type de client : un pro qui paie par lien lit déjà un TTC. Aucun écran ne calcule.
@@ -323,13 +327,13 @@ Aucune donnée à défaire.
 - **Tests** : les cas de `particular-cart.spec` et de `panier-commande.spec`,
   repris un à un ; une capture au téléphone, à la tablette et en large.
 - **Bâti ainsi** : `panier-lines/`, `limit-override/` et `panier-validation/`, montés
-  par les deux paniers ; `ParticularCart` ne fait plus que les assembler, et s'en va
-  avec sa page en L5. La validation du particulier passe en tête, comme pour un pro.
+  par les deux paniers ; `ParticularCart` ne fait plus que les assembler.
+  La validation du particulier passe en tête, comme pour un pro.
 
-#### L5 — La page, commune
+#### L5 — La page, commune (L5a ✅, L5b à faire)
 
-- **Change** : les deux guichets, les règles, une page. Le particulier passe
-  d'abord (**L5a**), le pro ensuite (**L5b**), quand L5a a servi en production. Le
+- **Change** : les pièces communes de la page. Le particulier passe d'abord
+  (**L5a**), le pro ensuite (**L5b**), quand L5a a servi en production. Le
   brouillon commun prend le meilleur des deux : l'auteur dit (l'API ne rend au pro
   que l'identifiant du salarié, `savedByStaffId` : un nom s'y ajoute), une lecture en échec
   dite sans fermer la page, jamais un panier écrasé.
@@ -389,7 +393,7 @@ clientèles, les documents voisins sont corrigés, et ce plan disparaît.
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Un prix ou une route qui change sans bruit       | Les corps de L0 ; le serveur compose toujours, et refuse un total qui n'a pas été vu.                  |
 | La prise de commande interrompue                 | Un lot par déploiement ; le particulier d'abord ; le pro bascule dans un commit à part.                |
-| Une page unique qui devient un nid de conditions | Les règles sont des données du guichet ; un `kind === 'person'` dans la page se refuse à la relecture. |
+| Une page unique qui devient un nid de conditions | Les règles sont des entrées des pièces ; un `kind === 'person'` dans la page se refuse à la relecture. |
 | « Modifier » ou un reliquat cassés par ricochet  | Leurs specs restent vertes sans être touchées.                                                         |
 | Une autre session travaille sur ces mêmes écrans | Un lot à la fois sur ces dossiers ; relire `git log` avant chaque lot.                                 |
 

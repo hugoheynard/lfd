@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
-import type { ParticularDraftState } from '../particular-draft-keeper';
+import type { DraftKeeperState } from '../../commandes/nouvelle-commande/draft-keeper';
 
 /**
  * **Ce qu'il en est du brouillon de la personne** : repris, en attente parce que
@@ -14,7 +14,7 @@ import type { ParticularDraftState } from '../particular-draft-keeper';
   templateUrl: './particular-draft-notice.html',
 })
 export class ParticularDraftNotice {
-  readonly state = input.required<ParticularDraftState>();
+  readonly state = input.required<DraftKeeperState<unknown>>();
 
   protected readonly label = computed(() => {
     const state = this.state();

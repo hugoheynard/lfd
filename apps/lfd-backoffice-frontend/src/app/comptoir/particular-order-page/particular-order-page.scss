@@ -4,35 +4,8 @@
   gap: var(--fold-space-md);
 }
 
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
-  gap: var(--fold-space-lg);
-}
-
-@media (max-width: 1279px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.col {
-  min-width: 0;
-}
-
-/* La barre du panier, sur petit écran : collée en bas, au-dessus de ce qui défile. */
-.bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  padding: var(--fold-space-sm) 0;
-  border-top: 1px solid var(--fold-color-border);
-  background: var(--fold-color-surface-card);
-}
-
-/* En large, la page tient dans l'écran et chaque colonne défile pour elle-même,
-   comme la saisie d'un pro (`nouvelle-commande-page.scss`) : le panier reste à
-   droite, les filtres restent au-dessus des articles. En étroit, la page défile. */
+/* En large, la page tient dans l'écran : la saisie (`order-entry-shell`) fait défiler
+   chaque colonne. En étroit, la page défile. */
 @media (min-width: 1280px) {
   :host {
     display: flex;
@@ -59,27 +32,6 @@
   .page {
     flex: 1;
     min-height: 0;
-  }
-
-  .columns {
-    flex: 1;
-    grid-template-rows: minmax(0, 1fr);
-    /* Le résumé d'un bon prend de la hauteur : sous ce plancher, la page défile
-       plutôt que de tasser le panier. */
-    min-height: 34rem;
-  }
-
-  .col {
-    min-height: 0;
-    padding: var(--fold-space-lg);
-    border: 1px solid var(--fold-color-border);
-    border-radius: var(--fold-radius-md);
-    background: var(--fold-color-surface-card);
-  }
-
-  .cart {
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 }
 

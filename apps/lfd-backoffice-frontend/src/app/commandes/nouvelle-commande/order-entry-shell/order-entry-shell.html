@@ -1,0 +1,51 @@
+@if (placeError(); as message) {
+  <fold-callout variant="alert" announce data-place-error>{{ message }}</fold-callout>
+}
+
+@if (totalChange(); as message) {
+  <fold-callout variant="warning" announce data-total-changed>
+    {{ message }}
+    <button
+      actions
+      foldButton
+      type="button"
+      size="sm"
+      [disabled]="submitting() || !estimateReady()"
+      (click)="placeAtNewTotal.emit()"
+      data-place-new-total
+    >
+      Valider au nouveau total
+    </button>
+  </fold-callout>
+}
+
+<div class="columns">
+  <app-source-produits
+    class="col"
+    [kind]="source()"
+    [catalogue]="catalogue()"
+    [habits]="[]"
+    [orders]="[]"
+    [cart]="cart()"
+    [shelfPrices]="shelfPrices()"
+    (kindChange)="source.set($event)"
+    (add)="onAdd($event)"
+    (addAll)="onAddAll($event)"
+    (quantityChange)="cart().setQuantity($event.product.id, $event.quantity)"
+  />
+  @if (!narrow()) {
+    <div class="col cart"><ng-content /></div>
+  }
+</div>
+
+@if (narrow()) {
+  <app-barre-panier
+    class="bar"
+    [cart]="cart()"
+    [draft]="draft()"
+    [pickups]="pickups()"
+    [estimate]="estimate()"
+    [rows]="rows()"
+    (open)="openCart.emit()"
+  />
+}

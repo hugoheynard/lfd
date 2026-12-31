@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { httpErrorMessage } from '@lfd/endpoints';
 import type {
   CatalogItemView,
   DeliveryAvailabilityView,
@@ -26,13 +25,13 @@ import type {
   CounterParticularDeliveryView,
   CounterParticularPlacedOrderResponse,
   CustomerShelfPricesView,
+  ParticularOrderDraftPayload,
   ParticularOrderDraftView,
 } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
-  FoldCalloutComponent,
   FoldCardComponent,
   FoldElementTitleComponent,
   FoldEmptyStateComponent,
@@ -46,32 +45,22 @@ import { PermissionsStore } from '../../auth/permissions.store';
 import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
 import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { AdminCatalogService } from '../../commandes/catalog.service';
-import { BarrePanier } from '../../commandes/nouvelle-commande/barre-panier/barre-panier';
 import { CART_DRAWER_MEDIA } from '../../commandes/nouvelle-commande/cart-drawer-media';
-import { CartStore, saleLineOf } from '../../commandes/nouvelle-commande/cart.store';
+import { CartStore } from '../../commandes/nouvelle-commande/cart.store';
 import { EstimateDesk } from '../../commandes/nouvelle-commande/estimate-desk';
-import { isDeliveryClosedRefusal } from '../../commandes/nouvelle-commande/delivery-closed-refusal';
-import {
-  isItemLimitReasonRefusal,
-  itemLimitReasonPayloadOf,
-} from '../../commandes/nouvelle-commande/item-limits';
+import { itemLimitReasonPayloadOf } from '../../commandes/nouvelle-commande/item-limits';
+import { DraftKeeper } from '../../commandes/nouvelle-commande/draft-keeper';
+import { OrderEntryShell } from '../../commandes/nouvelle-commande/order-entry-shell/order-entry-shell';
+import { OrderPlacing } from '../../commandes/nouvelle-commande/order-placing';
 import { DraftStore } from '../../commandes/nouvelle-commande/draft.store';
 import {
   estimateKeyOf,
   type EstimateRequest,
 } from '../../commandes/nouvelle-commande/order-estimate';
-import { isTotalChangedRefusal } from '../../commandes/nouvelle-commande/total-changed-refusal';
-import {
-  SourceProduits,
-  type ProposedLine,
-  type SourceKind,
-} from '../../commandes/nouvelle-commande/source-produits/source-produits';
 import { pointOf, returnTargetOf } from '../../commandes/nouvelle-commande/order-entry-return';
 import { NotifyService } from '../../notify.service';
 import { narrowViewport } from '../../shared/viewport/narrow-viewport';
-import { GestureIntents } from '../../shared/gesture-intents';
 import { CounterParticularsService } from '../counter-particulars.service';
-import { ParticularDraftKeeper } from '../particular-draft-keeper';
 import { ParticularDraftNotice } from '../particular-draft-notice/particular-draft-notice';
 import {
   particularDraftPayloadOf,
@@ -114,9 +103,6 @@ import {
 
 type LoadState = 'loading' | 'ready' | 'error';
 
-/** Le sujet de l'intention de passer : une passation par geste. */
-const PLACE_INTENT = 'place';
-
 /** Ce que rend une passation, l'une ou l'autre : la valeur offerte quand elle l'est. */
 interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
   readonly offeredTotalCents?: number;
@@ -145,36 +131,34 @@ interface PlacedParticularOrder extends CounterParticularPlacedOrderResponse {
  * Ouverte depuis un bon de l'atelier (`?evenement=&bon=`), elle est préremplie et
  * son règlement est imposé : `ParticularEventSupply` tient cette reprise. Elle
  * n'a pas de brouillon, son bon la garde ; toute autre saisie se met de côté sur
- * la personne (`ParticularDraftKeeper`).
+ * la personne (`DraftKeeper`).
  */
 @Component({
   selector: 'app-particular-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    BarrePanier,
     EventSupplyContact,
     EventSupplyPlaced,
     EventSupplySummary,
     FoldBackLinkComponent,
     FoldButtonComponent,
-    FoldCalloutComponent,
     FoldCardComponent,
     FoldElementTitleComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
     NgTemplateOutlet,
+    OrderEntryShell,
     ParticularCart,
     ParticularDraftNotice,
     ParticularEmailAdd,
     ParticularPicker,
     ParticularWaitingDrafts,
     RouterLink,
-    SourceProduits,
   ],
   templateUrl: './particular-order-page.html',
   styleUrl: './particular-order-page.scss',
-  providers: [ParticularEventSupply, ParticularDraftKeeper],
+  providers: [ParticularEventSupply],
 })
 export class ParticularOrderPage {
   private readonly api = inject(CounterParticularsService);
@@ -185,8 +169,10 @@ export class ParticularOrderPage {
   private readonly zonesService = inject(DeliveryZonesService);
   private readonly router = inject(Router);
   private readonly notify = inject(NotifyService);
-  protected readonly draft = inject(ParticularDraftKeeper);
   private readonly drafts = inject(ParticularOrderDraftsService);
+  protected readonly draft = new DraftKeeper<ParticularOrderDraftView, ParticularOrderDraftPayload>(
+    this.drafts,
+  );
   /** D'où l'on vient (`?retour=`) : « Terminer » y ramène. */
   readonly retour = input<string>();
   /** Le point du comptoir qui a ouvert la saisie (`?point=`) : le point par défaut. */
@@ -202,7 +188,6 @@ export class ParticularOrderPage {
     returnTargetOf(this.retour() ?? (this.fromBon() ? supplyHomeOf(this.evenement()) : undefined)),
   );
   protected readonly backLink = computed(() => backLinkOf(this.returnTarget()));
-  private readonly placeIntents = new GestureIntents();
   private readonly panels = inject(FoldPanelHostService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -246,7 +231,6 @@ export class ParticularOrderPage {
   /** Ses prix : TTC et promotions publiques, tels que son espace les montre. */
   protected readonly shelfPrices = signal<CustomerShelfPricesView | null>(null);
   protected readonly pickups = signal<readonly PickupAddressView[]>([]);
-  protected readonly source = signal<SourceKind>('catalogue');
 
   protected readonly person = signal<CounterParticularCard | null>(null);
   /** Tout ce que le brouillon garde et repose. */
@@ -257,8 +241,6 @@ export class ParticularOrderPage {
     settlement: this.settlementDraft,
   };
 
-  protected readonly submitting = signal(false);
-  protected readonly placeError = signal<string | null>(null);
   protected readonly placed = signal<PlacedParticularOrder | null>(null);
   protected readonly cents = formatCents;
 
@@ -311,23 +293,20 @@ export class ParticularOrderPage {
   );
   protected readonly estimate = computed(() => this.estimates.view());
   protected readonly estimateReady = computed(() => this.estimates.ready());
-  /**
-   * Le total a bougé depuis le devis : l'écart à montrer avant de repasser, et la
-   * saisie qu'il concerne. Le moindre changement de la saisie le périme.
-   */
-  private readonly refusedTotal = signal<{ readonly key: string; readonly cents: number } | null>(
-    null,
-  );
-  protected readonly totalChange = computed(() => {
-    const refused = this.refusedTotal();
-    const cents = this.estimate()?.amounts?.totalCents;
-    if (refused === null || refused.key !== this.request()?.key || cents === undefined) {
-      return null;
-    }
+  /** L'envoi, et ses refus. */
+  protected readonly placing = new OrderPlacing<ParticularEstimateBody, PlacedParticularOrder>({
+    request: this.request,
+    estimates: this.estimates,
+    send: (body, total, key) => this.send(body, total, key),
     // Le total seul, en TTC : le détail du devis est en HT, que ce client ne lit pas.
-    return refused.cents === cents
-      ? 'Les prix ont été vérifiés : validez à nouveau.'
-      : `Le total TTC est passé de ${formatCents(refused.cents)} à ${formatCents(cents)} : les prix ont été mis à jour.`;
+    changeText: (refused, current) =>
+      refused.totalCents === current.totalCents
+        ? 'Les prix ont été vérifiés : validez à nouveau.'
+        : `Le total TTC est passé de ${formatCents(refused.totalCents)} à ${formatCents(current.totalCents)} : les prix ont été mis à jour.`,
+    askLimitReason: () => {
+      this.route.itemLimitOverriding.set(true);
+    },
+    deliveryClosed: () => void this.loadDeliveryAvailability(),
   });
 
   /** Le récapitulatif que la barre du bas résume. */
@@ -502,24 +481,6 @@ export class ParticularOrderPage {
     this.person.set(card);
   }
 
-  protected onAdd(line: ProposedLine): void {
-    this.cart.add(
-      {
-        sku: line.product.id,
-        name: line.product.name,
-        unitPriceMillicents: line.unitPriceMillicents,
-        ...saleLineOf(line.product),
-      },
-      line.quantity,
-    );
-  }
-
-  protected onAddAll(lines: readonly ProposedLine[]): void {
-    for (const line of lines) {
-      this.onAdd(line);
-    }
-  }
-
   /**
    * Ouvre le panier en tiroir. Le tiroir ne passe pas la commande : il ferme en le
    * demandant, et c'est la page qui l'envoie et dit ce qu'il en est.
@@ -577,75 +538,38 @@ export class ParticularOrderPage {
     await this.estimates.refresh();
   }
 
-  /** Valider : la passation, sous la clé de ce geste, au total que le devis a montré. */
+  /** Valider : la commande part au total que le devis a montré, et se confirme à l'écran. */
   protected async onPlace(): Promise<void> {
-    const request = this.request();
-    const total = this.estimate()?.amounts?.totalCents ?? null;
-    if (request === null || total === null || !this.estimateReady()) {
+    const done = await this.placing.place();
+    if (done === null) {
       return;
     }
-    const placing = this.placeBody(request.payload, total);
-    if (placing === null) {
-      return;
-    }
-    this.submitting.set(true);
-    this.placeError.set(null);
-    this.refusedTotal.set(null);
-    try {
-      const placed = await placing;
-      this.placeIntents.done(PLACE_INTENT);
-      this.draft.placed(request.payload.payload.buyerUserId);
-      const choice = settlementChoiceOf(this.settlementDraft);
-      this.placed.set({
-        ...placed,
-        settlementMention: settlementMentionOf(choice.mode, chosenAppNameOf(choice)),
-      });
-    } catch (error: unknown) {
-      if (isTotalChangedRefusal(error)) {
-        // Pas une panne : garder l'ancien total ferait refuser chaque clic suivant.
-        this.refusedTotal.set({ key: request.key, cents: total });
-        await this.estimates.refresh();
-        return;
-      }
-      if (isItemLimitReasonRefusal(error)) {
-        // Une limite passée pendant la saisie : on ouvre le motif, et le devis la nomme.
-        this.route.itemLimitOverriding.set(true);
-        void this.estimates.refresh();
-      } else if (isDeliveryClosedRefusal(error)) {
-        // Fermée pendant la saisie : le réglage se relit, et le choix se grise avec sa raison.
-        void this.loadDeliveryAvailability();
-      }
-      this.placeError.set(
-        httpErrorMessage(error, 'La commande n’a pas pu être enregistrée. Réessayez.'),
-      );
-    } finally {
-      this.submitting.set(false);
-    }
+    this.draft.placed(done.payload.payload.buyerUserId);
+    const choice = settlementChoiceOf(this.settlementDraft);
+    this.placed.set({
+      ...done.placed,
+      settlementMention: settlementMentionOf(choice.mode, chosenAppNameOf(choice)),
+    });
   }
 
-  /** La passation, par la route du corps estimé, sous la clé de ce geste. */
-  private placeBody(
+  /** La passation, par la route du corps estimé. */
+  private send(
     body: ParticularEstimateBody,
-    total: number,
+    expectedTotalCents: number,
+    key: string,
   ): Promise<PlacedParticularOrder> | null {
     const limits = itemLimitReasonPayloadOf(
       this.route.itemLimitOverriding(),
       this.route.itemLimitReason(),
     );
     if (!body.offered) {
-      const key = this.placeIntents.keyFor(PLACE_INTENT);
-      return this.api.place({ ...body.payload, ...limits, expectedTotalCents: total }, key);
+      return this.api.place({ ...body.payload, ...limits, expectedTotalCents }, key);
     }
     const { offer } = body.payload;
     // Sans motif complet, rien ne part : le panier le dit déjà.
-    if (offer === undefined) {
-      return null;
-    }
-    const key = this.placeIntents.keyFor(PLACE_INTENT);
-    return this.offeredApi.place(
-      { ...body.payload, ...limits, offer, expectedTotalCents: total },
-      key,
-    );
+    return offer === undefined
+      ? null
+      : this.offeredApi.place({ ...body.payload, ...limits, offer, expectedTotalCents }, key);
   }
 
   /** La commande est notée, le client servi : retour à l'écran d'où l'on vient. */
