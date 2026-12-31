@@ -195,8 +195,8 @@ function poseMercuriale(
   companyId: string,
   cents: number,
   window: { from: string; to: string | null } = {
-    from: "2026-01-01T00:00:00.000Z",
-    to: "2027-01-01T00:00:00.000Z",
+    from: daysAgo(200),
+    to: daysAgo(-165),
   },
 ) {
   return staff()

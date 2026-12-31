@@ -15,6 +15,7 @@ import { centsFromMillicents, millicentsFromCents } from "@lfd/money";
 import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js";
 import {
   bootstrapE2e,
+  daysAgo,
   E2E_STAFF_SUB,
   jsonBody,
   serviceDay,
@@ -903,8 +904,8 @@ describe("l'engagement de volume", () => {
         scopeType: "product",
         scopeId: SKU,
         promisedQuantity: 6000,
-        validFrom: new Date("2026-01-01T00:00:00.000Z"),
-        validTo: new Date("2027-01-01T00:00:00.000Z"),
+        validFrom: new Date(daysAgo(200)),
+        validTo: new Date(daysAgo(-165)),
         createdBy: "e2e",
       },
     });
@@ -1148,13 +1149,16 @@ describe("les engagements de volume, signés par la route staff", () => {
   });
 
   function sign(scope: { type: string; id: string | null }, promised: number) {
-    return staff().post("/admin/pricing/commitments").set(INTENT_KEY, freshIntent()).send({
-      companyId,
-      scope,
-      promisedQuantity: promised,
-      validFrom: "2026-01-01T00:00:00.000Z",
-      validTo: "2027-01-01T00:00:00.000Z",
-    });
+    return staff()
+      .post("/admin/pricing/commitments")
+      .set(INTENT_KEY, freshIntent())
+      .send({
+        companyId,
+        scope,
+        promisedQuantity: promised,
+        validFrom: daysAgo(200),
+        validTo: daysAgo(-165),
+      });
   }
 
   it("signe un engagement sur un article, et le suivi le mesure", async () => {

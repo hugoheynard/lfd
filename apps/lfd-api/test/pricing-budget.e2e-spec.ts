@@ -36,6 +36,7 @@ import { AdminTokenVerifier } from "../src/platform/auth/admin-token.verifier.js
 import { SchemaOpsCounter } from "../src/platform/database/schema-ops.counter.js";
 import {
   bootstrapE2e,
+  daysAgo,
   E2E_STAFF_SUB,
   jsonBody,
   serviceDay,
@@ -408,8 +409,8 @@ describe("le tableau de tarification", () => {
       .set(INTENT_KEY, freshIntent())
       .send({
         label: "Budget",
-        validFrom: "2026-01-01T00:00:00.000Z",
-        validTo: "2027-01-01T00:00:00.000Z",
+        validFrom: daysAgo(200),
+        validTo: daysAgo(-165),
         lines: SKUS.map((sku) => ({
           sku,
           unitPriceMillicents: millicentsFromCents(150),
@@ -437,8 +438,8 @@ describe("le tableau de tarification", () => {
       .set(INTENT_KEY, freshIntent())
       .send({
         label: "Budget",
-        validFrom: "2026-01-01T00:00:00.000Z",
-        validTo: "2027-01-01T00:00:00.000Z",
+        validFrom: daysAgo(200),
+        validTo: daysAgo(-165),
         lines: SKUS.map((sku) => ({
           sku,
           unitPriceMillicents: millicentsFromCents(150),

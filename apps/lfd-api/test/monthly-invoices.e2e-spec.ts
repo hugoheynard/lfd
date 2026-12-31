@@ -570,12 +570,14 @@ describe("la facture du mois, puis le lot qui l'encaisse (E4)", () => {
         issuedOn: lateDay,
       },
     ]);
-    const invoices = await ctx.prisma.invoice.findMany({ orderBy: { rank: "asc" } });
+    // La suite de numéros repart à 1 au 1er janvier : décembre facturé en janvier.
+    const sameYear = lateDay.slice(0, 4) === lastDayOf(closesAt).slice(0, 4);
+    const invoices = await ctx.prisma.invoice.findMany({ orderBy: { issuedOn: "asc" } });
     expect(
       invoices.map((i) => [i.payerCompanyId, i.rank, i.issuedOn.toISOString().slice(0, 10)]),
     ).toEqual([
       [first.id, 1, lastDayOf(closesAt)],
-      [second.id, 2, lateDay],
+      [second.id, sameYear ? 2 : 1, lateDay],
     ]);
     expect((await view(id)).invoices.map((i) => i.issuedOn)).toContain(lateDay);
   });

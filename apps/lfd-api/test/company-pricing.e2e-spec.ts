@@ -71,13 +71,14 @@ const CANONICAL_MILLICENTS = 200_000;
 const NEGOTIATED_MILLICENTS = 150_000;
 
 /**
- * ⚠️ Les fenêtres de ce fichier sont **absolues**, et c'est l'exception écrite
- * du dépôt : elles ne sont comparées qu'entre elles — adjacence, chevauchement,
- * refus. Les deux seuls cas dont le résultat dépend de l'horloge (« en vigueur »,
- * « à venir ») prennent, eux, des dates relatives.
+ * La période de référence, en cours : plusieurs cas lisent le prix qu'elle
+ * donne AUJOURD'HUI. Relative, donc : écrite « jusqu'au 31 décembre 2026 »,
+ * elle a expiré ce jour-là et rougi la CI sans qu'une ligne de code ait bougé.
  */
-const FROM = "2026-01-01T00:00:00.000Z";
-const TO = "2026-12-31T00:00:00.000Z";
+const FROM = relative(-200);
+const TO = relative(165);
+/** La fin d'une période qui suit celle-là. */
+const NEXT_TO = relative(530);
 
 function relative(days: number): string {
   const at = new Date();
@@ -309,7 +310,7 @@ describe("poser", () => {
     await pose(company.id, {
       label: "L'an prochain",
       validFrom: TO,
-      validTo: "2027-12-31T00:00:00.000Z",
+      validTo: NEXT_TO,
       lines: [{ sku: SKU, unitPriceMillicents: 140_000 }],
     }).expect(201);
   });
@@ -345,7 +346,7 @@ describe("le recouvrement", () => {
     await pose(company.id, {
       label: "Suivante",
       validFrom: TO,
-      validTo: "2027-12-31T00:00:00.000Z",
+      validTo: NEXT_TO,
       lines: [{ sku: SKU, unitPriceMillicents: 140_000 }],
     }).expect(201);
 
@@ -510,8 +511,8 @@ describe("renommer", () => {
     // par client, quels que soient les articles (cf. le cas ci-dessous).
     await pose(company.id, {
       label: "Mercuriale 2026",
-      validFrom: "2027-01-01T00:00:00.000Z",
-      validTo: "2027-12-31T00:00:00.000Z",
+      validFrom: TO,
+      validTo: NEXT_TO,
       lines: [{ sku: OTHER_SKU, unitPriceMillicents: 120_000 }],
     }).expect(201);
 
