@@ -435,6 +435,7 @@
   "packages/contracts/shared/src/sub-account-menu.ts": "shared",
   "packages/contracts/shared/src/sub-accounts.ts": "shared",
   "packages/contracts/shared/src/subscription.ts": "shared",
+  "packages/contracts/shared/src/text-search.ts": "shared",
   "packages/contracts/shared/src/workspace.ts": "shared",
   "packages/contracts/shop/src/accessibility-follow-up.ts": "shop",
   "packages/contracts/shop/src/company-orders.ts": "shop",
