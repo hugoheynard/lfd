@@ -68,6 +68,10 @@ export const NOT_A_SEARCH = {
   [`${OFFICE}pim/data/sku.ts`]: "référence",
   [`${OFFICE}fiche-client/tarifs/catalogue-csv.ts`]: "nom de fichier",
   [`${OFFICE}fiche-client/tarifs/mercuriale-csv.ts`]: "nom de fichier",
+  // La recherche y passe par le moteur ; le repli ne sert qu'à SURLIGNER ce qui
+  // est écrit, caractère par caractère, ce que le moteur ne dit pas.
+  [`${OFFICE}admin/roles/grants-grid/grant-search.ts`]: "surlignage",
+  [`${OFFICE}commandes/rattrapages/delivered-review-wording.ts`]: "surlignage",
   "packages/storefront-layout/src/template-name.ts": "refus des doublons",
   "packages/contracts/shared/src/document-file-name.ts": "nom de fichier",
   "packages/storage/src/sanitise-file-name.ts": "nom de fichier",
@@ -179,7 +183,7 @@ function main() {
       flag({ file, message: "exception devenue inutile : la retirer de NOT_A_SEARCH" });
     }
     console.error(
-      "\n  Une recherche importe `@lfd/contracts/text-search` (`searchWordsOf`, `matchWord`),\n" +
+      "\n  Une recherche filtre par `searchBy` de `@lfd/contracts/text-search`,\n" +
         "  ou `searchProducts` de `@lfd/b2b-ui/search` pour des articles. En base, résoudre\n" +
         "  d'abord les textes qui répondent, puis filtrer : `label-candidates.ts` montre comment.\n" +
         "  Ce n'est pas une recherche ? L'inscrire dans NOT_A_SEARCH, avec sa raison.\n" +

@@ -1,3 +1,5 @@
+import { searchBy } from '@lfd/contracts/text-search';
+
 /**
  * **Les mots-clés, tels qu'on les écrit et qu'on les cherche** — purs, pour
  * que la bande et les panneaux disent la même chose.
@@ -8,19 +10,11 @@ export function normalizeTag(raw: string): string {
   return raw.trim().toLowerCase();
 }
 
-/**
- * La clé de RECHERCHE — pas d'écriture : minuscules et sans diacritiques, pour
- * que la bande trouve ce qu'on tape sans accents. Jamais envoyée au serveur.
- */
-export function searchKey(raw: string): string {
-  return normalizeTag(raw).normalize('NFD').replace(/\p{M}/gu, '');
-}
-
 /** Combien de suggestions au plus : au-delà, on tape une lettre de plus. */
 export const SUGGESTION_LIMIT = 8;
 
 /**
- * Les mots existants qui contiennent la saisie, hors ceux déjà portés.
+ * Les mots existants qui répondent à la saisie, hors ceux déjà portés.
  *
  * N'importe où dans le mot, comme la bande : « sant » trouve « croissant ».
  */
@@ -29,13 +23,12 @@ export function tagSuggestions(
   needle: string,
   worn: readonly string[],
 ): readonly string[] {
-  if (needle === '') {
+  if (needle.trim() === '') {
     return [];
   }
   const kept = new Set(worn);
-  return vocabulary
-    .filter((word) => word.includes(needle) && !kept.has(word))
-    .slice(0, SUGGESTION_LIMIT);
+  const free = vocabulary.filter((word) => !kept.has(word));
+  return searchBy(free, needle, (word) => [word]).slice(0, SUGGESTION_LIMIT);
 }
 
 /**
@@ -51,7 +44,6 @@ export function rankedTags<T extends { readonly tag: string; readonly count: num
   all: readonly T[],
   search: string,
 ): readonly T[] {
-  const needle = searchKey(search);
   const ranked = [...all].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'fr'));
-  return needle === '' ? ranked : ranked.filter((entry) => searchKey(entry.tag).includes(needle));
+  return searchBy(ranked, search, (entry) => [entry.tag]);
 }

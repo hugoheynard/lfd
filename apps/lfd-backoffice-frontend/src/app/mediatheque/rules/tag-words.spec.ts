@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { SUGGESTION_LIMIT, normalizeTag, rankedTags, searchKey, tagSuggestions } from './tag-words';
+import { SUGGESTION_LIMIT, normalizeTag, rankedTags, tagSuggestions } from './tag-words';
 
 describe('les mots-clés', () => {
   it('s’écrivent découpés et en minuscules, comme le domaine les range', () => {
     expect(normalizeTag('  Pain Au Lait ')).toBe('pain au lait');
-  });
-
-  it('se cherchent sans accents, sans jamais écrire la clé', () => {
-    expect(searchKey(' Éclair ')).toBe('eclair');
   });
 
   it('se rangent par compte puis par ordre alphabétique, filtrés n’importe où', () => {
@@ -25,6 +21,8 @@ describe('les mots-clés', () => {
   it('propose les mots qui CONTIENNENT la saisie, hors ceux portés', () => {
     const vocabulary = ['croissant', 'pain', 'saint-honoré', 'santé'];
     expect(tagSuggestions(vocabulary, 'sant', ['santé'])).toEqual(['croissant']);
+    expect(tagSuggestions(vocabulary, 'sante', [])).toEqual(['santé']);
+    expect(tagSuggestions(vocabulary, 'croisant', [])).toEqual(['croissant']);
     expect(tagSuggestions(vocabulary, '', [])).toEqual([]);
   });
 

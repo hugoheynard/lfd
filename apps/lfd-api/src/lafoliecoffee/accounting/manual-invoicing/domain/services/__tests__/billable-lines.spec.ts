@@ -1,8 +1,4 @@
-import {
-  matchesArticleSearch,
-  pricingQuantityOf,
-  quantitiesByReference,
-} from "../billable-lines.js";
+import { pricingQuantityOf, quantitiesByReference } from "../billable-lines.js";
 
 describe("les quantités d'une ligne de catalogue", () => {
   it("cumule un article pris sur deux lignes, dans l'ordre de la première", () => {
@@ -25,20 +21,5 @@ describe("les quantités d'une ligne de catalogue", () => {
 
   it("lit un millième de kilo comme un gramme", () => {
     expect(pricingQuantityOf(1_250, "weight")).toBe(1_250);
-  });
-});
-
-describe("la recherche d'un article", () => {
-  const article = { name: "Pain au chocolat pâtissier", sku: "VIE-002-1" };
-
-  it.each(["choco", "PATISSIER", "chocolat pain", "vie-002", "  pâti  "])(
-    "trouve « %s »",
-    (text) => {
-      expect(matchesArticleSearch(article, text)).toBe(true);
-    },
-  );
-
-  it("demande tous les mots", () => {
-    expect(matchesArticleSearch(article, "pain raisin")).toBe(false);
   });
 });

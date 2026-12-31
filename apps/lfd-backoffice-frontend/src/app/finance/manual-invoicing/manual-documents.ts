@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type {
   ManualInvoiceSummaryView,
   ManualQuoteState,
@@ -108,14 +109,9 @@ export function filteredDocuments(
   rows: readonly ManualDocumentRow[],
   { state, entityId, text }: ManualDocumentFilter,
 ): readonly ManualDocumentRow[] {
-  const wanted = text.trim().toLocaleLowerCase('fr');
-  return rows.filter(
+  const kept = rows.filter(
     (row) =>
-      (state === null || row.state === state) &&
-      (entityId === null || row.entity.id === entityId) &&
-      (wanted === '' ||
-        [row.buyerName, row.quote?.number ?? '', row.invoice?.number ?? ''].some((value) =>
-          value.toLocaleLowerCase('fr').includes(wanted),
-        )),
+      (state === null || row.state === state) && (entityId === null || row.entity.id === entityId),
   );
+  return searchBy(kept, text, (row) => [row.buyerName, row.quote?.number, row.invoice?.number]);
 }

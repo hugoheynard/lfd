@@ -37,7 +37,7 @@ import { AccountingAdjustmentsService } from '../../accounting-adjustments.servi
 import { InHousePointageService } from '../../in-house-pointage.service';
 import { day, euros } from '../../invoice-dossier-format';
 import { countOf, draftMarksOf, POINTAGE_GAP_LABELS } from '../../pointage-wording';
-import { matchesClient } from '../client-search';
+import { searchClients } from '../client-search';
 import { OrderAdjustmentGestures } from '../../../commandes/rattrapages/order-adjustment-gestures/order-adjustment-gestures';
 import { inHouseMonthCsv, inHouseMonthFileName } from '../in-house-csv';
 import { shiftMonth } from '../shift-month';
@@ -130,22 +130,23 @@ function lineOf(order: InHouseOrderView): InHouseLine {
 
 /** Les cartes des restaurants qui répondent à la recherche, dans l'ordre servi. */
 export function inHouseCardsOf(view: InHousePointageView, search: string): readonly InHouseCard[] {
-  return view.restaurants
-    .filter((restaurant) => matchesClient(search, [restaurant.tradeName, restaurant.legalName]))
-    .map((restaurant) => {
-      const lines = restaurant.orders.map(lineOf);
-      return {
-        restaurant,
-        title: restaurant.tradeName ?? restaurant.legalName,
-        subtitle:
-          restaurant.toPoint === 0
-            ? 'Tout est pointé'
-            : `${countOf(restaurant.toPoint, 'commande à pointer', 'commandes à pointer')}`,
-        lines,
-        pointable: lines.filter((line) => line.pointable),
-        value: cardValueOf(restaurant.monthValue),
-      };
-    });
+  return searchClients(view.restaurants, search, ({ tradeName, legalName }) => [
+    tradeName,
+    legalName,
+  ]).map((restaurant) => {
+    const lines = restaurant.orders.map(lineOf);
+    return {
+      restaurant,
+      title: restaurant.tradeName ?? restaurant.legalName,
+      subtitle:
+        restaurant.toPoint === 0
+          ? 'Tout est pointé'
+          : `${countOf(restaurant.toPoint, 'commande à pointer', 'commandes à pointer')}`,
+      lines,
+      pointable: lines.filter((line) => line.pointable),
+      value: cardValueOf(restaurant.monthValue),
+    };
+  });
 }
 
 /**

@@ -35,7 +35,7 @@ import { DeliveryZonesService } from '../../../../b2b/reglages/delivery-zones.se
 import { PickupAddressesService } from '../../../../b2b/reglages/pickup-addresses.service';
 import { CompanyListStore } from '../../../../comptes-clients/company-cache/company-list.store';
 import type { AdminCompany } from '../../../../comptes-clients/admin-company';
-import { matchesCompanySearch } from '../../../../comptes-clients/company-search';
+import { searchCompanies } from '../../../../comptes-clients/company-search';
 import { saveBlob } from '../../../../shared/download/save-blob';
 import { effectPhrase } from '../../../../targeted-promotions/promotion-format';
 import {
@@ -138,10 +138,8 @@ export class PriceGridPanel {
     if (query === '') {
       return [];
     }
-    return this.allCompanies()
-      .filter((company) => company.status !== 'terminated')
-      .filter((company) => matchesCompanySearch(company, query))
-      .slice(0, MAX_RESULTS);
+    const eligible = this.allCompanies().filter((company) => company.status !== 'terminated');
+    return searchCompanies(eligible, query).slice(0, MAX_RESULTS);
   });
 
   protected readonly canExport = computed(

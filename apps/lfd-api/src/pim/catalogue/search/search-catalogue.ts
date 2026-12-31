@@ -1,4 +1,5 @@
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
+import { normalizeSearchText, searchBy } from "@lfd/contracts/text-search";
 import type {
   CatalogueSearchCategory,
   CatalogueSearchProduct,
@@ -14,7 +15,7 @@ import { AllProductsReader } from "../product/domain/ports/all-products.reader.j
 const PRODUCTS_LIMIT = 5;
 const CATEGORIES_LIMIT = 3;
 
-/** Une proposition, et le texte plié où elle se cherche. */
+/** Une proposition, et le texte où elle se cherche. */
 interface Indexed<T> {
   readonly view: T;
   readonly text: string;
@@ -54,10 +55,9 @@ export class SearchCatalogueHandler implements IQueryHandler<
       () => this.fromBase(),
       recordContent<SearchIndex>("products", "categories"),
     );
-    const words = folded(query.text).split(" ");
     return {
-      products: matching(index.products, words, PRODUCTS_LIMIT),
-      categories: matching(index.categories, words, CATEGORIES_LIMIT),
+      products: matching(index.products, query.text, PRODUCTS_LIMIT),
+      categories: matching(index.categories, query.text, CATEGORIES_LIMIT),
     };
   }
 
@@ -82,36 +82,26 @@ export class SearchCatalogueHandler implements IQueryHandler<
           ...Object.values(name),
           ...variants.flatMap((variant) => [variant.sku, ...Object.values(variant.name)]),
         ];
-        return [{ view, text: folded(texts.join(" ")) }];
+        return [{ view, text: texts.join(" ") }];
       }),
       categories: categories.map(({ id, name, isArchived }) => ({
         view: { id, name: name.fr, archived: isArchived },
-        text: folded(Object.values(name).join(" ")),
+        text: Object.values(name).join(" "),
       })),
     };
   }
 }
 
-/** Chaque mot se trouve ; ceux qui COMMENCENT par la saisie passent devant. */
+/** Ce qui répond au moteur commun ; ce qui COMMENCE par la saisie passe devant. */
 function matching<T extends { readonly name: string }>(
   entries: readonly Indexed<T>[],
-  words: readonly string[],
+  typed: string,
   limit: number,
 ): readonly T[] {
-  const found = entries.filter(({ text }) => words.every((word) => text.includes(word)));
-  const start = words.join(" ");
-  const leads = ({ view }: Indexed<T>): boolean => folded(view.name).startsWith(start);
+  const found = searchBy(entries, typed, ({ text }) => [text]);
+  const start = normalizeSearchText(typed);
+  const leads = ({ view }: Indexed<T>): boolean => normalizeSearchText(view.name).startsWith(start);
   return [...found.filter(leads), ...found.filter((entry) => !leads(entry))]
     .slice(0, limit)
     .map(({ view }) => view);
-}
-
-/** Sans casse, sans accent, un seul blanc entre deux mots. */
-function folded(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/\s+/gu, " ")
-    .trim();
 }

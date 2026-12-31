@@ -1,7 +1,10 @@
 import type { CounterCustomerCard } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
-import { matchesCounterSearch } from './counter-customer-search';
+import { searchCounterCards } from './counter-customer-search';
+
+const matchesCounterSearch = (card: CounterCustomerCard, query: string): boolean =>
+  searchCounterCards([card], query).length > 0;
 
 const CARD: CounterCustomerCard = {
   id: 'co_01',

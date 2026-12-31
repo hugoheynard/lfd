@@ -10,7 +10,7 @@ import { FoldButtonComponent, FoldSearchComponent } from 'fold-ng';
 
 import { DoorDesk } from '../data/door-desk';
 import { clockLabel, guestOf, hostOf } from '../labels';
-import { matches, searchKey } from './search-key';
+import { searchTickets } from './search-key';
 
 /** Une lettre seule rendrait la moitié de la salle. */
 const MIN_LENGTH = 2;
@@ -32,10 +32,8 @@ export class NameSearch {
 
   protected readonly text = signal('');
   private readonly found = computed(() => {
-    const words = searchKey(this.text());
-    return words.length < MIN_LENGTH
-      ? null
-      : [...this.desk.tickets().values()].filter((ticket) => matches(ticket, words));
+    const text = this.text().trim();
+    return text.length < MIN_LENGTH ? null : searchTickets([...this.desk.tickets().values()], text);
   });
   protected readonly hidden = computed(() => Math.max(0, (this.found()?.length ?? 0) - SHOWN_MAX));
   protected readonly rows = computed(() => {

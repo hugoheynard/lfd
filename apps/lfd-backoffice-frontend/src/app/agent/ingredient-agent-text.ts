@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type {
   AppellationView,
   IngredientView,
@@ -51,27 +52,21 @@ export function ingredientLine(ingredient: IngredientView): string {
   return `« ${ingredient.name.fr} » — clé ${ingredient.key} — ${origin} — ${appellationPart(ingredient.appellation)} — ${allergensPart(ingredient.allergens)} — cité par ${ingredient.usedBy} fiche(s)`;
 }
 
-/** Ce que la recherche retient : le nom (toute langue), la clé, l'appellation, un code porté. */
-function matches(ingredient: IngredientView, needle: string): boolean {
-  if (needle === '') {
-    return true;
-  }
-  const names = Object.values(ingredient.name).map((name) => name.toLowerCase());
+/** Ce que la recherche lit : le nom (toute langue), la clé, l'appellation, les codes portés. */
+function searchedTexts(ingredient: IngredientView): readonly (string | undefined)[] {
   const appellation = ingredient.appellation;
-  return (
-    names.some((name) => name.includes(needle)) ||
-    ingredient.key.includes(needle) ||
-    ingredient.allergens.some((code) => code.toLowerCase() === needle) ||
-    (appellation !== null &&
-      (appellation.code.includes(needle) ||
-        appellation.scheme.toLowerCase().includes(needle) ||
-        appellation.label.fr.toLowerCase().includes(needle)))
-  );
+  return [
+    ...Object.values(ingredient.name),
+    ingredient.key,
+    ...ingredient.allergens,
+    appellation?.code,
+    appellation?.scheme,
+    appellation?.label.fr,
+  ];
 }
 
 export function ingredientSearchText(all: readonly IngredientView[], query: string): string {
-  const needle = query.trim().toLowerCase();
-  const found = all.filter((ingredient) => matches(ingredient, needle));
+  const found = searchBy(all, query, searchedTexts);
   if (found.length === 0) {
     return `Aucun ingrédient ne correspond à « ${query} » (sur ${all.length}).`;
   }

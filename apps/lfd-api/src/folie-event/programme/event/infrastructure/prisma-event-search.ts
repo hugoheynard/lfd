@@ -1,3 +1,4 @@
+import { searchTermsOf } from "@lfd/contracts/text-search";
 import { Injectable } from "@nestjs/common";
 
 import { Prisma } from "../../../../platform/database/client/client.js";
@@ -110,20 +111,11 @@ function conditions(criteria: EventCriteria, scope: CompanyScope): Prisma.Sql[] 
   }
   return [
     ...wheres,
-    ...wordsOf(text).map((word) => Prisma.sql`POSITION(${word} IN ${HAYSTACK}) > 0`),
+    ...searchTermsOf(text ?? "").map((word) => Prisma.sql`POSITION(${word} IN ${HAYSTACK}) > 0`),
   ];
 }
 
-/** Sans majuscules ni accents : « fondance » trouve « Fondancé ». */
+/** Sans majuscules ni accents : « fondance » trouve « Fondancé ». En SQL, donc sans tolérance de faute. */
 const HAYSTACK = Prisma.sql`REGEXP_REPLACE(NORMALIZE(LOWER(CONCAT_WS(' ',
   "event"."title"->>'fr', "event"."title"->>'en', "event"."number",
   "venue"."name", "theme"."name", "recurring"."title"->>'fr')), NFD), '[\\u0300-\\u036f]', '', 'g')`;
-
-function wordsOf(text = ""): readonly string[] {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/gu, "")
-    .split(/\s+/u)
-    .filter((word) => word !== "");
-}

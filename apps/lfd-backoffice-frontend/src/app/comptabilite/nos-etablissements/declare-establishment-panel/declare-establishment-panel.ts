@@ -17,7 +17,7 @@ import {
 
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { STATUS_LABELS, type AdminCompany } from '../../../comptes-clients/admin-company';
-import { matchesCompanySearch } from '../../../comptes-clients/company-search';
+import { searchCompanies } from '../../../comptes-clients/company-search';
 import { CollectionTestsService } from '../../collection-tests.service';
 
 /** Charge d'ouverture : les sociétés déjà déclarées, qu'on ne repropose pas. */
@@ -77,10 +77,8 @@ export class DeclareEstablishmentPanel {
       return [];
     }
     const declared = new Set(this.data().declaredIds);
-    return this.all()
-      .filter((company) => !declared.has(company.id))
-      .filter((company) => matchesCompanySearch(company, query))
-      .slice(0, MAX_RESULTS);
+    const eligible = this.all().filter((company) => !declared.has(company.id));
+    return searchCompanies(eligible, query).slice(0, MAX_RESULTS);
   });
 
   constructor() {

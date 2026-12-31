@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type {
   AdminOrderRow,
   CompanyHierarchyView,
@@ -55,16 +56,12 @@ export function companyLine(company: AdminCompany): string {
 }
 
 export function searchText(all: readonly AdminCompany[], query: string): string {
-  const needle = query.trim().toLowerCase();
-  const digits = needle.replace(/\s/g, '');
-  const found = all.filter(
-    (company) =>
-      needle === '' ||
-      company.raisonSociale.toLowerCase().includes(needle) ||
-      company.enseigne.toLowerCase().includes(needle) ||
-      company.reference.toLowerCase().includes(needle) ||
-      (digits !== '' && company.siret.includes(digits)),
-  );
+  const found = searchBy(all, query, ({ raisonSociale, enseigne, reference, siret }) => [
+    raisonSociale,
+    enseigne,
+    reference,
+    siret,
+  ]);
   if (found.length === 0) {
     return `Aucune société ne correspond à « ${query} » (sur ${all.length}).`;
   }

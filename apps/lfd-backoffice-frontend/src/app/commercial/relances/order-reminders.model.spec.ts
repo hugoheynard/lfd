@@ -6,7 +6,7 @@ import {
   dayOrdersSentence,
   keptWhenHidingNever,
   matchesFilter,
-  matchesSearch,
+  searchRows,
   orderedByLabel,
 } from './order-reminders.model';
 
@@ -111,8 +111,8 @@ describe('la liste des relances', () => {
   });
 
   it('trouve un client sans ses accents, et un sous-compte par son principal', () => {
-    expect(matchesSearch(row({ name: 'Épicerie' }), 'epicerie')).toBe(true);
-    expect(matchesSearch(row({ parent: { id: 'g', name: 'Groupe' } }), 'groupe')).toBe(true);
-    expect(matchesSearch(row({}), 'absent')).toBe(false);
+    expect(searchRows([row({ name: 'Épicerie' })], 'epicerie')).toHaveLength(1);
+    expect(searchRows([row({ parent: { id: 'g', name: 'Groupe' } })], 'groupe')).toHaveLength(1);
+    expect(searchRows([row({})], 'absent')).toHaveLength(0);
   });
 });

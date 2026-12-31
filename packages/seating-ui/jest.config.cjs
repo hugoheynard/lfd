@@ -8,6 +8,10 @@ module.exports = {
   // l'app vérifie leurs gabarits.
   testMatch: ["**/?(*.)+(spec|test).ts"],
   testPathIgnorePatterns: ["/node_modules/"],
+  // `@lfd/contracts` s'expose en ESM, que ce runner CJS ne charge pas : on lit la source.
+  moduleNameMapper: {
+    "^@lfd/contracts/text-search$": "<rootDir>/../contracts/shared/src/text-search.ts",
+  },
   transform: {
     "^.+\\.ts$": ["ts-jest", { tsconfig: "./tsconfig.test.json" }],
   },

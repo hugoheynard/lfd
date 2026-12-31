@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchesClient } from '../client-search';
+import { searchClients } from '../client-search';
+
+const matchesClient = (query: string, names: readonly (string | null)[]): boolean =>
+  searchClients([names], query, (row) => row).length > 0;
 
 describe('la recherche de client des rattrapages', () => {
   it('cherche dans chaque nom, sans casse ni accent', () => {

@@ -1,6 +1,10 @@
+import { searchBy } from "@lfd/contracts/text-search";
 import { Injectable } from "@nestjs/common";
 
-import type { OneOffBuyer as OneOffBuyerRow } from "../../../../platform/database/client/client.js";
+import type {
+  OneOffBuyer as OneOffBuyerRow,
+  Prisma,
+} from "../../../../platform/database/client/client.js";
 import { CorruptedRecordError } from "../../../../platform/database/json-columns.js";
 import { PrismaService } from "../../../../platform/database/prisma.service.js";
 import {
@@ -16,6 +20,11 @@ import {
   type ManualOneOffBuyer,
   type OneOffBuyerSearchQuery,
 } from "../domain/ports/one-off-buyer.repository.js";
+
+const NEWEST_FIRST: Prisma.OneOffBuyerOrderByWithRelationInput[] = [
+  { createdAt: "desc" },
+  { id: "desc" },
+];
 
 function stateOf(row: OneOffBuyerRow): OneOffBuyerState {
   const kind = ONE_OFF_BUYER_KINDS.find((known) => known === row.kind);
@@ -65,14 +74,23 @@ export class PrismaOneOffBuyerSearch extends OneOffBuyerSearch {
   }
 
   async byName(query: OneOffBuyerSearchQuery): Promise<readonly ManualOneOffBuyer[]> {
-    const rows = await this.prisma.oneOffBuyer.findMany({
+    // Les noms seuls d'abord : la base ne sait ni ôter les accents ni tolérer une
+    // faute. Les acheteurs d'une fois saisis à la main se comptent en centaines.
+    const named = await this.prisma.oneOffBuyer.findMany({
       where: {
         ledgerChoice: { not: "retail" },
-        name: { contains: query.text, mode: "insensitive" },
         ...(query.legalEntityId === undefined ? {} : { legalEntityId: query.legalEntityId }),
       },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: query.limit,
+      select: { id: true, name: true },
+      orderBy: NEWEST_FIRST,
+    });
+    const found = searchBy(named, query.text, ({ name }) => [name]).slice(0, query.limit);
+    if (found.length === 0) {
+      return [];
+    }
+    const rows = await this.prisma.oneOffBuyer.findMany({
+      where: { id: { in: found.map(({ id }) => id) } },
+      orderBy: NEWEST_FIRST,
     });
     return rows
       .map(stateOf)

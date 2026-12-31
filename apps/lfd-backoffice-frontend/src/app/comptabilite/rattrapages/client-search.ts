@@ -1,18 +1,13 @@
-/** Sans casse ni accent : « cafe » trouve « Café ». */
-export function searchable(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
-}
+import { searchBy } from '@lfd/contracts/text-search';
 
 /**
- * **La recherche de client des rattrapages**, la même dans chaque onglet :
- * l'un des noms (enseigne, raison sociale, libellé) contient la recherche.
- * Vide : tout répond.
+ * **La recherche de client des rattrapages**, la même dans chaque onglet : par
+ * l'un des noms (enseigne, raison sociale, libellé). Vide : tout répond.
  */
-export function matchesClient(query: string, names: readonly (string | null)[]): boolean {
-  const needle = searchable(query);
-  return needle === '' || names.some((name) => searchable(name ?? '').includes(needle));
+export function searchClients<T>(
+  rows: readonly T[],
+  query: string,
+  namesOf: (row: T) => readonly (string | null)[],
+): readonly T[] {
+  return searchBy(rows, query, namesOf);
 }

@@ -1,11 +1,10 @@
-const ACCENTS = /\p{Diacritic}/gu;
+import { searchTermsOf } from "@lfd/contracts/text-search";
 
-/** Les mots d'une saisie, sans casse ni accent : chacun devra se trouver dans le nom ou le SKU. */
+/**
+ * Les mots d'une saisie, repliés par le moteur commun : chacun devra se
+ * trouver dans le nom ou le SKU. La requête est en SQL sur les ventes : sans
+ * casse ni accents, mais sans tolérance de faute.
+ */
 export function productSearchWords(text: string): readonly string[] {
-  return text
-    .normalize("NFD")
-    .replace(ACCENTS, "")
-    .toLowerCase()
-    .split(/\s+/u)
-    .filter((word) => word !== "");
+  return searchTermsOf(text);
 }

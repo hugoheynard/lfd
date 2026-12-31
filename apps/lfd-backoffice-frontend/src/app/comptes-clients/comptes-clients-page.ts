@@ -47,7 +47,7 @@ import { STATUS_LABELS, type AdminCompany, type CompanyStatus } from './admin-co
 import type { PortfolioMetricsView } from '@lfd/backoffice-contracts';
 
 import { informationTabParams } from '../fiche-client/informations/information-tabs';
-import { matchesCompanySearch } from './company-search';
+import { searchCompanies } from './company-search';
 import { companyGroups, flatGroups, type CompanyGroup } from './company-tree';
 import { companyDisplayName } from '@lfd/contracts';
 
@@ -325,7 +325,7 @@ export class ComptesClientsPage {
                 : company.status === current,
           );
     const byPlace = byStatus.filter((company) => this.inHierarchy(company));
-    return term === '' ? byPlace : byPlace.filter((company) => matchesCompanySearch(company, term));
+    return searchCompanies(byPlace, term);
   });
 
   /**
@@ -333,9 +333,7 @@ export class ComptesClientsPage {
    * le pipeline des inscrits seuls compte aussi les activées dans son entonnoir.
    */
   protected readonly searched = computed<readonly AdminCompany[]>(() => {
-    const term = this.search();
-    const all = this.companies();
-    return term === '' ? all : all.filter((company) => matchesCompanySearch(company, term));
+    return searchCompanies(this.companies(), this.search());
   });
 
   /**

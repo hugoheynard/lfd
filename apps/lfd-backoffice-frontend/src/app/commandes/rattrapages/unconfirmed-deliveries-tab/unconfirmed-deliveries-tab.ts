@@ -54,7 +54,7 @@ import {
   type KeptOrderChoice,
   type ObservedCancellationDialogData,
 } from '../observed-cancellation-dialog/observed-cancellation-dialog';
-import { matchesClient } from '../../../comptabilite/rattrapages/client-search';
+import { searchClients } from '../../../comptabilite/rattrapages/client-search';
 import { openOrderSheet } from '../order-sheet-panel/open-order-sheet';
 
 /**
@@ -205,9 +205,7 @@ export class UnconfirmedDeliveriesTab {
 
   protected readonly rows = computed<readonly UnconfirmedRow[]>(() =>
     sortRows(
-      this.unsortedRows().filter((row) =>
-        matchesClient(this.search(), [row.clientName, row.legalName]),
-      ),
+      searchClients(this.unsortedRows(), this.search(), (row) => [row.clientName, row.legalName]),
       this.sort(),
     ),
   );

@@ -178,6 +178,11 @@ describe("Folie Events — la séance chargée sur le téléphone", () => {
       await door(token, "search?q=LOP").expect(200),
     );
     expect(byName.map(({ id }) => id)).toEqual([ticketId]);
+    // Une faute de frappe, à la porte, ne renvoie personne chez lui.
+    const misspelt = jsonBody<FolieEventDoorTicketView[]>(
+      await door(token, "search?q=lopze").expect(200),
+    );
+    expect(misspelt.map(({ id }) => id)).toEqual([ticketId]);
     const byCode = jsonBody<FolieEventDoorTicketView[]>(
       await door(token, `search?q=${code.toLowerCase()}`).expect(200),
     );

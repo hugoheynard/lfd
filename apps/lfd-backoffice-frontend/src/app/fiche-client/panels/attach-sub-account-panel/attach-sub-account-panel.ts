@@ -18,7 +18,7 @@ import {
 import { CompanyListStore } from '../../../comptes-clients/company-cache/company-list.store';
 import { AdminCompanyHierarchyService } from '../../../comptes-clients/admin-company-hierarchy.service';
 import { STATUS_LABELS, type AdminCompany } from '../../../comptes-clients/admin-company';
-import { matchesCompanySearch } from '../../../comptes-clients/company-search';
+import { searchCompanies } from '../../../comptes-clients/company-search';
 import { NotifyService } from '../../../notify.service';
 
 /** Charge d'ouverture : le principal qui accueille le client rattaché. */
@@ -84,10 +84,10 @@ export class AttachSubAccountPanel {
       return [];
     }
     const parentId = this.data().parentId;
-    return this.all()
-      .filter((company) => company.id !== parentId && company.parent === null)
-      .filter((company) => matchesCompanySearch(company, query))
-      .slice(0, MAX_RESULTS);
+    const eligible = this.all().filter(
+      (company) => company.id !== parentId && company.parent === null,
+    );
+    return searchCompanies(eligible, query).slice(0, MAX_RESULTS);
   });
 
   constructor() {

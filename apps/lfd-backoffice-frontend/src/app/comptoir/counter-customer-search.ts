@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type { CounterCustomerCard } from '@lfd/backoffice-contracts';
 
 /**
@@ -9,22 +10,16 @@ import type { CounterCustomerCard } from '@lfd/backoffice-contracts';
  * la carte du comptoir ne le porte pas, et c'est voulu (plan
  * `architecture-commande-au-comptoir.md`).
  */
-export function matchesCounterSearch(card: CounterCustomerCard, query: string): boolean {
-  const needle = normalise(query);
-  if (needle === '') {
-    return true;
-  }
-  // Un SIRET se dicte par groupes : on compare les chiffres seuls dès qu'il y en a.
-  const digits = query.replace(/\D/g, '');
-  if (digits !== '' && card.siret.replace(/\D/g, '').includes(digits)) {
-    return true;
-  }
-  return [card.name, card.tradeName, card.reference, card.siret, card.id]
-    .map(normalise)
-    .some((field) => field !== '' && field.includes(needle));
-}
-
-/** Minuscules sans accents : on tape « perin » pour trouver « Périn ». */
-function normalise(value: string): string {
-  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+export function searchCounterCards(
+  cards: readonly CounterCustomerCard[],
+  query: string,
+): readonly CounterCustomerCard[] {
+  return searchBy(cards, query, (card) => [
+    card.name,
+    card.tradeName,
+    card.reference,
+    // Chiffres collés : un SIRET se dicte par groupes, et chaque groupe s'y trouve.
+    card.siret.replace(/\D/g, ''),
+    card.id,
+  ]);
 }

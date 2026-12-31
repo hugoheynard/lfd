@@ -10,7 +10,7 @@ import {
   guestName,
   initialsOf,
   isPlaced,
-  matches,
+  searchBookings,
   missingSeats,
   moversOf,
   needsSeveralTables,
@@ -186,10 +186,10 @@ describe("les noms", () => {
       ...booking("A", []),
       guests: [{ ref: "g", name: "Zoé Müller", categoryId: "d", seat: null }],
     };
-    expect(matches([held], "muller")).toBe(true);
-    expect(matches([held], "reservation")).toBe(true);
-    expect(matches([held], "")).toBe(true);
-    expect(matches([held], "durand")).toBe(false);
+    expect(searchBookings([held], "muller", (booking) => [booking])).toHaveLength(1);
+    expect(searchBookings([held], "reservation", (booking) => [booking])).toHaveLength(1);
+    expect(searchBookings([held], "", (booking) => [booking])).toHaveLength(1);
+    expect(searchBookings([held], "durand", (booking) => [booking])).toHaveLength(0);
   });
 });
 

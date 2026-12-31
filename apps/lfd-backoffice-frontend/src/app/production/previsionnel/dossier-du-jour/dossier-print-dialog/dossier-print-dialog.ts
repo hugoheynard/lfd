@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -186,13 +187,10 @@ export class DossierPrintDialog implements FoldPanelContent<DossierPrintDialogDa
   protected readonly orders = computed(() => this.options()?.orders ?? []);
   /** Les commandes que la recherche laisse voir (référence ou client, sans appel serveur). */
   protected readonly visibleOrders = computed(() => {
-    const term = normalized(this.search().trim());
-    if (term === '') return this.orders();
-    return this.orders().filter(
-      (order) =>
-        normalized(order.reference).includes(term) ||
-        normalized(order.customerLabel).includes(term),
-    );
+    return searchBy(this.orders(), this.search(), (order) => [
+      order.reference,
+      order.customerLabel,
+    ]);
   });
   protected readonly allChosen = computed(() =>
     this.orders().every((order) => this.chosen().has(order.orderId)),
@@ -435,12 +433,4 @@ function toggled<T>(set: ReadonlySet<T>, value: T, checked: boolean): ReadonlySe
     next.delete(value);
   }
   return next;
-}
-
-/** Insensible à la casse et aux accents : « cafe » trouve « Café des Halles ». */
-function normalized(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 }

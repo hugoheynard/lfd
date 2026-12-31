@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type { PackingLine, PackingResource, PackingSheet } from '@lfd/contracts';
 
 /**
@@ -14,34 +15,7 @@ import type { PackingLine, PackingResource, PackingSheet } from '@lfd/contracts'
  */
 
 /**
- * Le terme de recherche, réduit à ce qui se compare : minuscules, sans accents.
- *
- * Le fournil tape « croissant » sur une étiquette qui dit « Croissant », et
- * « pate a choux » sur une fiche qui dit « Pâte à choux ». `NFD` sépare la
- * lettre de son accent, et la plage `U+0300–U+036F` retire les diacritiques
- * combinants — ce que `toLowerCase()` seul ne fait pas.
- */
-export function normaliseTerm(term: string): string {
-  return term.normalize('NFD').replace(/[̀-ͯ]/gu, '').toLowerCase().trim();
-}
-
-/**
- * Cet article répond-il au terme ? Sur le NOM **et** sur le SKU : le fournil
- * tape « croissant », un poste qui lit une étiquette de bac tape la référence
- * article. Un terme vide ne désigne rien.
- */
-export function matchesTerm(normalisedTerm: string, sku: string, productName: string): boolean {
-  if (normalisedTerm === '') {
-    return false;
-  }
-  return (
-    normaliseTerm(productName).includes(normalisedTerm) ||
-    normaliseTerm(sku).includes(normalisedTerm)
-  );
-}
-
-/**
- * **Les SKU qu'un terme normalisé désigne**, tirés des lignes de TOUTES les
+ * **Les SKU qu'un terme désigne**, tirés des lignes de TOUTES les
  * commandes et de la marchandise.
  *
  * Un seul ensemble pour les trois colonnes : elles doivent se surligner ensemble
@@ -50,27 +24,18 @@ export function matchesTerm(normalisedTerm: string, sku: string, productName: st
  * justement le rapprochement des deux qu'on est venu lire.
  */
 export function searchHits(
-  normalisedTerm: string,
+  term: string,
   sheets: readonly PackingSheet[],
   resources: readonly PackingResource[],
 ): ReadonlySet<string> {
-  const skus = new Set<string>();
-  if (normalisedTerm === '') {
-    return skus;
+  // Une saisie vide ne désigne RIEN : la recherche surligne, elle ne filtre pas.
+  if (term.trim() === '') {
+    return new Set();
   }
-  for (const item of resources) {
-    if (matchesTerm(normalisedTerm, item.sku, item.productName)) {
-      skus.add(item.sku);
-    }
-  }
-  for (const sheet of sheets) {
-    for (const line of sheet.lines) {
-      if (matchesTerm(normalisedTerm, line.sku, line.productName)) {
-        skus.add(line.sku);
-      }
-    }
-  }
-  return skus;
+  const articles = [...resources, ...sheets.flatMap((sheet) => sheet.lines)];
+  return new Set(
+    searchBy(articles, term, (article) => [article.productName, article.sku]).map(({ sku }) => sku),
+  );
 }
 
 /**

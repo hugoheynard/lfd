@@ -12,7 +12,7 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { matchesCounterSearch } from '../../comptoir/counter-customer-search';
+import { searchCounterCards } from '../../comptoir/counter-customer-search';
 import { CounterCustomersService } from '../../comptoir/counter-customers.service';
 import { EventNewCustomerPanel } from '../event-new-customer-panel/event-new-customer-panel';
 
@@ -62,13 +62,11 @@ export class EventCustomerPicker {
   protected readonly cards = signal<readonly CounterCustomerCard[]>([]);
 
   protected readonly matches = computed<readonly CustomerRow[]>(() =>
-    this.cards()
-      .filter((card) => matchesCounterSearch(card, this.query()))
-      .map((card) => ({
-        id: card.id,
-        name: companyDisplayName({ raisonSociale: card.name, enseigne: card.tradeName }),
-        detail: card.siret === '' ? card.reference : `${card.reference} · SIRET ${card.siret}`,
-      })),
+    searchCounterCards(this.cards(), this.query()).map((card) => ({
+      id: card.id,
+      name: companyDisplayName({ raisonSociale: card.name, enseigne: card.tradeName }),
+      detail: card.siret === '' ? card.reference : `${card.reference} · SIRET ${card.siret}`,
+    })),
   );
   protected readonly rows = computed(() => this.matches().slice(0, SHOWN_MAX));
   protected readonly hidden = computed(() => this.matches().length - this.rows().length);

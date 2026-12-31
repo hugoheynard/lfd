@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type {
   ExpectedOrderView,
   OrderReminderRowView,
@@ -65,22 +66,18 @@ export function contactedToday(row: OrderReminderRowView, today: string): boolea
   return row.lastContact?.day === today;
 }
 
-/** Sans accents ni casse : « épicerie » se trouve en tapant « epicerie ». */
-function folded(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-}
-
-export function matchesSearch(row: OrderReminderRowView, search: string): boolean {
-  const wanted = folded(search.trim());
-  return (
-    wanted === '' ||
-    [row.name, row.reference, row.parent?.name ?? '', row.contactName, row.contactPhone].some(
-      (text) => folded(text).includes(wanted),
-    )
-  );
+/** Par le nom, la référence, le principal ou le contact du client. */
+export function searchRows(
+  rows: readonly OrderReminderRowView[],
+  search: string,
+): readonly OrderReminderRowView[] {
+  return searchBy(rows, search, (row) => [
+    row.name,
+    row.reference,
+    row.parent?.name,
+    row.contactName,
+    row.contactPhone,
+  ]);
 }
 
 const BY_NAME = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });

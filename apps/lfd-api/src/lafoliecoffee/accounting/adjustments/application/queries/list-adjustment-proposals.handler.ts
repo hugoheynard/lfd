@@ -1,4 +1,5 @@
 import type { AdjustmentProposalsView } from "@lfd/contracts";
+import { searchBy } from "@lfd/contracts/text-search";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { StaffAuthorDirectory } from "../../../../../staff/directory/domain/staff-author-directory.js";
@@ -74,21 +75,6 @@ export class ListAdjustmentProposalsHandler implements IQueryHandler<
       this.payers.payerNamesOf(orderIds),
       this.payers.payerTradeNamesOf(orderIds),
     ]);
-    return orderIds.filter(
-      (orderId) =>
-        nameMatches(names.get(orderId) ?? "", search) ||
-        nameMatches(tradeNames.get(orderId) ?? "", search),
-    );
+    return searchBy(orderIds, search, (orderId) => [names.get(orderId), tradeNames.get(orderId)]);
   }
-}
-
-/** Sans casse ni accent : « cafe » trouve « Café ». */
-function nameMatches(name: string, search: string): boolean {
-  const plain = (text: string): string =>
-    text
-      .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .toLowerCase()
-      .trim();
-  return plain(name).includes(plain(search));
 }

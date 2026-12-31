@@ -1,13 +1,7 @@
 import type { PackingLine, PackingResource, PackingSheet } from '@lfd/contracts';
 import { describe, expect, it } from 'vitest';
 
-import {
-  foundOnlyElsewhere,
-  hitLinesByOrder,
-  matchesTerm,
-  normaliseTerm,
-  searchHits,
-} from './packing-search';
+import { foundOnlyElsewhere, hitLinesByOrder, searchHits } from './packing-search';
 
 /** Le code feuille de la recherche : ce qu'un terme désigne, sans monter l'écran. */
 
@@ -69,20 +63,24 @@ describe('la recherche du poste de colisage', () => {
   it('ne désigne rien pour un terme vide ou fait d’espaces', () => {
     const sheets = [sheet('CMD-1', [line()])];
 
-    expect(searchHits(normaliseTerm(''), sheets, [])).toEqual(new Set());
-    expect(searchHits(normaliseTerm('   '), sheets, [])).toEqual(new Set());
-    expect(matchesTerm('', 'CRO', 'Croissant')).toBe(false);
+    expect(searchHits('', sheets, [])).toEqual(new Set());
+    expect(searchHits('   ', sheets, [])).toEqual(new Set());
   });
 
   it('ignore la casse et les accents', () => {
-    expect(normaliseTerm('  PÂTE à Choux ')).toBe('pate a choux');
-    expect(matchesTerm(normaliseTerm('pate a choux'), 'PAC', 'Pâte à choux')).toBe(true);
+    expect(searchHits('pate a choux', [], [resource('PAC', 'Pâte à choux')])).toEqual(
+      new Set(['PAC']),
+    );
   });
 
   it('trouve par SKU autant que par nom', () => {
-    expect(matchesTerm(normaliseTerm('bag'), 'BAG', 'Baguette tradition')).toBe(true);
-    expect(matchesTerm(normaliseTerm('tradition'), 'BAG', 'Baguette tradition')).toBe(true);
-    expect(matchesTerm(normaliseTerm('seigle'), 'BAG', 'Baguette tradition')).toBe(false);
+    expect(searchHits('bag', [], [resource('BAG', 'Baguette tradition')])).toEqual(
+      new Set(['BAG']),
+    );
+    expect(searchHits('tradition', [], [resource('BAG', 'Baguette tradition')])).toEqual(
+      new Set(['BAG']),
+    );
+    expect(searchHits('seigle', [], [resource('BAG', 'Baguette tradition')])).toEqual(new Set([]));
   });
 
   it('tire un seul ensemble des lignes ET de la marchandise', () => {
@@ -90,7 +88,7 @@ describe('la recherche du poste de colisage', () => {
     // marchandise : les deux sont désignés, parce que les trois colonnes se
     // surlignent ensemble.
     const hits = searchHits(
-      normaliseTerm('a'),
+      'a',
       [sheet('CMD-1', [line({ sku: 'BAG', productName: 'Baguette' })])],
       [resource('CRO', 'Croissant')],
     );

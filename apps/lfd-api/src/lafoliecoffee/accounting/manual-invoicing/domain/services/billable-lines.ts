@@ -26,22 +26,3 @@ export function pricingQuantityOf(
     ? quantityThousandths / THOUSANDTHS_PER_PIECE
     : null;
 }
-
-/** Chaque mot cherché est dans le nom ou la référence, sans égard à la casse ni aux accents. */
-export function matchesArticleSearch(
-  article: { readonly name: string; readonly sku: string },
-  text: string,
-): boolean {
-  const haystack = folded(`${article.sku} ${article.name}`);
-  return folded(text)
-    .split(/\s+/u)
-    .every((word) => haystack.includes(word));
-}
-
-function folded(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
-}

@@ -1,3 +1,4 @@
+import { matchesSearchText } from '@lfd/contracts/text-search';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -77,9 +78,9 @@ export class DeliveredReviewSearch {
     return [...lines, ...others];
   });
 
-  /** Insensible à la casse et aux accents ; rien tant que rien n'est tapé. */
+  /** Par le moteur commun ; rien tant que rien n'est tapé. */
   protected readonly filter = (option: FoldSelectOption<SearchPick>, term: string): boolean =>
-    term !== '' && normalized(option.value.name).includes(normalized(term));
+    term.trim() !== '' && matchesSearchText(term, [option.value.name]);
 
   protected parts(name: string): ReturnType<typeof matchParts> {
     return matchParts(name, this.query());

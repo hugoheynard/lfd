@@ -31,7 +31,7 @@ import {
   invitedLabel,
   isAccessFilter,
   matchesFilter,
-  matchesSearch,
+  searchRows,
   membersLabel,
   resendMessage,
   resendPayload,
@@ -102,8 +102,9 @@ export class AccesClientsPage {
 
   protected readonly visible = computed(() =>
     sortRows(
-      this.rows().filter(
-        (row) => matchesFilter(row, this.filter()) && matchesSearch(row, this.search()),
+      searchRows(
+        this.rows().filter((row) => matchesFilter(row, this.filter())),
+        this.search(),
       ),
     ),
   );

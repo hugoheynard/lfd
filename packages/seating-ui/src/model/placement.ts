@@ -1,3 +1,4 @@
+import { searchBy } from "@lfd/contracts/text-search";
 import type {
   SeatingBookingView,
   SeatingGuestView,
@@ -229,24 +230,15 @@ export function missingSeats({ capacity, guestCount }: SeatingPlanView): number 
   return Math.max(guestCount - capacity, 0);
 }
 
-/** Cherche dans le nom des réservations et de leurs convives, sans accents ni casse. */
-export function matches(bookings: readonly SeatingBookingView[], term: string): boolean {
-  const wanted = plain(term.trim());
-  return (
-    wanted === "" ||
-    bookings.some(
-      ({ name, guests }) =>
-        plain(name).includes(wanted) ||
-        guests.some((guest) => guest.name !== null && plain(guest.name).includes(wanted)),
-    )
+/** Les réservations et leurs convives, par leurs noms, avec le moteur commun. */
+export function searchBookings<T>(
+  items: readonly T[],
+  term: string,
+  bookingsOf: (item: T) => readonly SeatingBookingView[],
+): readonly T[] {
+  return searchBy(items, term, (item) =>
+    bookingsOf(item).flatMap(({ name, guests }) => [name, ...guests.map((guest) => guest.name)]),
   );
-}
-
-function plain(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLocaleLowerCase("fr");
 }
 
 export function counted(count: number, one: string, many: string): string {

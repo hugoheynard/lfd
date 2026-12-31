@@ -1,3 +1,5 @@
+import { searchBy } from '@lfd/contracts/text-search';
+
 /**
  * **Les deux niveaux du sélecteur d'espace** — un établissement qui a
  * beaucoup de sites ne déroule plus toute sa liste dans le menu.
@@ -71,16 +73,8 @@ export function levelTwo<C extends Groupable>(cards: readonly C[], group: string
  * la note. L'espace en cours reste toujours montré : c'est le repère.
  */
 export function matching<C extends Groupable>(cards: readonly C[], query: string): readonly C[] {
-  const wanted = normalized(query);
-  if (wanted === '') {
-    return cards;
-  }
-  return cards.filter(
-    (card) =>
-      card.current ||
-      normalized(card.label).includes(wanted) ||
-      normalized(card.note).includes(wanted),
-  );
+  const found = new Set(searchBy(cards, query, (card) => [card.label, card.note]));
+  return cards.filter((card) => card.current || found.has(card));
 }
 
 function entryOf<C extends Groupable>(
@@ -98,13 +92,4 @@ function entryOf<C extends Groupable>(
     currentSite,
     current: (card?.current ?? false) || currentSite !== null,
   };
-}
-
-/** Sans casse ni accents : « val d'isere » trouve « Val d'Isère ». */
-function normalized(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim();
 }

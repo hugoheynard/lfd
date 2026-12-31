@@ -1,3 +1,5 @@
+import { searchProducts, type ProductSearchKeys } from '@lfd/b2b-ui/search';
+import type { ShopItemView } from '@lfd/contracts';
 import { computed, inject, Injectable } from '@angular/core';
 
 import { ClientCopyService, fill } from '../copy/client-copy.service';
@@ -10,17 +12,15 @@ import { ALL_SHELVES, FAVORITES_SHELF, FEATURED_SHELF } from './shelves';
 import { inSubtree, shelfTreeOf } from '@lfd/b2b-ui/catalog';
 
 /**
- * Retire accents et casse : « éclair » et « eclair » cherchent la même chose.
- *
- * Sans ça, le seul client qui trouve l'éclair est celui qui sait où est
- * l'accent aigu sur son clavier — et il n'y a aucune raison de le lui demander.
+ * Où la recherche de la boutique lit : le nom et la ligne de vitrine. Pas la
+ * référence, que l'écran ne montre pas : une pièce trouvée par elle semblerait
+ * venir de nulle part.
  */
-function fold(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-}
+const SHOP_SEARCH: ProductSearchKeys<ShopItemView> = {
+  nameOf: (item) => item.name,
+  skuOf: () => [],
+  extraOf: (item) => item.note ?? '',
+};
 
 /**
  * **Ce que la boutique montre**, et pourquoi.
@@ -64,13 +64,8 @@ export class Shop {
   /** Les pièces à montrer : celles du terme s'il y en a un, celles du rayon sinon. */
   readonly products = computed(() => {
     const items = this.catalogue.items();
-    const query = fold(this.term());
-    if (query !== '') {
-      // La note peut être absente — le référentiel n'impose aucun éditorial — et
-      // chercher dedans ne doit pas devenir chercher dans « null ».
-      return items.filter(
-        (item) => fold(item.name).includes(query) || fold(item.note ?? '').includes(query),
-      );
+    if (this.term().trim() !== '') {
+      return searchProducts(items, this.term(), SHOP_SEARCH);
     }
     const shelf = this.store.shelf();
     if (shelf === ALL_SHELVES) {

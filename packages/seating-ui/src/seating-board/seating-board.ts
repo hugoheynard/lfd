@@ -41,7 +41,7 @@ import {
   guestCountLabel,
   guestName,
   isPlaced,
-  matches,
+  searchBookings,
   missingSeats,
   moversOf,
   needsSeveralTables,
@@ -176,7 +176,7 @@ export class SeatingBoard {
   protected readonly shown = computed<readonly PlacementUnit[]>(() => {
     const units =
       this.side() === "waiting" ? this.waiting() : this.units().filter((unit) => isPlaced(unit));
-    return units.filter(({ bookings }) => matches(bookings, this.term()));
+    return searchBookings(units, this.term(), ({ bookings }) => bookings);
   });
   protected readonly empty = computed(() => {
     if (this.units().length === 0) {

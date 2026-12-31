@@ -1,3 +1,4 @@
+import { matchesSearchText } from '@lfd/contracts/text-search';
 import type { ContentLocale, ShopCopyEntryView } from '@lfd/contracts';
 
 import { copyName } from './copy-labels';
@@ -13,17 +14,12 @@ export function matchesSearch(
   query: string,
   locale: ContentLocale,
 ): boolean {
-  const needle = normalize(query);
-  if (needle === '') {
-    return true;
-  }
   const view = entry.locales[locale];
-  return [entry.key, copyName(entry).label, view.original, view.publishedText, view.draftText].some(
-    (text) => text !== null && normalize(text).includes(needle),
-  );
-}
-
-/** Sans casse ni accents : « reglement » trouve « Règlement ». */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr').trim();
+  return matchesSearchText(query, [
+    entry.key,
+    copyName(entry).label,
+    view.original,
+    view.publishedText,
+    view.draftText,
+  ]);
 }

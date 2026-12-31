@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type { InvoiceRecapPaymentMeans, InvoiceRecapRowView } from '@lfd/backoffice-contracts';
 
 /** Le moyen choisi au filtre : un moyen figé, ou l'avoir, lu sur `kind` et non sur `none`. */
@@ -88,22 +89,19 @@ function matchesMeans(row: InvoiceRecapRowView, means: RecapMeansFilter): boolea
   return row.kind !== 'credit_note' && row.paymentMeans === means;
 }
 
-function matchesClient(row: InvoiceRecapRowView, client: string): boolean {
-  const needle = client.trim().toLocaleLowerCase('fr');
-  if (needle === '') return true;
-  return [row.clientName ?? '', row.legalName].some((name) =>
-    name.toLocaleLowerCase('fr').includes(needle),
+/** Les pièces que les filtres et la recherche de client laissent, dans leur ordre. */
+export function filteredRows(
+  rows: readonly InvoiceRecapRowView[],
+  filters: RecapFilters,
+): readonly InvoiceRecapRowView[] {
+  const kept = rows.filter(
+    (row) =>
+      (filters.from === '' || row.issuedOn >= filters.from) &&
+      (filters.to === '' || row.issuedOn <= filters.to) &&
+      matchesMeans(row, filters.means) &&
+      (filters.state === 'all' || row.settlement === filters.state),
   );
-}
-
-export function matchesFilters(row: InvoiceRecapRowView, filters: RecapFilters): boolean {
-  return (
-    (filters.from === '' || row.issuedOn >= filters.from) &&
-    (filters.to === '' || row.issuedOn <= filters.to) &&
-    matchesMeans(row, filters.means) &&
-    (filters.state === 'all' || row.settlement === filters.state) &&
-    matchesClient(row, filters.client)
-  );
+  return searchBy(kept, filters.client, (row) => [row.clientName, row.legalName]);
 }
 
 /** La pièce la plus récente en haut : jour d'émission décroissant, puis numéro décroissant. */

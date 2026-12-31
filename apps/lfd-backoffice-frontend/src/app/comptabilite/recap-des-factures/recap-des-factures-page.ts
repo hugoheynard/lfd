@@ -55,7 +55,7 @@ import {
 import {
   archiveFileName,
   filtersFromParams,
-  matchesFilters,
+  filteredRows,
   MEANS_FILTER_OPTIONS,
   newestFirst,
   paramsOfFilters,
@@ -205,11 +205,8 @@ export class RecapDesFacturesPage {
       ),
   );
   protected readonly rows = computed(() => {
-    const filters = this.filters();
-    return this.months()
-      .flatMap(({ rows }) => rows)
-      .filter((row) => matchesFilters(row, filters))
-      .sort(newestFirst);
+    const all = this.months().flatMap(({ rows }) => rows);
+    return [...filteredRows(all, this.filters())].sort(newestFirst);
   });
   /** Le mois du filtre « Du » : on ne remonte pas plus loin. */
   private readonly floorMonth = computed(() => this.filters().from.slice(0, 7));

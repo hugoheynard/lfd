@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type { IngredientView } from '@lfd/pim-contracts';
 
 /** Les trois états d'allergènes d'une matière, et « tous » (2026-10-26). */
@@ -34,8 +35,7 @@ export function visibleIngredients(
 
 /**
  * Filtre de la liste des ingrédients, côté client : le référentiel tient en
- * une page, et la liste des fiches (`products-page`) cherche de la même façon
- * — sous-chaîne, insensible à la casse.
+ * une page.
  *
  * Trois champs, ceux que l'écran montre : le nom, l'origine, l'appellation
  * (libellé et signe). Une requête vide rend la liste telle quelle.
@@ -44,13 +44,7 @@ export function filterIngredients(
   ingredients: readonly IngredientView[],
   query: string,
 ): readonly IngredientView[] {
-  const q = query.trim().toLowerCase();
-  if (q === '') {
-    return ingredients;
-  }
-  return ingredients.filter((ingredient) =>
-    searchableFields(ingredient).some((field) => field.toLowerCase().includes(q)),
-  );
+  return searchBy(ingredients, query, searchableFields);
 }
 
 function searchableFields(ingredient: IngredientView): readonly string[] {

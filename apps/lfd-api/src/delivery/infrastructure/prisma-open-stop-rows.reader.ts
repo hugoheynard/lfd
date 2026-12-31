@@ -1,3 +1,4 @@
+import { searchBy } from "@lfd/contracts/text-search";
 import { billingAddressPayloadSchema } from "@lfd/contracts";
 import { Injectable } from "@nestjs/common";
 
@@ -27,8 +28,8 @@ export class PrismaOpenStopRowsReader extends OpenStopRowsReader {
     window: { readonly offset: number; readonly limit: number },
     search: string | null = null,
   ): Promise<{ readonly rows: readonly OpenStopRow[]; readonly total: number }> {
-    // Le client se cherche dans le nom figé au départ, sans casse ni accent :
-    // la base ne sait pas ignorer les accents, les noms des arrêts ouverts
+    // Le client se cherche dans le nom figé au départ, sans casse ni accent, à
+    // une faute près : la base ne sait pas le faire, les noms des arrêts ouverts
     // (peu nombreux) se trient donc ici, avant la pagination ; le compte et la
     // page partent du même filtre.
     const where: Prisma.DeliveryRoundStopWhereInput =
@@ -62,26 +63,16 @@ export class PrismaOpenStopRowsReader extends OpenStopRowsReader {
     return { rows: orderStopsOnly(rows).flatMap(openStopRowOf), total };
   }
 
-  /** Les arrêts ouverts dont le client figé contient la recherche, sans casse ni accent. */
+  /** Les arrêts ouverts dont le client figé répond à la recherche (moteur commun). */
   private async idsMatching(today: string, search: string): Promise<string[]> {
     const named = await this.prisma.deliveryRoundStop.findMany({
       where: openStopWhere(today),
       select: { id: true, execution: { select: { customerLabel: true } } },
     });
-    const needle = plain(search);
-    return named
-      .filter((stop) => plain(stop.execution?.customerLabel ?? "").includes(needle))
-      .map((stop) => stop.id);
+    return searchBy(named, search, (stop) => [stop.execution?.customerLabel]).map(
+      (stop) => stop.id,
+    );
   }
-}
-
-/** Sans casse ni accent : « cafe » trouve « Café ». */
-function plain(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
 }
 
 interface OpenStopRecord {

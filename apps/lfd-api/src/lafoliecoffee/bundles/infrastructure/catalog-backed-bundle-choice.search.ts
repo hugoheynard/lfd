@@ -1,3 +1,4 @@
+import { searchBy } from "@lfd/contracts/text-search";
 import { Injectable } from "@nestjs/common";
 
 import { CatalogAdminReader } from "../../catalog/domain/ports/catalog-admin.reader.js";
@@ -5,13 +6,6 @@ import { CatalogReader } from "../../catalog/domain/ports/catalog.reader.js";
 import type { BundleChoiceArticle } from "../domain/ports/bundle-choice-article.js";
 import { BundleChoiceSearch } from "../domain/ports/bundle-choice.search.js";
 import { catalogBundleArticles } from "./catalog-bundle-articles.js";
-
-const DIACRITICS = /\p{Diacritic}/gu;
-
-/** Casse et accents ignorés : « cafe » trouve « Café ». */
-function folded(text: string): string {
-  return text.normalize("NFD").replace(DIACRITICS, "").toLowerCase();
-}
 
 /**
  * La recherche de l'éditeur, par les ports du catalogue. Filtrée en mémoire :
@@ -28,16 +22,8 @@ export class CatalogBackedBundleChoiceSearch extends BundleChoiceSearch {
   }
 
   async search(term: string, limit: number): Promise<readonly BundleChoiceArticle[]> {
-    const needle = folded(term.trim());
     const articles = await catalogBundleArticles(this.admin, this.catalog);
-    return articles
-      .filter((article) => article.verdict === "admissible")
-      .filter(
-        (article) =>
-          needle === "" ||
-          folded(article.name).includes(needle) ||
-          folded(article.sku).includes(needle),
-      )
-      .slice(0, limit);
+    const admissible = articles.filter((article) => article.verdict === "admissible");
+    return searchBy(admissible, term, (article) => [article.name, article.sku]).slice(0, limit);
   }
 }

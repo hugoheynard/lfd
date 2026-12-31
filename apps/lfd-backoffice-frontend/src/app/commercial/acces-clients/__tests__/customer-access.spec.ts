@@ -5,7 +5,7 @@ import {
   activatedLabel,
   canResend,
   matchesFilter,
-  matchesSearch,
+  searchRows,
   membersLabel,
   resendMessage,
   resendPayload,
@@ -38,10 +38,10 @@ describe('accès clients — logique de la table', () => {
 
   it('cherche par société, principal, e-mail ou nom, sans accent ni casse', () => {
     const sub = row({ parent: { companyId: 'p', companyName: 'Groupe Hôtelier' } });
-    expect(matchesSearch(sub, 'hotelier')).toBe(true);
-    expect(matchesSearch(row(), 'CAMILLE@')).toBe(true);
-    expect(matchesSearch(row(), 'durand')).toBe(true);
-    expect(matchesSearch(row(), 'inconnu')).toBe(false);
+    expect(searchRows([sub], 'hotelier')).toHaveLength(1);
+    expect(searchRows([row()], 'CAMILLE@')).toHaveLength(1);
+    expect(searchRows([row()], 'durand')).toHaveLength(1);
+    expect(searchRows([row()], 'inconnu')).toHaveLength(0);
   });
 
   it('trie par état — ce qui appelle un geste d’abord — puis par société', () => {

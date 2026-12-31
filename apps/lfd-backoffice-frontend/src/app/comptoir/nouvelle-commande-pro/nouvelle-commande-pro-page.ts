@@ -34,7 +34,7 @@ import { NotifyService } from '../../notify.service';
 import { CounterOpeningsService } from '../../reglages/comptoir/counter-openings.service';
 import { CounterCustomersService } from '../counter-customers.service';
 import { CounterDeliveryNoteService } from '../counter-delivery-note.service';
-import { matchesCounterSearch } from '../counter-customer-search';
+import { searchCounterCards } from '../counter-customer-search';
 import { COUNTER_ACCOUNT_HELP, PROSPECT_HELP } from './account-kinds-help';
 import { draftBadgeLabel } from './draft-badge-label';
 import { CounterAccountPanel } from './counter-account-panel/counter-account-panel';
@@ -70,7 +70,7 @@ interface CompanyRow {
  * son numéro et son lien de règlement, affiché en clair parce que le client
  * est en face — le presse-papiers seul ne se montre pas.
  *
- * La recherche porte sur les champs de la carte (`matchesCounterSearch`) :
+ * La recherche porte sur les champs de la carte (`searchCounterCards`) :
  * raison sociale, enseigne, référence, SIRET — pas le propriétaire, que la
  * carte du comptoir ne porte pas.
  */
@@ -155,14 +155,12 @@ export class NouvelleCommandeProPage {
   protected readonly noActiveCompany = computed(() => this.active().length === 0);
 
   protected readonly rows = computed<readonly CompanyRow[]>(() =>
-    this.active()
-      .filter((card) => matchesCounterSearch(card, this.query()))
-      .map((card) => ({
-        id: card.id,
-        name: companyDisplayName({ raisonSociale: card.name, enseigne: card.tradeName }),
-        detail: `${card.reference} · SIRET ${card.siret}`,
-        draft: this.draftLabels().get(card.id) ?? null,
-      })),
+    searchCounterCards(this.active(), this.query()).map((card) => ({
+      id: card.id,
+      name: companyDisplayName({ raisonSociale: card.name, enseigne: card.tradeName }),
+      detail: `${card.reference} · SIRET ${card.siret}`,
+      draft: this.draftLabels().get(card.id) ?? null,
+    })),
   );
 
   constructor() {

@@ -1,3 +1,4 @@
+import { matchesSearchText } from '@lfd/contracts/text-search';
 import { formatCents } from '@lfd/b2b-ui/order';
 import type {
   ClientSearchView,
@@ -9,7 +10,6 @@ import type { CatalogueSearchView } from '@lfd/pim-contracts';
 import type { FoldIconName, FoldSelectOption } from 'fold-ng';
 
 import { informationTabParams } from '../../fiche-client/informations/information-tabs';
-import { searchKey } from '../search/search-key';
 
 /** Où mène une proposition, et ce que sa ligne montre. */
 export interface SearchTarget {
@@ -90,10 +90,7 @@ export function anyFailed(answers: SearchAnswers): boolean {
 
 /** La saisie est-elle dans son numéro, ou dans la référence que le client lui donne ? */
 function namesOrder(row: AdminOrderRow, query: string): boolean {
-  const needle = searchKey(query);
-  return [row.orderNumber, row.externalOrderNumber ?? ''].some((name) =>
-    searchKey(name).includes(needle),
-  );
+  return matchesSearchText(query, [row.orderNumber, row.externalOrderNumber]);
 }
 
 function orderSuggestion(row: AdminOrderRow): SearchSuggestion {

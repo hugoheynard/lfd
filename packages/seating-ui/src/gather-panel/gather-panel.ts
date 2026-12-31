@@ -21,7 +21,7 @@ import {
   FoldSearchComponent,
 } from "fold-ng";
 
-import { guestCountLabel, matches } from "../model/placement";
+import { guestCountLabel, searchBookings } from "../model/placement";
 
 export interface GatherPanelData {
   readonly booking: SeatingBookingView;
@@ -59,11 +59,13 @@ export class GatherPanel {
   });
 
   /** Une réservation cochée reste visible, même hors de la recherche. */
-  protected readonly shown = computed(() =>
-    this.data().candidates.filter(
-      (booking) => this.chosen().includes(booking.ref) || matches([booking], this.term()),
-    ),
-  );
+  protected readonly shown = computed(() => {
+    const { candidates } = this.data();
+    const found = new Set(searchBookings(candidates, this.term(), (booking) => [booking]));
+    return candidates.filter(
+      (booking) => this.chosen().includes(booking.ref) || found.has(booking),
+    );
+  });
   /** Une tablée entière suit : l'écran prévient avant. */
   protected readonly merges = computed(() =>
     this.data().candidates.some(

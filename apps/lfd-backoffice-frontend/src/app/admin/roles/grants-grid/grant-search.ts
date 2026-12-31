@@ -1,3 +1,5 @@
+import { matchesSearchText } from '@lfd/contracts/text-search';
+
 /** Un morceau de texte, surligné ou non. */
 export interface TextSegment {
   readonly text: string;
@@ -36,10 +38,9 @@ export function normalizeTerm(term: string): string {
   return fold(term.trim().replace(/\s+/g, ' ')).text;
 }
 
-/** Le texte contient-il le terme ? Un terme vide correspond à tout. */
+/** Le texte répond-il au terme, par le moteur commun ? Un terme vide correspond à tout. */
 export function matchesTerm(text: string, term: string): boolean {
-  const needle = normalizeTerm(term);
-  return needle === '' || fold(text).text.includes(needle);
+  return matchesSearchText(term, [text]);
 }
 
 /**

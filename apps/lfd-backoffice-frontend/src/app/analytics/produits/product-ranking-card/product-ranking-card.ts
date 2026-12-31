@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { ProductSalesRow, ProductSalesView } from '@lfd/backoffice-contracts';
 import { formatCents } from '@lfd/b2b-ui/order';
@@ -11,7 +12,6 @@ import {
   type FoldTableColumn,
 } from 'fold-ng';
 
-import { searchKey } from '../../../shared/search/search-key';
 import { familyKeyOf } from '../../chiffre-d-affaires/panier/basket-format';
 import { deltaOf, type Delta } from '../../chiffre-d-affaires/revenue-format';
 import { quantityLabel, shareLabel } from '../product-sales-format';
@@ -63,16 +63,14 @@ export class ProductRankingCard {
     () => this.query().trim() !== '' || this.family() !== ALL_FAMILIES,
   );
   protected readonly rows = computed<readonly ProductRow[]>(() => {
-    const words = searchKey(this.query()).split(' ');
     const family = this.family();
     const total = this.view().current.linesHtCents;
-    return this.view()
-      .products.filter((row) => family === ALL_FAMILIES || familyKeyOf(row.familyId) === family)
-      .filter((row) => {
-        const text = searchKey(`${row.name} ${row.sku}`);
-        return words.every((word) => text.includes(word));
-      })
-      .map((row) => rowOf(row, total));
+    const products = this.view().products.filter(
+      (row) => family === ALL_FAMILIES || familyKeyOf(row.familyId) === family,
+    );
+    return searchBy(products, this.query(), (row) => [row.name, row.sku]).map((row) =>
+      rowOf(row, total),
+    );
   });
 
   protected readonly columns: readonly FoldTableColumn<ProductRow>[] = [

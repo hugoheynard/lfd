@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import {
   BIN_CAPACITY_MAX_UNITS,
   BIN_CAPACITY_MIN_UNITS,
@@ -60,14 +61,6 @@ export function coldWithoutIsotherm(
   );
 }
 
-/** Sans accents ni casse : « éclair » se trouve en tapant « ECLAIR ». */
-function folded(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLocaleLowerCase('fr-FR');
-}
-
 /**
  * Les lignes à montrer : le terme sur le nom OU le SKU, et le filtre des
  * manques — `gaps` : les SKU à compléter, sans contenance ou froids sans bac
@@ -79,13 +72,10 @@ export function visibleProducts(
   onlyGaps: boolean,
   gaps: ReadonlySet<string>,
 ): readonly BinProductView[] {
-  const needle = folded(term.trim());
-  return products.filter(
-    (product) =>
-      (!onlyGaps || gaps.has(product.sku)) &&
-      (needle === '' ||
-        folded(product.name).includes(needle) ||
-        folded(product.sku).includes(needle)),
+  return searchBy(
+    products.filter((product) => !onlyGaps || gaps.has(product.sku)),
+    term,
+    (product) => [product.name, product.sku],
   );
 }
 

@@ -39,7 +39,7 @@ import {
 } from '../../livraison/transfer-manifest-dialog/transfer-manifest-dialog';
 import { SitePaletteStore } from '../../shared/logistics-colors/site-palette.store';
 import { sheetsInListOrder } from './packing-frames';
-import { foundOnlyElsewhere, hitLinesByOrder, normaliseTerm, searchHits } from './packing-search';
+import { foundOnlyElsewhere, hitLinesByOrder, searchHits } from './packing-search';
 
 /**
  * **Le poste de colisage** — répartir ce qui est sorti du four dans les bacs.
@@ -204,10 +204,8 @@ export class Colisage {
   /** Le terme cherché. Il SURLIGNE, il ne filtre pas — voir `packing-search.ts`. */
   protected readonly term = signal('');
 
-  private readonly normalised = computed(() => normaliseTerm(this.term()));
-
   /** Une recherche est-elle en cours ? Elle met le reste de la journée en retrait. */
-  protected readonly searching = computed(() => this.normalised() !== '');
+  protected readonly searching = computed(() => this.term().trim() !== '');
 
   constructor() {
     // 🔴 Une lecture UNIQUE, et pas un `effect` sur la journée : le seul à écrire
@@ -282,7 +280,7 @@ export class Colisage {
 
   /** Les SKU désignés — un seul ensemble pour les trois colonnes. */
   protected readonly hits = computed(() =>
-    searchHits(this.normalised(), this.day.sheets(), this.day.resources()),
+    searchHits(this.term(), this.day.sheets(), this.day.resources()),
   );
 
   /** Les lignes trouvées de chaque commande, telles que servies, jamais additionnées. */

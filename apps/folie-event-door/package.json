@@ -19,6 +19,7 @@
     "@angular/forms": "catalog:",
     "@angular/platform-browser": "catalog:",
     "@angular/router": "catalog:",
+    "@lfd/contracts": "workspace:*",
     "@lfd/folie-event-contracts": "workspace:*",
     "barcode-detector": "catalog:",
     "fold-ng": "catalog:",

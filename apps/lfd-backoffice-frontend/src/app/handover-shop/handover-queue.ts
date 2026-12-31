@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type {
   FulfillmentSource,
   HandoverQueueEntryView,
@@ -8,7 +9,6 @@ import type {
 } from '@lfd/contracts';
 import type { FoldBadgeVariant, FoldTableTone } from 'fold-ng';
 
-import { searchKey } from '../shared/search/search-key';
 import { fulfillmentWindowLabel } from '../shared/window-label';
 import { causeOf } from '../supervision/handover-slots';
 
@@ -53,19 +53,17 @@ const WITHOUT_WINDOW_RANK = '99:99';
 const REQUESTED_SOURCE: FulfillmentSource = 'override';
 
 /** Ce dans quoi on cherche : tout ce que la ligne MONTRE, et rien de plus. */
-function haystack(entry: HandoverQueueEntryView): string {
+function searchedTexts(entry: HandoverQueueEntryView): readonly (string | null)[] {
   // 🔴 Pas l'identifiant technique : on ne cherche pas une commande par son
   // `orderId`, et l'y inclure ferait correspondre des lignes sans que rien à
   // l'écran n'explique pourquoi.
-  return searchKey(
-    [
-      entry.customerLabel,
-      entry.tradeName ?? '',
-      entry.reference,
-      formatWindow(entry.window) ?? '',
-      entry.pickupLabel ?? '',
-    ].join(' '),
-  );
+  return [
+    entry.customerLabel,
+    entry.tradeName,
+    entry.reference,
+    formatWindow(entry.window),
+    entry.pickupLabel,
+  ];
 }
 
 /**
@@ -83,11 +81,7 @@ export function matchingQueue(
   entries: readonly HandoverQueueEntryView[],
   query: string,
 ): readonly HandoverQueueEntryView[] {
-  const needle = searchKey(query);
-  if (needle === '') {
-    return entries;
-  }
-  return entries.filter((entry) => haystack(entry).includes(needle));
+  return searchBy(entries, query, searchedTexts);
 }
 
 /** Un onglet de point de retrait, avec le nombre de lignes qu'il porte. */

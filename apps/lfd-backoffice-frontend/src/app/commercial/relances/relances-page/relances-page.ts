@@ -48,7 +48,7 @@ import {
   hasOrdered,
   keptWhenHidingNever,
   matchesFilter,
-  matchesSearch,
+  searchRows,
   orderedByLabel,
   parisDate,
   parisMoment,
@@ -166,9 +166,7 @@ export class RelancesPage {
       : dayOrdersSentence(view, this.dayName());
   });
 
-  private readonly searched = computed(() =>
-    (this.view()?.rows ?? []).filter((row) => matchesSearch(row, this.search())),
-  );
+  private readonly searched = computed(() => searchRows(this.view()?.rows ?? [], this.search()));
   protected readonly filters = computed<readonly FoldViewToggleOption[]>(() => {
     const labels: Readonly<Record<ReminderFilter, string>> = {
       missing: `Sans commande pour ${this.dayName()}`,

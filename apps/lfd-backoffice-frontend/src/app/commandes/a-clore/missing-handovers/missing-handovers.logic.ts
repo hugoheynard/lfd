@@ -1,7 +1,7 @@
 import type { PointageClosureView, UnconfirmedDeliveryView } from '@lfd/backoffice-contracts';
 
 import { countOf } from '../../../comptabilite/pointage-wording';
-import { matchesClient } from '../../../comptabilite/rattrapages/client-search';
+import { searchClients } from '../../../comptabilite/rattrapages/client-search';
 
 /** Un bon servi sans retrait ni livraison enregistrés, tel que la table l'écrit. */
 export interface MissingHandoverLine {
@@ -48,7 +48,7 @@ export function searchMissing(
   lines: readonly MissingHandoverLine[],
   search: string,
 ): readonly MissingHandoverLine[] {
-  return lines.filter((line) => matchesClient(search, [line.clientName, line.order.companyName]));
+  return searchClients(lines, search, (line) => [line.clientName, line.order.companyName]);
 }
 
 /** « 3 bons en retard, 78 prévus aujourd'hui ». */

@@ -20,7 +20,7 @@ import {
 
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { STATUS_LABELS, type AdminCompany } from '../../../comptes-clients/admin-company';
-import { matchesCompanySearch } from '../../../comptes-clients/company-search';
+import { searchCompanies } from '../../../comptes-clients/company-search';
 import { NotifyService } from '../../../notify.service';
 import { OrderOpeningExemptionsService } from '../order-opening-exemptions.service';
 
@@ -81,10 +81,8 @@ export class GrantExemptionPanel {
     if (query === '') {
       return [];
     }
-    return this.all()
-      .filter((company) => company.status !== 'terminated')
-      .filter((company) => matchesCompanySearch(company, query))
-      .slice(0, MAX_RESULTS);
+    const eligible = this.all().filter((company) => company.status !== 'terminated');
+    return searchCompanies(eligible, query).slice(0, MAX_RESULTS);
   });
 
   constructor() {

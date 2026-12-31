@@ -31,7 +31,7 @@ import { PermissionsStore } from '../../../auth/permissions.store';
 import { ParticularPicker } from '../../../comptoir/particular-picker/particular-picker';
 import { AdminCompaniesService } from '../../../comptes-clients/admin-companies.service';
 import { STATUS_LABELS, type AdminCompany } from '../../../comptes-clients/admin-company';
-import { matchesCompanySearch } from '../../../comptes-clients/company-search';
+import { searchCompanies } from '../../../comptes-clients/company-search';
 import { clientFacts, NOT_YET_READ, type ClientFact } from '../ordering-client-words';
 import { OrderingGridService } from '../ordering-grid.service';
 
@@ -75,7 +75,7 @@ const KIND_OPTIONS: readonly FoldViewToggleOption[] = [
  * recalcule par le même `orderingGridOf`, et l'encadré le dit.
  *
  * - La société se cherche comme dans la liste des comptes
- *   (`matchesCompanySearch`, sous `b2b_companies:read`, le droit de la carte).
+ *   (`searchCompanies`, sous `b2b_companies:read`, le droit de la carte).
  * - Le particulier se cherche par le sélecteur du comptoir, sans « Nouvelle
  *   fiche » : sa route demande `b2b_counter:read` et `b2b_place_order:write`,
  *   et sans eux l'onglet n'est pas proposé.
@@ -139,11 +139,7 @@ export class OrderingClientCard {
   /** Les sociétés qui répondent à la recherche — rien tant qu'on n'a rien tapé. */
   protected readonly results = computed<readonly AdminCompany[]>(() => {
     const query = this.query().trim();
-    return query === ''
-      ? []
-      : this.companies()
-          .filter((company) => matchesCompanySearch(company, query))
-          .slice(0, MAX_RESULTS);
+    return query === '' ? [] : searchCompanies(this.companies(), query).slice(0, MAX_RESULTS);
   });
 
   protected chooseKind(value: string): void {

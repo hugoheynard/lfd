@@ -1,3 +1,4 @@
+import { searchBy } from "@lfd/contracts/text-search";
 import { Injectable } from "@nestjs/common";
 
 import { BusinessError, DomainError } from "../../../../platform/shared/errors/app-error.js";
@@ -29,11 +30,7 @@ import {
   type BillableLine,
   type PricedManualBuyer,
 } from "../domain/ports/billable-articles.js";
-import {
-  matchesArticleSearch,
-  pricingQuantityOf,
-  quantitiesByReference,
-} from "../domain/services/billable-lines.js";
+import { pricingQuantityOf, quantitiesByReference } from "../domain/services/billable-lines.js";
 
 /** Qui lit le catalogue, et à quel titre le lot se tarife. */
 interface Reading {
@@ -73,8 +70,7 @@ export class FolieCoffeeBillableArticles extends BillableArticles {
   ): Promise<readonly BillableArticle[]> {
     const { viewer } = await this.readingOf(buyer);
     const items = await this.catalog.all(viewer);
-    return items
-      .filter((item) => isOrderable(item) && matchesArticleSearch(item, text))
+    return searchBy(items.filter(isOrderable), text, (item) => [item.name, item.sku])
       .slice(0, limit)
       .map(articleOf);
   }

@@ -52,6 +52,14 @@ describe("chercher dans le référentiel", () => {
     expect((await search("patis")).categories.map((hit) => hit.id)).toEqual([first, second]);
   });
 
+  it("tolère une faute, seulement quand rien ne répond exactement", async () => {
+    const pastries = await createCategory("Pâtisseries");
+    expect((await search("patiserie")).categories.map((hit) => hit.id)).toEqual([pastries]);
+
+    const exact = await createCategory("Patiserie du marché");
+    expect((await search("patiserie")).categories.map((hit) => hit.id)).toEqual([exact]);
+  });
+
   it("refuse une saisie d'un caractère, et un inconnu", async () => {
     await staff().get(SEARCH).query({ q: "p" }).expect(400);
     await ctx.asSub("inconnu").get(SEARCH).query({ q: "pain" }).expect(403);

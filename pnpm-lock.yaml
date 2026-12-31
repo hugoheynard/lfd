@@ -228,6 +228,9 @@ importers:
       '@angular/router':
         specifier: 'catalog:'
         version: 22.1.2(@angular/common@22.1.2(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(@angular/platform-browser@22.1.2(@angular/common@22.1.2(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.1.2(@angular/compiler@22.1.2)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@lfd/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts/shared
       '@lfd/folie-event-contracts':
         specifier: workspace:*
         version: link:../../packages/folie-event-contracts
@@ -1607,6 +1610,9 @@ importers:
       '@lfd/backoffice-contracts':
         specifier: workspace:*
         version: link:../contracts/backoffice
+      '@lfd/contracts':
+        specifier: workspace:*
+        version: link:../contracts/shared
       fold-ng:
         specifier: 'catalog:'
         version: 0.41.0(22cfa20ad0110e19ca254a01bdc8a053)

@@ -18,7 +18,7 @@ import {
   settlementLine,
 } from '../../comptabilite/pointage-wording';
 import { separateOrderMention } from '../separate-invoice';
-import { matchesClient } from '../../comptabilite/rattrapages/client-search';
+import { searchClients } from '../../comptabilite/rattrapages/client-search';
 
 /** Les clôtures lues : un mois en arrière pour les retenues, un mois et un jour devant pour la mensuelle. */
 const DAYS_BEFORE = 35;
@@ -248,8 +248,8 @@ export function invoiceLines(
   closure: PointageClosureView,
   search: string,
 ): readonly ClosingInvoiceLine[] {
-  return closure.groups
-    .map((group, index) => invoiceLineOf(closure, group, index))
-    .filter((line) => matchesClient(search, [line.tradeName, line.payerName]))
-    .sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state));
+  const lines = closure.groups.map((group, index) => invoiceLineOf(closure, group, index));
+  return [...searchClients(lines, search, (line) => [line.tradeName, line.payerName])].sort(
+    (a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state),
+  );
 }

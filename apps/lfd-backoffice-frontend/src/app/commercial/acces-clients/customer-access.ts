@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type { InviteCompanyMemberPayload } from '@lfd/contracts';
 import type { CustomerAccessRowView, CustomerAccessState } from '@lfd/backoffice-contracts';
 import type { FoldBadgeVariant } from 'fold-ng';
@@ -62,18 +63,17 @@ export function matchesFilter(row: CustomerAccessRowView, filter: AccessFilter):
 }
 
 /** Par société (la sienne ou son principal), ou par l'adresse et le nom du détenteur. */
-export function matchesSearch(row: CustomerAccessRowView, term: string): boolean {
-  const needle = normalize(term);
-  if (needle === '') {
-    return true;
-  }
-  const haystack = [
-    row.companyName,
-    row.parent?.companyName ?? '',
-    row.holder?.email ?? '',
-    row.holder === null ? '' : `${row.holder.firstName} ${row.holder.lastName}`,
-  ];
-  return haystack.some((value) => normalize(value).includes(needle));
+export function searchRows(
+  rows: readonly CustomerAccessRowView[],
+  term: string,
+): readonly CustomerAccessRowView[] {
+  return searchBy(rows, term, ({ companyName, parent, holder }) => [
+    companyName,
+    parent?.companyName,
+    holder?.email,
+    holder?.firstName,
+    holder?.lastName,
+  ]);
 }
 
 /** État, puis société — l'ordre de lecture demandé. */
@@ -153,12 +153,4 @@ function formatDay(iso: string): string {
     month: 'long',
     year: 'numeric',
   }).format(new Date(iso));
-}
-
-function normalize(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .trim()
-    .toLowerCase();
 }

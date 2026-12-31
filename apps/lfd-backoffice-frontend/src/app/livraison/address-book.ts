@@ -1,3 +1,4 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type { GpsPoint } from '@lfd/contracts';
 import type { DeliveryAddressBookRow } from '@lfd/backoffice-contracts';
 
@@ -49,28 +50,14 @@ export function lacksGps(row: DeliveryAddressBookRow): boolean {
   return row.door === null && row.parking === null;
 }
 
-function fold(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-}
-
 /** Les adresses qui répondent à la recherche (client, ville, libellé, note) et au filtre. */
 export function filterAddressBook<Row extends DeliveryAddressBookRow>(
   rows: readonly Row[],
   filter: AddressBookFilter,
 ): readonly Row[] {
-  const needle = fold(filter.query.trim());
-  return rows.filter((row) => {
-    if (filter.withoutGpsOnly && !lacksGps(row)) {
-      return false;
-    }
-    if (needle === '') {
-      return true;
-    }
-    return [row.tradeName, row.legalName, row.ville, row.addressLabel, row.note].some((field) =>
-      fold(field).includes(needle),
-    );
-  });
+  return searchBy(
+    rows.filter((row) => !filter.withoutGpsOnly || lacksGps(row)),
+    filter.query,
+    (row) => [row.tradeName, row.legalName, row.ville, row.addressLabel, row.note],
+  );
 }

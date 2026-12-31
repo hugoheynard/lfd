@@ -1,3 +1,4 @@
+import { searchBy, searchWordsOf } from '@lfd/contracts/text-search';
 import type { AgentReadView } from '@lfd/backoffice-contracts';
 
 import { pathParametersOf } from './agent-read-request';
@@ -16,13 +17,6 @@ const SECRET_KEY = /token|secret|password/iu;
 /** Un IBAN entier, espaces compris. L'API n'en rend aucun en lecture ; ceci en est la ceinture. */
 const IBAN = /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/gu;
 
-/** Minuscules, sans accent : « Échéance » se cherche par « echeance ». */
-const plain = (text: string): string =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
 /** Les mots qui ne désignent rien : les exiger écarterait la bonne lecture. */
 const EMPTY_WORDS = new Set(
   'a au aux avec d dans de des du en est et l la le les ou par pour qui quel quelle quels quelles sur un une'.split(
@@ -32,26 +26,19 @@ const EMPTY_WORDS = new Set(
 
 /** Les mots cherchés, sans accent ni pluriel : « les factures » trouve « facture ». */
 const wordsOf = (query: string): readonly string[] =>
-  plain(query)
-    .split(/[^\p{L}\p{N}_/:-]+/u)
-    .filter((word) => word !== '' && !EMPTY_WORDS.has(word))
+  searchWordsOf(query)
+    .filter((word) => !EMPTY_WORDS.has(word))
     .map((word) => (word.length > 3 ? word.replace(/[sx]$/u, '') : word));
 
 /** Les lectures dont la description, le chemin, le nom, le droit ou un filtre portent tous les mots. */
 export function foundText(directory: readonly AgentReadView[], query: string): string {
-  const words = wordsOf(query);
-  const matches = directory.filter((read) => {
-    const text = plain(
-      [
-        read.description,
-        read.path,
-        read.handler,
-        ...read.permissions,
-        ...Object.keys(shapesOf(read)),
-      ].join(' '),
-    );
-    return words.every((word) => text.includes(word));
-  });
+  const matches = searchBy(directory, wordsOf(query).join(' '), (read) => [
+    read.description,
+    read.path,
+    read.handler,
+    ...read.permissions,
+    ...Object.keys(shapesOf(read)),
+  ]);
   if (matches.length === 0) {
     return `Aucune lecture pour « ${query} » parmi ${directory.length}. Essayer un seul mot, en français (commande, facture, prélèvement) ou celui du chemin (orders, invoices, collection).`;
   }

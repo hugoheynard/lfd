@@ -1,6 +1,5 @@
+import { searchBy } from '@lfd/contracts/text-search';
 import type { HandoverQueueView, PackingSheet, ProductionPackingView } from '@lfd/contracts';
-
-import { searchKey } from '../shared/search/search-key';
 
 import type { HandoverBoard, SlotRow } from './handover-slots';
 import { awaitsPacking } from './packing-cards';
@@ -56,24 +55,24 @@ export function supervisionMatches(
   handover: HandoverQueueView | null,
   packing: ProductionPackingView | null,
 ): SupervisionMatches {
-  const needle = searchKey(query);
-  if (needle === '') {
+  if (query.trim() === '') {
     return NO_MATCHES;
   }
-  const hit = (...fields: readonly (string | null)[]): boolean =>
-    searchKey(fields.filter((field) => field !== null).join(' ')).includes(needle);
-
-  const references = new Set<string>();
-  for (const entry of handover?.entries ?? []) {
-    if (hit(entry.reference, entry.customerLabel, entry.tradeName)) {
-      references.add(entry.reference);
-    }
-  }
-  for (const sheet of packing?.sheets ?? []) {
-    if (hit(sheet.reference, sheet.customerLabel)) {
-      references.add(sheet.reference);
-    }
-  }
+  // Les deux colonnes ENSEMBLE : cherchées à part, l'une surlignerait des
+  // approchées pendant que l'autre tient la réponse exacte.
+  const orders = [
+    ...(handover?.entries ?? []).map(({ reference, customerLabel, tradeName }) => ({
+      reference,
+      texts: [reference, customerLabel, tradeName],
+    })),
+    ...(packing?.sheets ?? []).map(({ reference, customerLabel }) => ({
+      reference,
+      texts: [reference, customerLabel],
+    })),
+  ];
+  const references = new Set(
+    searchBy(orders, query, ({ texts }) => texts).map(({ reference }) => reference),
+  );
 
   const skus = new Set<string>();
   for (const sheet of packing?.sheets ?? []) {
