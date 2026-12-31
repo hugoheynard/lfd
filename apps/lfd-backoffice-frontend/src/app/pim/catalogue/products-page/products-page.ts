@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { searchProducts, type ProductSearchKeys } from '@lfd/b2b-ui/search';
 import {
   FoldBadgeComponent,
   FoldButtonComponent,
@@ -174,18 +175,24 @@ export class ProductsPage {
   protected readonly maskChecked = computed(() => maskApplies(this.filter()));
 
   /**
-   * Filtre du tableau : par nom, par référence **ou par famille**.
+   * Ce que la recherche compare : le nom, la référence et la famille.
    *
    * La famille se cherche sur son NOM et non sur son identifiant, pour la même
-   * raison que le tri : c'est ce que la colonne affiche. Taper « viennoiserie »
-   * doit ramener la ligne qu'on voit, pas rien.
-   *
-   * ⚠️ `categoryName` rend `—` pour une famille inconnue. Ce tiret est écarté
-   * plutôt que comparé : sinon une recherche contenant « — » ramasserait tous
-   * les produits orphelins, ce qui n'est ni cherché ni compréhensible.
+   * raison que le tri : c'est ce que la colonne affiche. Une famille inconnue,
+   * que la colonne rend « — », n'apporte aucun mot.
+   */
+  private readonly searchKeys: ProductSearchKeys<Product> = {
+    nameOf: (product) => product.name.fr,
+    skuOf: (product) => product.sku,
+    extraOf: (product) => this.byId().get(product.categoryId)?.name.fr ?? [],
+  };
+
+  /**
+   * Les filtres, puis la recherche commune des produits (`searchProducts`) :
+   * sans casse ni accents, tolérante aux fautes, les plus proches devant tant
+   * qu'aucune colonne n'est triée.
    */
   protected readonly visibleProducts = computed<Product[]>(() => {
-    const q = this.query().trim().toLowerCase();
     const findings = this.findings();
     const products = filterProducts(
       this.products(),
@@ -193,17 +200,7 @@ export class ProductsPage {
       (p) => complianceStateOf(p.status, findings.get(p.id)),
       (p) => isPrecautionary(findings.get(p.id)),
     );
-    if (q === '') {
-      return products;
-    }
-    return products.filter((p) => {
-      const family = this.categoryName(p.categoryId);
-      return (
-        p.name.fr.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        (family !== '—' && family.toLowerCase().includes(q))
-      );
-    });
+    return [...searchProducts(products, this.query(), this.searchKeys)];
   });
 
   /**

@@ -12,6 +12,7 @@ import { positionOf } from "../domain/value-objects/library-order.js";
 import { MAX_RANKED_IMAGES, rankLibrary } from "../domain/services/rank-library.js";
 import type { Prisma } from "../../platform/database/client/client.js";
 import { usesInBatches } from "./carrier-uses.js";
+import { labelCandidates } from "./label-candidates.js";
 import { filterOf } from "./library-filter.js";
 import { KEYSET_READERS } from "./library-keyset.js";
 import { ASSET_COLUMNS, rankedOf, recordOf } from "./library-rows.js";
@@ -45,7 +46,7 @@ export class PrismaMediaLibraryReader extends MediaLibraryReader {
   }
 
   async page(query: LibraryQuery): Promise<LibraryMediaPage> {
-    const where = filterOf(query);
+    const where = filterOf(query, await labelCandidates(this.prisma, query.q));
     const keyset = KEYSET_READERS[query.sort];
     if (keyset === undefined || query.unused === true) {
       return this.rankedPage(query, where);

@@ -9,6 +9,9 @@ import { takenWhere } from "./taken-on.js";
  * Le même `where` sert la page ET le total : les séparer ferait annoncer un
  * nombre de résultats que le filtre ne rendrait pas.
  *
+ * `labels` : les étiquettes qui répondent à `q` (`labelCandidates`), `null` quand
+ * on ne cherche rien. Une liste VIDE est un critère : rien ne répond.
+ *
  * ⚠️ Une chaîne VIDE n'est pas un critère : un filtre absent doit être absent.
  *
  * ⚠️ Les tags sont normalisés à l'ÉCRITURE (découpés, minuscules,
@@ -18,11 +21,13 @@ import { takenWhere } from "./taken-on.js";
  * `tags` et `untagged` ensemble ne trouvent rien, et c'est exact : une image
  * ne peut pas porter « croissant » et aucun mot.
  */
-export function filterOf(query: LibraryFilter): Prisma.MediaAssetWhereInput {
+export function filterOf(
+  query: LibraryFilter,
+  labels: readonly string[] | null,
+): Prisma.MediaAssetWhereInput {
   const clauses: Prisma.MediaAssetWhereInput[] = [];
-  const needle = query.q?.trim() ?? "";
-  if (needle !== "") {
-    clauses.push({ name: { contains: needle, mode: "insensitive" } });
+  if (labels !== null) {
+    clauses.push({ name: { in: [...labels] } });
   }
   const tags = (query.tags ?? [])
     .map((tag) => tag.trim().toLowerCase())

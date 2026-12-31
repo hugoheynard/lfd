@@ -271,6 +271,21 @@ describe("GET /media — les filtres", () => {
     expect(page.total).toBe(1);
     expect(page.next).toBeNull();
   });
+
+  it("cherche sans accents et à une faute près, page et total ensemble", async () => {
+    // Régression : la recherche comparait l'étiquette brute, accents compris.
+    const recent = await image({ name: "Éclair café", daysOld: 1 });
+    const older = await image({ name: "Éclair chocolat", daysOld: 2 });
+    await image({ name: "tourte" });
+    await image();
+
+    const first = await feed({ q: "ECLIAR", limit: 1 });
+
+    expect(first.total).toBe(2);
+    expect(urlsOf(first)).toEqual([recent]);
+    expect(await everyPage({ q: "eclair", limit: 1 })).toEqual([recent, older]);
+    expect((await feed({ q: "brioche" })).total).toBe(0);
+  });
 });
 
 /** Le mur : `media_library:read` pour lire le fonds, quel que soit l'ordre. */

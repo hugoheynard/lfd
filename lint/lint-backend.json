@@ -969,6 +969,14 @@
       "watch": ["apps/lfd-api/src/**", "apps/lfd-api/package.json"]
     },
     {
+      "name": "tolerant-search",
+      "script": "dev-toolbox/gates/tolerant-search.mjs",
+      "holds": "Une recherche passe par le moteur commun (`@lfd/contracts/text-search` : sans casse, sans accents, à une faute près), écrans et API ; les recherches écrites à la main d'avant la porte sont une dette comptée qui ne peut que décroître.",
+      "since": "2026-12-31",
+      "doc": "documentation/outillage/les-portes.md",
+      "watch": ["apps/**", "packages/**", "dev-toolbox/gates/tolerant-search-debt.json"]
+    },
+    {
       "name": "gate-quality",
       "script": "dev-toolbox/gates/gate-quality.mjs",
       "holds": "Une porte rouge dit où, au même format partout : ✗ et ✓ seulement, une `doc` au catalogue, chaque violation par `flag()` avec sa ligne (ou `// sans ligne : <raison>`) ; la dette des portes pas encore au format ne peut que décroître.",

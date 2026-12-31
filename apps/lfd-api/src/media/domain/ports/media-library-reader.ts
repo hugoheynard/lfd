@@ -95,7 +95,8 @@ export interface LibraryQuery {
    */
   readonly unused?: boolean | undefined;
   /**
-   * Cherché dans l'ÉTIQUETTE, en sous-chaîne et sans tenir compte de la casse.
+   * Cherché dans l'ÉTIQUETTE, en sous-chaîne, sans casse ni accents, à une ou
+   * deux fautes près quand rien ne répond exactement (`labelsMatching`).
    *
    * ⚠️ Pas dans le nom de fichier : personne ne se souvient de `a3f9….png`, et
    * c'est précisément pour ça que les étiquettes et les tags existent.

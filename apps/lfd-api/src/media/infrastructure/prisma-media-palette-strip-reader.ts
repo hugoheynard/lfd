@@ -6,12 +6,13 @@ import type { LibraryFilter } from "../domain/ports/media-library-reader.js";
 import { MediaPaletteStripReader } from "../domain/ports/media-palette-strip-reader.js";
 import type { StripImage } from "../domain/services/palette-strip.js";
 import { usesInBatches } from "./carrier-uses.js";
+import { labelCandidates } from "./label-candidates.js";
 import { filterOf } from "./library-filter.js";
 import { readPaletteColumn } from "./palette-column.js";
 import { takenAtOf } from "./taken-on.js";
 
 /**
- * La frise lue en UNE requête : l'URL, le dépôt, le jour de la série et la
+ * La frise lue en UNE requête, plus celle des étiquettes quand on cherche : l'URL, le dépôt, le jour de la série et la
  * palette des images filtrées — rien d'autre.
  *
  * Le tri se fait en mémoire : « prise de vue, sinon dépôt » est un
@@ -32,7 +33,7 @@ export class PrismaMediaPaletteStripReader extends MediaPaletteStripReader {
 
   async chronicle(filter: LibraryFilter): Promise<readonly StripImage[]> {
     const rows = await this.prisma.mediaAsset.findMany({
-      where: filterOf(filter),
+      where: filterOf(filter, await labelCandidates(this.prisma, filter.q)),
       select: { url: true, createdAt: true, palette: true, series: { select: { shotOn: true } } },
     });
     const kept = filter.unused === true ? await this.unusedOf(rows) : rows;

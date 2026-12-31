@@ -274,6 +274,21 @@ describe('ProductsPage — filtres famille, état et masque des archivées', () 
     expect(rows(element)).toEqual(['P1', 'V1']);
   });
 
+  it.each([
+    ['une autre casse', 'ÉCLAIR'],
+    ['sans accent', 'eclair cafe'],
+    ['une lettre oubliée', 'eclir'],
+    ['deux lettres inversées', 'éclari'],
+    ['la famille, avec une faute', 'viennoisrie'],
+  ])('trouve une fiche tapée avec %s', async (_case, query) => {
+    // Régression : la recherche comparait les textes bruts, accents compris.
+    const eclair = { ...product('v9', 'vien', 'published'), name: { fr: 'Éclair café' } };
+    const { fixture, element } = await render({}, undefined, [PRODUCTS[0]!, eclair]);
+    fixture.componentInstance['onSearch'](query);
+    fixture.detectChanges();
+    expect(rows(element)).toEqual(['V9']);
+  });
+
   it('dit qu’aucune fiche ne correspond plutôt que d’inviter à créer', async () => {
     const { element, chip } = await render({ famille: 'vien' });
     await chip('data-products-status', 'Inactives');

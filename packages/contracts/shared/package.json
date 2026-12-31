@@ -28,6 +28,11 @@
       "import": "./dist/shop-copy-preview.js",
       "require": "./dist/shop-copy-preview.js"
     },
+    "./text-search": {
+      "types": "./src/text-search.ts",
+      "import": "./dist/text-search.js",
+      "require": "./dist/text-search.js"
+    },
     "./shop-values": {
       "types": "./src/shop-values.ts",
       "import": "./dist/shop-values.js",

@@ -895,6 +895,10 @@ vérifie aussi qu'elle est **active maintenant**.
   pas `{a: T | undefined}` — écrire `?: T | undefined` quand les deux sont voulus).
 - **Imports relatifs avec l'extension `.js`** (NodeNext / ESM). Les backends sont
   en `"type": "module"`.
+- **Une recherche passe par le moteur commun**, `@lfd/contracts/text-search` : sans
+  casse, sans accents, à une faute près, côté écrans comme côté API (demandé par
+  Hugo le 2026-12-31). `pnpm gate tolerant-search` refuse toute recherche neuve
+  écrite à la main ; l'existant est une dette comptée, qu'on vide en y passant.
 - **Pas de nombre magique**, pas de chaîne de statut en dur : constante nommée ou
   enum du domaine.
 - Signaler tout code existant qui viole ces règles : le corriger dans le scope ou
@@ -1299,7 +1303,7 @@ pnpm --filter lfd-api seed:pim       # catalogue rejoué PAR LE BUS (cible local
 pnpm lint               # turbo, toutes les apps
 pnpm test
 pnpm build
-pnpm lint:gates         # les 103 portes du dépôt, toutes, et un résumé à la fin
+pnpm lint:gates         # les 104 portes du dépôt, toutes, et un résumé à la fin
 pnpm gate <nom>         # une porte (pnpm gate --list : la liste, avec ce qu'elle tient)
 pnpm lint:watch         # relance les portes dont un fichier lu change
 pnpm tool               # les outils occasionnels (digests, carte, axe…) ; pnpm tool <nom>
