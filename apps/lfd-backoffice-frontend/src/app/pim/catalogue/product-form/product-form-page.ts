@@ -46,6 +46,7 @@ import { OrderLimitForm } from './form-sections/order-limit/order-limit-form';
 import { IngredientsForm } from './form-sections/ingredients/ingredients-form';
 import { AllergensForm } from './form-sections/allergens/allergens-form';
 import { NutritionForm } from './form-sections/nutrition/nutrition-form';
+import { VariantVisualsForm } from './form-sections/variant-visuals/variant-visuals-form';
 import { VisualsForm } from './form-sections/visuals/visuals-form';
 import type { HasPendingChanges } from './pending-changes.guard';
 import { ProductFormStore, type FormSection, type SectionFamily } from './product-form-store';
@@ -160,6 +161,7 @@ interface PageSection {
     IngredientsForm,
     CommunicationForm,
     VisualsForm,
+    VariantVisualsForm,
   ],
   templateUrl: './product-form-page.html',
   styleUrl: './product-form-page.scss',

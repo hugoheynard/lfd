@@ -1,3 +1,4 @@
+import { FixedVariantVisuals } from "../../domain/ports/__tests__/fixed-variant-visuals.js";
 import { UndeclaredAllergensWriteError } from "../../domain/errors/product-invariant-errors.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import {
@@ -796,6 +797,7 @@ describe("SetProductMediaHandler", () => {
         new CountingPimIds(),
         new DirectUnitOfWork(),
         new RecordingCatalogEmitter(),
+        new FixedVariantVisuals(),
       ).execute(
         new SetProductMediaCommand(PRODUCT_ID, [{ role: "hero", url: "https://cdn/1.jpg" }]),
       ),
@@ -817,6 +819,7 @@ describe("SetProductMediaHandler", () => {
       new CountingPimIds(),
       new DirectUnitOfWork(),
       new RecordingCatalogEmitter(),
+      new FixedVariantVisuals(),
     ).execute(
       new SetProductMediaCommand(PRODUCT_ID, [
         { role: "hero", url: "https://cdn/1.jpg" },
@@ -851,6 +854,7 @@ describe("SetProductMediaHandler", () => {
       new CountingPimIds(),
       new DirectUnitOfWork(),
       new RecordingCatalogEmitter(),
+      new FixedVariantVisuals(),
     ).execute(new SetProductMediaCommand(PRODUCT_ID, [{ role: "hero", url: "https://cdn/1.jpg" }]));
 
     expect(durable.facts).toHaveLength(1);
@@ -876,6 +880,7 @@ describe("SetProductMediaHandler", () => {
       new CountingPimIds(),
       new DirectUnitOfWork(),
       new RecordingCatalogEmitter(),
+      new FixedVariantVisuals(),
     ).execute(new SetProductMediaCommand(PRODUCT_ID, []));
 
     expect(editorials.replaced[0]?.media).toEqual([]);
@@ -902,6 +907,7 @@ describe("SetProductMediaHandler", () => {
       new CountingPimIds(),
       new DirectUnitOfWork(),
       new RecordingCatalogEmitter(),
+      new FixedVariantVisuals(),
     ).execute(new SetProductMediaCommand(PRODUCT_ID, [{ role: "hero", url: "https://cdn/1.jpg" }]));
 
     expect(journal.types()).toEqual(["product.media_saved"]);
@@ -931,6 +937,7 @@ describe("SetProductMediaHandler", () => {
       new CountingPimIds(),
       new DirectUnitOfWork(),
       new RecordingCatalogEmitter(),
+      new FixedVariantVisuals(),
     ).execute(new SetProductMediaCommand(PRODUCT_ID, [{ role: "hero", url: "https://cdn/1.jpg" }]));
 
     expect(journal.types()).toEqual([]);
@@ -958,6 +965,7 @@ describe("SetProductMediaHandler", () => {
       new CountingPimIds(),
       new DirectUnitOfWork(),
       new RecordingCatalogEmitter(),
+      new FixedVariantVisuals(),
     ).execute(
       new SetProductMediaCommand(PRODUCT_ID, [
         { role: "lifestyle", url: "https://cdn/2.jpg" },

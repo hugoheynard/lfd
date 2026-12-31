@@ -743,6 +743,7 @@
   "test/pim-sales-contexts.e2e-spec.ts": 5724,
   "test/pim-variant-identity.e2e-spec.ts": 3207,
   "test/pim-variant-lifecycle.e2e-spec.ts": 5658,
+  "test/pim-variant-media.e2e-spec.ts": 12000,
   "test/pim-variant-rename.e2e-spec.ts": 3926,
   "test/pim-vat-rates.e2e-spec.ts": 4486,
   "test/pim-wall.e2e-spec.ts": 3606,

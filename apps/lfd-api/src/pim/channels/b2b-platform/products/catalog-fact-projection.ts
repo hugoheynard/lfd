@@ -153,6 +153,8 @@ function sellableVariant(
     // la source : à la pièce comme au poids (décision de Hugo du 2026-11-19).
     optionGroups: [...(input.optionGroups.get(variant.id) ?? [])],
     audience,
+    // Ses photos, si elle a les siennes ; sinon rien, et l'en-tête vaut.
+    ...input.variantShowcases.get(variant.id),
   };
 }
 

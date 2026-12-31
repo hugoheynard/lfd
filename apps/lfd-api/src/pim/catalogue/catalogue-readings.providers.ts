@@ -12,6 +12,8 @@ import { ProductRecordsReader } from "./product/domain/ports/product-records.rea
 import { RepositoryProductRecordsReader } from "./product/infrastructure/repository-product-records.reader.js";
 import { CategorySnapshotsReader } from "./category/domain/ports/category-snapshots.reader.js";
 import { RepositoryCategorySnapshotsReader } from "./category/infrastructure/repository-category-snapshots.reader.js";
+import { VariantVisualsReader } from "./product/domain/ports/variant-visuals.reader.js";
+import { PrismaVariantVisualsReader } from "./product/infrastructure/prisma-variant-visuals.reader.js";
 import { ProductImageHolders } from "./product/domain/ports/product-image-holders.js";
 import { ProductImageRepointing } from "./product/domain/ports/product-image-repointing.js";
 import { PrismaProductImageHolders } from "./product/infrastructure/prisma-product-image-holders.js";
@@ -67,6 +69,7 @@ export const CATALOGUE_READINGS: readonly Provider[] = [
   { provide: ProductPlacementReader, useClass: PrismaProductPlacementReader },
   { provide: CategoryIdsReader, useClass: PrismaCategoryIdsReader },
   { provide: CategoryChainReader, useClass: PrismaCategoryChainReader },
+  { provide: VariantVisualsReader, useClass: PrismaVariantVisualsReader },
   { provide: ProductImageHolders, useClass: PrismaProductImageHolders },
   { provide: ProductImageRepointing, useClass: PrismaProductImageRepointing },
   { provide: CategoryImageHolders, useClass: PrismaCategoryImageHolders },
@@ -89,6 +92,7 @@ export const CATALOGUE_READING_PORTS = [
   AllCategoriesReader,
   ProductRecordsReader,
   CategorySnapshotsReader,
+  VariantVisualsReader,
   ProductImageHolders,
   ProductImageRepointing,
   CategoryImageHolders,

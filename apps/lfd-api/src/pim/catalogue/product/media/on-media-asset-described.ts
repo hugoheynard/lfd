@@ -13,6 +13,7 @@ import {
 import { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import { CatalogEmitter } from "../../../shared/catalog-emitter.js";
 import { EditorialReader } from "../domain/ports/editorial-reader.js";
+import { VariantVisualsReader } from "../domain/ports/variant-visuals.reader.js";
 import { ProductImageUsage } from "../domain/ports/product-image-usage.js";
 import { announceProductMedia, SHOWCASED_ROLES } from "./product-media-announcement.js";
 
@@ -57,6 +58,7 @@ export class OnMediaAssetDescribedHandler implements DurableSubscriber {
     private readonly durable: DurablePublisher,
     private readonly ids: UuidGenerator,
     private readonly emitter: CatalogEmitter,
+    private readonly variants: VariantVisualsReader,
   ) {}
 
   async handle(delivery: DurableDelivery): Promise<void> {
@@ -66,7 +68,12 @@ export class OnMediaAssetDescribedHandler implements DurableSubscriber {
     // et une image n'est portée que par une poignée de fiches.
     for (const productId of products) {
       await announceProductMedia(
-        { readers: this.readers, durable: this.durable, ids: this.ids },
+        {
+          readers: this.readers,
+          variants: this.variants,
+          durable: this.durable,
+          ids: this.ids,
+        },
         productId,
       );
     }

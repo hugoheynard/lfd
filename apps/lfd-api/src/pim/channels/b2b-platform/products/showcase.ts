@@ -5,7 +5,9 @@ import type {
   ProductMediaRecord,
 } from "../../../catalogue/product/domain/ports/editorial-reader.js";
 import type { ProductRecord } from "../../../catalogue/product/domain/ports/product.repository.js";
-import type { SyncMedia } from "@lfd/catalog-sync";
+import type { VariantWithOwnVisuals } from "../../../catalogue/product/domain/ports/variant-visuals.reader.js";
+import { visualsSeenByVariant } from "../../../catalogue/product/domain/services/variant-visuals.js";
+import { syncMediaOf } from "../../../catalogue/product/domain/services/sync-media.js";
 
 import { translationsOf } from "./translations.js";
 import type { Showcase } from "./projection.js";
@@ -55,37 +57,31 @@ export function showcaseOf(
       noteTranslations: translationsOf(note),
       description: description?.[SOURCE_LOCALE] ?? null,
       descriptionTranslations: translationsOf(description),
-      image: mediaOf(medias.get(product.id) ?? [], SHOWCASE_ROLE),
-      thumbnail: mediaOf(medias.get(product.id) ?? [], THUMBNAIL_ROLE),
+      image: syncMediaOf(medias.get(product.id) ?? [], SHOWCASE_ROLE),
+      thumbnail: syncMediaOf(medias.get(product.id) ?? [], THUMBNAIL_ROLE),
     });
   }
   return showcase;
 }
 
+/** Les photos qu'une déclinaison montre, quand elle a les siennes. */
+export type VariantShowcase = Pick<Showcase, "image" | "thumbnail">;
+
 /**
- * Le visuel d'un rôle, ou `null`.
- *
- * Les visuels arrivent déjà ordonnés par position : le premier du rôle est donc
- * celui que le référentiel a mis en tête, et il n'y a pas de second choix à
- * faire. Une fiche qui n'a que des visuels d'ambiance n'en montre aucun —
- * afficher une photo de table à la place d'un croissant serait pire que le vide.
- *
- * ⚠️ **Aucun repli d'un rôle sur l'autre ICI.** L'émetteur dit ce que la fiche
- * PORTE ; c'est au récepteur de décider ce qu'il montre quand un rôle manque.
- * Replier ici ferait voyager deux fois la même image sous deux noms, et le
- * récepteur ne pourrait plus distinguer « vignette choisie » de « vignette
- * déduite ».
+ * Les photos de chaque déclinaison qui a les siennes, par identifiant et déjà
+ * résolues. Une déclinaison qui suit sa fiche est absente : l'en-tête le dit.
  */
-function mediaOf(medias: readonly ProductMediaRecord[], role: string): SyncMedia | null {
-  const hero = medias.find((media) => media.role === role);
-  if (hero === undefined) {
-    return null;
-  }
-  return {
-    url: hero.url,
-    alt: hero.alt[SOURCE_LOCALE] ?? "",
-    width: hero.width,
-    height: hero.height,
-    focal: hero.focal,
-  };
+export function variantShowcasesOf(
+  medias: ReadonlyMap<string, readonly ProductMediaRecord[]>,
+  own: readonly VariantWithOwnVisuals[],
+): ReadonlyMap<string, VariantShowcase> {
+  return new Map(
+    own.map(({ productId, variantId, visuals }) => {
+      const seen = visualsSeenByVariant(medias.get(productId) ?? [], visuals);
+      return [
+        variantId,
+        { image: syncMediaOf(seen, SHOWCASE_ROLE), thumbnail: syncMediaOf(seen, THUMBNAIL_ROLE) },
+      ];
+    }),
+  );
 }

@@ -219,6 +219,8 @@ export const PIM_EVENTS = {
   productDeclarationSaved: "product.declaration_saved",
   productEditorialSaved: "product.editorial_saved",
   productMediaSaved: "product.media_saved",
+  /** Les photos propres d'une déclinaison, ou qu'elle suit sa fiche (`les-declinaisons.md`). */
+  variantMediaSaved: "product.variant_media_saved",
   /**
    * **La famille** — l'arbre du catalogue.
    *

@@ -49,6 +49,7 @@ const TOUCHES: Readonly<Record<string, readonly string[] | "changes" | "*">> = {
   [PIM_EVENTS.productDeclarationSaved]: ["allergens"],
   [PIM_EVENTS.productEditorialSaved]: ["editorial"],
   [PIM_EVENTS.productMediaSaved]: ["media"],
+  [PIM_EVENTS.variantMediaSaved]: ["media"],
   // Le payload d'un changement de taux est indexé par CONTEXTE (`{ eatIn: … }`),
   // pas par champ : ses clés ne sont donc pas lisibles comme des champs, et la
   // correspondance s'écrit.

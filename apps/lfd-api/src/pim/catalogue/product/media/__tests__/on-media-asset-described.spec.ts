@@ -1,3 +1,4 @@
+import { FixedVariantVisuals } from "../../domain/ports/__tests__/fixed-variant-visuals.js";
 import { MediaAssetDescribedFact } from "../../../../../media/channels/carriers/media-asset-described.fact.js";
 import { PIM_PRODUCT_MEDIA_CHANGED } from "../product-media-changed.fact.js";
 import {
@@ -59,6 +60,7 @@ async function deliver(usage: Usage, durable: RecordingDurable): Promise<void> {
     durable,
     new CountingPimIds(),
     new RecordingCatalogEmitter(),
+    new FixedVariantVisuals(),
   ).handle({ eventId: "evt_1", ...fact });
 }
 

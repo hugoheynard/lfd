@@ -66,7 +66,7 @@ describe("Catalogue — le signal des rayons", () => {
     const { writer, shelves } = await withPrisma(PrismaCatalogVisualsProjection, {
       catalogItem: { updateMany: counted(2) },
     });
-    await writer.showIfNewer("p_1", "g_2", null, null);
+    await writer.showIfNewer("p_1", "g_2", null, null, []);
     expect(shelves.scopes).toEqual([ALL_SHELVES]);
   });
 });

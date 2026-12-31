@@ -14,6 +14,8 @@ import {
   type VariantRecord,
 } from "../domain/ports/product.repository.js";
 import { ReadinessReader } from "../domain/ports/readiness.reader.js";
+import { VariantVisualsReader } from "../domain/ports/variant-visuals.reader.js";
+import { NO_OWN_VISUALS, type OwnVisuals } from "../domain/services/variant-visuals.js";
 import { StaffAuthorDirectory } from "../../../../staff/directory/domain/staff-author-directory.js";
 import { requireCategory } from "../../category/domain/services/category-lookup.js";
 import { CategoryRepository } from "../../category/domain/ports/category.repository.js";
@@ -24,7 +26,11 @@ import { detachmentLineageOf, type ProductLineage } from "../variants/detachment
 /** Détail complet : le socle, sa couche éditoriale, ses visuels et sa signature. */
 export type ProductDetail = Omit<ProductRecord, "variants"> &
   AudienceView & {
-    readonly variants: readonly (VariantRecord & { readonly internalLabel: string })[];
+    readonly variants: readonly (VariantRecord & {
+      readonly internalLabel: string;
+      /** Ses photos propres ; `null` par usage = celle de la fiche. */
+      readonly ownVisuals: OwnVisuals;
+    })[];
     readonly editorial: ProductEditorialView | null;
     readonly media: readonly ProductMediaRecord[];
     /** `null` = personne ne s'est prononcé sur cette fiche. */
@@ -88,6 +94,7 @@ export class GetProductDetailHandler implements IQueryHandler<
     private readonly categories: CategoryRepository,
     private readonly lineage: DetachmentLineageReader,
     private readonly contents: PimContents,
+    private readonly variantVisuals: VariantVisualsReader,
   ) {}
 
   /**
@@ -124,14 +131,17 @@ export class GetProductDetailHandler implements IQueryHandler<
     if (product.status === "deleted") {
       throw new ProductNotFoundError(query.id);
     }
-    const [editorial, media, readiness, contentUpdatedAt, category, lineage] = await Promise.all([
-      this.editorials.findByProduct(query.id),
-      this.editorials.mediaOf(query.id),
-      this.readiness.read(query.id),
-      this.readiness.contentUpdatedAt(query.id),
-      requireCategory(this.categories, product.categoryId),
-      detachmentLineageOf(this.lineage, product),
-    ]);
+    const [editorial, media, own, readiness, contentUpdatedAt, category, lineage] =
+      await Promise.all([
+        this.editorials.findByProduct(query.id),
+        this.editorials.mediaOf(query.id),
+        this.variantVisuals.ofProducts([query.id]),
+        this.readiness.read(query.id),
+        this.readiness.contentUpdatedAt(query.id),
+        requireCategory(this.categories, product.categoryId),
+        detachmentLineageOf(this.lineage, product),
+      ]);
+    const ownVisuals = new Map(own.map((entry) => [entry.variantId, entry.visuals]));
     const authors = await this.staffAuthors.identify([readiness?.readyBy ?? null]);
     return {
       ...product.snapshot(),
@@ -142,6 +152,7 @@ export class GetProductDetailHandler implements IQueryHandler<
         internalLabel: product.variantInternalLabel(variant.id),
         customRecipe: variant.customRecipe ?? false,
         audience: variant.audience ?? null,
+        ownVisuals: ownVisuals.get(variant.id) ?? NO_OWN_VISUALS,
       })),
       ...audienceView(product, category.audience),
       editorial,

@@ -8,8 +8,9 @@ import { PIM_EVENTS, PimJournal } from "../../../journal/pim-journal.js";
 import { EditorialReader } from "../domain/ports/editorial-reader.js";
 import { EditorialRepository } from "../domain/ports/editorial.repository.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { VariantVisualsReader } from "../domain/ports/variant-visuals.reader.js";
 import { mediaItems, type MediaInput } from "../domain/value-objects/editorial.js";
-import { announceProductMedia } from "./product-media-announcement.js";
+import { announceProductMedia, type ProductMediaAnnouncer } from "./product-media-announcement.js";
 import { requireProduct } from "../shared/product-support.js";
 import { CatalogEmitter } from "../../../shared/catalog-emitter.js";
 
@@ -44,6 +45,7 @@ export class SetProductMediaHandler implements ICommandHandler<SetProductMediaCo
     private readonly ids: UuidGenerator,
     private readonly uow: UnitOfWork,
     private readonly emitter: CatalogEmitter,
+    private readonly variants: VariantVisualsReader,
   ) {}
 
   async execute(command: SetProductMediaCommand): Promise<void> {
@@ -72,6 +74,11 @@ export class SetProductMediaHandler implements ICommandHandler<SetProductMediaCo
     });
   }
 
+  private announcer(): ProductMediaAnnouncer {
+    const { readers, variants, durable, ids } = this;
+    return { readers, variants, durable, ids };
+  }
+
   /**
    * Annonce le changement, **DANS la transaction** — depuis le 2026-10-10 (lot E5).
    *
@@ -94,10 +101,7 @@ export class SetProductMediaHandler implements ICommandHandler<SetProductMediaCo
    * tiennent ou tombent ensemble. C'est le prix de ne plus perdre l'annonce.
    */
   private async announce(productId: string): Promise<void> {
-    await announceProductMedia(
-      { readers: this.readers, durable: this.durable, ids: this.ids },
-      productId,
-    );
+    await announceProductMedia(this.announcer(), productId);
   }
 }
 

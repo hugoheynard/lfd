@@ -68,8 +68,12 @@ export function receivedProductOf(fact: CatalogProductChangedFact): ReceivedCata
       noteTranslations: product.noteTranslations,
       description: product.description,
       descriptionTranslations: product.descriptionTranslations,
-      image: pimImageOf(product.image),
-      thumbnail: pimImageOf(product.thumbnail),
+      // Celles de la déclinaison si elle a les siennes, sinon celles de la
+      // fiche. Jamais `??` : `null` dit « aucune photo », pas « suit la fiche ».
+      image: pimImageOf(variant.image === undefined ? product.image : variant.image),
+      thumbnail: pimImageOf(
+        variant.thumbnail === undefined ? product.thumbnail : variant.thumbnail,
+      ),
       operationOnly: product.operationOnly,
       requiresCold: product.requiresCold,
       // Le nom de la fiche, descendu sur chaque article (fil v16).

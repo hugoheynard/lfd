@@ -61,6 +61,7 @@ import type {
   ProductKind,
   ProductStatus,
   Variant,
+  VariantOwnVisuals,
   VatRate,
 } from '../../data/models';
 import { CatalogueApi } from '../catalogue-api';
@@ -2166,6 +2167,26 @@ export class ProductFormStore {
     );
   }
 
+  /**
+   * La carte des photos par déclinaison se montre dès qu'il y a de quoi
+   * distinguer, ou une photo propre à voir : la cacher la laisserait en ligne
+   * sans écran pour la retirer.
+   */
+  readonly showsVariantVisuals = computed(() => {
+    const variants = this.variantsValue();
+    return variants.length > 1 || variants.some(hasOwnVisuals);
+  });
+
+  /** Combien de déclinaisons ont leurs photos : changer celles de la fiche ne les touche pas. */
+  readonly ownVisualsCount = computed(() => this.variantsValue().filter(hasOwnVisuals).length);
+
+  /** Les photos propres d'une déclinaison, posées tout de suite (et remises sur un refus). */
+  setVariantVisuals(variantId: string, ownVisuals: VariantOwnVisuals): void {
+    this.variantsValue.update((variants) =>
+      variants.map((variant) => (variant.id === variantId ? { ...variant, ownVisuals } : variant)),
+    );
+  }
+
   /** **Archive une déclinaison** — puis relit : l'onglet disparaît, la liste à part la montre. */
   discontinueVariant(variantId: string): Promise<boolean> {
     return this.runVariantGesture((id) => this.products.discontinueVariant(id, variantId));
@@ -2547,6 +2568,11 @@ export class ProductFormStore {
  * ce qu'emploient les toasts et la liste des emplacements.
  */
 /** Des grammes saisis, en entier — vide reste vide. */
+/** Cette déclinaison a-t-elle au moins une photo à elle ? */
+function hasOwnVisuals({ ownVisuals }: Variant): boolean {
+  return ownVisuals !== undefined && (ownVisuals.hero !== null || ownVisuals.thumbnail !== null);
+}
+
 function gramsOf(value: number | null): number | null {
   return value === null ? null : Math.round(value);
 }

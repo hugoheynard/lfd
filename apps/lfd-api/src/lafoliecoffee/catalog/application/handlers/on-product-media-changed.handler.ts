@@ -88,6 +88,11 @@ export class OnProductMediaChangedHandler implements DurableSubscriber {
       fact.gestureId,
       pimImageOf(fact.image),
       pimImageOf(fact.thumbnail),
+      fact.variants.map(({ sku, image, thumbnail }) => ({
+        sku,
+        image: pimImageOf(image),
+        thumbnail: pimImageOf(thumbnail),
+      })),
     );
   }
 }

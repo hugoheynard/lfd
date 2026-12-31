@@ -20,6 +20,7 @@ export const PIM_VERSIONED_TABLES = [
   "product_variant",
   "product_editorial",
   "product_media",
+  "variant_media",
   "product_packaging",
   "product_readiness",
   "product_context_tva",

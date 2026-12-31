@@ -1,3 +1,4 @@
+import { FixedVariantVisuals } from "../../domain/ports/__tests__/fixed-variant-visuals.js";
 import { UndeclaredAllergensWriteError } from "../../domain/errors/product-invariant-errors.js";
 import { DirectUnitOfWork } from "../../../../../platform/database/__tests__/direct-unit-of-work.js";
 import { RecordingJournal } from "../../../../journal/__tests__/recording-journal.js";
@@ -203,6 +204,7 @@ function setup() {
       new CountingPimIds(),
       FREE,
       emitter,
+      new FixedVariantVisuals(),
     ),
   };
 }

@@ -9,7 +9,9 @@ import {
 } from "../domain/ports/product-image-holders.js";
 
 /**
- * L'adaptateur, sur `productMedia`.
+ * L'adaptateur, sur les photos de la fiche ET celles de ses déclinaisons,
+ * archivées comprises : une déclinaison se désarchive, et sa photo avec.
+ *
  * Une fiche supprimée n'affiche plus rien : la compter garderait une image
  * « utilisée » par une fiche qu'aucun écran ne retrouve.
  *
@@ -28,25 +30,42 @@ export class PrismaProductImageHolders extends ProductImageHolders {
     if (wanted.length === 0) {
       return new Map();
     }
-    const groups = await this.prisma.productMedia.groupBy({
-      by: ["mediaUrl"],
-      where: { mediaUrl: { in: wanted }, product: { status: { not: "deleted" } } },
-      _count: { _all: true },
-    });
-    return new Map(groups.map((group) => [group.mediaUrl, group._count._all] as const));
+    const [byProduct, byVariant] = await Promise.all([
+      this.prisma.productMedia.groupBy({
+        by: ["mediaUrl"],
+        where: { mediaUrl: { in: wanted }, product: { status: { not: "deleted" } } },
+        _count: { _all: true },
+      }),
+      this.prisma.variantMedia.groupBy({
+        by: ["mediaUrl"],
+        where: { mediaUrl: { in: wanted }, variant: { product: { status: { not: "deleted" } } } },
+        _count: { _all: true },
+      }),
+    ]);
+    const uses = new Map<string, number>();
+    for (const group of [...byProduct, ...byVariant]) {
+      uses.set(group.mediaUrl, (uses.get(group.mediaUrl) ?? 0) + group._count._all);
+    }
+    return uses;
   }
 
   async holdersOf(url: string): Promise<readonly ProductImageHolder[]> {
-    const rows = await this.prisma.productMedia.findMany({
-      where: { mediaUrl: url, product: { status: { not: "deleted" } } },
-      select: { productId: true, product: { select: { name: true } } },
-    });
+    const [ofProducts, ofVariants] = await Promise.all([
+      this.prisma.productMedia.findMany({
+        where: { mediaUrl: url, product: { status: { not: "deleted" } } },
+        select: { product: { select: { id: true, name: true } } },
+      }),
+      this.prisma.variantMedia.findMany({
+        where: { mediaUrl: url, variant: { product: { status: { not: "deleted" } } } },
+        select: { variant: { select: { product: { select: { id: true, name: true } } } } },
+      }),
+    ]);
     const holders = new Map<string, ProductImageHolder>();
-    for (const row of rows) {
-      holders.set(row.productId, {
-        id: row.productId,
-        label: sourceLabel(optionalLocalizedColumn(row.product.name), row.productId),
-      });
+    for (const { id, name } of [
+      ...ofProducts.map((row) => row.product),
+      ...ofVariants.map((row) => row.variant.product),
+    ]) {
+      holders.set(id, { id, label: sourceLabel(optionalLocalizedColumn(name), id) });
     }
     return [...holders.values()];
   }

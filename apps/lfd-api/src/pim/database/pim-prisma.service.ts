@@ -58,6 +58,7 @@ export abstract class PimPrismaService {
   abstract readonly categoryEditorial: PrismaService["categoryEditorial"];
   abstract readonly mediaAsset: PrismaService["mediaAsset"];
   abstract readonly productMedia: PrismaService["productMedia"];
+  abstract readonly variantMedia: PrismaService["variantMedia"];
   abstract readonly categoryMedia: PrismaService["categoryMedia"];
   abstract readonly appellation: PrismaService["appellation"];
   abstract readonly ingredient: PrismaService["ingredient"];

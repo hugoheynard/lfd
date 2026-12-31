@@ -1,0 +1,48 @@
+<div class="slots">
+  @for (slot of slots(); track slot.role) {
+    <section class="slot" [attr.data-variant-visual]="slot.role">
+      <div class="frame">
+        @if (slot.url !== null) {
+          <img [src]="slot.url" alt="" loading="lazy" decoding="async" />
+        } @else {
+          <span class="none">Aucune photo</span>
+        }
+      </div>
+      <div class="legend">
+        <strong>{{ slot.label }}</strong>
+        <fold-badge
+          [variant]="slot.own ? 'info' : 'neutral'"
+          [content]="slot.own ? 'Propre à la déclinaison' : 'Celle de la fiche'"
+        />
+      </div>
+      <div class="gestures">
+        <button
+          foldButton
+          emphasis="outline"
+          size="sm"
+          [disabled]="busy()"
+          (click)="choose(slot.role)"
+        >
+          Changer {{ slot.phrase }}
+        </button>
+        @if (slot.own) {
+          <button
+            foldButton
+            emphasis="soft"
+            size="sm"
+            [disabled]="busy()"
+            (click)="follow(slot.role)"
+          >
+            Reprendre celle de la fiche
+          </button>
+        }
+      </div>
+    </section>
+  }
+</div>
+<p class="both">
+  <button foldButton [disabled]="busy()" (click)="choose('both')">
+    Choisir une photo pour cette déclinaison
+  </button>
+  <span>La photo sert d'ouverture et de vignette ; chacune se change ensuite à part.</span>
+</p>

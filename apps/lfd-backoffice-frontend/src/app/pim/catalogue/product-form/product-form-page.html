@@ -244,6 +244,25 @@
               </fold-page-section>
             </fold-card>
           }
+          @if (section.key === 'visuels' && store.isEdit() && store.showsVariantVisuals()) {
+            <!-- PHOTOS DE LA DÉCLINAISON — les siennes, ou celles de la fiche.
+                 Écrites tout de suite, hors de « Tout enregistrer ». -->
+            <fold-card>
+              <fold-page-section
+                title="Photos de la déclinaison"
+                separator
+                collapsible
+                [open]="sectionOpen('photos-declinaison')()"
+                (openChange)="setSectionOpen('photos-declinaison', $event)"
+              >
+                <span sectionSubtitle>
+                  Sans photo à elle, la déclinaison montre celle de la fiche. Enregistré tout de
+                  suite, à part du reste de la fiche.
+                </span>
+                <app-variant-visuals-form />
+              </fold-page-section>
+            </fold-card>
+          }
           @if (section.key === 'tarif') {
             <!-- OPTIONS DU COMMERCE — la quantité minimale de la déclinaison
              ouverte, par clientèle seulement (la-quantite-minimale.md,

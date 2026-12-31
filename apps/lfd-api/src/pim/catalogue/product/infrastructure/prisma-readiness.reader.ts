@@ -43,7 +43,7 @@ export class PrismaReadinessReader extends ReadinessReader {
       where: { id: productId },
       select: {
         updatedAt: true,
-        variants: { select: { updatedAt: true } },
+        variants: { select: { updatedAt: true, media: { select: { updatedAt: true } } } },
         editorial: { select: { updatedAt: true } },
         media: { select: { updatedAt: true } },
       },
@@ -53,7 +53,10 @@ export class PrismaReadinessReader extends ReadinessReader {
     }
     const dates = [
       product.updatedAt,
-      ...product.variants.map((variant) => variant.updatedAt),
+      ...product.variants.flatMap((variant) => [
+        variant.updatedAt,
+        ...variant.media.map((slot) => slot.updatedAt),
+      ]),
       ...product.media.map((slot) => slot.updatedAt),
       ...(product.editorial === null ? [] : [product.editorial.updatedAt]),
     ];

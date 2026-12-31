@@ -43,6 +43,8 @@ import type { CreatedIdResponse } from '@lfd/contracts';
 import type {
   SetProductOperationOnlyPayload,
   SetVariantAudiencePayload,
+  SetVariantMediaPayload,
+  VariantDetailView,
   SetProductColdRequirementPayload,
   UpdateVariantPricingPayload,
 } from '@lfd/pim-contracts';
@@ -163,7 +165,7 @@ function defaultVariant(product: ProductView): VariantView | undefined {
  * plusieurs — la page ne pouvait donc pas en montrer un second sans redemander
  * au serveur ce qu'il venait de rendre.
  */
-function toVariant(variant: VariantView): Variant {
+function toVariant(variant: VariantDetailView): Variant {
   return {
     id: variant.id,
     sku: variant.sku,
@@ -173,6 +175,7 @@ function toVariant(variant: VariantView): Variant {
     isDiscontinued: variant.isDiscontinued,
     customRecipe: variant.customRecipe,
     audience: variant.audience ?? null,
+    ...(variant.ownVisuals === undefined ? {} : { ownVisuals: variant.ownVisuals }),
     position: variant.position,
     priceCents: variant.priceCents,
     weightGrams: variant.weightGrams,
@@ -694,6 +697,15 @@ export class ProductHttpApi {
     await this.put(`products/${productId}/variants/${variantId}/audience`, payload);
   }
 
+  /** **Les photos propres d'une déclinaison** ; `null` = celle de la fiche pour cet usage. */
+  async setVariantMedia(
+    productId: string,
+    variantId: string,
+    payload: SetVariantMediaPayload,
+  ): Promise<void> {
+    await this.put(`products/${productId}/variants/${variantId}/media`, payload);
+  }
+
   /**
    * **Demande le froid** — une écriture à part, journalisée par le serveur
    * (`product.cold_requirement_changed`), hors de l'enregistrement des sections.
@@ -743,6 +755,7 @@ export class ProductHttpApi {
       | SaveVariantNutritionPayload
       | SetProductOperationOnlyPayload
       | SetVariantAudiencePayload
+      | SetVariantMediaPayload
       | SetProductColdRequirementPayload
       | SetProductAudiencePayload
       | SetVariantMinQuantitiesPayload,

@@ -9,6 +9,7 @@ import type { ProductRecord } from "../../../catalogue/product/domain/ports/prod
 import { CitedAllergensReader } from "../../../reference/ingredients/domain/ports/cited-allergens.reader.js";
 import { PublishedAllergensReader } from "../../../catalogue/product/domain/ports/published-allergens.reader.js";
 import { EditorialReader } from "../../../catalogue/product/domain/ports/editorial-reader.js";
+import { VariantVisualsReader } from "../../../catalogue/product/domain/ports/variant-visuals.reader.js";
 import {
   CatalogFactsReader,
   type CatalogFamilyRecord,
@@ -22,7 +23,7 @@ import type { SyncOptionGroup } from "@lfd/catalog-sync";
 import { projectFamilyFact, projectProductFact } from "./catalog-fact-projection.js";
 import type { CatalogFamilyFactBody, CatalogProductFactBody } from "./catalog-facts.js";
 import { CatalogSnapshots } from "./catalog-snapshots.js";
-import { showcaseOf } from "./showcase.js";
+import { showcaseOf, variantShowcasesOf } from "./showcase.js";
 import { variantOptionsOf } from "./variant-options.js";
 
 /**
@@ -46,6 +47,7 @@ export class CatalogFactsSource extends CatalogSnapshots {
     private readonly contexts: ActiveSalesContextsReader,
     private readonly allergens: AllergenCatalogueReader,
     private readonly editorials: EditorialReader,
+    private readonly variantVisuals: VariantVisualsReader,
     private readonly cited: CitedAllergensReader,
     private readonly published: PublishedAllergensReader,
     private readonly lineage: DetachmentLineageReader,
@@ -69,6 +71,7 @@ export class CatalogFactsSource extends CatalogSnapshots {
       catalogue,
       notes,
       medias,
+      ownVisuals,
       cited,
       catalogueUnion,
       origins,
@@ -80,6 +83,7 @@ export class CatalogFactsSource extends CatalogSnapshots {
       this.allergens.catalogue(),
       this.editorials.findByProducts(ids),
       this.editorials.mediaOfProducts(ids),
+      this.variantVisuals.ofProducts(ids),
       this.cited.ofProducts(ids),
       this.published.union(),
       this.originSkus(products),
@@ -88,6 +92,7 @@ export class CatalogFactsSource extends CatalogSnapshots {
     const familyById = new Map(families.map((family) => [family.id, family]));
     const naming = AllergenNaming.from(catalogue);
     const showcase = showcaseOf(products, notes, medias);
+    const variantShowcases = variantShowcasesOf(medias, ownVisuals);
     const bodies = new Map<string, CatalogProductFactBody>();
     for (const product of products) {
       const family = familyById.get(product.categoryId);
@@ -106,6 +111,7 @@ export class CatalogFactsSource extends CatalogSnapshots {
           rules,
           naming,
           showcase: showcase.get(product.id),
+          variantShowcases,
           cited: cited.get(product.id) ?? [],
           catalogueUnion,
           detachedFromSku:

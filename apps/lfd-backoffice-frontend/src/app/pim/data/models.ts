@@ -98,6 +98,12 @@ export const EMPTY_NUTRITION: NutritionValues = {
   glycemicIndex: null,
 };
 
+/** Les photos propres d'une déclinaison ; `null` = celle de la fiche pour cet usage. */
+export interface VariantOwnVisuals {
+  readonly hero: { readonly url: string } | null;
+  readonly thumbnail: { readonly url: string } | null;
+}
+
 export interface Variant {
   id: string;
   sku: string;
@@ -118,6 +124,8 @@ export interface Variant {
    * elle suit sa fiche. Toujours `null` sur le défaut (A2).
    */
   audience: CatalogueAudience | null;
+  /** Ses photos propres ; absent = elle suit la fiche (`les-declinaisons.md`, « Les photos »). */
+  ownVisuals?: VariantOwnVisuals;
   /** Le rang, à partir de 0 — c'est lui que la référence suffixe (`-1`, `-2`). */
   position: number;
   /** Prix public TTC en centimes ; `null` = pas encore tarifé. */

@@ -33,6 +33,7 @@ const SERVED_ADAPTERS = [
   "reference/sales-contexts/infrastructure/prisma-sales-context.registry.ts",
   // Le détail d'une fiche.
   "catalogue/product/infrastructure/prisma-editorial-reader.ts",
+  "catalogue/product/infrastructure/prisma-variant-visuals.reader.ts",
   "catalogue/product/infrastructure/prisma-readiness.repository.ts",
   "catalogue/product/infrastructure/prisma-detachment-lineage.reader.ts",
   // Les référentiels, et la liste des allergènes, qui est à un autre bloc.

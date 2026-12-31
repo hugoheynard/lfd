@@ -24,7 +24,7 @@ describe("ProductMediaChangedFact — le fait durable", () => {
     expect(fact).toEqual({
       type: PIM_PRODUCT_MEDIA_CHANGED,
       key: "pim.product_media_changed:prd_1:g_1",
-      payload: { productId: "prd_1", gestureId: "g_1", image: HERO, thumbnail: null },
+      payload: { productId: "prd_1", gestureId: "g_1", image: HERO, thumbnail: null, variants: [] },
     });
     expect(ProductMediaChangedFact.fromPayload(fact.payload)).toEqual(
       new ProductMediaChangedFact("prd_1", "g_1", HERO, null),
@@ -70,5 +70,24 @@ describe("ProductMediaChangedFact — le fait durable", () => {
 
     expect(fact.image).toEqual({ ...older, focal: null });
     expect(fact.thumbnail?.focal).toBeNull();
+  });
+
+  it("un fait d'avant les photos par déclinaison se relit sans aucune", () => {
+    const { variants: _absent, ...before } = new ProductMediaChangedFact(
+      "prd_1",
+      "g_1",
+      HERO,
+      null,
+    ).durableFact().payload;
+    expect(ProductMediaChangedFact.fromPayload(before).variants).toEqual([]);
+  });
+
+  it("relit les déclinaisons, et refuse une liste hors forme", () => {
+    const own = [{ sku: "TAR-2", image: null, thumbnail: null }];
+    const { payload } = new ProductMediaChangedFact("prd_1", "g_1", HERO, null, own).durableFact();
+    expect(ProductMediaChangedFact.fromPayload(payload).variants).toEqual(own);
+    expect(() =>
+      ProductMediaChangedFact.fromPayload({ ...payload, variants: [{ sku: "" }] }),
+    ).toThrow();
   });
 });

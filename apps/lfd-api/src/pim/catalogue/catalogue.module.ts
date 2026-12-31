@@ -66,6 +66,9 @@ import { PrismaProductImageUsage } from "./product/infrastructure/prisma-product
 import { SetProductOperationOnlyHandler } from "./product/sale/set-product-operation-only.js";
 import { SetProductColdRequirementHandler } from "./product/sale/set-product-cold-requirement.js";
 import { SetVariantCustomRecipeHandler } from "./product/variants/set-variant-custom-recipe.js";
+import { SetVariantMediaHandler } from "./product/variants/set-variant-media.js";
+import { VariantVisualsRepository } from "./product/domain/ports/variant-visuals.repository.js";
+import { PrismaVariantVisualsRepository } from "./product/infrastructure/prisma-variant-visuals.repository.js";
 import { SetVariantAudienceHandler } from "./product/variants/set-variant-audience.js";
 import { SetProductVatHandler } from "./product/sale/set-product-vat.js";
 import { UpdateProductEditorialHandler } from "./product/media/update-product-editorial.js";
@@ -109,6 +112,7 @@ import { ProductOptionGroupsController } from "./product/http/product-option-gro
 import { PRODUCT_OPTION_PROVIDERS } from "./product/options/product-option.providers.js";
 import { ProductOptionActivationsReader } from "./product/domain/ports/product-option-activations.reader.js";
 import { ProductOptionsModule } from "../reference/product-options/product-options.module.js";
+import { VariantMediaController } from "./product/http/variant-media.controller.js";
 import { VariantAudienceController } from "./product/http/variant-audience.controller.js";
 import { ProductVariantLifecycleController } from "./product/http/product-variant-lifecycle.controller.js";
 import { ReadAllergenReferenceHandler } from "./shared/application/read-allergen-reference.js";
@@ -165,6 +169,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     VariantCustomRecipeController,
     ProductOptionGroupsController,
     VariantAudienceController,
+    VariantMediaController,
     ProductVariantLifecycleController,
     ProductHistoryController,
     ReferenceController,
@@ -198,6 +203,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     SetProductColdRequirementHandler,
     SetVariantCustomRecipeHandler,
     SetVariantAudienceHandler,
+    SetVariantMediaHandler,
     SetProductVatHandler,
     UpdateProductEditorialHandler,
     SaveVariantAllergensHandler,
@@ -245,6 +251,7 @@ import { PrismaSkuAvailability } from "./product/infrastructure/prisma-sku-avail
     { provide: NutritionValuesRepository, useClass: PrismaNutritionValuesRepository },
     { provide: EditorialRepository, useClass: PrismaEditorialRepository },
     { provide: EditorialReader, useClass: PrismaEditorialReader },
+    { provide: VariantVisualsRepository, useClass: PrismaVariantVisualsRepository },
     { provide: DetachmentLineageReader, useClass: PrismaDetachmentLineageReader },
     { provide: PublishedAllergensReader, useClass: PrismaPublishedAllergensReader },
     { provide: ProductImageUsage, useClass: PrismaProductImageUsage },

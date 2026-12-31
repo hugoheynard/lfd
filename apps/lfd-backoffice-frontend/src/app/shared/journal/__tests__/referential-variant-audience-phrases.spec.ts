@@ -51,3 +51,31 @@ describe('l’audience d’une déclinaison', () => {
     );
   });
 });
+
+/** **Les photos d'une déclinaison** (`product.variant_media_saved`). */
+describe('les photos d’une déclinaison', () => {
+  type Visuals = { readonly hero: string | null; readonly thumbnail: string | null };
+  const saved = (from: Visuals, to: Visuals): FactInput => ({
+    ...on(null, null),
+    type: 'product.variant_media_saved',
+    payload: {
+      subjectLabel: 'Tarte citron',
+      variant: { id: 'var_2', name: 'Boîte de 6' },
+      visuals: { from, to },
+    },
+  });
+  const A = 'https://media.test/a.jpg';
+
+  it('dit les usages changés, la fiche et la déclinaison', () => {
+    const { sentence } = render(saved({ hero: null, thumbnail: null }, { hero: A, thumbnail: A }));
+    expect(sentence).toContain('a changé l’ouverture et la vignette');
+    expect(sentence).toContain('Boîte de 6');
+    expect(sentence).toContain('Tarte citron');
+  });
+
+  it('distingue l’usage changé de celui rendu à la fiche', () => {
+    expect(
+      render(saved({ hero: null, thumbnail: A }, { hero: A, thumbnail: null })).sentence,
+    ).toContain('a changé l’ouverture et a remis la photo de la fiche pour la vignette');
+  });
+});

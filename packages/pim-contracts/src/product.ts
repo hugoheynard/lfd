@@ -532,8 +532,24 @@ export interface ProductReadinessView {
   readonly readyByName: string | null;
 }
 
+/**
+ * Les photos propres d'une déclinaison ; `null` = elle montre celle de la fiche
+ * pour cet usage (`documentation/catalogue/les-declinaisons.md`, « Les photos »).
+ */
+export interface VariantOwnVisualsView {
+  readonly hero: ProductMediaView | null;
+  readonly thumbnail: ProductMediaView | null;
+}
+
+/** Une déclinaison dans le détail d'une fiche. */
+export type VariantDetailView = VariantView & {
+  /** Absent d'une API d'avant ce champ : elle suit alors la fiche. */
+  readonly ownVisuals?: VariantOwnVisualsView | undefined;
+};
+
 /** Détail enrichi (socle + éditorial + visuels) — pour la page d'édition. */
-export type ProductDetailView = ProductView & {
+export type ProductDetailView = Omit<ProductView, "variants"> & {
+  readonly variants: readonly VariantDetailView[];
   readonly editorial: ProductEditorialView | null;
   /** La déclaration « publiable », si quelqu'un s'est prononcé. */
   readonly readiness: ProductReadinessView | null;
@@ -800,3 +816,13 @@ export type AlignVariantPayload = z.infer<typeof alignVariantPayloadSchema>;
 /** La liste entière des visuels d'une fiche — {@link setMediaPayloadSchema}. */
 export const setProductMediaPayloadSchema = setMediaPayloadSchema;
 export type SetProductMediaPayload = z.infer<typeof setProductMediaPayloadSchema>;
+
+/**
+ * Les photos propres d'une déclinaison, l'état entier des deux usages : une
+ * adresse de la médiathèque, ou `null` pour suivre la fiche.
+ */
+export const setVariantMediaPayloadSchema = z.strictObject({
+  hero: z.string().min(1).nullable(),
+  thumbnail: z.string().min(1).nullable(),
+});
+export type SetVariantMediaPayload = z.infer<typeof setVariantMediaPayloadSchema>;

@@ -1,5 +1,12 @@
 import type { PimImage } from "../entities/catalog-item.js";
 
+/** Un article dont la déclinaison a ses propres photos. */
+export interface VariantVisuals {
+  readonly sku: string;
+  readonly image: PimImage | null;
+  readonly thumbnail: PimImage | null;
+}
+
 /**
  * **Projette les visuels d'un produit, seulement s'ils sont plus récents** que
  * ceux déjà posés.
@@ -16,7 +23,8 @@ import type { PimImage } from "../entities/catalog-item.js";
  * le geste dans le même mouvement.
  *
  * Elle ne touche que les visuels — ni le prix, ni le retrait, ni la décision
- * commerciale — et vise toutes les déclinaisons, retirées comprises : recevoir
+ * commerciale — et vise toutes les déclinaisons, retirées comprises (celles de
+ * `variants` reçoivent leurs propres photos, les autres celles de la fiche) : recevoir
  * une photo n'est pas revenir au catalogue. Un produit inconnu du commerce
  * n'écrit rien, et rien n'est créé : un article naît d'un push.
  *
@@ -29,5 +37,6 @@ export abstract class CatalogVisualsProjection {
     gestureId: string,
     image: PimImage | null,
     thumbnail: PimImage | null,
+    variants: readonly VariantVisuals[],
   ): Promise<void>;
 }

@@ -12,6 +12,8 @@ import { EditorialRepository } from "../domain/ports/editorial.repository.js";
 import { NutritionValuesRepository } from "../domain/ports/nutrition-values.repository.js";
 import { ProductCompositionCopier } from "../../../reference/ingredients/domain/ports/product-composition.copier.js";
 import { ProductRepository } from "../domain/ports/product.repository.js";
+import { VariantVisualsReader } from "../domain/ports/variant-visuals.reader.js";
+import { visualsSeenByVariant } from "../domain/services/variant-visuals.js";
 import { VariantAllergensRepository } from "../domain/ports/variant-allergens.repository.js";
 import {
   proposeProductSku,
@@ -71,6 +73,7 @@ export class DetachProductVariantHandler implements ICommandHandler<
     @Inject(UuidGenerator) private readonly ids: UuidGenerator,
     @Inject(SKU_AVAILABILITY) private readonly availability: SkuAvailability,
     private readonly emitter: CatalogEmitter,
+    private readonly variantVisuals: VariantVisualsReader,
   ) {}
 
   async execute(command: DetachProductVariantCommand): Promise<string> {
@@ -118,22 +121,35 @@ export class DetachProductVariantHandler implements ICommandHandler<
       await this.nutritionValues.save(variant.id, copiedNutrition(variant.nutrition), ticket);
     }
     await this.composition.copy(origin.id, born.id, ticket);
-    await this.copyEditorial(origin.id, born.id, ticket);
+    await this.copyEditorial(origin.id, variantId, born.id, ticket);
   }
 
-  private async copyEditorial(originId: string, bornId: string, ticket: WriteTicket) {
-    const [story, media] = await Promise.all([
+  /** Les textes de la fiche, et les visuels tels que la déclinaison les montrait. */
+  private async copyEditorial(
+    originId: string,
+    variantId: string,
+    bornId: string,
+    ticket: WriteTicket,
+  ) {
+    const [story, media, own] = await Promise.all([
       this.editorialReader.findByProduct(originId),
       this.editorialReader.mediaOf(originId),
+      this.variantVisuals.ofProducts([originId]),
     ]);
-    const visuals = copiedMedia(media);
+    const mine = own.find((entry) => entry.variantId === variantId);
+    const visuals = copiedMedia(visualsSeenByVariant(media, mine?.visuals));
     if (story === null && visuals.length === 0) {
       return;
     }
     await this.editorials.save(bornId, copiedEditorial(story), visuals, ticket);
     if (visuals.length > 0) {
       await announceProductMedia(
-        { readers: this.editorialReader, durable: this.durable, ids: this.ids },
+        {
+          readers: this.editorialReader,
+          variants: this.variantVisuals,
+          durable: this.durable,
+          ids: this.ids,
+        },
         bornId,
       );
     }

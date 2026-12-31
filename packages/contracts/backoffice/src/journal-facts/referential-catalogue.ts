@@ -450,6 +450,17 @@ export const REFERENTIAL_CATALOGUE_FACTS = {
     mediaSavedV1().extend({ subjectLabel: subjectLabel() }),
     mediaSavedV1(),
   ]),
+  /**
+   * Les photos propres d'une déclinaison, par usage ; `null` = elle suit sa
+   * fiche (`les-declinaisons.md`, « Les photos »).
+   */
+  "product.variant_media_saved": fact(
+    payload({
+      subjectLabel: subjectLabel(),
+      variant: named("variant"),
+      visuals: fromTo(z.object({ hero: z.string().nullable(), thumbnail: z.string().nullable() })),
+    }),
+  ),
   /** Où la fiche se vend : sa propre matrice, ou `inherited` (celle de sa famille). */
   "product.channels_changed": fact(
     payload({

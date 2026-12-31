@@ -1,11 +1,10 @@
-import type { SyncMedia } from "@lfd/catalog-sync";
-
-import { SOURCE_LOCALE } from "../../shared/domain/value-objects/localized-text.js";
-
 import type { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import type { UuidGenerator } from "../../../../platform/id/uuid-generator.js";
+import type { EditorialReader } from "../domain/ports/editorial-reader.js";
+import type { VariantVisualsReader } from "../domain/ports/variant-visuals.reader.js";
+import { visualsSeenByVariant } from "../domain/services/variant-visuals.js";
 import { ProductMediaChangedFact } from "./product-media-changed.fact.js";
-import type { EditorialReader, ProductMediaRecord } from "../domain/ports/editorial-reader.js";
+import { syncMediaOf } from "../domain/services/sync-media.js";
 
 /**
  * Le rôle que la vitrine montre en ouverture, et celui qu'elle montre en rayon.
@@ -25,6 +24,7 @@ export const SHOWCASED_ROLES: readonly string[] = [MAIN_ROLE, THUMBNAIL_ROLE];
 /** Ce qu'une annonce consomme : la lecture des visuels, la boîte d'envoi, les gestes. */
 export interface ProductMediaAnnouncer {
   readonly readers: EditorialReader;
+  readonly variants: VariantVisualsReader;
   readonly durable: DurablePublisher;
   readonly ids: UuidGenerator;
 }
@@ -43,37 +43,29 @@ export interface ProductMediaAnnouncer {
  * l'alternative, les dimensions et le point focal vivent à la médiathèque.
  * Chaque annonce tire son propre geste (UUID v7) : la projection n'écrit que
  * si le geste est plus récent que celui déjà posé.
+ *
+ * Les déclinaisons qui ont leurs photos voyagent à part, déjà résolues : sans
+ * elles, réenregistrer la fiche les écraserait en boutique.
  */
 export async function announceProductMedia(
   announcer: ProductMediaAnnouncer,
   productId: string,
 ): Promise<void> {
   const media = await announcer.readers.mediaOf(productId);
+  const own = await announcer.variants.ofProducts([productId]);
   const fact = new ProductMediaChangedFact(
     productId,
     announcer.ids.next(),
     syncMediaOf(media, MAIN_ROLE),
     syncMediaOf(media, THUMBNAIL_ROLE),
+    own.map(({ sku, visuals }) => {
+      const seen = visualsSeenByVariant(media, visuals);
+      return {
+        sku,
+        image: syncMediaOf(seen, MAIN_ROLE),
+        thumbnail: syncMediaOf(seen, THUMBNAIL_ROLE),
+      };
+    }),
   );
   await announcer.durable.publish(fact.durableFact());
-}
-
-/**
- * Le visuel d'un rôle, à la forme du fil — ou `null`.
- *
- * L'alternative est aplatie en langue SOURCE, comme sur le fil : une vitrine
- * publique ne négocie pas la langue, et le récepteur n'a pas de carte de
- * locales à lire.
- */
-function syncMediaOf(media: readonly ProductMediaRecord[], role: string): SyncMedia | null {
-  const found = media.find((item) => item.role === role);
-  return found === undefined
-    ? null
-    : {
-        url: found.url,
-        alt: found.alt[SOURCE_LOCALE] ?? "",
-        width: found.width,
-        height: found.height,
-        focal: found.focal,
-      };
 }

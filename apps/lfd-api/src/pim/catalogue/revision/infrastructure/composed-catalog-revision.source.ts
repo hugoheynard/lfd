@@ -6,6 +6,8 @@ import { EffectiveVatReader } from "../../product/domain/ports/effective-vat.rea
 import { isLiveStatus } from "../../product/domain/ports/product.repository.js";
 import { EditorialReader } from "../../product/domain/ports/editorial-reader.js";
 import { ReadinessReader } from "../../product/domain/ports/readiness.reader.js";
+import { VariantVisualsReader } from "../../product/domain/ports/variant-visuals.reader.js";
+import { visualsSeenByVariant } from "../../product/domain/services/variant-visuals.js";
 import type { VariantNutritionView } from "../../product/domain/ports/product.repository.js";
 import { CatalogRevisionSource } from "../domain/ports/catalog-revision.source.js";
 import type { RevisionItemInput, RevisionMedia } from "../domain/revision.js";
@@ -31,6 +33,7 @@ export class ComposedCatalogRevisionSource extends CatalogRevisionSource {
     private readonly vat: EffectiveVatReader,
     private readonly editorials: EditorialReader,
     private readonly readiness: ReadinessReader,
+    private readonly variantVisuals: VariantVisualsReader,
   ) {
     super();
   }
@@ -45,13 +48,16 @@ export class ComposedCatalogRevisionSource extends CatalogRevisionSource {
       return [];
     }
     const ids = products.map((product) => product.id);
-    const [categories, vatByProduct, editorials, mediaByProduct, signatures] = await Promise.all([
-      this.categories.all(),
-      this.vat.vatPercents(products),
-      this.editorials.findByProducts(ids),
-      this.editorials.mediaOfProducts(ids),
-      this.readiness.readMany(ids),
-    ]);
+    const [categories, vatByProduct, editorials, mediaByProduct, own, signatures] =
+      await Promise.all([
+        this.categories.all(),
+        this.vat.vatPercents(products),
+        this.editorials.findByProducts(ids),
+        this.editorials.mediaOfProducts(ids),
+        this.variantVisuals.ofProducts(ids),
+        this.readiness.readMany(ids),
+      ]);
+    const ownVisuals = new Map(own.map((entry) => [entry.variantId, entry.visuals]));
     // Une famille archivée ne nomme plus ses fiches dans la révision.
     const categoryName = new Map(
       categories
@@ -62,7 +68,7 @@ export class ComposedCatalogRevisionSource extends CatalogRevisionSource {
     return products.flatMap((product) => {
       const vat = vatByProduct.get(product.id) ?? {};
       const editorial = editorials.get(product.id) ?? null;
-      const media = mediaOfAnchor(mediaByProduct.get(product.id) ?? []);
+      const media = mediaByProduct.get(product.id) ?? [];
       // La signature est portée par le PRODUIT : ses déclinaisons partagent
       // donc la même, ce qui est exact — on valide une fiche, pas un article.
       const signed = signatures.get(product.id) ?? null;
@@ -100,7 +106,9 @@ export class ComposedCatalogRevisionSource extends CatalogRevisionSource {
         nutrition: nutritionOf(variant.nutrition),
         vatByContext: { ...vat },
         editorial: editorial === null ? null : { ...editorial },
-        media,
+        // Tels que CETTE déclinaison les montre ; sans photo propre, ceux de
+        // la fiche, et l'empreinte ne bouge pas.
+        media: mediaOfAnchor(visualsSeenByVariant(media, ownVisuals.get(variant.id))),
         readyAt: signed === null ? null : signed.readyAt.toISOString(),
         readyBy: signed?.readyBy ?? null,
       }));

@@ -154,6 +154,8 @@ const CONTENT_FACTS: Readonly<Record<string, boolean>> = {
   // qu'on ne redemande plus, pas la trace. Les TEXTES, eux, sont restés
   // au-dessus — décision en attente, pas asymétrie fortuite.
   [PIM_EVENTS.productMediaSaved]: false,
+  // Les photos d'une déclinaison, comme celles de la fiche.
+  [PIM_EVENTS.variantMediaSaved]: false,
   // La signature elle-même. Se compter comme une modification la périmerait à
   // l'instant où elle est posée.
   [PIM_EVENTS.productDeclaredReady]: false,

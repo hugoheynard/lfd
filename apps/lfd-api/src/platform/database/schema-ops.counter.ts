@@ -280,6 +280,7 @@ const NON_PUBLIC_SCHEMA_OF_MODEL: Readonly<Record<string, string>> = {
   MediaSeries: "media",
   MediaUploadFailure: "media",
   ProductMedia: "pim",
+  VariantMedia: "pim",
   B2bChannelBinding: "pim",
 
   // Le fournil, qui tient sa propre écriture depuis le 2026-09-07. Il ne connaît

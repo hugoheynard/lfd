@@ -1,13 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
+import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { ShelfChanges } from "../../shared/shelf-changes/domain/ports/shelf-changes.js";
 import { ALL_SHELVES } from "../../shared/shelf-changes/domain/shelf-change-scope.js";
 import type { PimImage } from "../domain/entities/catalog-item.js";
-import { CatalogVisualsProjection } from "../domain/ports/catalog-visuals.projection.js";
+import {
+  CatalogVisualsProjection,
+  type VariantVisuals,
+} from "../domain/ports/catalog-visuals.projection.js";
 
 /**
- * Une seule écriture conditionnée par produit : le `where` porte la règle
+ * Une écriture conditionnée pour les articles qui suivent la fiche, puis une par
+ * déclinaison qui a ses photos : le `where` porte la règle
  * d'ordre, et le geste est posé dans la même écriture — aucune lecture
  * préalable, donc aucune course entre deux livraisons.
  */
@@ -25,12 +30,40 @@ export class PrismaCatalogVisualsProjection extends CatalogVisualsProjection {
     gestureId: string,
     image: PimImage | null,
     thumbnail: PimImage | null,
+    variants: readonly VariantVisuals[],
   ): Promise<void> {
+    const ownSkus = variants.map((variant) => variant.sku);
+    const stillOlder = {
+      productId,
+      OR: [{ visualsGestureId: null }, { visualsGestureId: { lt: gestureId } }],
+    };
+    let written = await this.write(
+      { ...stillOlder, ...(ownSkus.length === 0 ? {} : { sku: { notIn: ownSkus } }) },
+      gestureId,
+      image,
+      thumbnail,
+    );
+    for (const own of variants) {
+      written += await this.write(
+        { ...stillOlder, sku: own.sku },
+        gestureId,
+        own.image,
+        own.thumbnail,
+      );
+    }
+    if (written > 0) {
+      this.shelves.changed(ALL_SHELVES);
+    }
+  }
+
+  private async write(
+    where: Prisma.CatalogItemWhereInput,
+    gestureId: string,
+    image: PimImage | null,
+    thumbnail: PimImage | null,
+  ): Promise<number> {
     const { count } = await this.prisma.catalogItem.updateMany({
-      where: {
-        productId,
-        OR: [{ visualsGestureId: null }, { visualsGestureId: { lt: gestureId } }],
-      },
+      where,
       data: {
         imageUrl: image?.url ?? null,
         imageAlt: image?.alt ?? null,
@@ -47,8 +80,6 @@ export class PrismaCatalogVisualsProjection extends CatalogVisualsProjection {
         visualsGestureId: gestureId,
       },
     });
-    if (count > 0) {
-      this.shelves.changed(ALL_SHELVES);
-    }
+    return count;
   }
 }

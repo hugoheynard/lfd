@@ -1,3 +1,4 @@
+import { FixedVariantVisuals } from "../../domain/ports/__tests__/fixed-variant-visuals.js";
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import {
   StaffAuthorDirectory,
@@ -110,6 +111,7 @@ function handlerOver(readiness: ReadinessReader): GetProductDetailHandler {
     new OneCategory(),
     new NoLineage(),
     new DirectPimContents(),
+    new FixedVariantVisuals(),
   );
 }
 

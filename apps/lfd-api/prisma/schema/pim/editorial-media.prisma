@@ -89,3 +89,23 @@ model ProductMedia {
   @@map("product_media")
   @@schema("pim")
 }
+
+/// **La photo propre d'une déclinaison** : son ouverture, sa vignette. Sans
+/// ligne, la déclinaison suit la fiche, usage par usage (Hugo, 2026-12-30 ;
+/// `documentation/catalogue/les-declinaisons.md`, « Les photos »).
+///
+/// La clé `(variantId, role)` rend deux ouvertures inexprimables ; un `CHECK`
+/// borne aux deux usages que la boutique montre. L'URL est la référence vers la
+/// médiathèque, sans clé étrangère, comme `ProductMedia.mediaUrl`.
+model VariantMedia {
+  variantId String         @map("variant_id")
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  role      MediaRole
+  mediaUrl  String         @map("media_url")
+  updatedAt DateTime       @default(now()) @updatedAt @map("updated_at")
+
+  @@id([variantId, role])
+  @@index([mediaUrl])
+  @@map("variant_media")
+  @@schema("pim")
+}

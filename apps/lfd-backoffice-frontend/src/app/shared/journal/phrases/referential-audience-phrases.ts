@@ -82,7 +82,47 @@ const variantAudienceChanged: Phrase = (fact) => {
   );
 };
 
+/** Les usages qu'une déclinaison porte en propre, et leur nom dans une phrase. */
+const VARIANT_VISUALS: readonly (readonly [key: string, label: string])[] = [
+  ['hero', 'l’ouverture'],
+  ['thumbnail', 'la vignette'],
+];
+
+/**
+ * « … a changé l’ouverture et la vignette de la fiche « Tarte », déclinaison
+ * « Part » » ; un usage rendu à la fiche se dit « a remis la photo de la fiche ».
+ */
+const variantMediaSaved: Phrase = (fact) => {
+  const change = recordOf(fact.payload['visuals']);
+  const from = recordOf(change?.['from']);
+  const to = recordOf(change?.['to']);
+  const moved = VARIANT_VISUALS.filter(([key]) => from?.[key] !== to?.[key]);
+  const named = (follows: boolean): string =>
+    moved
+      .filter(([key]) => ((to?.[key] ?? null) === null) === follows)
+      .map(([, label]) => label)
+      .join(' et ');
+  const changed = named(false);
+  const returned = named(true);
+  const deeds = [
+    ...(changed === '' ? [] : [`a changé ${changed}`]),
+    ...(returned === '' ? [] : [`a remis la photo de la fiche pour ${returned}`]),
+  ];
+  const variant = fact.payload['variant'];
+  return byActor(
+    fact,
+    [
+      text(`${deeds.length === 0 ? 'a changé les photos' : deeds.join(' et ')}, déclinaison `),
+      ...(variant === undefined ? [] : cite({ the: '', a: 'sans nom' }, variant)),
+      text(' '),
+      ...theSubject(fact, OF_PRODUCT),
+    ],
+    ['subjectLabel', 'variant', 'visuals'],
+  );
+};
+
 export const REFERENTIAL_AUDIENCE_PHRASES = {
+  'product.variant_media_saved': variantMediaSaved,
   'product.variant_audience_changed': variantAudienceChanged,
   'product.audience_changed': audienceChanged(OF_PRODUCT),
   'product_category.audience_changed': audienceChanged(OF_CATEGORY),

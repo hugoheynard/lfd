@@ -1,4 +1,5 @@
 import {
+  syncMediaSchema,
   syncMinQuantitiesSchema,
   syncOrderMultiplesSchema,
   syncOptionGroupSchema,
@@ -88,6 +89,11 @@ const payloadSchema = z.object({
       // § 3.2) : absents d'un fait émis avant eux, et lus comme une liste
       // vide — aucune option n'existait.
       optionGroups: z.array(syncOptionGroupSchema).default([]),
+      // Les photos de la déclinaison (fait seul, sans version d'instantané) :
+      // absentes, elles sont lues ABSENTES — l'article montre celles de
+      // l'en-tête. `null` dit autre chose : aucune photo.
+      image: syncMediaSchema.nullable().optional(),
+      thumbnail: syncMediaSchema.nullable().optional(),
     }),
   ),
   gaps: z.record(z.string(), z.array(z.string().min(1))),

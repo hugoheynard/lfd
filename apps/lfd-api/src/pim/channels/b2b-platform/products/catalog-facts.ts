@@ -13,6 +13,7 @@ import type { CatalogFamilyRecord } from "../domain/ports/catalog-facts.reader.j
 import type { CategoryVatPercents } from "../../../catalogue/shared/domain/value-objects/vat-percents.js";
 import type { Audience } from "../../../catalogue/shared/domain/value-objects/audience.js";
 import type { Showcase } from "./projection.js";
+import type { VariantShowcase } from "./showcase.js";
 import type { CatalogTranslations } from "./translations.js";
 
 export type { CatalogTranslations };
@@ -107,6 +108,13 @@ export type CatalogVariantFact = Omit<
    * née avant la trace, et sur un fait émis avant elle.
    */
   readonly detachedFromVariantSku: string | null;
+  /**
+   * **Les photos de la déclinaison**, résolues, quand elle a les siennes. Fait
+   * seul, sans version d'instantané. **Absent** = elle montre celles de
+   * l'en-tête ; **`null`** = aucune photo pour cet usage.
+   */
+  readonly image?: SyncMedia | null | undefined;
+  readonly thumbnail?: SyncMedia | null | undefined;
 };
 
 /**
@@ -157,6 +165,8 @@ export interface ProductFactInput {
   /** Le référentiel des allergènes, projeté dans chaque langue (le français fait foi). */
   readonly naming: AllergenNaming;
   readonly showcase: Showcase | undefined;
+  /** Par identifiant de déclinaison : ses photos, si elle a les siennes. */
+  readonly variantShowcases: ReadonlyMap<string, VariantShowcase>;
   /**
    * Les allergènes que la composition de la fiche cite — ajoutés à ce que
    * chaque déclinaison déclare (règle A de `pim/data-model/05-allergenes-gs1-inco.md`).

@@ -3,6 +3,13 @@ import type { SyncMedia } from "@lfd/catalog-sync";
 import type { DurableEvent, DurableFact } from "../../../../platform/outbox/durable-event.js";
 import { TechnicalError } from "../../../../platform/shared/errors/app-error.js";
 
+/** Une déclinaison qui a ses propres photos, résolues : ce que son article montre. */
+export interface VariantMediaChange {
+  readonly sku: string;
+  readonly image: SyncMedia | null;
+  readonly thumbnail: SyncMedia | null;
+}
+
 /** Nom STABLE du fait, clé de routage vers `@DurableHandler`. */
 export const PIM_PRODUCT_MEDIA_CHANGED = "pim.product_media_changed";
 
@@ -45,6 +52,9 @@ même des deux côtés.
  * ne le peut pas. Clé `pim.product_media_changed:<productId>:<gestureId>` :
  * UN fait par enregistrement de la section, tiré une fois par le handler ;
  * deux gestes successifs sur la même fiche sont deux faits.
+ *
+ * `variants` : les seules déclinaisons qui ont leurs photos. Absent d'un fait
+ * écrit avant elles, et lu vide : toutes suivaient alors la fiche.
  */
 export class ProductMediaChangedFact implements DurableEvent {
   constructor(
@@ -55,6 +65,7 @@ export class ProductMediaChangedFact implements DurableEvent {
     readonly image: SyncMedia | null,
     /** La vignette de rayon — le `thumbnail`. `null` = pas désignée. */
     readonly thumbnail: SyncMedia | null,
+    readonly variants: readonly VariantMediaChange[] = [],
   ) {}
 
   durableFact(): DurableFact {
@@ -66,6 +77,7 @@ export class ProductMediaChangedFact implements DurableEvent {
         gestureId: this.gestureId,
         image: this.image,
         thumbnail: this.thumbnail,
+        variants: this.variants,
       },
     };
   }
@@ -76,15 +88,17 @@ export class ProductMediaChangedFact implements DurableEvent {
     const gestureId = payload["gestureId"];
     const image = mediaOf(payload["image"]);
     const thumbnail = mediaOf(payload["thumbnail"]);
+    const variants = variantsOf(payload["variants"]);
     if (
       !isFilled(productId) ||
       !isFilled(gestureId) ||
       image === undefined ||
-      thumbnail === undefined
+      thumbnail === undefined ||
+      variants === undefined
     ) {
       throw new ProductMediaChangedPayloadError();
     }
-    return new ProductMediaChangedFact(productId, gestureId, image, thumbnail);
+    return new ProductMediaChangedFact(productId, gestureId, image, thumbnail, variants);
   }
 }
 
@@ -120,6 +134,30 @@ function mediaOf(value: unknown): SyncMedia | null | undefined {
     return undefined;
   }
   return { url, alt, width, height, focal };
+}
+
+/** Les déclinaisons relues : vides si le champ manque, `undefined` s'il est hors forme. */
+function variantsOf(value: unknown): readonly VariantMediaChange[] | undefined {
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    return undefined;
+  }
+  const read: VariantMediaChange[] = [];
+  for (const entry of value as readonly unknown[]) {
+    if (!isRecord(entry)) {
+      return undefined;
+    }
+    const sku = entry["sku"];
+    const image = mediaOf(entry["image"]);
+    const thumbnail = mediaOf(entry["thumbnail"]);
+    if (!isFilled(sku) || image === undefined || thumbnail === undefined) {
+      return undefined;
+    }
+    read.push({ sku, image, thumbnail });
+  }
+  return read;
 }
 
 function isFraction(value: unknown): value is number {

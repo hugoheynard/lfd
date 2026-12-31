@@ -23,6 +23,8 @@ minimum).
 - **Deux noms** : un **libellé interne** (l'onglet du référentiel) et un
   **nom de boutique**, traduisible, qui se lit en boutique, au devis, sur la
   commande, l'atelier et la facture.
+- **Des photos propres, au besoin** : une ouverture et une vignette à elle ;
+  sans photo propre, elle montre celle de la fiche, usage par usage.
 - **Une audience propre, au besoin** : une déclinaison suit sa fiche, qui suit
   sa famille ; elle peut déroger (le cookie se vend au public, sa déclinaison
   « formule » au seul réassort des boutiques). Le défaut suit toujours la fiche.
@@ -139,6 +141,36 @@ name.fr`, et figé au premier écart : changer le nom de boutique d'une
 - 🔴 Un retour arrière du code d'avant la colonne ouvrirait une déclinaison
   `resupply` au public : remettre d'abord chaque déclinaison sur l'audience
   de sa fiche.
+
+### Les photos
+
+Décidé par Hugo le 2026-12-30 : sans photo propre, une déclinaison garde celle
+de la fiche, séparément pour l'ouverture et la vignette.
+
+- **La table** : `pim.variant_media`, clé `(variant_id, role)`, `CHECK` sur
+  `hero` et `thumbnail`, les deux seuls usages que la boutique montre. Aucune
+  ligne = elle suit la fiche. Une galerie par déclinaison n'existe pas.
+- **Une seule fonction décide** : `visualsSeenByVariant`
+  (`apps/lfd-api/src/pim/catalogue/product/domain/services/variant-visuals.ts`).
+  Le repli se fait au référentiel ; le commerce reçoit le résultat.
+- 🔴 **Deux faits écrivent les photos d'un article**, et les deux portent celles
+  des déclinaisons : `pim.product_media_changed` (`variants`) et
+  `pim.catalog_product_changed` (`image` et `thumbnail` de la déclinaison). N'en
+  servir qu'un ferait effacer la photo propre au premier prix enregistré.
+  Champ **absent** = celle de la fiche ; **`null`** = aucune photo.
+- **La route** : `PUT /pim/catalogue/products/:id/variants/:variantId/media`,
+  l'état entier `{ hero, thumbnail }`, `null` = suit la fiche. Journal :
+  `product.variant_media_saved`, qui ne périme pas la signature.
+- **La médiathèque** compte ces photos parmi les images affichées, archivées
+  comprises : elle refuse de les supprimer, les remplace et les recadre.
+- **Détacher** donne au produit né les photos que la déclinaison montrait.
+- « Sans image », dans la liste des fiches, parle de la photo de la fiche seule.
+- **L'écran** : la carte « Photos de la déclinaison », sous les visuels, dès que
+  la fiche a plusieurs déclinaisons ou qu'une photo propre existe. Le geste
+  principal pose la photo aux deux usages : une ouverture seule laisserait
+  l'ancienne vignette au rayon.
+- 🔴 Un retour arrière du code ignore ces champs et remet la photo de la fiche ;
+  réémettre la fiche corrige.
 
 ### Le rayon
 
