@@ -12,6 +12,7 @@ import {
 } from 'fold-ng';
 
 import { MailEditorService } from '../../data/mail-editor.service';
+import { withLightImages } from '../../rules/mail-fragments';
 
 /** Ce qu'un aperçu a rendu : le document et la langue de la demande. */
 interface RenderedFor {
@@ -85,10 +86,12 @@ export class MailFaithfulPreview {
   /** Un aperçu a déjà été rendu : le bouton de la page dit « Rendre à nouveau ». */
   readonly rendered = computed(() => this.preview() !== null);
 
-  /** Le HTML du serveur, posé tel quel : le cadre est sandboxé sans aucun drapeau. */
+  /** Le HTML du serveur, ses images réduites : le cadre est sandboxé sans aucun drapeau. */
   protected readonly body = computed<SafeHtml | null>(() => {
     const preview = this.preview();
-    return preview === null ? null : this.sanitizer.bypassSecurityTrustHtml(preview.html);
+    return preview === null
+      ? null
+      : this.sanitizer.bypassSecurityTrustHtml(withLightImages(preview.html));
   });
 
   protected readonly description = computed(() => {

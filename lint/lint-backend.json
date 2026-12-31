@@ -979,7 +979,7 @@
     {
       "name": "light-images",
       "script": "dev-toolbox/gates/light-images.mjs",
-      "holds": "Une image du fonds se demande à la largeur où on l'affiche (`mediaWidth` dans la balise, ou `sizedMedia`), jamais dans son format d'origine ; une image qui n'en vient pas est inscrite avec sa raison.",
+      "holds": "Une image du fonds se demande à la largeur où on l'affiche (`mediaWidth` dans la balise, ou `sizedMedia`), jamais dans son format d'origine ; une image qui n'en vient pas est inscrite avec sa raison, et le HTML d'un e-mail posé à l'écran passe par `withLightImages`.",
       "since": "2026-12-31",
       "doc": "documentation/ops/cloudflare-images.md",
       "watch": ["apps/**", "packages/**"]

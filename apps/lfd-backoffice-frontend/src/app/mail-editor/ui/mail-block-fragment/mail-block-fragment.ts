@@ -12,7 +12,7 @@ import type { MailValueResource } from '@lfd/mail-blocks';
 import { FoldCalloutComponent } from 'fold-ng';
 
 import { insertChipAt, readDictionaryText, variableChip } from '../../rules/mail-editable-text';
-import { isSafeMailFragment } from '../../rules/mail-fragments';
+import { isSafeMailFragment, withLightImages } from '../../rules/mail-fragments';
 import { imageFramingStyle } from '../../rules/mail-image-framing';
 import { labelValueChip, valueRefusal } from '../../rules/mail-resources';
 
@@ -214,7 +214,7 @@ export class MailBlockFragment {
   private replace(element: HTMLElement, html: string): void {
     // Le HTML vient de NOTRE API, échappé par elle, et vient de passer
     // `isSafeMailFragment` : rien de tiers n'y est ajouté (§ 22).
-    element.innerHTML = html;
+    element.innerHTML = withLightImages(html);
     this.applied = html;
   }
 

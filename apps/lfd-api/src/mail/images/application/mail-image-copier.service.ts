@@ -43,15 +43,15 @@ export class MailImageCopier {
    * copie est recadrée au format autour du point focal s'il y en a un, et
    * ramenée à `maxWidthPx` de large au plus — deux fois la largeur affichée,
    * jamais agrandie —, réencodée dans le même type. Le stockage étant adressé
-   * par le contenu, deux cadrages ou deux largeurs font deux copies. `null`
-   * (le logo d'une charte) : les octets d'origine, tels quels.
+   * par le contenu, deux cadrages ou deux largeurs font deux copies.
+   * Obligatoire : aucun e-mail ne porte une image dans son format d'origine.
    *
    * @throws {MailImageOriginNotAdmittedError} origine hors liste, ou pas `https`.
    * @throws {MailImageTooLargeError} au-delà de {@link MAIL_IMAGE_MAX_BYTES}.
    * @throws {MailImageNotAnImageError} les octets ne sont pas une image admise.
    * @throws {MailImageUnreadableError} l'image à recadrer ne se décode pas.
    */
-  async copy(sourceUrl: string, shaping: ImageShaping | null = null): Promise<MailImageCopy> {
+  async copy(sourceUrl: string, shaping: ImageShaping): Promise<MailImageCopy> {
     const own = this.admission.copiesBaseUrl;
     if (own !== null && sourceUrl.startsWith(`${own}/`)) {
       return { url: sourceUrl };
@@ -66,8 +66,6 @@ export class MailImageCopier {
     if (contentType === null || !MAIL_IMAGE_TYPES.includes(contentType)) {
       throw new MailImageNotAnImageError(MAIL_IMAGE_TYPES);
     }
-    const copied =
-      shaping === null ? bytes : await this.reframer.reframe(bytes, contentType, shaping);
-    return this.store.put(copied, contentType);
+    return this.store.put(await this.reframer.reframe(bytes, contentType, shaping), contentType);
   }
 }

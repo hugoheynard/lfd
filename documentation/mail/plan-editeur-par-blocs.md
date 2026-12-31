@@ -754,7 +754,10 @@ Le bloc `mail` n'importe rien de `media`.
   pleine de sa cellule, `alt`, `border:0`, lien s'il y a `href` — styles tirés
   des constantes, jamais recopiés. La garantie « mêmes octets » du document de
   départ est inchangée (il n'a pas de bloc libre).
-- **Aperçu** : l'aperçu fidèle d'un brouillon rend l'adresse d'origine.
+- **Aperçu** : l'aperçu fidèle d'un brouillon rend l'adresse d'origine ; l'écran
+  la demande réduite (`withLightImages`).
+- **Essai** : les images d'un brouillon sont copiées comme à la publication,
+  recadrées et réduites ; une image refusée arrête l'essai.
 
 ### Côté front (passage suivant)
 
@@ -2299,7 +2302,8 @@ MailCharterFont | null, footer: Localized<string> }` ; couleurs en
   `MailSpaceCharterRepository` (`load`/`save`), lecture
   `MailCharterReader` à part.
 - **La publication** (`PublishMailCharterHandler`) : brouillon vérifié AVANT
-  toute copie ; logo copié par `MailImageCopier` (port `MailCharterLogo`) hors
+  toute copie ; logo copié par `MailImageCopier` (port `MailCharterLogo`), à 600 px de
+  large au plus, hors
   transaction ; puis la transaction relit, publie avec l'adresse de la copie,
   et fait **monter la version des textes des e-mails** (`markDocumentChange`) :
   c'est l'estampille du cache de l'envoi, sans elle les autres instances

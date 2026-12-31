@@ -10,6 +10,7 @@ import { DomainError } from "../../../platform/shared/errors/app-error.js";
 import {
   MailDocumentImageRefusedError,
   MailDocumentImageUnavailableError,
+  type MailDocumentImageGesture,
   type MailDocumentImageRef,
 } from "../domain/mail-document-errors.js";
 import type { MailDocumentImages } from "../domain/ports/mail-document-images.js";
@@ -19,17 +20,22 @@ function refOf(image: ImageBlock, index: number): MailDocumentImageRef {
   return { blockId: image.id, rank: index + 1, label: label === "" ? null : label };
 }
 
-function attributed(template: string, image: MailDocumentImageRef, cause: unknown): unknown {
+function attributed(
+  template: string,
+  image: MailDocumentImageRef,
+  cause: unknown,
+  gesture: MailDocumentImageGesture,
+): unknown {
   if (cause instanceof DomainError) {
-    return new MailDocumentImageRefusedError(template, image, cause);
+    return new MailDocumentImageRefusedError(template, image, cause, gesture);
   }
   return cause instanceof Error
-    ? new MailDocumentImageUnavailableError(template, image, cause)
+    ? new MailDocumentImageUnavailableError(template, image, cause, gesture)
     : cause;
 }
 
 /**
- * **Copie les images d'un document** avant sa publication (plan
+ * **Copie les images d'un document** avant sa publication ou son essai (plan
  * `plan-editeur-par-blocs.md`, § 19, S5d), une à une, dans l'ordre de
  * l'e-mail, chaque adresse une seule fois PAR CADRAGE ET LARGEUR (format et
  * point focal, § 19 ; pleine largeur ou non, 2026-11-08 : deux formats de la
@@ -37,6 +43,9 @@ function attributed(template: string, image: MailDocumentImageRef, cause: unknow
  * de copie (`imageCopyKey`) → adresse de la copie que
  * `MailTemplateDocument.publish` applique. `alreadyCopied` : les copies de
  * la version publiée — même source et même cadrage, rien n'est recopié.
+ *
+ * Une image pas encore choisie (`src` vide, dans l'essai d'un brouillon) n'a
+ * rien à copier, et l'e-mail ne la rend pas.
  *
  * Réseau : à appeler HORS de toute transaction. Le premier refus arrête tout
  * et désigne l'image en cause ; les copies déjà faites restent rangées — une
@@ -51,18 +60,19 @@ export async function copyDocumentImages(
   document: MailDocument,
   images: MailDocumentImages,
   alreadyCopied: ReadonlyMap<string, string> = new Map(),
+  gesture: MailDocumentImageGesture = "publication",
 ): Promise<ReadonlyMap<string, string>> {
   const copies = new Map<string, string>(alreadyCopied);
   const blocks = imageBlocksOf(document);
   for (const [index, image] of blocks.entries()) {
     const key = imageCopyKey(image);
-    if (copies.has(key)) {
+    if (image.src === "" || copies.has(key)) {
       continue;
     }
     try {
       copies.set(key, await images.copy(image.src, imageShapingOf(image)));
     } catch (cause) {
-      throw attributed(template, refOf(image, index), cause);
+      throw attributed(template, refOf(image, index), cause, gesture);
     }
   }
   return copies;

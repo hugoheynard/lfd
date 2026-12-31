@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { unreducedBackgrounds, unreducedImages } from "../gates/light-images.mjs";
+import { unreducedBackgrounds, unreducedImages, unreducedMarkup } from "../gates/light-images.mjs";
 
 const sources = (html) => unreducedImages(html).map(({ source }) => source);
 
@@ -30,4 +30,12 @@ test("ne juge pas un commentaire", () => {
 test("un fond calculé passe par sizedMedia", () => {
   assert.equal(unreducedBackgrounds("`url(${JSON.stringify(sizedMedia(url, 900))})`").length, 0);
   assert.equal(unreducedBackgrounds("a;\n`url(${image.url})`")[0]?.line, 2);
+});
+
+test("le HTML posé dans un écran passe par withLightImages", () => {
+  assert.equal(unreducedMarkup("host.innerHTML = withLightImages(html);").length, 0);
+  assert.equal(unreducedMarkup("s.bypassSecurityTrustHtml(withLightImages(p.html))").length, 0);
+  assert.equal(unreducedMarkup("host.innerHTML = '';\nif (a.innerHTML === b) {}").length, 0);
+  assert.equal(unreducedMarkup("a;\nhost.innerHTML = html;")[0]?.line, 2);
+  assert.equal(unreducedMarkup("s.bypassSecurityTrustHtml(p.html)").length, 1);
 });

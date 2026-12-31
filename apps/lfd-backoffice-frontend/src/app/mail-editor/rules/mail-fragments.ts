@@ -1,3 +1,4 @@
+import { SHEET_WIDTHS, sizedMedia } from '@lfd/front-ops/media-source';
 import type { FreeBlock, MailLocale } from '@lfd/mail-blocks';
 
 import { textOf } from './mail-document-edits';
@@ -38,6 +39,25 @@ export function isSafeMailFragment(html: string): boolean {
   }
   const decoded = withoutIgnoredInScheme(decodeNumericEntities(html));
   return !JAVASCRIPT_URL.test(decoded);
+}
+
+// Une source d'image dans une balise du serveur : attributs entre guillemets, échappés.
+const IMAGE_SOURCE = /(<img\b(?:[^>"]|"[^"]*")*?\ssrc=")([^"]*)"/gi;
+
+/**
+ * Le même HTML, chaque image demandée réduite : l'écran montre un brouillon
+ * avec l'image d'origine de la médiathèque, que seule la publication réduit.
+ *
+ * Sur le TEXTE, avant de le poser : une fois la balise dans la page, le
+ * navigateur a déjà commencé à charger l'original. Une image incrustée
+ * (`data:`, `cid:`) ne change pas.
+ */
+export function withLightImages(html: string): string {
+  return html.replace(
+    IMAGE_SOURCE,
+    (_, before: string, source: string) =>
+      `${before}${escapeHtml(sizedMedia(unescapeAttribute(source), SHEET_WIDTHS[0]))}"`,
+  );
 }
 
 const PHRASE_MARK = /data-phrase="([^"]*)"/g;

@@ -32,8 +32,12 @@ flowchart LR
   `packages/front-ops/src/media-source.ts`, ou dans la balise par le pipe
   `mediaWidth` (`packages/front-ops/src/media-width.pipe.ts`), qui n’accepte que
   les largeurs communes. La porte `light-images` refuse une balise qui l’oublie.
-- **Deux chemins servent encore l’original** : le repli `onerror=redirect`, quand
-  la transformation échoue (§3), et le HTML des e-mails, que la porte ne lit pas.
+- **Un e-mail porte une copie réduite, jamais l’original** : publier un e-mail ou
+  sa charte, ou s’envoyer un essai, range une copie à deux fois la largeur
+  affichée (`MailImageCopier`, qui exige une largeur ; 600 px pour un logo). Ses
+  aperçus passent par `withLightImages`, et la porte refuse du HTML posé sans.
+- **Un seul chemin sert encore l’original** : le repli `onerror=redirect`, quand
+  la transformation échoue (§3).
 
 ---
 

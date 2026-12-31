@@ -1,7 +1,13 @@
+import { sizedMedia } from '@lfd/front-ops/media-source';
 import type { FreeBlock } from '@lfd/mail-blocks';
 import { describe, expect, it } from 'vitest';
 
-import { freeBlockFallback, isSafeMailFragment, phrasePathsIn } from './mail-fragments';
+import {
+  freeBlockFallback,
+  isSafeMailFragment,
+  phrasePathsIn,
+  withLightImages,
+} from './mail-fragments';
 
 /** Le fragment réel de `customer.order-ready` (plan § 22, cas `specimen`, `fr`). */
 const BODY =
@@ -77,5 +83,28 @@ describe('freeBlockFallback — la zone d’un bloc libre que le serveur ne rend
   it('ni image ni séparateur', () => {
     expect(freeBlockFallback({ id: 'i', kind: 'image', src: '', alt: {} }, 'fr')).toBeNull();
     expect(freeBlockFallback({ id: 'd', kind: 'divider' }, 'fr')).toBeNull();
+  });
+});
+
+describe('withLightImages — jamais la photo d’origine à l’écran', () => {
+  const PHOTO = 'https://media.lafoliecoffee.info/images/pain.png';
+
+  it('demande chaque image réduite, sans toucher au reste de la balise', () => {
+    expect(
+      withLightImages(`<p>a</p><img src="${PHOTO}" alt="3 > 2" /><img alt="b" src="${PHOTO}">`),
+    ).toBe(
+      `<p>a</p><img src="${sizedMedia(PHOTO, 900)}" alt="3 > 2" /><img alt="b" src="${sizedMedia(PHOTO, 900)}">`,
+    );
+  });
+
+  it('laisse une image incrustée, un lien et un texte qui parle d’images', () => {
+    const html = `<img src="data:image/png;base64,AAAA" alt="" /><img src="cid:logo" /><a href="${PHOTO}">&lt;img src="${PHOTO}"</a>`;
+    expect(withLightImages(html)).toBe(html);
+  });
+
+  it('garde une adresse échappée', () => {
+    expect(withLightImages('<img src="http://localhost:9000/a.png?x=1&amp;y=2" />')).toBe(
+      '<img src="http://localhost:9000/a.png?x=1&amp;y=2" />',
+    );
   });
 });

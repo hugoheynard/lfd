@@ -119,20 +119,31 @@ function imageNamed(image: MailDocumentImageRef): string {
   return image.label === null ? `la ${rank} image` : `la ${rank} image (« ${image.label} »)`;
 }
 
+/** Le geste qui copie les images : le refus dit ce qui n'est pas parti, et quoi refaire. */
+export type MailDocumentImageGesture = "publication" | "trial";
+
+const GESTURE_WORDS: Readonly<
+  Record<MailDocumentImageGesture, { readonly undone: string; readonly again: string }>
+> = {
+  publication: { undone: "n'a pas été publié", again: "publiez de nouveau" },
+  trial: { undone: "n'est pas parti en essai", again: "renvoyez l'essai" },
+};
+
 /**
  * Une image du document n'a pas pu être copiée pour une raison qui tient à
- * l'image (origine non admise, trop lourde, pas une image) : la publication
- * est refusée, rien n'est publié. Le message reprend celui de la copie.
+ * l'image (origine non admise, trop lourde, pas une image) : le geste est
+ * refusé, rien n'est publié ni envoyé. Le message reprend celui de la copie.
  */
 export class MailDocumentImageRefusedError extends DomainError {
   constructor(
     template: string,
     readonly image: MailDocumentImageRef,
     cause: Error,
+    gesture: MailDocumentImageGesture = "publication",
   ) {
     super(
       "MAIL_DOCUMENT_IMAGE_REFUSED",
-      `L'e-mail « ${template} » n'a pas été publié : ${imageNamed(image)} ne peut pas être copiée. ${cause.message} Remplacez-la dans le bloc, puis publiez de nouveau.`,
+      `L'e-mail « ${template} » ${GESTURE_WORDS[gesture].undone} : ${imageNamed(image)} ne peut pas être copiée. ${cause.message} Remplacez-la dans le bloc, puis ${GESTURE_WORDS[gesture].again}.`,
       cause,
     );
   }
@@ -141,17 +152,18 @@ export class MailDocumentImageRefusedError extends DomainError {
 /**
  * Une image du document n'a pas pu être copiée pour une raison technique
  * (téléchargement, stockage non configuré ou indisponible) : rien n'est
- * publié, et un nouvel essai peut réussir.
+ * publié ni envoyé, et un nouvel essai peut réussir.
  */
 export class MailDocumentImageUnavailableError extends TechnicalError {
   constructor(
     template: string,
     readonly image: MailDocumentImageRef,
     cause: Error,
+    gesture: MailDocumentImageGesture = "publication",
   ) {
     super(
       "MAIL_DOCUMENT_IMAGE_UNAVAILABLE",
-      `L'e-mail « ${template} » n'a pas été publié : ${imageNamed(image)} n'a pas pu être copiée. ${cause.message} Réessayez ; si l'échec persiste, prévenez l'équipe technique.`,
+      `L'e-mail « ${template} » ${GESTURE_WORDS[gesture].undone} : ${imageNamed(image)} n'a pas pu être copiée. ${cause.message} Réessayez ; si l'échec persiste, prévenez l'équipe technique.`,
       cause,
     );
   }

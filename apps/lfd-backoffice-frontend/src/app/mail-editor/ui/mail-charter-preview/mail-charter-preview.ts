@@ -18,6 +18,7 @@ import {
   type FoldViewToggleOption,
 } from 'fold-ng';
 
+import { withLightImages } from '../../rules/mail-fragments';
 import { mailLabel } from '../../rules/mail-labels';
 import { MailChartersService } from '../../data/mail-charters.service';
 
@@ -94,7 +95,9 @@ export class MailCharterPreview {
 
   protected readonly body = computed<SafeHtml | null>(() => {
     const preview = this.preview();
-    return preview === null ? null : this.sanitizer.bypassSecurityTrustHtml(preview.html);
+    return preview === null
+      ? null
+      : this.sanitizer.bypassSecurityTrustHtml(withLightImages(preview.html));
   });
 
   /** La charte, la langue ou l'e-mail ont changé depuis le dernier aperçu. */

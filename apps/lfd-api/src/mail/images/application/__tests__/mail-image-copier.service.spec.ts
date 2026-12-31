@@ -16,6 +16,8 @@ import { MailImageCopier } from "../mail-image-copier.service.js";
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const SOURCE = "https://media.lafoliecoffee.info/products/logo.png";
+/** Sans cadrage, à la largeur du corps. */
+const PLAIN: ImageShaping = { framing: null, maxWidthPx: 988 };
 
 /** Un téléchargeur qui rend des octets fixés, ou refuse comme le vrai au-delà de la borne. */
 class StubDownloader extends MailImageDownloader {
@@ -79,7 +81,7 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
   it("télécharge, vérifie par les octets, range, et rend l'adresse de la copie", async () => {
     const { service, downloader, store } = copier(PNG);
 
-    const copy = await service.copy(SOURCE);
+    const copy = await service.copy(SOURCE, PLAIN);
 
     expect(downloader.calls).toHaveLength(1);
     expect(downloader.calls[0]?.limits.maxBytes).toBe(MAIL_IMAGE_MAX_BYTES);
@@ -89,7 +91,7 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
   it("refuse une origine non admise SANS rien télécharger", async () => {
     const { service, downloader } = copier(PNG);
 
-    await expect(service.copy("https://ailleurs.example/logo.png")).rejects.toBeInstanceOf(
+    await expect(service.copy("https://ailleurs.example/logo.png", PLAIN)).rejects.toBeInstanceOf(
       MailImageOriginNotAdmittedError,
     );
     expect(downloader.calls).toHaveLength(0);
@@ -99,7 +101,7 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
     const { service, downloader } = copier(PNG);
 
     await expect(
-      service.copy("http://media.lafoliecoffee.info/products/logo.png"),
+      service.copy("http://media.lafoliecoffee.info/products/logo.png", PLAIN),
     ).rejects.toBeInstanceOf(MailImageOriginNotAdmittedError);
     expect(downloader.calls).toHaveLength(0);
   });
@@ -107,27 +109,27 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
   it("refuse une image trop lourde, et ne range rien", async () => {
     const { service, store } = copier(Buffer.alloc(MAIL_IMAGE_MAX_BYTES + 1, 0x89));
 
-    await expect(service.copy(SOURCE)).rejects.toBeInstanceOf(MailImageTooLargeError);
+    await expect(service.copy(SOURCE, PLAIN)).rejects.toBeInstanceOf(MailImageTooLargeError);
     expect(store.objects.size).toBe(0);
   });
 
   it("refuse des octets qui ne sont pas une image, quelle que soit l'extension", async () => {
     const { service, store } = copier(Buffer.from("<html>pas une image</html>"));
 
-    await expect(service.copy(SOURCE)).rejects.toBeInstanceOf(MailImageNotAnImageError);
+    await expect(service.copy(SOURCE, PLAIN)).rejects.toBeInstanceOf(MailImageNotAnImageError);
     expect(store.objects.size).toBe(0);
   });
 
   it("refuse un PDF : reconnu par ses octets, mais pas une image d'e-mail", async () => {
     const { service } = copier(Buffer.from("%PDF-1.7\n…"));
 
-    await expect(service.copy(SOURCE)).rejects.toBeInstanceOf(MailImageNotAnImageError);
+    await expect(service.copy(SOURCE, PLAIN)).rejects.toBeInstanceOf(MailImageNotAnImageError);
   });
 
   it("la même image copiée deux fois rend la même adresse", async () => {
     const store = new MemoryStore();
-    const first = await copier(PNG, store).service.copy(SOURCE);
-    const second = await copier(PNG, store).service.copy(`${SOURCE}?v=2`);
+    const first = await copier(PNG, store).service.copy(SOURCE, PLAIN);
+    const second = await copier(PNG, store).service.copy(`${SOURCE}?v=2`, PLAIN);
 
     expect(second.url).toBe(first.url);
     expect(store.objects.size).toBe(1);
@@ -137,7 +139,7 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
     const { service, downloader, store } = copier(PNG);
     const own = "https://media.lafoliecoffee.info/mail/templates/abc.png";
 
-    await expect(service.copy(own)).resolves.toEqual({ url: own });
+    await expect(service.copy(own, PLAIN)).resolves.toEqual({ url: own });
     expect(downloader.calls).toHaveLength(0);
     expect(store.objects.size).toBe(0);
   });
@@ -146,7 +148,7 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
     const { service } = copier(PNG);
 
     await expect(
-      service.copy("https://media.lafoliecoffee.info.evil/mail/a.png"),
+      service.copy("https://media.lafoliecoffee.info.evil/mail/a.png", PLAIN),
     ).rejects.toBeInstanceOf(MailImageOriginNotAdmittedError);
   });
 
@@ -158,7 +160,7 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
   it("une image de la médiathèque, hors de `mail/`, se copie bien", async () => {
     const { service, downloader, store } = copier(PNG);
 
-    await service.copy("https://media.lafoliecoffee.info/mailbox/a.png");
+    await service.copy("https://media.lafoliecoffee.info/mailbox/a.png", PLAIN);
 
     expect(downloader.calls).toHaveLength(1);
     expect(store.objects.size).toBe(1);
@@ -168,13 +170,6 @@ describe("MailImageCopier — la copie d'une image de modèle", () => {
 describe("MailImageCopier — le cadrage (§ 19, « Format et point focal »)", () => {
   const SQUARE_FRAMING: ImageFraming = { format: "1:1", focal: { x: 0.5, y: 0.5 } };
   const SQUARE: ImageShaping = { framing: SQUARE_FRAMING, maxWidthPx: 988 };
-
-  it("sans mise en forme (le logo d'une charte), range les octets d'origine, tels quels", async () => {
-    const { service, reframer } = copier(PNG);
-    const copy = await service.copy(SOURCE);
-    expect(copy.url).toBe(`https://media.lafoliecoffee.info/mail/templates/${PNG.toString("hex")}`);
-    expect(reframer.calls).toEqual([]);
-  });
 
   it("avec un cadrage, range la version recadrée, dans le type lu sur les octets", async () => {
     const { service, reframer, store } = copier(PNG);
@@ -189,7 +184,7 @@ describe("MailImageCopier — le cadrage (§ 19, « Format et point focal »)", 
   it("deux formats, ou deux points focaux, font deux copies", async () => {
     const { service } = copier(PNG);
     const urls = new Set([
-      (await service.copy(SOURCE)).url,
+      (await service.copy(SOURCE, PLAIN)).url,
       (await service.copy(SOURCE, SQUARE)).url,
       (await service.copy(SOURCE, { ...SQUARE, framing: { ...SQUARE_FRAMING, format: "3:2" } }))
         .url,

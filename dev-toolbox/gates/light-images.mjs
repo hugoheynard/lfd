@@ -16,8 +16,12 @@
  *
  * Un fond posé par `url(${…})` doit appeler `sizedMedia` sur place.
  *
+ * Du HTML d'e-mail posé tel quel dans un écran (`innerHTML =`,
+ * `bypassSecurityTrustHtml(`) passe par `withLightImages`.
+ *
  * ⚠️ Ce qu'elle ne voit pas : qu'une image inscrite dans `NOT_FROM_LIBRARY`
- * devienne un jour une image du fonds, et le HTML des e-mails (`packages/mailer`).
+ * devienne un jour une image du fonds. Le HTML qui PART par e-mail n'est pas lu
+ * ici : `MailImageCopier.copy` exige une largeur, et range la copie réduite.
  *
  * Usage : `pnpm gate light-images`.
  */
@@ -122,6 +126,16 @@ export function unreducedBackgrounds(source) {
   }));
 }
 
+/** Du HTML posé dans la page sans que ses images soient réduites : `[{ line }]`. */
+export function unreducedMarkup(source) {
+  const code = withoutComments(source);
+  return [
+    ...code.matchAll(
+      /(?:\.innerHTML\s*=(?!=)|\bbypassSecurityTrustHtml\()(?!\s*(?:withLightImages\(|(?:''|"")\s*;))/gu,
+    ),
+  ].map((match) => ({ line: lineAt(code, match.index) }));
+}
+
 function filesUnder(directory) {
   if (!existsSync(directory)) return [];
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -169,6 +183,9 @@ function main() {
     if (!file.endsWith(".ts")) continue;
     for (const { line } of unreducedBackgrounds(source)) {
       faults.push({ file, line, message: "fond d'image calculé sans sizedMedia" });
+    }
+    for (const { line } of unreducedMarkup(source)) {
+      faults.push({ file, line, message: "HTML posé dans la page sans withLightImages" });
     }
   }
   if (faults.length + unused.size > 0) {
