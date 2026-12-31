@@ -1,12 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { TILE_WIDTHS, sizedMedia } from '@lfd/front-ops/media-source';
 import type { FocalPoint, LibraryMediaView, MediaFactsView } from '@lfd/pim-contracts';
 import {
   FoldButtonComponent,
+  FoldEmptyStateComponent,
+  FoldIconComponent,
+  FoldLoadingStateComponent,
   type FoldPanelDefaults,
   FoldPanelBodyComponent,
   FoldPanelFooterComponent,
   FoldPanelHeaderComponent,
   FoldPanelRef,
+  FoldSearchComponent,
 } from 'fold-ng';
 
 import { MediaImagesApi } from '../../../mediatheque/data/media-images-api';
@@ -58,7 +63,7 @@ export interface PickedMedia extends MediaFactsView {
 const PAGE_SIZE = 100;
 
 /**
- * Panneau **Choisir dans la médiathèque**.
+ * Dialogue **Choisir dans la médiathèque**.
  *
  * 🔴 C'est le renversement du modèle : jusqu'ici, une image entrait dans le
  * catalogue **par** une fiche, et la retrouver demandait de se souvenir de
@@ -84,12 +89,17 @@ const PAGE_SIZE = 100;
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
     FoldButtonComponent,
+    FoldEmptyStateComponent,
+    FoldIconComponent,
+    FoldLoadingStateComponent,
+    FoldSearchComponent,
   ],
   templateUrl: './library-picker.html',
   styleUrl: './library-picker.scss',
 })
 export class LibraryPicker {
-  static readonly foldPanel: FoldPanelDefaults = { side: 'auto' };
+  /** Un grand dialogue centré (Hugo, 2026-11-09) : une grille d'images demande de la largeur. */
+  static readonly foldPanel: FoldPanelDefaults = { side: 'center', width: 'xl' };
 
   private readonly ref = inject<FoldPanelRef<readonly PickedMedia[]>>(FoldPanelRef);
   private readonly api = inject(MediaImagesApi);
@@ -111,9 +121,26 @@ export class LibraryPicker {
   protected readonly hasMore = computed(() => this.next() !== null);
   protected readonly loadingMore = signal(false);
 
+  protected readonly searched = computed(() => this.search().trim() !== '');
+  protected readonly subtitle = computed(() =>
+    this.data().single === true
+      ? 'Désignez une image.'
+      : "Désignez une ou plusieurs images, dans l'ordre voulu.",
+  );
+  /** La dernière lecture lancée : une réponse plus ancienne n'écrit rien. */
+  private generation = 0;
+
   /** Les URL retenues. Un `Set` serait plus juste, mais les signaux comparent
    *  par référence et un tableau relu suffit à cette échelle. */
   protected readonly picked = signal<readonly string[]>([]);
+  /** Les images désignées, gardées : une recherche suivante les sort de la grille, pas du choix. */
+  private readonly pickedImages = new Map<string, LibraryMediaView>();
+
+  /** Une saisie posée : la recherche part au serveur. */
+  protected async searchFor(term: string): Promise<void> {
+    this.search.set(term);
+    await this.research();
+  }
 
   /**
    * Relit le fonds avec la recherche courante.
@@ -162,6 +189,11 @@ export class LibraryPicker {
     return image.name === '' ? (image.url.split('/').at(-1) ?? image.url) : image.name;
   }
 
+  /** L'image à la taille de la tuile : un original pèse plusieurs Mo, et la grille en montre cent. */
+  protected thumb(url: string): string {
+    return sizedMedia(url, TILE_WIDTHS[0]);
+  }
+
   protected isPicked(url: string): boolean {
     return this.picked().includes(url);
   }
@@ -174,6 +206,10 @@ export class LibraryPicker {
   protected toggle(url: string): void {
     if (this.isAlready(url)) {
       return;
+    }
+    const image = this.images().find((candidate) => candidate.url === url);
+    if (image !== undefined) {
+      this.pickedImages.set(url, image);
     }
     this.picked.update((current) => {
       if (current.includes(url)) {
@@ -191,10 +227,9 @@ export class LibraryPicker {
    * réordonner en douce l'obligerait à tout replacer ensuite.
    */
   protected confirm(): void {
-    const byUrl = new Map(this.images().map((image) => [image.url, image]));
     this.ref.close(
       this.picked().flatMap((url) => {
-        const image = byUrl.get(url);
+        const image = this.pickedImages.get(url);
         return image === undefined
           ? []
           : [
@@ -219,14 +254,21 @@ export class LibraryPicker {
   }
 
   private async load(): Promise<void> {
+    const generation = ++this.generation;
     try {
       const page = await this.api.page({ limit: PAGE_SIZE, q: this.search() });
-      this.images.set(page.items);
-      this.next.set(page.next);
+      if (generation === this.generation) {
+        this.images.set(page.items);
+        this.next.set(page.next);
+      }
     } catch {
-      this.failure.set("La médiathèque n'a pas pu être lue.");
+      if (generation === this.generation) {
+        this.failure.set("La médiathèque n'a pas pu être lue.");
+      }
     } finally {
-      this.loading.set(false);
+      if (generation === this.generation) {
+        this.loading.set(false);
+      }
     }
   }
 }

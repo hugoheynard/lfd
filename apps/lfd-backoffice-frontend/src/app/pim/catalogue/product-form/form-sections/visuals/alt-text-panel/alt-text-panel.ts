@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { TILE_WIDTHS, sizedMedia } from '@lfd/front-ops/media-source';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
@@ -117,7 +118,14 @@ export class AltTextPanel {
     label,
   }));
 
-  /** Les dimensions lues sur l'aperçu chargé — repli quand le dépôt ne les a pas mesurées. */
+  /** L'aperçu à la largeur du panneau, jamais l'original. */
+  protected readonly preview = computed(() => sizedMedia(this.data().url, TILE_WIDTHS[1]));
+
+  /**
+   * Les dimensions lues sur l'aperçu chargé — repli quand le dépôt ne les a pas
+   * mesurées. L'aperçu est réduit SANS être recadré : seul son ratio vaut, et
+   * c'est tout ce que `formatGap` compare.
+   */
   private readonly loaded = signal<{ width: number; height: number } | null>(null);
 
   /**

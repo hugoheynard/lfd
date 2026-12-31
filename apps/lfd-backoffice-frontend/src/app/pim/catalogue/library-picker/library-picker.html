@@ -1,32 +1,36 @@
-<fold-panel-header title="Choisir dans la médiathèque" />
+<fold-panel-header title="Choisir dans la médiathèque" [subtitle]="subtitle()" />
 
 <fold-panel-body>
   <div class="picker">
-    <input
-      class="sift"
-      type="search"
+    <fold-search
       placeholder="Chercher par étiquette"
+      ariaLabel="Chercher dans la médiathèque"
       [value]="search()"
-      (input)="search.set($any($event.target).value)"
-      (keydown.enter)="research()"
-      (search)="research()"
+      (searchChange)="searchFor($event)"
     />
 
     @if (loading()) {
-      <p class="state">Lecture de la médiathèque…</p>
+      <fold-loading message="Lecture de la médiathèque…" size="sm" />
     } @else if (failure(); as message) {
-      <p class="state">{{ message }}</p>
-    } @else if (images().length === 0 && search().trim() !== '') {
-      <!-- Rien ne CORRESPOND — distinct d'un fonds vide, qui demande un dépôt
-         là où celui-ci demande d'élargir. -->
-      <p class="state">Aucune image ne correspond à « {{ search() }} ».</p>
+      <fold-empty-state tone="alert" title="Médiathèque illisible" [subtitle]="message">
+        <button foldButton emphasis="outline" size="sm" icon="reload" (click)="research()">
+          Réessayer
+        </button>
+      </fold-empty-state>
     } @else if (images().length === 0) {
       <!-- Fonds VIDE et recherche infructueuse ne se disent pas pareil : le
          rédacteur ne dépose pas, il faut donc lui nommer qui le fait et où —
-         sans quoi le panneau est une impasse muette. -->
-      <p class="state">
-        La médiathèque est vide. Les images y sont déposées et taguées depuis l'écran Médiathèque.
-      </p>
+         sans quoi le dialogue est une impasse muette. -->
+      <fold-empty-state
+        [title]="searched() ? 'Aucune image ne correspond' : 'La médiathèque est vide'"
+        [subtitle]="
+          searched()
+            ? 'La recherche porte sur l’étiquette des images.'
+            : 'Les images y sont déposées et taguées depuis l’écran Médiathèque.'
+        "
+      >
+        <fold-icon empty-icon name="search" />
+      </fold-empty-state>
     } @else {
       <ul class="grid">
         @for (image of images(); track image.url) {
@@ -40,21 +44,26 @@
               [attr.aria-pressed]="isPicked(image.url)"
               (click)="toggle(image.url)"
             >
-              <img [src]="image.url" [alt]="label(image)" loading="lazy" />
-              <span class="caption">
-                {{ label(image) }}
-                @if (isAlready(image.url)) {
-                  <span class="already">déjà porté</span>
+              <span class="frame">
+                <img [src]="thumb(image.url)" alt="" loading="lazy" decoding="async" />
+                @if (isPicked(image.url)) {
+                  <span class="mark"><fold-icon name="check" [size]="16" /></span>
                 }
               </span>
+              <span class="caption">{{ label(image) }}</span>
+              @if (isAlready(image.url)) {
+                <span class="already">Déjà choisie</span>
+              }
             </button>
           </li>
         }
       </ul>
       @if (hasMore()) {
-        <button foldButton emphasis="soft" size="sm" [loading]="loadingMore()" (click)="more()">
-          Charger la suite
-        </button>
+        <div class="more">
+          <button foldButton emphasis="soft" size="sm" [loading]="loadingMore()" (click)="more()">
+            Charger la suite
+          </button>
+        </div>
       }
     }
   </div>

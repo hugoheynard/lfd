@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
+import { TILE_WIDTHS, sizedMedia } from '@lfd/front-ops/media-source';
 import { readLocalized, SOURCE_LOCALE, type Locale, type LocalizedText } from '@lfd/pim-contracts';
 
 import { FoldBadgeComponent, FoldButtonIconComponent } from 'fold-ng';
@@ -88,6 +89,11 @@ export class MediaGallery {
   readonly incomplete = input<readonly number[]>([]);
 
   readonly edit = output<number>();
+
+  /** L'image à la taille de la tuile, jamais l'original. */
+  protected thumb(url: string): string {
+    return sizedMedia(url, TILE_WIDTHS[0]);
+  }
 
   protected isIncomplete(index: number): boolean {
     return this.incomplete().includes(index);

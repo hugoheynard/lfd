@@ -3,7 +3,7 @@
     <div class="media-tile" [class.is-incomplete]="isIncomplete($index)">
       <div class="media-thumb">
         @if (slot.url !== '') {
-          <img [src]="slot.url" [alt]="altOf(slot)" loading="lazy" />
+          <img [src]="thumb(slot.url)" [alt]="altOf(slot)" loading="lazy" decoding="async" />
         }
         <!-- La forme RÉELLE du fichier, que le recadrage ne montre plus. -->
         @if (ratioOf(slot); as ratio) {

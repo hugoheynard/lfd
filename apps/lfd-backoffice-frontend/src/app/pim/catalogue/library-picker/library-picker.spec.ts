@@ -58,7 +58,7 @@ async function setup(
   fixture.detectChanges();
   const picker = fixture.componentInstance;
   await vi.waitFor(() => expect(picker['loading']()).toBe(false));
-  return { picker, closed, requests };
+  return { fixture, picker, closed, requests };
 }
 
 describe('LibraryPicker', () => {
@@ -107,6 +107,36 @@ describe('LibraryPicker', () => {
     expect(requests.map((request) => request.after)).toEqual([undefined, 'c1']);
     expect(requests.some((request) => 'offset' in request)).toBe(false);
     expect(picker['hasMore']()).toBe(false);
+  });
+
+  it('affiche la vignette réduite, et rend l’URL d’origine', async () => {
+    // Régression : la grille chargeait les originaux, plusieurs Mo par tuile.
+    const url = 'https://media.test/images/a.jpg';
+    const { fixture, picker, closed } = await setup({ already: [] }, [
+      { items: [image(url)], total: 1, next: null },
+    ]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.tile img')?.getAttribute('src')).toContain(
+      '/cdn-cgi/image/width=360,',
+    );
+
+    picker['toggle'](url);
+    picker['confirm']();
+    expect(closed[0]?.[0]?.url).toBe(url);
+  });
+
+  it('garde une image désignée quand une recherche la sort de la grille', async () => {
+    // Régression : « Ajouter (2) » n'ajoutait que l'image encore affichée.
+    const { picker, closed } = await setup({ already: [] }, [
+      { items: [image('a')], total: 1, next: null },
+      { items: [image('b')], total: 1, next: null },
+    ]);
+    picker['toggle']('a');
+    await picker['searchFor']('b');
+    picker['toggle']('b');
+    picker['confirm']();
+    expect(closed[0]?.map((picked) => picked.url)).toEqual(['a', 'b']);
   });
 
   it('une recherche repart du début, sans curseur', async () => {

@@ -55,6 +55,16 @@ describe('MediaGallery — usage non publié', () => {
   });
 });
 
+describe('MediaGallery — poids des images', () => {
+  it('affiche la vignette réduite', () => {
+    // Régression : la galerie chargeait les originaux, plusieurs Mo par tuile.
+    const host = render([{ url: 'https://media.test/images/a.jpg', name: 'a' }]);
+    expect(host.querySelector('.media-thumb img')?.getAttribute('src')).toContain(
+      '/cdn-cgi/image/width=360,',
+    );
+  });
+});
+
 describe('MediaGallery — format signalé', () => {
   const gaps = (host: HTMLElement): number =>
     host.querySelectorAll('.media-caption fold-badge.media-format-gap').length;

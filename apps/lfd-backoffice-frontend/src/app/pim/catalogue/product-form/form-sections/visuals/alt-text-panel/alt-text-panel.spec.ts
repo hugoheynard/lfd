@@ -30,6 +30,16 @@ describe('AltTextPanel — usage non publié', () => {
   });
 });
 
+describe('AltTextPanel — poids de l’aperçu', () => {
+  it('affiche l’image réduite', () => {
+    // Régression : l'aperçu chargeait l'original, plusieurs Mo.
+    const host = render({ url: 'https://media.test/images/a.jpg' });
+    expect(host.querySelector('img.preview')?.getAttribute('src')).toContain(
+      '/cdn-cgi/image/width=720,',
+    );
+  });
+});
+
 describe('AltTextPanel — format signalé', () => {
   const WARNING = 'fold-callout[variant="warning"]';
 
