@@ -71,9 +71,9 @@ import {
 import type { OrderEntryCustomer } from '../../nouvelle-commande/order-entry-customer';
 import {
   SourceProduits,
-  type ProposedLine,
   type SourceKind,
 } from '../../nouvelle-commande/source-produits/source-produits';
+import type { ProposedLine } from '../../nouvelle-commande/source-produits/proposed-line';
 import {
   bookAddressIdOf,
   revisedQuantityOf,

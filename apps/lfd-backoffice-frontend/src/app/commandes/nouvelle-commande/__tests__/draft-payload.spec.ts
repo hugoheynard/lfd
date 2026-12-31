@@ -3,17 +3,20 @@ import { describe, expect, it } from 'vitest';
 
 import type { FulfillmentChoice } from '../acheminement-commande/acheminement-commande';
 import {
-  buyerOf,
-  composedDraftOf,
   draftPayloadOf,
   draftPretaxOf,
   draftSnapshotOf,
-  offerOf,
-  placePayloadOf,
   plannedColumnPayloadOf,
   pretaxToKeepOf,
   restoreLines,
 } from '../draft-payload';
+import {
+  buyerOf,
+  composedDraftOf,
+  offerOf,
+  placePayloadOf,
+  decisionsOf,
+} from '../order-composition';
 import { DraftStore, NEW_ADDRESS } from '../draft.store';
 
 const SHOP: DeliveryAddressView = {
@@ -63,6 +66,7 @@ function viewOf(overrides: Partial<OrderDraftView>): OrderDraftView {
     offerNature: null,
     offerNote: '',
     offerNotifiesCustomer: false,
+    offerDelivery: false,
     itemLimitOverrideReason: '',
     estimatedPretaxCents: null,
     lines: [],
@@ -333,6 +337,7 @@ describe('la commande offerte — le motif', () => {
     offerNature,
     offerNote,
     offerNotifiesCustomer: false,
+    offerDelivery: false,
     entry: 'scheduled' as const,
     empty: false,
   });
@@ -429,6 +434,69 @@ describe('la commande offerte — le motif', () => {
   it('un autre règlement ne porte jamais de motif, même saisi', () => {
     const draft = composedDraftOf({ ...decisions('tasting', 'Salon'), settlement: 'account' });
     expect('offer' in placePayloadOf('cmp_1', composed(draft), [], 'commercial')).toBe(false);
+  });
+});
+
+/** « Offrir la livraison » à la saisie d'un pro : comme pour un particulier. */
+describe('la livraison offerte', () => {
+  const DELIVERY: FulfillmentChoice = {
+    method: 'delivery',
+    pickupAddressId: null,
+    deliveryAddress: {
+      label: '',
+      ligne1: '1 rue des Lilas',
+      ligne2: '',
+      codePostal: '73150',
+      ville: 'Val',
+      pays: 'France',
+    },
+    saveToBook: false,
+    window: { start: null, end: '10:00' },
+    issue: null,
+  };
+  const bodyOf = (
+    over: { mayOffer?: boolean; offered?: boolean; pickup?: boolean } = {},
+  ): object => {
+    const draft = new DraftStore();
+    draft.buyerUserId.set('usr_1');
+    draft.fulfillment.set(over.pickup === true ? { ...DELIVERY, method: 'pickup' } : DELIVERY);
+    draft.settlement.set(over.offered === true ? 'offered' : 'account');
+    draft.offerDelivery.set(true);
+    const composed = composedDraftOf(
+      decisionsOf(draft, {
+        buyers: [
+          { userId: 'usr_1', firstName: 'Léa', lastName: 'M', email: 'l@e.fr', role: 'owner' },
+        ],
+        entry: 'scheduled',
+        empty: false,
+        mayOffer: over.mayOffer ?? true,
+      }),
+    );
+    if (composed === null) {
+      throw new Error('la saisie ne compose pas de commande');
+    }
+    return placePayloadOf('cmp_1', composed, [], 'commercial');
+  };
+
+  it('part au devis et à la passation', () => {
+    expect(bodyOf()).toMatchObject({ offerDelivery: true });
+  });
+
+  it('🔴 ne part ni sans le droit, ni sur un retrait, ni avec une commande déjà offerte', () => {
+    expect(bodyOf({ mayOffer: false })).not.toHaveProperty('offerDelivery');
+    expect(bodyOf({ pickup: true })).not.toHaveProperty('offerDelivery');
+    expect(bodyOf({ offered: true })).not.toHaveProperty('offerDelivery');
+  });
+
+  it('🔴 le brouillon la garde : une reprise ne facture pas le port promis', () => {
+    const draft = new DraftStore();
+    draft.offerDelivery.set(true);
+    const payload = draftPayloadOf(draft.snapshot(), [], []);
+    const reopened = new DraftStore();
+    reopened.restore(draftSnapshotOf(viewOf({ offerDelivery: payload.offerDelivery }), []));
+    expect(reopened.offerDelivery()).toBe(true);
+    reopened.reset();
+    expect(reopened.offerDelivery()).toBe(false);
   });
 });
 

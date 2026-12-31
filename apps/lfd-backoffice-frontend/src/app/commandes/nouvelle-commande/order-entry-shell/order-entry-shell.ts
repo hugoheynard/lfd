@@ -1,12 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import type { TotalRow } from '@lfd/b2b-ui/order';
-import type {
-  AdminOrderRow,
-  CatalogItemView,
-  CustomerSkuStat,
-  OrderView,
-  PickupAddressView,
-} from '@lfd/contracts';
+import type { CatalogItemView, CustomerSkuStat, PickupAddressView } from '@lfd/contracts';
 import type { AdminOrderEstimateView, CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
@@ -14,11 +8,8 @@ import { BarrePanier } from '../barre-panier/barre-panier';
 import { type CartStore, saleLineOf } from '../cart.store';
 import type { DraftStore } from '../draft.store';
 import type { OrderPlacing } from '../order-placing';
-import {
-  type ProposedLine,
-  SourceProduits,
-  type SourceKind,
-} from '../source-produits/source-produits';
+import { SourceProduits, type SourceKind } from '../source-produits/source-produits';
+import type { PastOrder, PastOrderRow, ProposedLine } from '../source-produits/proposed-line';
 
 /** Ce que la mise en page lit de l'envoi, quelle que soit la clientèle. */
 type PlacingState = Pick<
@@ -56,9 +47,9 @@ export class OrderEntryShell {
   /** L'envoi : son refus, et l'écart de total à confirmer. */
   readonly placing = input.required<PlacingState>();
   /** Ses commandes passées, celle qu'on relit, et ses habitudes ; vides, les onglets le disent. */
-  readonly orders = input<readonly AdminOrderRow[]>([]);
+  readonly orders = input<readonly PastOrderRow[]>([]);
   readonly selectedOrderId = input<string | null>(null);
-  readonly selectedOrder = input<OrderView | null>(null);
+  readonly selectedOrder = input<PastOrder | null>(null);
   readonly habits = input<readonly CustomerSkuStat[]>([]);
   /** Ce qui reste en vitrine, par article ; `null` hors d'une vente sur stock. */
   readonly shelfLeft = input<ReadonlyMap<string, number> | null>(null);

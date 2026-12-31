@@ -29,7 +29,10 @@ const companies = new KnownCompanies("c1");
 const catalog = new InMemoryProductCatalog(Object.values(CATALOG));
 
 function habits(tallies: readonly CustomerSkuTally[]): CustomerSkuReader {
-  return { byCompany: () => Promise.resolve(tallies) };
+  return {
+    byCompany: () => Promise.resolve(tallies),
+    byParticular: () => Promise.resolve([]),
+  };
 }
 
 /** La lignée de détachement : l'ancienne référence → la plus récente. Vide par défaut. */

@@ -12,7 +12,7 @@ import { HandoverQueueService } from '../../../handover-shop/handover-queue.serv
 import { NotifyService } from '../../../notify.service';
 import { serverMessageOf } from '../../../production/server-message';
 import { GestureIntents } from '../../../shared/gesture-intents';
-import type { OrderDraft } from '../draft-payload';
+import type { OrderDraft } from '../order-composition';
 import {
   COUNTER_PLACED_ORDER_KEY,
   destinationAfterPlacingOf,

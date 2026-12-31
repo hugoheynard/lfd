@@ -59,6 +59,7 @@
   "packages/contracts/backoffice/src/counter-incomplete-handover.ts": "backoffice",
   "packages/contracts/backoffice/src/counter-opening-settings.ts": "backoffice",
   "packages/contracts/backoffice/src/counter-packing-sheet.ts": "backoffice",
+  "packages/contracts/backoffice/src/counter-particular-history.ts": "backoffice",
   "packages/contracts/backoffice/src/counter-particular-order.ts": "backoffice",
   "packages/contracts/backoffice/src/counter-particular.ts": "backoffice",
   "packages/contracts/backoffice/src/counter-settings.ts": "backoffice",

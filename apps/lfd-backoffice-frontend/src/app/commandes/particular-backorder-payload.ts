@@ -10,8 +10,8 @@ import type {
 import type { AdminOrderEstimateAmountsView } from '@lfd/backoffice-contracts';
 
 import { offerReasonIssues } from './nouvelle-commande/panier-blockers';
-import { offerOf } from './nouvelle-commande/draft-payload';
-import { estimateRowsOf, estimateTotalsSource } from './nouvelle-commande/order-estimate';
+import { offerOf } from './nouvelle-commande/order-composition';
+import { estimateRowsOf, estimateTotalsSource } from './nouvelle-commande/estimate-rows';
 
 /**
  * Ce que l'équipe choisit pour transformer le reliquat d'un particulier : le

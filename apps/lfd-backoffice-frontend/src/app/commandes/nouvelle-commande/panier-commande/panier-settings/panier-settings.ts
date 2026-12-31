@@ -12,6 +12,7 @@ import type { StaffSettlement } from '@lfd/contracts';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldCheckboxComponent,
   FoldInputComponent,
   FoldSelectComponent,
 } from 'fold-ng';
@@ -37,6 +38,7 @@ import type { PanierSettlementRules } from '../state/panier-settlement-rules';
     AcheminementCommande,
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldCheckboxComponent,
     FoldInputComponent,
     FoldSelectComponent,
     PanierSettlement,
@@ -83,6 +85,11 @@ export class PanierSettings {
 
   protected onFulfillment(choice: FulfillmentChoice): void {
     this.draft().fulfillment.set(choice);
+    this.decided.emit();
+  }
+
+  protected onOfferDelivery(offered: boolean): void {
+    this.draft().offerDelivery.set(offered);
     this.decided.emit();
   }
 

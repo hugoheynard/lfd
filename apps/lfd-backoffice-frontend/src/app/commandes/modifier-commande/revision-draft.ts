@@ -218,6 +218,7 @@ export function revisionDraftOf(
     offerNature: null,
     offerNote: '',
     offerNotifiesCustomer: false,
+    offerDelivery: false,
     itemLimitReason: '',
   };
 }

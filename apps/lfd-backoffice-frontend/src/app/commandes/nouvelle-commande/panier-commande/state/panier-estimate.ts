@@ -1,13 +1,8 @@
 import { computed } from '@angular/core';
 
 import { exceededSummaryOf, itemLimitNoticesOf } from '../../item-limits';
-import {
-  estimatedLines,
-  estimateRowsOf,
-  estimateSummary,
-  isBlockingRefusal,
-  planArrestNoteOf,
-} from '../../order-estimate';
+import { isBlockingRefusal, planArrestNoteOf } from '../../order-estimate';
+import { estimatedLines, estimateRowsOf, estimateSummary } from '../../estimate-rows';
 import type { PanierEntry } from './panier-entry';
 import type { PanierInputs } from './panier-inputs';
 

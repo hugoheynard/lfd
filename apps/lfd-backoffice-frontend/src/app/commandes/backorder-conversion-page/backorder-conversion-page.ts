@@ -11,14 +11,8 @@ import {
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import {
-  audienceOf,
-  DEFAULT_DELIVERY_AVAILABILITY,
   STAFF_SETTLEMENT_LABELS,
   type AdminBackorderQuotePayload,
-  type AdminBackorderView,
-  type DeliveryAvailabilityView,
-  type DeliveryZoneView,
-  type PickupAddressView,
   type StaffSettlement,
 } from '@lfd/contracts';
 import {
@@ -38,8 +32,6 @@ import {
 } from 'fold-ng';
 
 import { PermissionsStore } from '../../auth/permissions.store';
-import { DeliveryZonesService } from '../../b2b/reglages/delivery-zones.service';
-import { PickupAddressesService } from '../../b2b/reglages/pickup-addresses.service';
 import { NotifyService } from '../../notify.service';
 import { serverMessageOf } from '../../production/server-message';
 import { GestureIntents } from '../../shared/gesture-intents';
@@ -52,25 +44,20 @@ import {
   type FulfillmentChoice,
 } from '../nouvelle-commande/acheminement-commande/acheminement-commande';
 import { buyerName } from '../nouvelle-commande/buyer-name';
-import { buyerOf, composedDraftOf } from '../nouvelle-commande/draft-payload';
+import { buyerOf, composedDraftOf, decisionsOf } from '../nouvelle-commande/order-composition';
 import { DraftStore } from '../nouvelle-commande/draft.store';
 import { MontantsPanier } from '../nouvelle-commande/montants-panier/montants-panier';
 import { OfferReasonFields } from '../nouvelle-commande/offer-reason-fields/offer-reason-fields';
-import type {
-  OrderEntryBuyer,
-  OrderEntryCustomer,
-} from '../nouvelle-commande/order-entry-customer';
 import {
-  estimateRowsOf,
   failedEstimateOf,
   isBlockingRefusal,
   type EstimateRequest,
 } from '../nouvelle-commande/order-estimate';
+import { estimateRowsOf } from '../nouvelle-commande/estimate-rows';
 import { EstimateDesk } from '../nouvelle-commande/estimate-desk';
 import { panierBlockersOf } from '../nouvelle-commande/panier-blockers';
 import { isTotalChangedRefusal } from '../nouvelle-commande/total-changed-refusal';
-import { CommercialOrderEntrySource } from '../order-entry-sources';
-import { AdminOrdersService } from '../orders.service';
+import { BackorderReadings } from './backorder-readings';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -118,11 +105,7 @@ export class BackorderConversionPage {
   /** La commande d'origine : le reliquat se lit sur sa fiche. */
   readonly orderId = input.required<string>();
 
-  private readonly orders = inject(AdminOrdersService);
   private readonly backorders = inject(AdminBackordersService);
-  private readonly customers = inject(CommercialOrderEntrySource);
-  private readonly pickupsService = inject(PickupAddressesService);
-  private readonly zonesService = inject(DeliveryZonesService);
   private readonly permissions = inject(PermissionsStore);
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
@@ -130,13 +113,8 @@ export class BackorderConversionPage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly loadError = signal<string | null>(null);
-  protected readonly backorder = signal<AdminBackorderView | null>(null);
-  protected readonly company = signal<OrderEntryCustomer | null>(null);
-  protected readonly pickups = signal<readonly PickupAddressView[]>([]);
-  protected readonly zones = signal<readonly DeliveryZoneView[]>([]);
-  protected readonly deliveryAvailability = signal<DeliveryAvailabilityView>(
-    DEFAULT_DELIVERY_AVAILABILITY,
-  );
+  protected readonly readings = new BackorderReadings();
+  protected readonly backorder = this.readings.backorder;
   protected readonly draft = new DraftStore();
   protected readonly submitting = signal(false);
   protected readonly confirming = signal(false);
@@ -148,15 +126,12 @@ export class BackorderConversionPage {
       ? 'Transformer le reliquat'
       : `Transformer le reliquat de ${backorder.origin.orderNumber}`;
   });
-  protected readonly addresses = computed(() => this.company()?.addresses ?? []);
-  protected readonly audience = computed(() => audienceOf(this.company()?.status ?? null));
-  protected readonly buyers = computed<readonly OrderEntryBuyer[]>(
-    () => this.company()?.buyers ?? [],
-  );
   /** L'interlocuteur retenu : celui d'origine tant qu'il a accès, puis le défaut. */
-  protected readonly buyer = computed(() => buyerOf(this.draft.buyerUserId(), this.buyers()));
+  protected readonly buyer = computed(() =>
+    buyerOf(this.draft.buyerUserId(), this.readings.buyers()),
+  );
   protected readonly buyerOptions = computed<FoldSelectItem<string>[]>(() =>
-    this.buyers().map((member) => ({ value: member.userId, label: buyerName(member) })),
+    this.readings.buyers().map((member) => ({ value: member.userId, label: buyerName(member) })),
   );
   /**
    * L'acheteur d'origine n'a plus d'accès au compte : le serveur le
@@ -167,22 +142,20 @@ export class BackorderConversionPage {
     return (
       backorder !== null &&
       this.state() === 'ready' &&
-      !this.buyers().some((member) => member.userId === backorder.buyer.userId)
+      !this.readings.buyers().some((member) => member.userId === backorder.buyer.userId)
     );
   });
 
   protected readonly canOffer = computed(() => this.permissions.can('b2b_offer_order:write'));
-  protected readonly settlesOnAccount = computed(() => this.company()?.settlesOnAccount ?? false);
-  protected readonly payerIsPublic = computed(() => this.company()?.payerIsPublic ?? false);
-  /** Un de nos restaurants : la commande sera interne, sans facturation — rien à choisir. */
-  protected readonly payerIsInHouse = computed(() => this.company()?.payerIsInHouse ?? false);
   protected readonly settlementOptions = computed<FoldSelectItem<StaffSettlement>[]>(() => {
-    if (this.payerIsInHouse()) {
+    if (this.readings.payerIsInHouse()) {
       return [{ value: 'account', label: 'Commande interne — sans facturation' }];
     }
     const modes: StaffSettlement[] = [
-      ...(this.settlesOnAccount() || this.payerIsPublic() ? (['account'] as const) : []),
-      ...(this.payerIsPublic() ? [] : (['link'] as const)),
+      ...(this.readings.settlesOnAccount() || this.readings.payerIsPublic()
+        ? (['account'] as const)
+        : []),
+      ...(this.readings.payerIsPublic() ? [] : (['link'] as const)),
       ...(this.canOffer() ? (['offered'] as const) : []),
     ];
     return modes.map((mode) => ({ value: mode, label: STAFF_SETTLEMENT_LABELS[mode] }));
@@ -195,19 +168,16 @@ export class BackorderConversionPage {
 
   /** La commande qu'on passerait — la même définition que la saisie. */
   private readonly composed = computed(() =>
-    composedDraftOf({
-      buyerUserId: this.buyer(),
-      fulfillment: this.draft.fulfillment(),
-      requestedDate: this.draft.requestedDate(),
-      note: this.draft.note(),
-      settlement: this.draft.settlement(),
-      offerNature: this.draft.offerNature(),
-      offerNote: this.draft.offerNote(),
-      offerNotifiesCustomer: this.draft.offerNotifiesCustomer(),
-      entry: 'scheduled',
-      // Les lignes sont celles du reliquat : jamais vide.
-      empty: false,
-    }),
+    composedDraftOf(
+      decisionsOf(this.draft, {
+        buyers: this.readings.buyers(),
+        entry: 'scheduled',
+        // Les lignes sont celles du reliquat : jamais vide.
+        empty: false,
+        // Le port d'un reliquat est déjà offert d'office.
+        mayOffer: false,
+      }),
+    ),
   );
 
   private readonly request = computed<EstimateRequest<AdminBackorderQuotePayload> | null>(() => {
@@ -233,7 +203,7 @@ export class BackorderConversionPage {
       settlement: this.draft.settlement(),
       method: fulfillment?.method ?? 'pickup',
       pickupAddressId: fulfillment?.pickupAddressId ?? null,
-      pickups: this.pickups(),
+      pickups: this.readings.pickups(),
     });
     return rows === null ? null : withFreeDelivery(rows, fulfillment?.method ?? 'pickup');
   });
@@ -248,13 +218,13 @@ export class BackorderConversionPage {
       fulfillmentIssue: fulfillment === null ? 'Acheminement non déterminé.' : fulfillment.issue,
       shelfIssue: null,
       settlement: this.draft.settlement(),
-      linkOffered: !this.payerIsPublic(),
-      settlesOnAccount: this.settlesOnAccount() || this.payerIsPublic(),
+      linkOffered: !this.readings.payerIsPublic(),
+      settlesOnAccount: this.readings.settlesOnAccount() || this.readings.payerIsPublic(),
       canOffer: this.canOffer(),
       offerNature: this.draft.offerNature(),
       offerNote: this.draft.offerNote(),
-      payerIsPublic: this.payerIsPublic(),
-      payerIsInHouse: this.payerIsInHouse(),
+      payerIsPublic: this.readings.payerIsPublic(),
+      payerIsInHouse: this.readings.payerIsInHouse(),
       refusal: this.estimate()?.refusal ?? null,
     }).map((blocker) => blocker.text);
   });
@@ -296,36 +266,14 @@ export class BackorderConversionPage {
     this.state.set('loading');
     this.loadError.set(null);
     try {
-      const origin = await this.orders.byId(orderId);
-      const backorder = origin.backorder ?? null;
-      const companyId = backorder?.company?.id ?? null;
-      if (backorder === null || backorder.state !== 'open' || companyId === null) {
-        this.loadError.set(
-          backorder === null
-            ? 'Cette commande n’a pas de reliquat.'
-            : backorder.state !== 'open'
-              ? 'Ce reliquat est déjà transformé ou abandonné.'
-              : 'Le reliquat d’un particulier ne se transforme pas ici.',
-        );
+      const opened = await this.readings.open(orderId);
+      if ('refusal' in opened) {
+        this.loadError.set(opened.refusal);
         this.state.set('error');
         return;
       }
-      const customer = this.customers.customer(companyId);
-      const [company, pickups, zones, availability] = await Promise.all([
-        customer,
-        this.pickupsService.listFor(companyId),
-        customer.then((found) => this.zonesService.listFor(audienceOf(found?.status ?? null))),
-        this.customers.deliveryAvailability().catch(() => DEFAULT_DELIVERY_AVAILABILITY),
-      ]);
-      if (company === undefined) {
-        this.loadError.set('Le compte du reliquat n’a pas pu être lu.');
-        this.state.set('error');
-        return;
-      }
-      this.company.set(company);
-      this.pickups.set(pickups);
-      this.zones.set(zones);
-      this.deliveryAvailability.set(availability);
+      this.readings.show(opened);
+      const { backorder, company } = opened;
       // L'acheteur d'origine est proposé ; `buyerOf` le remplace s'il est parti.
       this.draft.buyerUserId.set(backorder.buyer.userId);
       this.draft.settlement.set(
@@ -333,7 +281,6 @@ export class BackorderConversionPage {
           ? 'account'
           : 'link',
       );
-      this.backorder.set(backorder);
       this.state.set('ready');
     } catch (error) {
       this.loadError.set(serverMessageOf(error));

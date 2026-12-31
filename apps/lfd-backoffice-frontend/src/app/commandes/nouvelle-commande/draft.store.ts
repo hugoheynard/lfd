@@ -47,6 +47,8 @@ export interface DraftSnapshot {
   readonly offerNote: string;
   /** Prévenir le client d'une commande offerte — décoché par défaut (Hugo, 2026-11-23). */
   readonly offerNotifiesCustomer: boolean;
+  /** « Offrir la livraison » d'une commande facturée ou réglée. */
+  readonly offerDelivery: boolean;
   /** Le motif du dépassement des limites de produit ; vide sans dépassement. */
   readonly itemLimitReason: string;
   /** La commande planifiée que la saisie reprend ; absente pour une saisie ordinaire. */
@@ -115,6 +117,11 @@ export class DraftStore {
   readonly offerNature = signal<OrderOfferNature | null>(null);
   readonly offerNote = signal('');
   readonly offerNotifiesCustomer = signal(false);
+  /**
+   * « Offrir la livraison », sous le droit d'offrir. Gardée au brouillon : sinon
+   * une reprise facturerait le port promis au client.
+   */
+  readonly offerDelivery = signal(false);
   /**
    * « Retrait immédiat » ou « Commande programmée » (lot L6, comptoir). Hors
    * du brouillon conservé : un raccourci vaut pour l'instant où le client est
@@ -218,6 +225,7 @@ export class DraftStore {
       offerNature: this.offerNature(),
       offerNote: this.offerNote(),
       offerNotifiesCustomer: this.offerNotifiesCustomer(),
+      offerDelivery: this.offerDelivery(),
       itemLimitReason: this.itemLimitReason(),
       ...plannedColumnOf(this.plannedColumn()),
     };
@@ -237,6 +245,7 @@ export class DraftStore {
     this.offerNature.set(snapshot.offerNature);
     this.offerNote.set(snapshot.offerNote);
     this.offerNotifiesCustomer.set(snapshot.offerNotifiesCustomer);
+    this.offerDelivery.set(snapshot.offerDelivery);
     this.plannedColumn.set(snapshot.plannedColumn ?? null);
     // Un motif gardé dit que l'équipe avait choisi de passer outre.
     this.itemLimitReason.set(snapshot.itemLimitReason);
@@ -272,6 +281,7 @@ export class DraftStore {
       offerNature: null,
       offerNote: '',
       offerNotifiesCustomer: false,
+      offerDelivery: false,
       itemLimitReason: '',
     });
     this.dateProposed.set(true);

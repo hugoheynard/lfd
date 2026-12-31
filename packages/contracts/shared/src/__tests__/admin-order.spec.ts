@@ -152,3 +152,42 @@ describe("la commande offerte au contrat", () => {
     expect(orderOfferNatureLabel("event")).toBe("Événement");
   });
 });
+
+describe("offrir la livraison à la saisie", () => {
+  const delivery = {
+    companyId: "cmp_1",
+    buyerUserId: "usr_1",
+    settlement: "account" as const,
+    requestedDeliveryDate: "2026-09-12",
+    fulfillmentMethod: "delivery" as const,
+    deliveryAddress: {
+      label: "",
+      ligne1: "12 rue du Test",
+      ligne2: "",
+      codePostal: "73150",
+      ville: "Val d'Isère",
+      pays: "France",
+    },
+    lines: [{ sku: "VIE-001-1", quantity: 1 }],
+    offerDelivery: true as const,
+  };
+
+  it("garde le choix, au devis comme à la passation", () => {
+    expect(adminOrderEstimatePayloadSchema.parse(delivery).offerDelivery).toBe(true);
+    expect(
+      adminPlaceOrderPayloadSchema.parse({ ...delivery, expectedTotalCents: 100 }).offerDelivery,
+    ).toBe(true);
+  });
+
+  it("🔴 le refuse sur une commande déjà offerte tout entière", () => {
+    const offered = {
+      ...delivery,
+      settlement: "offered" as const,
+      offer: { nature: "tasting" as const, note: "Salon", notifyCustomer: false },
+    };
+    expect(adminOrderEstimatePayloadSchema.safeParse(offered).success).toBe(false);
+    expect(
+      adminPlaceOrderPayloadSchema.safeParse({ ...offered, expectedTotalCents: 0 }).success,
+    ).toBe(false);
+  });
+});

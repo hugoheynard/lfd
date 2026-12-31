@@ -1,7 +1,7 @@
 export { OrderDetail } from './order-detail/order-detail';
 export { OrderDetailHead } from './order-detail-head/order-detail-head';
 export { OrderDocumentsList } from './order-documents-list/order-documents-list';
-export { OrderRow } from './order-row/order-row';
+export { OrderRow, type OrderRowView } from './order-row/order-row';
 export { SectionTitle } from './section-title/section-title';
 export type {
   DepartedCell,

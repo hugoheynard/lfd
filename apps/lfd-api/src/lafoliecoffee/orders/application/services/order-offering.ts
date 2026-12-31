@@ -1,4 +1,4 @@
-import type { OrderOffer } from "@lfd/contracts";
+import type { FulfillmentMethod, OrderOffer } from "@lfd/contracts";
 
 import type { DurablePublisher } from "../../../../platform/outbox/durable-publisher.js";
 import type { Order } from "../../domain/entities/order.js";
@@ -10,6 +10,7 @@ import {
   staffOfferReasonOf,
   type OrderOfferReason,
 } from "../../domain/value-objects/order-offer.js";
+import type { DraftPolicy } from "./order-drafting.service.js";
 
 /**
  * **Les gestes de l'offre, tenus au même endroit quelle que soit la porte**
@@ -31,6 +32,22 @@ export function ensureMayOffer(offering: boolean, mayOffer: boolean): void {
   if (offering && !mayOffer) {
     throw new OfferNotPermittedError();
   }
+}
+
+/**
+ * « Offrir la livraison » : la politique de la saisie, au port offert — la même
+ * pour un pro et un particulier. Sans objet sur un retrait.
+ */
+export function withOfferedDelivery(
+  policy: DraftPolicy,
+  payload: {
+    readonly offerDelivery?: true | undefined;
+    readonly fulfillmentMethod: FulfillmentMethod;
+  },
+): DraftPolicy {
+  return payload.offerDelivery === true && payload.fulfillmentMethod === "delivery"
+    ? { ...policy, offeredDelivery: true }
+    : policy;
 }
 
 /**

@@ -9,9 +9,10 @@
  * société refusée par le SQL d'`account`, et le rejeu sur le vrai registre des
  * intentions. Les fenêtres sont relatives (`daysAgo`, `serviceDay`).
  */
-import type { CreatedPickupResponse, PlacedOrderResponse } from "@lfd/contracts";
+import type { CreatedPickupResponse, CustomerSkuStat, PlacedOrderResponse } from "@lfd/contracts";
 import type {
   AdminOrderEstimateView,
+  CounterParticularPastOrderView,
   CounterParticularPlacedOrderResponse,
 } from "@lfd/backoffice-contracts";
 
@@ -329,5 +330,47 @@ describe("ce qu'elle refuse", () => {
 
     expect(JSON.stringify(response.body)).toContain("orders.counter_particular.company_member");
     expect(await ctx.prisma.order.count()).toBe(0);
+  });
+});
+
+describe("ce qu'il a déjà commandé, à reprendre à la saisie", () => {
+  const history = (id: string, reading: "orders" | "skus") =>
+    staff().get(`/admin/counter/particulars/${id}/${reading}`);
+
+  it("rend ses commandes et leurs lignes, sans adresse, note ni coordonnées", async () => {
+    const { site, particularId } = await scene();
+    expect((await history(particularId, "orders").expect(200)).body).toEqual([]);
+    expect((await history(particularId, "skus").expect(200)).body).toEqual([]);
+    const placed = await placeAtCounter(site, particularId);
+
+    const orders = jsonBody<readonly CounterParticularPastOrderView[]>(
+      await history(particularId, "orders").expect(200),
+    );
+    expect(orders).toHaveLength(1);
+    expect(orders[0]).toMatchObject({ id: placed.id, totalCents: placed.totalCents });
+    expect(orders[0]?.lines.map(({ sku, quantity }) => ({ sku, quantity }))).toEqual(
+      expect.arrayContaining(LINES.map(({ sku, quantity }) => ({ sku, quantity }))),
+    );
+    expect(Object.keys(orders[0] ?? {}).sort()).toEqual(
+      ["id", "lines", "orderNumber", "origin", "placedAt", "settlement", "totalCents"].sort(),
+    );
+
+    const skus = jsonBody<readonly CustomerSkuStat[]>(
+      await history(particularId, "skus").expect(200),
+    );
+    expect(skus.map(({ sku }) => sku).sort()).toEqual(LINES.map(({ sku }) => sku).sort());
+    expect(skus.every(({ stillAvailable }) => stillAvailable)).toBe(true);
+  });
+
+  it("🔴 ne rend rien d'un autre, ni d'un membre de société, ni d'un inconnu", async () => {
+    const { site, particularId, memberId } = await scene();
+    await placeAtCounter(site, particularId);
+    const other = await createUser(ctx.prisma, { auth0Sub: "auth0|autre-particulier" });
+
+    for (const reading of ["orders", "skus"] as const) {
+      expect((await history(other.id, reading).expect(200)).body).toEqual([]);
+      await history(memberId, reading).expect(409);
+      await history("01JZZZZZZZZZZZZZZZZZZZZZZZ", reading).expect(404);
+    }
   });
 });

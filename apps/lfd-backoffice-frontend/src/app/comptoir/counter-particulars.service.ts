@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';
 
-import type { CreatedIdResponse } from '@lfd/contracts';
+import type { CreatedIdResponse, CustomerSkuStat } from '@lfd/contracts';
 import type {
   AdminOrderEstimateView,
   CounterParticularCard,
@@ -11,6 +11,7 @@ import type {
   CounterParticularEmailPayload,
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
+  CounterParticularPastOrderView,
   CounterThirdPartyReferencePayload,
   CounterParticularPlacedOrderResponse,
   CustomerShelfPricesView,
@@ -69,6 +70,24 @@ export class CounterParticularsService {
   shelfPrices(): Promise<CustomerShelfPricesView> {
     return firstValueFrom(
       this.http.get<CustomerShelfPricesView>(`${PARTICULAR_ORDERS}/shelf-prices`),
+    );
+  }
+
+  /** Ses dernières commandes, avec leurs lignes, sans ses coordonnées. */
+  pastOrders(userId: string): Promise<readonly CounterParticularPastOrderView[]> {
+    return firstValueFrom(
+      this.http.get<readonly CounterParticularPastOrderView[]>(
+        `${PARTICULARS}/${encodeURIComponent(userId)}/orders`,
+      ),
+    );
+  }
+
+  /** Ses articles les plus repris sur douze mois. */
+  habits(userId: string): Promise<readonly CustomerSkuStat[]> {
+    return firstValueFrom(
+      this.http.get<readonly CustomerSkuStat[]>(
+        `${PARTICULARS}/${encodeURIComponent(userId)}/skus`,
+      ),
     );
   }
 

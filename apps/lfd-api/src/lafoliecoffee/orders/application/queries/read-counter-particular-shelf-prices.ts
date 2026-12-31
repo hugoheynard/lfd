@@ -2,6 +2,7 @@ import type { CustomerShelfPricesView } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
 
 import { RecognisedShelf } from "../../../catalog/application/recognised-shelf.service.js";
+import { ShelfOptionGroupsReader } from "../../../catalog/domain/ports/shelf-option-groups.reader.js";
 import { shelfPriceOf } from "./read-customer-shelf-prices.js";
 
 /**
@@ -28,10 +29,19 @@ export class ReadCounterParticularShelfPricesHandler implements IQueryHandler<
   ReadCounterParticularShelfPricesQuery,
   CustomerShelfPricesView
 > {
-  constructor(private readonly shelf: RecognisedShelf) {}
+  constructor(
+    private readonly shelf: RecognisedShelf,
+    private readonly options: ShelfOptionGroupsReader,
+  ) {}
 
   async execute(): Promise<CustomerShelfPricesView> {
-    const view = await this.shelf.read(null);
-    return { items: view.items.map(shelfPriceOf), audience: "public" };
+    const [view, offered] = await Promise.all([
+      this.shelf.read(null),
+      this.options.offeredTo("public"),
+    ]);
+    return {
+      items: view.items.map((item) => shelfPriceOf(item, offered.get(item.sku))),
+      audience: "public",
+    };
   }
 }

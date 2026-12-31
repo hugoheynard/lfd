@@ -127,6 +127,10 @@ export const PAID = {
     reads: 1,
     reason: "les articles que la société commande, au prix qu'elle paie",
   },
+  "lafoliecoffee/orders/infrastructure/prisma-particular-past-orders.reader.ts": {
+    reads: 1,
+    reason: "les lignes à reprendre à la saisie : un cadeau repris deviendrait un achat",
+  },
   "lafoliecoffee/orders/infrastructure/prisma-order-basket-discounts.reader.ts": {
     reads: 1,
     reason: "les lignes qu'une remise de panier couvre",

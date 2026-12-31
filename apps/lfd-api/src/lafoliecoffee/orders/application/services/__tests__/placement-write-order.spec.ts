@@ -45,7 +45,7 @@ import { shelfCircuitOf } from "./shelf-circuit-doubles.js";
  * journée tenue avant la commande, les limites consignées et les faits avec
  * elle, la clé scellée en dernier, et l'événement seulement ensuite. Réunir
  * leurs écritures ne doit rien y déplacer
- * (`documentation/commandes/passation/plan-saisie-pro-et-particulier.md`, L0).
+ * (`documentation/commandes/passation/une-seule-saisie.md`).
  */
 
 const NOW = new Date("2026-01-15T09:00:00.000Z");

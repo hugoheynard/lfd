@@ -47,11 +47,8 @@ import { particularTotalRowsOf } from './particular-total-rows';
 import type { CartStore } from '../../commandes/nouvelle-commande/cart.store';
 import { MontantsPanier } from '../../commandes/nouvelle-commande/montants-panier/montants-panier';
 import { OfferReasonFields } from '../../commandes/nouvelle-commande/offer-reason-fields/offer-reason-fields';
-import {
-  estimatedLines,
-  estimateSummary,
-  planArrestNoteOf,
-} from '../../commandes/nouvelle-commande/order-estimate';
+import { planArrestNoteOf } from '../../commandes/nouvelle-commande/order-estimate';
+import { estimatedLines, estimateSummary } from '../../commandes/nouvelle-commande/estimate-rows';
 import type { ParticularOfferDraft } from '../particular-offer-draft';
 import { ParticularSettlement } from '../particular-settlement/particular-settlement';
 import {

@@ -261,6 +261,21 @@ describe("l'estimation de la saisie et la commande passée", () => {
     expect(view.amounts?.deliveryFeeCents).toBe(2_000);
   });
 
+  it("🔴 s'accordent au centime en LIVRAISON OFFERTE : aucun frais", async () => {
+    const view = await expectParity(
+      pickupBody({
+        fulfillmentMethod: "delivery",
+        pickupAddressId: null,
+        deliveryAddressId: addressId,
+        deliveryAddress: COURIER_ADDR,
+        requestedWindow: { start: null, end: "10:00" },
+        offerDelivery: true,
+      }),
+    );
+
+    expect(view.amounts?.deliveryFeeCents).toBe(0);
+  });
+
   it("🔴 s'accordent au centime en RETRAIT IMMÉDIAT, sur stock", async () => {
     const view = await expectParity(
       pickupBody({

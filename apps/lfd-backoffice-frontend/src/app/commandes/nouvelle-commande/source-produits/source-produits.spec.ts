@@ -6,7 +6,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { adminOrder } from '../../__tests__/admin-order-fixture';
 import { CartStore } from '../cart.store';
-import { SourceProduits, type ProposedLine } from './source-produits';
+import { SourceProduits } from './source-produits';
+import type { ProposedLine } from './proposed-line';
 
 const item = (sku: string, name: string): CatalogItemView => ({
   sku,
@@ -67,6 +68,17 @@ function rowOf(fixture: ComponentFixture<SourceProduits>, name: string): HTMLEle
   );
   if (row === undefined) {
     throw new Error(`Aucune rangée pour ${name}`);
+  }
+  return row;
+}
+
+/** La ligne de la commande relue : le catalogue, rendu à côté, porte les mêmes articles. */
+function resumedRowOf(fixture: ComponentFixture<SourceProduits>): HTMLElement {
+  const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+    '.src-detail .src-row',
+  );
+  if (row === null) {
+    throw new Error('Aucune ligne relue');
   }
   return row;
 }
@@ -144,6 +156,54 @@ describe('la liste de la saisie au prix du client (plan liste au prix du client,
     fixture.detectChanges();
     expect(rowOf(fixture, 'Baguette').textContent).toContain(formatMillicents(70_000));
     expect(addButtonOf(rowOf(fixture, 'Absente'))).toBeNull();
+  });
+
+  it('un particulier reprend une vieille commande au TTC du jour, jamais à son HT d’alors', () => {
+    const { fixture } = mount(table('public'));
+    fixture.componentRef.setInput('kind', 'commande');
+    fixture.componentRef.setInput('order', {
+      orderNumber: 'CMD-1',
+      placedAt: '2026-11-01T08:00:00.000Z',
+      lines: [
+        {
+          sku: 'BAG',
+          productName: 'Baguette',
+          quantity: 3,
+          saleUnit: 'piece',
+          unitPriceMillicents: 95_000,
+        },
+      ],
+    });
+    fixture.detectChanges();
+    const row = resumedRowOf(fixture);
+    expect(row.textContent).toContain(formatCents(74));
+    expect(row.textContent).toContain('TTC');
+    expect(fixture.componentInstance['addableOrderLines']()[0]).toMatchObject({
+      quantity: 3,
+      unitPriceMillicents: 70_000,
+    });
+  });
+
+  it('une ligne passée que le client ne peut plus prendre ne montre pas de prix', () => {
+    const { fixture } = mount(table('public'));
+    fixture.componentRef.setInput('kind', 'commande');
+    fixture.componentRef.setInput('order', {
+      orderNumber: 'CMD-1',
+      placedAt: '2026-11-01T08:00:00.000Z',
+      lines: [
+        {
+          sku: 'ABS',
+          productName: 'Absente',
+          quantity: 1,
+          saleUnit: 'piece',
+          unitPriceMillicents: 95_000,
+        },
+      ],
+    });
+    fixture.detectChanges();
+    const row = resumedRowOf(fixture);
+    expect(row.textContent).toContain('Pas proposé à ce client');
+    expect(row.textContent).not.toContain('€');
   });
 
   it('« Ses commandes » ne reprend pas le cadeau, même du même article qu’un achat', () => {

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { hasWindowWhenPickedUp, orderOfferSchema, pickupWindowIssue } from "@lfd/contracts";
 import {
+  staffEntryOriginSchema,
   deliveryAddressIssue,
   expectedTotalCentsSchema,
   hasAddressWhenDelivered,
@@ -18,8 +19,9 @@ import {
  *
  * Une route à part de `POST /admin/orders`, qui garde sa société obligatoire.
  * Aucun champ de règlement : la route offre, donc le motif (`offer`) est
- * toujours exigé. Ni société, ni marque d'approvisionnement, ni origine de
- * saisie : le serveur les pose. Retrait, ou livraison à une adresse dictée,
+ * toujours exigé. Ni société, ni marque d'approvisionnement : le serveur les
+ * pose. L'origine de saisie est celle d'un pro : le comptoir quand il a passé
+ * son point, le commercial sinon. Retrait, ou livraison à une adresse dictée,
  * que la composition juge pour la clientèle des particuliers.
  */
 export const offeredParticularOrderPayloadSchema = z
@@ -27,6 +29,8 @@ export const offeredParticularOrderPayloadSchema = z
     /** La fiche choisie à la recherche des particuliers — vérifiée au serveur. */
     buyerUserId: z.string().trim().min(1, "client requis"),
     offer: orderOfferSchema,
+    /** D'où vient la saisie ; absent, le commercial. */
+    entryOrigin: staffEntryOriginSchema.optional(),
     ...orderContentShape,
     /** Pourquoi l'équipe passe outre la limite d'un produit ; exigé si une limite l'est. */
     itemLimitOverrideReason: itemLimitOverrideReasonSchema.optional(),
@@ -50,6 +54,7 @@ export const offeredParticularOrderEstimatePayloadSchema = z
   .object({
     buyerUserId: z.string().trim().min(1, "client requis"),
     offer: orderOfferSchema.optional(),
+    entryOrigin: staffEntryOriginSchema.optional(),
     ...orderContentShape,
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())

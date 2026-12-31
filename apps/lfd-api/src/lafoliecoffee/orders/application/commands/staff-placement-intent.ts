@@ -40,6 +40,8 @@ export function staffPlacementIntent(
       payload.settlement,
       payload.supply ?? "plan",
       fingerprint,
+      // Seulement quand elle est offerte : les intentions sans offre gardent leur sujet.
+      ...(payload.offerDelivery === true ? ["delivery_offered"] : []),
     ),
   };
 }

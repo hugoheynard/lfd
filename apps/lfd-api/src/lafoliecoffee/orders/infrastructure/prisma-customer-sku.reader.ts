@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import type { Prisma } from "../../../platform/database/client/client.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
 import { Clock } from "../../../platform/time/clock.js";
 import {
@@ -7,6 +8,7 @@ import {
   CustomerSkuReader,
   type CustomerSkuTally,
 } from "../domain/ports/customer-sku.reader.js";
+import { CUSTOMER_VISIBLE } from "./prisma-order.reader.js";
 import { byReuseThenRecency } from "../domain/services/customer-sku-lineage.js";
 
 /**
@@ -34,7 +36,7 @@ interface Accumulator {
   lastOrderedAt: Date;
 }
 
-/** Adaptateur Prisma des habitudes d'achat d'une société. */
+/** Adaptateur Prisma des habitudes d'achat d'un client. */
 @Injectable()
 export class PrismaCustomerSkuReader extends CustomerSkuReader {
   constructor(
@@ -44,9 +46,17 @@ export class PrismaCustomerSkuReader extends CustomerSkuReader {
     super();
   }
 
-  async byCompany(companyId: string): Promise<readonly CustomerSkuTally[]> {
+  byCompany(companyId: string): Promise<readonly CustomerSkuTally[]> {
+    return this.tallyOf({ companyId });
+  }
+
+  byParticular(buyerUserId: string): Promise<readonly CustomerSkuTally[]> {
+    return this.tallyOf({ placedByUserId: buyerUserId, companyId: null, ...CUSTOMER_VISIBLE });
+  }
+
+  private async tallyOf(orders: Prisma.OrderWhereInput): Promise<readonly CustomerSkuTally[]> {
     const rows = await this.prisma.orderLine.findMany({
-      where: { giftOfferId: null, order: { companyId, createdAt: { gte: this.windowStart() } } },
+      where: { giftOfferId: null, order: { ...orders, createdAt: { gte: this.windowStart() } } },
       select: {
         sku: true,
         productNameSnapshot: true,

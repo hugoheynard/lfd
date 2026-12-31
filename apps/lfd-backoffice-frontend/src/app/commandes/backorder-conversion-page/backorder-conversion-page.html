@@ -51,12 +51,12 @@
                 />
 
                 <app-acheminement-commande
-                  [pickups]="pickups()"
-                  [addresses]="addresses()"
-                  [zones]="zones()"
-                  [deliveryAvailability]="deliveryAvailability()"
-                  [audience]="audience()"
-                  [preferredPickupId]="company()?.preferredPickupId ?? null"
+                  [pickups]="readings.pickups()"
+                  [addresses]="readings.addresses()"
+                  [zones]="readings.zones()"
+                  [deliveryAvailability]="readings.deliveryAvailability()"
+                  [audience]="readings.audience()"
+                  [preferredPickupId]="readings.preferredPickupId()"
                   [draft]="draft"
                   [canKeepAddress]="false"
                   [deliveryOffered]="true"

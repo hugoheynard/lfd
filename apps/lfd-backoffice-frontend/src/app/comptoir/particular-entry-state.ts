@@ -4,6 +4,7 @@ import type { CounterParticularCard } from '@lfd/backoffice-contracts';
 import { CartStore } from '../commandes/nouvelle-commande/cart.store';
 import { DraftStore } from '../commandes/nouvelle-commande/draft.store';
 import { estimateKeyOf, type EstimateRequest } from '../commandes/nouvelle-commande/order-estimate';
+import type { OrderEntryOrigin } from '../commandes/nouvelle-commande/order-entry-origin';
 import type { ParticularEventSupply } from './particular-event-supply';
 import {
   mayDeliverParticular,
@@ -35,11 +36,13 @@ export class ParticularEntryState implements ParticularEntry {
    * @param person la personne servie, ou `null` tant qu'elle n'est pas choisie
    * @param mayOffer l'équipier a-t-il le droit d'offrir ?
    * @param supply le bon de l'atelier, qui complète la demande
+   * @param origin le comptoir quand il a passé son point, le commercial sinon
    */
   constructor(
     private readonly person: Signal<CounterParticularCard | null>,
     private readonly mayOffer: Signal<boolean>,
     private readonly supply: ParticularEventSupply,
+    private readonly origin: Signal<OrderEntryOrigin>,
   ) {}
 
   /** La commande entière est-elle offerte ? Jamais sans le droit d'offrir. */
@@ -97,6 +100,7 @@ export class ParticularEntryState implements ParticularEntry {
         fulfillment,
         requestedDate: this.route.requestedDate(),
         note: this.route.note(),
+        origin: this.origin(),
       },
       this.gift(),
       this.cart.toPayloadLines(),

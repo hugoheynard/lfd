@@ -265,6 +265,27 @@ export const adminOrderEntryShape = {
 /** L'identifiant opaque d'une colonne du planificateur, tel que la saisie le reprend. */
 const plannedColumnIdSchema = z.string().trim().min(1, "commande planifiée requise");
 
+/**
+ * « Offrir la livraison » (Hugo, 2026-12-29) : le frais de la zone à 0 €. Sans
+ * effet sur un retrait, et définitif : une livraison offerte ne se retire pas.
+ */
+const offerDeliverySchema = z.literal(true).optional();
+
+/** Une commande offerte l'est déjà tout entière : sa livraison ne s'offre pas à part. */
+export function offersDeliveryAlone(payload: {
+  readonly settlement: StaffSettlement;
+  readonly offerDelivery?: true | undefined;
+}): boolean {
+  return payload.offerDelivery !== true || payload.settlement !== "offered";
+}
+
+function offeredDeliveryIssue(): { readonly message: string; readonly path: string[] } {
+  return {
+    message: "la livraison d'une commande offerte est déjà offerte : ne l'offrez pas à part",
+    path: ["offerDelivery"],
+  };
+}
+
 export const adminPlaceOrderPayloadSchema = z
   .object({
     ...adminOrderEntryShape,
@@ -281,18 +302,15 @@ export const adminPlaceOrderPayloadSchema = z
     // (`plan-reprise-commande-sans-creneau.md`, § 3.3) : la colonne devient
     // commandée avec elle, dans sa transaction. Absente : une saisie ordinaire.
     plannedColumnId: plannedColumnIdSchema.optional(),
+    // Hors de l'entrée partagée : le port d'un reliquat est déjà offert d'office.
+    offerDelivery: offerDeliverySchema,
   })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())
   .refine(hasPickupPointWhenPickedUp, pickupPointIssue())
   .refine(hasWindowWhenPickedUp, pickupWindowIssue())
-  .refine(hasOfferIffOffered, offerIssue());
+  .refine(hasOfferIffOffered, offerIssue())
+  .refine(offersDeliveryAlone, offeredDeliveryIssue());
 export type AdminPlaceOrderPayload = z.infer<typeof adminPlaceOrderPayloadSchema>;
-
-/**
- * « Offrir la livraison » (Hugo, 2026-12-29) : le frais de la zone à 0 €. Sans
- * effet sur un retrait, et définitif : une livraison offerte ne se retire pas.
- */
-const offerDeliverySchema = z.literal(true).optional();
 
 /**
  * **La modification d'une commande par l'équipe** : la commande voulue, la
@@ -332,11 +350,12 @@ export type AdminOrderRevisionQuotePayload = z.infer<typeof adminOrderRevisionQu
  * passation écrirait (plan `le-prix-d-un-panier.md`, T3).
  */
 export const adminOrderEstimatePayloadSchema = z
-  .object(adminOrderEntryShape)
+  .object({ ...adminOrderEntryShape, offerDelivery: offerDeliverySchema })
   .refine(hasAddressWhenDelivered, deliveryAddressIssue())
   .refine(hasPickupPointWhenPickedUp, pickupPointIssue())
   .refine(hasWindowWhenPickedUp, pickupWindowIssue())
-  .refine(hasOfferOnlyWhenOffered, offerIssue());
+  .refine(hasOfferOnlyWhenOffered, offerIssue())
+  .refine(offersDeliveryAlone, offeredDeliveryIssue());
 export type AdminOrderEstimatePayload = z.infer<typeof adminOrderEstimatePayloadSchema>;
 
 /**
@@ -455,6 +474,8 @@ export const orderDraftPayloadSchema = z.object({
   offerNature: orderOfferNatureSchema.nullable().default(null),
   offerNote: z.string().max(ORDER_OFFER_NOTE_MAX_LENGTH).default(""),
   offerNotifiesCustomer: z.boolean().default(false),
+  /** « Offrir la livraison », gardé : sans lui, une reprise facturerait le port promis. */
+  offerDelivery: z.boolean().default(false),
   /**
    * Le motif du dépassement des limites de produit, tel que tapé — un seul
    * pour toutes les lignes qui dépassent. Vide : l'équipe n'a pas passé outre.
@@ -514,6 +535,8 @@ export interface OrderDraftView extends OrderDraftPayload {
   readonly savedAt: string;
   /** La fiche staff qui l'a enregistré, ou `null` si elle a disparu depuis. */
   readonly savedByStaffId: string | null;
+  /** « Prénom Nom » de cette fiche, `null` si elle a disparu ; servi à la lecture seulement. */
+  readonly savedByName?: string | null;
 }
 
 /**

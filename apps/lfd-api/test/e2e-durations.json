@@ -963,6 +963,7 @@
   "test/staff-notification-audience.e2e-spec.ts": 3749,
   "test/staff-notification-authors.e2e-spec.ts": 2513,
   "test/staff-notifications-stamp.e2e-spec.ts": 10314,
+  "test/staff-offered-delivery-invoice.e2e-spec.ts": 30986,
   "test/staff-retired-catalog-right.e2e-spec.ts": 3406,
   "test/staff-role-keys-migration.e2e-spec.ts": 2356,
   "test/staff-role-seed.e2e-spec.ts": 3416,

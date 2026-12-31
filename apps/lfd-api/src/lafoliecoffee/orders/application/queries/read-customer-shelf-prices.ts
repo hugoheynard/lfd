@@ -6,6 +6,7 @@ import { RecognisedShelf } from "../../../catalog/application/recognised-shelf.s
 import { ShopCataloguePricing } from "../../../catalog/application/shop-catalogue-pricing.service.js";
 import { servedCompanyServiceOf } from "../../../catalog/domain/company-service.js";
 import { ServedCompanyReader } from "../../../catalog/domain/ports/served-company.reader.js";
+import type { OfferedOptionGroup } from "../../../catalog/domain/option-groups/catalog-option-groups.js";
 import { ShelfOptionGroupsReader } from "../../../catalog/domain/ports/shelf-option-groups.reader.js";
 import { optionGroupViewOf } from "../../../catalog/application/queries/read-shop-option-groups.handler.js";
 import { OrderCompanyNotFoundError } from "../../domain/errors/order-errors.js";
@@ -89,12 +90,7 @@ export class ReadCustomerShelfPricesHandler implements IQueryHandler<
       service === "pro" ? this.pricing.staffOnlyItems(companyId) : [],
     ]);
     return {
-      items: [...view.items, ...staffOnly].map((item) => {
-        const groups = offered.get(item.sku);
-        return groups === undefined
-          ? shelfPriceOf(item)
-          : { ...shelfPriceOf(item), optionGroups: groups.map(optionGroupViewOf) };
-      }),
+      items: [...view.items, ...staffOnly].map((item) => shelfPriceOf(item, offered.get(item.sku))),
       audience: service,
     };
   }
@@ -105,7 +101,10 @@ export class ReadCustomerShelfPricesHandler implements IQueryHandler<
  * le rayon du particulier au comptoir (`read-counter-particular-shelf-prices.ts`) :
  * les deux tables tirent le même nombre du même rayon.
  */
-export function shelfPriceOf(item: ShopItemView): CustomerShelfPricesView["items"][number] {
+export function shelfPriceOf(
+  item: ShopItemView,
+  groups?: readonly OfferedOptionGroup[],
+): CustomerShelfPricesView["items"][number] {
   return {
     sku: item.sku,
     unitPriceMillicents: item.unitPriceMillicents,
@@ -113,5 +112,6 @@ export function shelfPriceOf(item: ShopItemView): CustomerShelfPricesView["items
     unitPriceTtcCents: item.unitPriceTtcCents,
     struckFromTtcCents: item.catalogPriceTtcCents ?? null,
     lockedReason: item.lockedReason ?? null,
+    ...(groups === undefined ? {} : { optionGroups: groups.map(optionGroupViewOf) }),
   };
 }

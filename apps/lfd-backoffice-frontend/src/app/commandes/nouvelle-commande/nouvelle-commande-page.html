@@ -1,4 +1,4 @@
-@switch (state()) {
+@switch (opening.state()) {
   @case ('loading') {
     <fold-loading message="Préparation de la saisie…" />
   }
@@ -6,9 +6,11 @@
     <fold-empty-state
       tone="alert"
       title="Impossible d'ouvrir la saisie"
-      [subtitle]="loadError() ?? 'Le compte, le catalogue ou l’historique n’ont pas pu être lus.'"
+      [subtitle]="
+        opening.error() ?? 'Le compte, le catalogue ou l’historique n’ont pas pu être lus.'
+      "
     >
-      <button foldButton (click)="load(id())">Réessayer</button>
+      <button foldButton (click)="opening.open(id())">Réessayer</button>
     </fold-empty-state>
   }
   @default {
@@ -16,10 +18,10 @@
       <!-- Au comptoir, le sélecteur garde l'origine et le point ; ailleurs, le
            retour reprend l'adresse exacte d'où l'on vient. -->
       <fold-back-link
-        [routerLink]="back().link"
-        [queryParams]="back().queryParams"
-        [queryParamsHandling]="back().queryParams === null ? 'preserve' : null"
-        [label]="back().label"
+        [routerLink]="context.back().link"
+        [queryParams]="context.back().queryParams"
+        [queryParamsHandling]="context.back().queryParams === null ? 'preserve' : null"
+        [label]="context.back().label"
       />
       <div class="nc-titles">
         <!-- Au téléphone (Hugo, 2026-11-28) : « Nouvelle commande » en petit
@@ -141,8 +143,8 @@
           [audience]="readings.audience()"
           [preferredPickupId]="readings.preferredPickupId()"
           [settlesOnAccount]="readings.settlesOnAccount()"
-          [canKeepAddress]="customerSource.keepsAddresses"
-          [counterPlaceId]="counterPlaceId()"
+          [canKeepAddress]="context.source.keepsAddresses"
+          [counterPlaceId]="context.counterPlaceId()"
           [shelfIssue]="shelf.issue()"
           [shelfUnread]="shelf.unread()"
           (retryShelf)="shelf.retry()"

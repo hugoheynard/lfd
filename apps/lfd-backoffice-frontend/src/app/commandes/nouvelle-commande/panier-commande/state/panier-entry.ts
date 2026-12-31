@@ -1,7 +1,13 @@
-import { computed } from '@angular/core';
+import { computed, type Signal } from '@angular/core';
 
 import type { FulfillmentChoice } from '../../acheminement-commande/fulfillment-choice';
-import { buyerOf, composedDraftOf, type OrderDraft } from '../../draft-payload';
+import {
+  buyerOf,
+  composedDraftOf,
+  decisionsOf,
+  deliveryOfferable,
+  type OrderDraft,
+} from '../../order-composition';
 import { entryKindOf } from '../../immediate-pickup';
 import type { PanierInputs } from './panier-inputs';
 
@@ -18,7 +24,11 @@ const NO_FULFILLMENT: FulfillmentChoice = {
 /** **La commande que le panier compose** : pour qui, de quelle nature, et comment elle part. */
 export class PanierEntry {
   constructor(
-    private readonly inputs: Pick<PanierInputs, 'cart' | 'draft' | 'buyers' | 'counterPlaceId'>,
+    private readonly inputs: Pick<
+      PanierInputs,
+      'cart' | 'draft' | 'buyers' | 'counterPlaceId' | 'payerIsInHouse'
+    >,
+    private readonly mayOffer: Signal<boolean>,
   ) {}
 
   /** Le choix par défaut : le détenteur, sinon le premier membre venu. */
@@ -41,20 +51,29 @@ export class PanierEntry {
     () => this.inputs.draft().fulfillment() ?? NO_FULFILLMENT,
   );
 
+  /** Une commande interne ne se facture pas : il n'y a rien à y offrir. */
+  private readonly offers = computed(() => this.mayOffer() && !this.inputs.payerIsInHouse());
+
+  /** « Offrir la livraison » se propose : sous le droit d'offrir, sur une livraison due. */
+  readonly canOfferDelivery = computed(
+    () =>
+      this.offers() &&
+      deliveryOfferable(this.fulfillment().method, this.inputs.draft().settlement()),
+  );
+
+  readonly offersDelivery = computed(
+    () => this.canOfferDelivery() && this.inputs.draft().offerDelivery(),
+  );
+
   /** La saisie complète, ou `null` tant qu'elle ne compose pas une commande. */
   composed(): OrderDraft | null {
-    const draft = this.inputs.draft();
-    return composedDraftOf({
-      buyerUserId: this.buyer(),
-      fulfillment: draft.fulfillment(),
-      requestedDate: draft.requestedDate(),
-      note: draft.note(),
-      settlement: draft.settlement(),
-      offerNature: draft.offerNature(),
-      offerNote: draft.offerNote(),
-      offerNotifiesCustomer: draft.offerNotifiesCustomer(),
-      entry: this.kind(),
-      empty: this.inputs.cart().isEmpty(),
-    });
+    return composedDraftOf(
+      decisionsOf(this.inputs.draft(), {
+        buyers: this.inputs.buyers(),
+        entry: this.kind(),
+        empty: this.inputs.cart().isEmpty(),
+        mayOffer: this.offers(),
+      }),
+    );
   }
 }

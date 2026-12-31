@@ -11,6 +11,12 @@ import { ORDER_ORIGIN_LABELS, type AdminOrderRow } from '@lfd/contracts';
 
 import { formatCents, formatOrderDate, IN_HOUSE_AMOUNT_WORD, isPricedOrder } from '../order-format';
 
+/** Ce que la ligne lit d'une commande : ni son client, ni son avancement. */
+export type OrderRowView = Pick<
+  AdminOrderRow,
+  'id' | 'orderNumber' | 'placedAt' | 'origin' | 'settlement' | 'totalCents'
+>;
+
 /**
  * `lfd-order-row` — **une commande sur une ligne**, telle que le back-office la
  * parcourt.
@@ -49,7 +55,7 @@ import { formatCents, formatOrderDate, IN_HOUSE_AMOUNT_WORD, isPricedOrder } fro
   styleUrl: './order-row.scss',
 })
 export class OrderRow {
-  readonly order = input.required<AdminOrderRow>();
+  readonly order = input.required<OrderRowView>();
   /**
    * Mise en évidence — la ligne dont le contenu est affiché à côté.
    *
@@ -58,7 +64,7 @@ export class OrderRow {
    */
   readonly selected = input(false, { transform: booleanAttribute });
 
-  readonly open = output<AdminOrderRow>();
+  readonly open = output<OrderRowView>();
 
   protected readonly placedAt = computed(() => formatOrderDate(this.order().placedAt));
   /** Le montant parcouru ; « Interne » pour une commande interne, qui n'en montre aucun. */

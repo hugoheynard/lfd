@@ -1,6 +1,6 @@
 import type { AdminBackorderQuotePayload } from '@lfd/contracts';
 
-import type { OrderDraft } from './nouvelle-commande/draft-payload';
+import type { OrderDraft } from './nouvelle-commande/order-composition';
 
 /**
  * **Le corps de la transformation d'un reliquat** — de l'estimation (`/quote`)

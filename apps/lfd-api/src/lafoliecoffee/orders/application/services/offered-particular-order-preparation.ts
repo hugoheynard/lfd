@@ -76,8 +76,7 @@ export async function prepareOfferedParticularOrder(
     // Fabriquée, comme toute saisie de l'équipe sans marque.
     undefined,
     undefined,
-    // Une offre se saisit hors du comptoir : l'origine du commercial.
-    staffEntryOriginOf(undefined, undefined),
+    staffEntryOriginOf(payload.entryOrigin, undefined),
     policy,
   );
 }

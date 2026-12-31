@@ -8,20 +8,18 @@ import { Observable, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PricedCartLine } from '../cart.store';
-import { composedDraftOf, placePayloadOf, type DraftDecisions } from '../draft-payload';
+import { composedDraftOf, placePayloadOf, type DraftDecisions } from '../order-composition';
 import {
   ESTIMATE_DEBOUNCE_MS,
-  estimatedLines,
   estimateKeyOf,
   estimatesOf,
-  estimateRowsOf,
-  estimateSummary,
   isBlockingRefusal,
   refusalViewOf,
   type EstimateRequest,
   ESTIMATE_FAILED,
   failedEstimateOf,
 } from '../order-estimate';
+import { estimatedLines, estimateRowsOf, estimateSummary } from '../estimate-rows';
 import type { OrderDraft } from '../panier-commande/panier-commande';
 
 const DRAFT: OrderDraft = {
@@ -36,6 +34,7 @@ const DRAFT: OrderDraft = {
   note: '',
   settlement: 'account',
   offer: null,
+  offerDelivery: false,
   entry: 'scheduled' as const,
 };
 
@@ -119,6 +118,7 @@ describe('la complétude de la saisie', () => {
     offerNature: null,
     offerNote: '',
     offerNotifiesCustomer: false,
+    offerDelivery: false,
     entry: 'scheduled' as const,
     empty: false,
   };

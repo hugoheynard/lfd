@@ -6,7 +6,8 @@ import type {
 } from '@lfd/backoffice-contracts';
 
 import type { FulfillmentChoice } from '../commandes/nouvelle-commande/acheminement-commande/acheminement-commande';
-import { offerOf } from '../commandes/nouvelle-commande/draft-payload';
+import { offerOf } from '../commandes/nouvelle-commande/order-composition';
+import type { OrderEntryOrigin } from '../commandes/nouvelle-commande/order-entry-origin';
 import type { ParticularSettlementMode } from './particular-settlement-draft';
 
 /**
@@ -64,6 +65,8 @@ export interface ParticularOrderChoice {
   readonly fulfillment: FulfillmentChoice | null;
   readonly requestedDate: string;
   readonly note: string;
+  /** Une offerte saisie au comptoir se note « comptoir » ; les autres routes le savent déjà. */
+  readonly origin: OrderEntryOrigin;
 }
 
 /** Ce que la saisie offre : toute la commande, ou la livraison d'une commande déjà réglée. */
@@ -109,7 +112,11 @@ export function particularEstimateBodyOf(
   if (gift?.kind === 'order') {
     return {
       offered: true,
-      payload: gift.reason === null ? payload : { ...payload, offer: gift.reason },
+      payload: {
+        ...payload,
+        ...(gift.reason === null ? {} : { offer: gift.reason }),
+        ...(choice.origin === 'counter' ? { entryOrigin: 'counter' as const } : {}),
+      },
     };
   }
   return {

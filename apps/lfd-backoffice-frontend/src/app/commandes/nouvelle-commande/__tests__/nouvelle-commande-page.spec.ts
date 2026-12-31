@@ -10,6 +10,7 @@ import {
   type AdminPlacedOrderResponse,
   type AdminPlaceOrderPayload,
   type CatalogItemView,
+  type DeliveryZoneView,
   type OrderDraftView,
   type PickupAddressView,
 } from '@lfd/contracts';
@@ -40,7 +41,7 @@ import type { OrderEntryCustomer } from '../order-entry-customer';
 /**
  * **Ce que la saisie d'un pro envoie**, au devis puis à la passation, saisie par
  * saisie : le corps entier, comparé à l'identique. C'est le garde-fou de la
- * réunion des deux saisies (`plan-saisie-pro-et-particulier.md`, § 4) : un corps
+ * réunion des deux saisies (`une-seule-saisie.md`) : un corps
  * qui change ici change ce que le client paie.
  */
 
@@ -138,6 +139,7 @@ interface Scene {
   readonly granted?: readonly StaffPermission[];
   readonly point?: string;
   readonly draft?: OrderDraftView | null;
+  readonly zones?: readonly DeliveryZoneView[];
 }
 
 const RIGHTS: readonly StaffPermission[] = [
@@ -211,7 +213,10 @@ function mount(scene: Scene = {}) {
         },
       },
       { provide: PickupAddressesService, useValue: { listFor: () => Promise.resolve([PICKUP]) } },
-      { provide: DeliveryZonesService, useValue: { listFor: () => Promise.resolve([]) } },
+      {
+        provide: DeliveryZonesService,
+        useValue: { listFor: () => Promise.resolve(scene.zones ?? []) },
+      },
       {
         provide: OrderDraftsService,
         useValue: { find: () => Promise.resolve(scene.draft ?? null), discard },
@@ -264,7 +269,7 @@ async function filled(scene: Scene = {}) {
 
 /** Valide la saisie à l'écran, comme le panier la rend. */
 async function submit(page: NouvelleCommandePage): Promise<void> {
-  if (page['composedDraft']() === null) {
+  if (page['order'].composed() === null) {
     throw new Error('la saisie ne compose pas de commande');
   }
   await page['onPlace']();
@@ -315,6 +320,36 @@ describe('NouvelleCommandePage — le corps du devis et de la passation', () => 
         ...SCHEDULED,
         settlement: 'offered',
         offer: { nature: 'tasting', note: 'Salon', notifyCustomer: false },
+      }),
+    },
+    {
+      name: 'livrée, livraison offerte',
+      scene: {
+        granted: [...RIGHTS, 'b2b_offer_order:write'],
+        zones: [
+          { id: 'z', label: 'Val', postalPrefixes: ['73'], fee: { mode: 'amount', cents: 2000 } },
+        ],
+      },
+      enter: (page) => {
+        page['draft'].method.set('delivery');
+        page['draft'].patchAddress({ ligne1: '1 rue', codePostal: '73150', ville: 'Val' });
+        page['draft'].window.set({ start: null, end: '10:00' });
+        page['draft'].offerDelivery.set(true);
+      },
+      body: () => ({
+        ...SCHEDULED,
+        fulfillmentMethod: 'delivery',
+        pickupAddressId: null,
+        deliveryAddress: {
+          label: '',
+          ligne1: '1 rue',
+          ligne2: '',
+          codePostal: '73150',
+          ville: 'Val',
+          pays: 'France',
+        },
+        requestedWindow: { start: null, end: '10:00' },
+        offerDelivery: true,
       }),
     },
     {
@@ -529,6 +564,7 @@ describe('NouvelleCommandePage — le brouillon', () => {
     offerNature: null,
     offerNote: '',
     offerNotifiesCustomer: false,
+    offerDelivery: false,
     itemLimitOverrideReason: '',
     lines: [
       { sku: 'VIE-001', quantity: 4 },

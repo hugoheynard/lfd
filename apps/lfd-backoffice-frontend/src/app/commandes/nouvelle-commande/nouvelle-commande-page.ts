@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { AdminOrderEstimatePayload, AdminPlacedOrderResponse } from '@lfd/contracts';
+import type { AdminPlacedOrderResponse } from '@lfd/contracts';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
@@ -18,52 +17,34 @@ import {
   FoldLoadingStateComponent,
 } from 'fold-ng';
 
-import { PermissionsStore } from '../../auth/permissions.store';
 import { NotifyService } from '../../notify.service';
-import { serverMessageOf } from '../../production/server-message';
 import { narrowViewport } from '../../shared/viewport/narrow-viewport';
-import {
-  CommercialOrderEntrySource,
-  CounterOrderEntrySource,
-  type OrderEntrySource,
-} from '../order-entry-sources';
 import { AdminOrdersService } from '../orders.service';
 import { plannedDayLabel } from '../planned-column-words';
 import { CartDrawer } from './cart-drawer';
 import { CART_DRAWER_MEDIA } from './cart-drawer-media';
 import { CartStore } from './cart.store';
-import { optionGroupsIndexOf } from './customer-shelf-prices';
 import { DraftNotice } from './draft-notice/draft-notice';
-import { buyerOf, composedDraftOf, type OrderDraft, placePayloadOf } from './draft-payload';
 import { DraftStore } from './draft.store';
 import { estimateChangeMessage } from './estimate-changes';
 import { EstimateDesk } from './estimate-desk';
 import { isGraceRefusal } from './grace-refusal';
 import { entryKindOf } from './immediate-pickup';
 import { LateOrder } from './late-order/late-order';
-import { backLinkOf, orderEntryOriginOf, type OrderEntryOrigin } from './order-entry-origin';
-import type { OrderEntryCustomer } from './order-entry-customer';
-import { pointOf } from './order-entry-return';
 import { OrderEntryShell } from './order-entry-shell/order-entry-shell';
-import { estimateKeyOf, type EstimateRequest, isBlockingRefusal } from './order-estimate';
+import { isBlockingRefusal } from './order-estimate';
 import { OrderPlacing } from './order-placing';
 import { PanierCommande } from './panier-commande/panier-commande';
 import { PanierPanel } from './panier-panel/panier-panel';
 import { ProDrafting } from './pro/pro-drafting';
+import { ProEntryContext } from './pro/pro-entry-context';
+import { ProOpening } from './pro/pro-opening';
 import { ProOrderFollowUp } from './pro/pro-order-follow-up';
+import { ProOrderRequest, type ProOrder } from './pro/pro-order-request';
 import { placedOnlyPayloadOf } from './pro/pro-place-payload';
 import { ProReadings } from './pro/pro-readings';
 import { ShelfSale } from './pro/shelf-sale';
 import { ShelfSaleNotices } from './shelf-sale-notices/shelf-sale-notices';
-
-/** Où en est le chargement de l'écran. */
-type LoadState = 'loading' | 'ready' | 'error';
-
-/** La saisie composée, et le corps que l'estimation en lit. */
-interface ProOrder {
-  readonly draft: OrderDraft;
-  readonly body: AdminOrderEstimatePayload;
-}
 
 /**
  * **Saisir une commande pour un client** — l'écran du commercial au téléphone.
@@ -86,7 +67,8 @@ interface ProOrder {
  * arrive depuis la fiche du client, qui est le seul endroit d'où la question a
  * déjà une réponse.
  *
- * La page assemble : `ProReadings` lit, `ShelfSale` tient la vente sur stock,
+ * La page assemble : `ProEntryContext` dit d'où l'on saisit, `ProOpening` ouvre, `ProReadings`
+ * lit, `ProOrderRequest` compose, `ShelfSale` tient la vente sur stock,
  * `ProDrafting` le brouillon, `OrderPlacing` l'envoi, `ProOrderFollowUp` ce qui le suit.
  */
 @Component({
@@ -111,66 +93,34 @@ export class NouvelleCommandePage {
   readonly id = input.required<string>();
 
   private readonly orders = inject(AdminOrdersService);
-  private readonly permissions = inject(PermissionsStore);
   private readonly notify = inject(NotifyService);
 
   /** Où « Terminer » et le lien retour ramènent (`order-entry-return.ts`). */
   readonly retour = input<string>();
 
-  /**
-   * D'où l'on saisit : le comptoir **quand il a passé son point** et que la
-   * personne en a le droit, le commercial sinon — une seule adresse, et c'est
-   * le point qui dit le client en face (décidé par Hugo le 2026-11-21,
-   * `plan-une-seule-saisie.md`). Au comptoir : au compte (E4), retrait
-   * immédiat, et aucun lien ne sort de `/comptoir`.
-   */
-  protected readonly origin = computed<OrderEntryOrigin>(() =>
-    orderEntryOriginOf(this.point(), this.permissions.can('b2b_counter:read')),
-  );
-
-  /**
-   * D'où vient le client : la fiche si la personne peut la lire, le détail du
-   * comptoir sinon — selon ses droits, pas selon l'adresse.
-   */
-  protected readonly customerSource: OrderEntrySource = this.permissions.can('b2b_companies:read')
-    ? inject(CommercialOrderEntrySource)
-    : inject(CounterOrderEntrySource);
-
-  /**
-   * Le point du « Retrait immédiat » (lot L6) : celui que le comptoir a mis
-   * dans l'adresse en ouvrant la saisie (`order-entry-return.ts`). Proposé
-   * seulement au comptoir ET avec le droit de remettre ; ouverte depuis la
-   * liste, la saisie n'a pas de point, et pas de raccourci.
-   */
+  /** Le point que le comptoir a mis dans l'adresse en ouvrant la saisie. */
   readonly point = input<string>();
-  protected readonly counterPlaceId = computed(() =>
-    this.origin() === 'counter' && this.permissions.can('handover_counter:write')
-      ? pointOf(this.point())
-      : null,
-  );
+  protected readonly context = new ProEntryContext(this.point, this.retour);
 
   /** La nature que la saisie applique — chaque raccourci à sa porte (`entryKindOf`). */
   protected readonly entryKind = computed(() =>
-    entryKindOf(this.draft.entry(), this.counterPlaceId() !== null),
+    entryKindOf(this.draft.entry(), this.context.counterPlaceId() !== null),
   );
 
-  protected readonly readings = new ProReadings(this.customerSource);
+  protected readonly readings = new ProReadings(this.context.source);
   /** Une instance par page : deux onglets sur deux clients ne partagent pas un panier. */
   protected readonly cart = new CartStore();
   /** Les décisions qui ne sont pas des articles. */
   protected readonly draft = new DraftStore();
   protected readonly shelf = new ShelfSale({
     entryKind: this.entryKind,
-    counterPlaceId: this.counterPlaceId,
+    counterPlaceId: this.context.counterPlaceId,
     catalogue: this.readings.catalogue,
     draft: this.draft,
     cart: this.cart,
   });
   private readonly followUp = new ProOrderFollowUp();
   private readonly drawer = new CartDrawer(PanierPanel);
-
-  /** Le retour de l'en-tête — le dossier du compte, ou le sélecteur du comptoir. */
-  protected readonly back = computed(() => backLinkOf(this.origin(), this.retour()));
 
   /**
    * Écran étroit : le panier passe en tiroir, derrière la barre du bas. Lu en TypeScript :
@@ -180,9 +130,6 @@ export class NouvelleCommandePage {
   /** Le téléphone : un titre d'une ligne et le brouillon en icône. */
   protected readonly phone = narrowViewport();
 
-  protected readonly state = signal<LoadState>('loading');
-  /** Le refus du serveur à l'ouverture, quand il en a dit un. */
-  protected readonly loadError = signal<string | null>(null);
   /** La journée dont l'heure limite est passée, mais rattrapable par une dérogation. */
   protected readonly lateDay = signal<string | null>(null);
   /** Le jour de la commande planifiée que la saisie reprend, `null` pour une saisie ordinaire. */
@@ -197,45 +144,25 @@ export class NouvelleCommandePage {
    */
   protected readonly linkOffered = computed(
     () =>
-      this.origin() !== 'counter' &&
+      this.context.origin() !== 'counter' &&
       !this.readings.payerIsPublic() &&
       !this.readings.payerIsInHouse(),
   );
 
-  /**
-   * **La commande qu'on passerait**, quand la saisie est assez complète pour
-   * se composer — la même définition que la validation (`composedDraftOf`).
-   */
-  private readonly composedDraft = computed(() =>
-    composedDraftOf({
-      buyerUserId: buyerOf(this.draft.buyerUserId(), this.readings.buyers()),
-      fulfillment: this.draft.fulfillment(),
-      requestedDate: this.draft.requestedDate(),
-      note: this.draft.note(),
-      settlement: this.draft.settlement(),
-      offerNature: this.draft.offerNature(),
-      offerNote: this.draft.offerNote(),
-      offerNotifiesCustomer: this.draft.offerNotifiesCustomer(),
-      entry: this.entryKind(),
-      empty: this.cart.isEmpty(),
-    }),
-  );
-
-  /** Le corps à estimer — celui même de la passation — et sa clé ; `null` avant. */
-  private readonly request = computed<EstimateRequest<ProOrder> | null>(() => {
-    const draft = this.composedDraft();
-    if (draft === null) {
-      return null;
-    }
-    const body = placePayloadOf(this.id(), draft, this.cart.toPayloadLines(), this.origin());
-    return { key: estimateKeyOf(body), payload: { draft, body } };
+  private readonly order = new ProOrderRequest({
+    companyId: this.id,
+    cart: this.cart,
+    draft: this.draft,
+    readings: this.readings,
+    context: this.context,
+    entryKind: this.entryKind,
   });
 
   /**
    * L'estimation du serveur : elle seule donne le prix de ce client. Son total est celui qui
    * part comme total vu, et rien ne se valide tant qu'elle ne répond pas à la saisie.
    */
-  protected readonly estimates = new EstimateDesk(this.request, ({ body }: ProOrder) =>
+  protected readonly estimates = new EstimateDesk(this.order.request, ({ body }: ProOrder) =>
     this.orders.estimate(body),
   );
   protected readonly estimate = computed(() => this.estimates.view());
@@ -246,13 +173,21 @@ export class NouvelleCommandePage {
     draft: this.draft,
     readings: this.readings,
     entryKind: this.entryKind,
-    request: this.request,
+    request: this.order.request,
     estimates: this.estimates,
+  });
+
+  protected readonly opening = new ProOpening({
+    cart: this.cart,
+    draft: this.draft,
+    readings: this.readings,
+    drafting: this.drafting,
+    context: this.context,
   });
 
   /** L'envoi, et ses refus. */
   protected readonly placing = new OrderPlacing<ProOrder, AdminPlacedOrderResponse>({
-    request: this.request,
+    request: this.order.request,
     estimates: this.estimates,
     send: ({ body }, expectedTotalCents, key) =>
       this.orders.place(
@@ -281,53 +216,9 @@ export class NouvelleCommandePage {
   constructor() {
     effect(() => {
       const companyId = this.id();
-      untracked(() => void this.load(companyId));
+      untracked(() => void this.opening.open(companyId));
     });
     this.shelf.follow();
-  }
-
-  protected async load(companyId: string): Promise<void> {
-    this.state.set('loading');
-    this.loadError.set(null);
-    try {
-      const [company, saved] = await Promise.all([
-        this.readings.read(companyId),
-        this.drafting.keeper.open(companyId),
-      ]);
-      if (company === null) {
-        this.state.set('error');
-        return;
-      }
-      this.cart.offerOptions(optionGroupsIndexOf(this.readings.shelfPrices()));
-      const onAccountOnly =
-        company.payerIsPublic || company.payerIsInHouse || this.origin() === 'counter';
-      // Pré-rempli par le payeur ; un brouillon repris garde le sien.
-      this.draft.chooseSettlement(company.settlesOnAccount || onAccountOnly ? 'account' : 'link');
-      if (saved !== null) {
-        this.drafting.restore(saved);
-      }
-      this.readTerms(companyId, company);
-      this.state.set('ready');
-    } catch (error) {
-      this.loadError.set(error instanceof HttpErrorResponse ? serverMessageOf(error) : null);
-      this.state.set('error');
-    }
-  }
-
-  /** Ce que la société exige ou permet, lu à part : un échec n'empêche pas la saisie. */
-  private readTerms(companyId: string, company: OrderEntryCustomer): void {
-    void this.readings.readExternalOrderNumber(companyId);
-    // Un brouillon repris ne rouvre pas le lien à qui ne peut régler qu'au compte.
-    if (company.payerIsPublic || company.payerIsInHouse) {
-      this.draft.settlement.set('account');
-    }
-    if (company.payerIsPublic) {
-      void this.readings.readCommitment(companyId).then((requirements) => {
-        if (requirements !== null && this.draft.commitmentServiceCode() === '') {
-          this.draft.commitmentServiceCode.set(requirements.defaultServiceCode);
-        }
-      });
-    }
   }
 
   private placedOnlyTerms() {
@@ -354,8 +245,8 @@ export class NouvelleCommandePage {
       audience: readings.audience(),
       preferredPickupId: readings.preferredPickupId(),
       settlesOnAccount: readings.settlesOnAccount(),
-      canKeepAddress: this.customerSource.keepsAddresses,
-      counterPlaceId: this.counterPlaceId(),
+      canKeepAddress: this.context.source.keepsAddresses,
+      counterPlaceId: this.context.counterPlaceId(),
       shelfIssue: shelf.issue,
       shelfUnread: shelf.unread,
       retryShelf: () => shelf.retry(),
@@ -412,10 +303,9 @@ export class NouvelleCommandePage {
     this.drafting.clearEntry();
     await this.followUp.run(done.placed, done.payload.draft, {
       companyId: this.id(),
-      // Sans la fiche, le dossier du compte serait refusé : retour au choix du compte.
-      toPicker: this.origin() === 'counter' || !this.permissions.can('b2b_companies:read'),
+      toPicker: this.context.leavesToPicker(),
       retour: this.retour(),
-      keepsAddresses: this.customerSource.keepsAddresses,
+      keepsAddresses: this.context.source.keepsAddresses,
     });
   }
 }

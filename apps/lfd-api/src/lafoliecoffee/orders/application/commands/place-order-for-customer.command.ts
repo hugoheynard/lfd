@@ -26,7 +26,7 @@ export class PlaceOrderForCustomerCommand {
     readonly exceedItemLimits: boolean,
     /**
      * Celui qui saisit a le droit `b2b_offer_order:write`, lu en base par la
-     * porte staff : lui seul peut passer une commande offerte.
+     * porte staff : lui seul peut offrir la commande, ou sa livraison.
      */
     readonly mayOffer: boolean,
     /**

@@ -15,7 +15,7 @@ export interface CustomerSkuTally {
 }
 
 /**
- * Ce qu'une société a **déjà commandé**, agrégé par SKU.
+ * Ce qu'un client — société ou particulier — a **déjà commandé**, agrégé par SKU.
  *
  * Un port à part et non une méthode de plus sur `OrderReader` : celui-ci rend
  * des commandes, celui-ci rend des **habitudes**. Un seul consommateur les lit
@@ -37,4 +37,7 @@ export abstract class CustomerSkuReader {
    * est une conséquence heureuse, pas la raison.
    */
   abstract byCompany(companyId: string): Promise<readonly CustomerSkuTally[]>;
+
+  /** De même pour les commandes **sans société** de cette personne. */
+  abstract byParticular(buyerUserId: string): Promise<readonly CustomerSkuTally[]>;
 }

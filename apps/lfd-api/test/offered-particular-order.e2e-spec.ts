@@ -158,6 +158,21 @@ describe("la commande offerte à un particulier", () => {
     expect(row.placedByStaffId).not.toBeNull();
   });
 
+  it("🔴 saisie au comptoir, elle est notée « comptoir »", async () => {
+    const { site, particularId } = await scene();
+
+    const placed = jsonBody<OfferedParticularPlacedOrderResponse>(
+      await staff()
+        .post(ROUTE)
+        .set(INTENT_KEY, freshIntent())
+        .send({ ...basket(site, particularId), entryOrigin: "counter" })
+        .expect(201),
+    );
+
+    const row = await ctx.prisma.order.findUniqueOrThrow({ where: { id: placed.id } });
+    expect(row.entryOrigin).toBe("counter");
+  });
+
   it("🔴 le fait `order.offered` porte le particulier, sans le texte du motif", async () => {
     const { site, particularId } = await scene();
 

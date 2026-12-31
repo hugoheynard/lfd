@@ -115,11 +115,12 @@ export class PlaceOrderForCustomerHandler implements ICommandHandler<
    *
    * @throws {GestureInFlightError} la même clé est encore en vol.
    * @throws {IntentKeyReusedError} la clé a déjà passé un autre panier.
-   * @throws {OfferNotPermittedError} une commande offerte sans le droit `b2b_offer_order`.
+   * @throws {OfferNotPermittedError} une commande ou une livraison offerte sans le droit `b2b_offer_order`.
    */
   async execute(command: PlaceOrderForCustomerCommand): Promise<PlaceOrderForCustomerResult> {
     // Avant toute intention scellée : un refus de droit ne consomme pas la clé.
-    ensureMayOffer(command.payload.settlement === "offered", command.mayOffer);
+    const { settlement, offerDelivery } = command.payload;
+    ensureMayOffer(settlement === "offered" || offerDelivery === true, command.mayOffer);
     return await this.intents.runSealed(
       staffPlacementIntent(command.staffUserId, command.intentKey, command.payload),
       STAFF_PLACEMENT_REPLAY,

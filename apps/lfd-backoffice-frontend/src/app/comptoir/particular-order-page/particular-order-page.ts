@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { CounterParticularCard } from '@lfd/backoffice-contracts';
-import { formatCents } from '@lfd/b2b-ui/order';
 import {
   FoldBackLinkComponent,
   FoldButtonComponent,
+  FoldCalloutComponent,
   FoldEmptyStateComponent,
   FoldLoadingStateComponent,
   FoldPageLayoutComponent,
@@ -12,20 +12,19 @@ import {
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { CART_DRAWER_MEDIA } from '../../commandes/nouvelle-commande/cart-drawer-media';
+import { optionGroupsIndexOf } from '../../commandes/nouvelle-commande/customer-shelf-prices';
 import { CartDrawer } from '../../commandes/nouvelle-commande/cart-drawer';
 import { DraftNotice } from '../../commandes/nouvelle-commande/draft-notice/draft-notice';
 import { EstimateDesk } from '../../commandes/nouvelle-commande/estimate-desk';
-import { itemLimitReasonPayloadOf } from '../../commandes/nouvelle-commande/item-limits';
+import { orderEntryOriginOf } from '../../commandes/nouvelle-commande/order-entry-origin';
 import { pointOf, returnTargetOf } from '../../commandes/nouvelle-commande/order-entry-return';
 import { OrderEntryShell } from '../../commandes/nouvelle-commande/order-entry-shell/order-entry-shell';
 import { OrderPlacing } from '../../commandes/nouvelle-commande/order-placing';
 import { narrowViewport } from '../../shared/viewport/narrow-viewport';
-import { CounterParticularsService } from '../counter-particulars.service';
 import { EventSupplyContact } from '../event-supply-contact/event-supply-contact';
 import { backLinkOf, opensFromBon, supplyHomeOf } from '../event-supply-draft';
 import { EventSupplyPlaced } from '../event-supply-placed/event-supply-placed';
 import { EventSupplySummary } from '../event-supply-summary/event-supply-summary';
-import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { ParticularCart } from '../particular-cart/particular-cart';
 import { particularTotalRowsOf } from '../particular-cart/particular-total-rows';
 import { ParticularCartPanel } from '../particular-cart-panel/particular-cart-panel';
@@ -40,7 +39,9 @@ import {
   ParticularPlaced,
   type PlacedParticularOrder,
 } from '../particular-placed/particular-placed';
+import { ParticularHistory } from '../particular-history';
 import { ParticularReadings } from '../particular-readings';
+import { particularChangeText, ParticularSending } from '../particular-sending';
 import {
   chosenAppNameOf,
   settlementChoiceOf,
@@ -86,6 +87,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     EventSupplySummary,
     FoldBackLinkComponent,
     FoldButtonComponent,
+    FoldCalloutComponent,
     FoldEmptyStateComponent,
     FoldLoadingStateComponent,
     FoldPageLayoutComponent,
@@ -102,8 +104,6 @@ type LoadState = 'loading' | 'ready' | 'error';
   providers: [ParticularEventSupply],
 })
 export class ParticularOrderPage {
-  private readonly api = inject(CounterParticularsService);
-  private readonly offeredApi = inject(OfferedParticularOrdersService);
   private readonly permissions = inject(PermissionsStore);
   private readonly router = inject(Router);
   /** D'où l'on vient (`?retour=`) : « Terminer » y ramène. */
@@ -131,7 +131,13 @@ export class ParticularOrderPage {
 
   private readonly mayOffer = computed(() => this.permissions.can('b2b_offer_order:write'));
   protected readonly readings = new ParticularReadings();
-  protected readonly entry = new ParticularEntryState(this.person, this.mayOffer, this.supply);
+  protected readonly history = new ParticularHistory();
+  protected readonly entry = new ParticularEntryState(
+    this.person,
+    this.mayOffer,
+    this.supply,
+    computed(() => orderEntryOriginOf(this.point(), this.permissions.can('b2b_counter:read'))),
+  );
   protected readonly cart = this.entry.cart;
   protected readonly route = this.entry.route;
   protected readonly settlementDraft = this.entry.settlement;
@@ -140,11 +146,12 @@ export class ParticularOrderPage {
   protected readonly drafting = new ParticularDrafting(this.entry, this.readings);
   protected readonly draft = this.drafting.keeper;
 
+  private readonly sending = new ParticularSending(this.route);
+
   /** Le devis de la saisie, par la route de son corps : au comptoir, ou offerte. */
   protected readonly estimates = new EstimateDesk(
     this.entry.request,
-    (body: ParticularEstimateBody) =>
-      body.offered ? this.offeredApi.estimate(body.payload) : this.api.estimate(body.payload),
+    (body: ParticularEstimateBody) => this.sending.estimate(body),
   );
   protected readonly estimate = computed(() => this.estimates.view());
   protected readonly estimateReady = computed(() => this.estimates.ready());
@@ -152,12 +159,8 @@ export class ParticularOrderPage {
   protected readonly placing = new OrderPlacing<ParticularEstimateBody, PlacedParticularOrder>({
     request: this.entry.request,
     estimates: this.estimates,
-    send: (body, total, key) => this.send(body, total, key),
-    // Le total seul, en TTC : le détail du devis est en HT, que ce client ne lit pas.
-    changeText: (refused, current) =>
-      refused.totalCents === current.totalCents
-        ? 'Les prix ont été vérifiés : validez à nouveau.'
-        : `Le total TTC est passé de ${formatCents(refused.totalCents)} à ${formatCents(current.totalCents)} : les prix ont été mis à jour.`,
+    send: (body, total, key) => this.sending.place(body, total, key),
+    changeText: particularChangeText,
     askLimitReason: () => {
       this.route.itemLimitOverriding.set(true);
     },
@@ -190,6 +193,7 @@ export class ParticularOrderPage {
       const shelf = await this.readings.read();
       await this.supply.open(this.evenement(), this.bon());
       this.readings.show(shelf);
+      this.cart.offerOptions(optionGroupsIndexOf(shelf.prices));
       // Le point du comptoir qui saisit ; sinon le seul ouvert ; sinon on choisit.
       const only = shelf.pickups.length === 1 ? shelf.pickups[0]?.id : undefined;
       this.route.pickupId.set(
@@ -217,6 +221,7 @@ export class ParticularOrderPage {
 
   protected choose(card: CounterParticularCard): void {
     this.person.set(card);
+    void this.history.read(card.id);
     if (!this.fromBon()) {
       void this.drafting.open(card.id);
     }
@@ -232,6 +237,7 @@ export class ParticularOrderPage {
   protected changePerson(): void {
     this.drawer.close();
     this.draft.forget();
+    this.history.forget();
     this.person.set(null);
   }
 
@@ -277,26 +283,6 @@ export class ParticularOrderPage {
     });
   }
 
-  /** La passation, par la route du corps estimé. */
-  private send(
-    body: ParticularEstimateBody,
-    expectedTotalCents: number,
-    key: string,
-  ): Promise<PlacedParticularOrder> | null {
-    const limits = itemLimitReasonPayloadOf(
-      this.route.itemLimitOverriding(),
-      this.route.itemLimitReason(),
-    );
-    if (!body.offered) {
-      return this.api.place({ ...body.payload, ...limits, expectedTotalCents }, key);
-    }
-    const { offer } = body.payload;
-    // Sans motif complet, rien ne part : le panier le dit déjà.
-    return offer === undefined
-      ? null
-      : this.offeredApi.place({ ...body.payload, ...limits, offer, expectedTotalCents }, key);
-  }
-
   /** La commande est notée, le client servi : retour à l'écran d'où l'on vient. */
   protected finish(): void {
     void this.router.navigateByUrl(this.returnTarget());
@@ -307,6 +293,7 @@ export class ParticularOrderPage {
     this.placed.set(null);
     this.person.set(null);
     this.draft.forget();
+    this.history.forget();
     this.entry.clear();
     // La tablette reste ouverte d'un client à l'autre : le réglage a pu changer.
     void this.readings.readDelivery();

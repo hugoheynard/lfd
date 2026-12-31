@@ -6,16 +6,21 @@ import {
 } from "../../../../catalog/application/__tests__/recognised-shelf-fixture.js";
 import { resilientAround } from "../../../../catalog/application/__tests__/shelf-cache-doubles.js";
 import { NoShopShelfCache } from "../../../../catalog/infrastructure/no-shop-shelf-cache.js";
+import { InMemoryShelfOptionGroups } from "../../../../catalog/infrastructure/in-memory-shelf-option-groups.js";
 import { ReadCounterParticularShelfPricesHandler } from "../read-counter-particular-shelf-prices.js";
 
-function rig() {
+function rig(options = new InMemoryShelfOptionGroups()) {
   const computation = shelfComputation();
   const shelf = new RecognisedShelf(
     computation.pricing,
     resilientAround(new NoShopShelfCache()).resilient,
     new FixedClock(SHELF_NOW),
   );
-  return { handler: new ReadCounterParticularShelfPricesHandler(shelf), shelf, computation };
+  return {
+    handler: new ReadCounterParticularShelfPricesHandler(shelf, options),
+    shelf,
+    computation,
+  };
 }
 
 describe("ReadCounterParticularShelfPricesHandler — le rayon d'un particulier, au comptoir", () => {
@@ -36,6 +41,14 @@ describe("ReadCounterParticularShelfPricesHandler — le rayon d'un particulier,
         lockedReason: item.lockedReason ?? null,
       })),
     );
+  });
+
+  it("sert les options de la clientèle publique, jamais celles d'un pro", async () => {
+    const options = new InMemoryShelfOptionGroups();
+
+    await rig(options).handler.execute();
+
+    expect(options.audiences).toEqual(["public"]);
   });
 
   it("ne porte aucun prix négocié : la mercuriale d'une société n'atteint pas le particulier", async () => {

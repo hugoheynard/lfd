@@ -5,7 +5,7 @@ import type { AdminOrderEstimateAmountsView } from '@lfd/backoffice-contracts';
 import {
   estimateRowsOf,
   estimateTotalsSource,
-} from '../../commandes/nouvelle-commande/order-estimate';
+} from '../../commandes/nouvelle-commande/estimate-rows';
 import { asInternalValue } from '../event-supply-draft';
 import type { ParticularSettlementMode } from '../particular-settlement-draft';
 

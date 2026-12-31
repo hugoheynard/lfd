@@ -1,6 +1,6 @@
 /**
  * 🔴 **Le devis d'un particulier = la commande qu'il annonce**, quand l'équipe la
- * saisit (`documentation/commandes/passation/plan-saisie-pro-et-particulier.md`, L0) —
+ * saisit (`documentation/commandes/passation/une-seule-saisie.md`) —
  * la sœur de `staff-estimate-parity`, sur les deux routes du particulier.
  *
  * Chaque montant du devis est comparé aux COLONNES de la commande écrite, ce

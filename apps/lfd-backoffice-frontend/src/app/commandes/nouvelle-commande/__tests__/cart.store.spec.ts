@@ -261,4 +261,16 @@ describe('CartStore — les options d’une ligne (« dont 2 tranchés »)', () 
     expect(cart.lines()[0]?.optionChoices).toBeUndefined();
     expect(cart.toPayloadLines()).toEqual([{ sku: 'PAI-001', quantity: 4 }]);
   });
+
+  /** Régression : un brouillon repris gardait une option retirée du rayon, et sa commande était refusée. */
+  it('un brouillon repris perd les choix qui ne se proposent plus', () => {
+    const line = { ...BAGUETTE, quantity: 4, optionChoices: [{ ...SLICED, quantity: 2 }] };
+    const cart = new CartStore();
+    cart.restore([line]);
+    expect(cart.lines()[0]?.optionChoices).toEqual([{ ...SLICED, quantity: 2 }]);
+
+    cart.offerOptions(new Map());
+    cart.restore([line]);
+    expect(cart.lines()[0]?.optionChoices).toBeUndefined();
+  });
 });

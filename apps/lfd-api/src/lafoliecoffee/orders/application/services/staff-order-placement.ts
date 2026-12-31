@@ -1,32 +1,25 @@
 import type { AppConfig } from "../../../../platform/config/app-config.js";
 import type { PlannedColumnRecovery } from "../../../../recurring/channels/commerce/index.js";
-import type {
-  CardPayments,
-  PreparedCardPayment,
-} from "../../../../payment/channels/requests/index.js";
+import type { PreparedCardPayment } from "../../../../payment/channels/requests/index.js";
 import type { Order } from "../../domain/entities/order.js";
 import type { OrderCutoffWaiverGate } from "../../domain/ports/order-cutoff-waiver.gate.js";
-import type { OrderGuardReader } from "../../domain/ports/order-guard.reader.js";
 import type { PlacedOrder } from "../../domain/ports/order.repository.js";
-import type { OrderRecipientReader } from "../../domain/ports/order-recipient.reader.js";
 import type { PayerCommitmentRequirements } from "../../domain/ports/payer-commitment-requirements.js";
 import {
   type ExternalOrderNumberPolicy,
   NO_EXTERNAL_ORDER_NUMBER,
 } from "../../domain/ports/external-order-number-policy.js";
 import type { ExternalOrderNumber } from "../../domain/value-objects/external-order-number.js";
-import { isCounterEntry } from "../../domain/services/order-supply-rules.js";
 import { paymentUrlFor } from "../../domain/services/payment-link.js";
 import { ensureTotalSeen } from "../../domain/services/seen-total.js";
 import type { PlaceOrderForCustomerResult } from "../commands/place-order-for-customer.command.js";
 import { commitOrderBudget } from "./order-budget-commitment.js";
 import { takeInvoiceSeparation } from "./order-invoice-separation.js";
 import { takeExternalOrderNumber } from "./order-external-order-number.js";
-import { orderCardLabel, orderCardPayer } from "./order-card-label.js";
-import { ORDER_CARD_SUBJECT_TYPE, orderCardSubject, orderCardTag } from "./order-card-subject.js";
+import { orderCardSubject } from "./order-card-subject.js";
 import type { DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
-import type { ShelfCircuit } from "./shelf-circuit.service.js";
 import { prepareStaffOrder } from "./staff-order-preparation.js";
+import { settleStaffOrder, type StaffOrderSettlementPorts } from "./staff-order-settlement.js";
 import {
   passedLimitsOf,
   type StaffOrderToWrite,
@@ -34,27 +27,16 @@ import {
   type StaffOrderWritingPorts,
   type StaffPlacementBinding,
 } from "./staff-order-writing.js";
-import { staffSettlementRefusal } from "./staff-settlement-refusal.js";
-import {
-  NO_COUNTER_CEILING_CHECK,
-  type CounterAccountCeilingCheck,
-} from "./counter-account-ceiling-check.js";
 import type { AdminPlaceOrderPayload } from "@lfd/contracts";
 import { PlannedColumnRecoveryUnwiredError } from "../../domain/errors/planned-column-recovery-unwired.error.js";
 
 /** Ce que la passation de l'équipe lit et écrit. */
-export interface StaffOrderPlacementPorts extends StaffOrderWritingPorts {
-  readonly guard: OrderGuardReader;
+export interface StaffOrderPlacementPorts
+  extends StaffOrderWritingPorts, StaffOrderSettlementPorts {
   readonly drafting: OrderDrafting;
-  readonly payments: CardPayments;
   readonly config: AppConfig;
   readonly waivers: OrderCutoffWaiverGate;
-  readonly shelf: ShelfCircuit;
   readonly commitments: PayerCommitmentRequirements;
-  /** Le client de la commande, nommé chez le prestataire (le-pointage-stripe.md, § 7). */
-  readonly recipients: OrderRecipientReader;
-  /** Le plafond d'un compte du comptoir (§ 3.3) ; absent, aucun plafond n'est jugé. */
-  readonly ceiling?: Pick<CounterAccountCeilingCheck, "refusalFor">;
   /** Le réglage « Ce client donne une référence de commande » ; absent, aucune société n'en donne. */
   readonly externalOrderNumbers?: ExternalOrderNumberPolicy;
   /**
@@ -154,7 +136,12 @@ export class StaffOrderPlacement {
     // Le total que l'estimation a montré, avant le règlement (T2) : un refus ici
     // précède celui du compte sans crédit et ne crée aucun lien.
     ensureTotalSeen(order.totalCents, payload.expectedTotalCents);
-    const intent = await this.settle(order, payload, request.chargesCounterAccounts ?? false);
+    const intent = await settleStaffOrder(
+      this.ports,
+      order,
+      payload,
+      request.chargesCounterAccounts ?? false,
+    );
     return this.write(
       {
         order,
@@ -257,67 +244,5 @@ export class StaffOrderPlacement {
       serviceDay: request.payload.requestedDeliveryDate,
     });
     return written;
-  }
-
-  /**
-   * Décide le règlement. `account` exige un crédit réellement accordé — sans quoi
-   * un écran de back-office suffirait à en inventer un. `link` crée l'intention
-   * Stripe, sauf sur un total nul où il n'y a rien à encaisser — et, sur la
-   * vitrine, suit le réglage du pro sans crédit (Q7).
-   */
-  private async settle(
-    order: Order,
-    payload: AdminPlaceOrderPayload,
-    chargesCounterAccounts: boolean,
-  ): Promise<PreparedCardPayment | null> {
-    const { settlement, companyId } = payload;
-    // Le prédicat que l'estimation partage (lot P2) : ici, il refuse.
-    const refusal = await staffSettlementRefusal(
-      { guard: this.ports.guard, shelf: this.ports.shelf },
-      order,
-      settlement,
-      companyId,
-      isCounterEntry(payload.entryOrigin, payload.entryShortcut),
-      chargesCounterAccounts,
-    );
-    if (refusal !== null) {
-      throw refusal;
-    }
-    const overCeiling = await (this.ports.ceiling ?? NO_COUNTER_CEILING_CHECK).refusalFor({
-      companyId,
-      settlement,
-      counterAccountPath:
-        isCounterEntry(payload.entryOrigin, payload.entryShortcut) && chargesCounterAccounts,
-      totalCents: order.totalCents,
-    });
-    if (overCeiling !== null) {
-      throw overCeiling;
-    }
-    // Le choix de l'équipe, gardé avant `deferPayment` : une vente au compte
-    // ramenée à zéro par une remise reste une vente au compte.
-    if (settlement !== "offered") {
-      order.intendSettlement(settlement === "account" ? "account" : "card");
-    }
-    if (settlement === "account" || order.totalCents <= 0) {
-      // Au compte, ou rien à encaisser : un lien de règlement à 0 € enverrait
-      // le client sur une page qui n'a rien à lui demander.
-      order.deferPayment();
-      return null;
-    }
-    const { prepared } = await this.ports.payments.prepare(
-      ORDER_CARD_SUBJECT_TYPE,
-      order.totalCents,
-      orderCardTag(companyId),
-      orderCardLabel({
-        channel: "staff",
-        kind: "first",
-        orderId: null,
-        orderNumber: null,
-        // Le client de la commande : c'est lui qui suit le lien de règlement.
-        payer: await orderCardPayer(this.ports.recipients, payload.buyerUserId),
-      }),
-    );
-    order.payByCard(prepared.providerRef);
-    return prepared;
   }
 }

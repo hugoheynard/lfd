@@ -68,17 +68,38 @@
               (retry)="drafting.open(who.id)"
             />
 
+            @if (history.unread()) {
+              <fold-callout variant="warning" data-history-unread>
+                Ses commandes passées n’ont pas pu être lues. La saisie reste possible.
+                <button
+                  actions
+                  foldButton
+                  type="button"
+                  size="sm"
+                  emphasis="outline"
+                  (click)="history.read(who.id)"
+                >
+                  Réessayer
+                </button>
+              </fold-callout>
+            }
+
             <app-order-entry-shell
               [cart]="cart"
               [draft]="route"
               [catalogue]="readings.catalogue()"
               [shelfPrices]="readings.shelfPrices()"
+              [orders]="history.orders()"
+              [selectedOrderId]="history.selectedId()"
+              [selectedOrder]="history.selected()"
+              [habits]="history.habits()"
               [pickups]="readings.pickups()"
               [estimate]="estimate()"
               [estimateReady]="estimateReady()"
               [rows]="totalRows()"
               [placing]="placing"
               [narrow]="narrow()"
+              (selectOrder)="history.selectedId.set($event)"
               (placeAtNewTotal)="onPlace()"
               (openCart)="openCart(who)"
             >

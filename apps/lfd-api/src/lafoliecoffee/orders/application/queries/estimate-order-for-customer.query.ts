@@ -24,5 +24,7 @@ export class EstimateOrderForCustomerQuery {
      * au comptoir (`plan-comptes-du-comptoir.md`, § 3.2). Sans lui, refusé.
      */
     readonly chargesCounterAccounts: boolean = false,
+    /** Le droit `b2b_offer_order:write` : sans lui, offrir la livraison est refusé. */
+    readonly mayOfferDelivery: boolean = false,
   ) {}
 }

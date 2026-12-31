@@ -11,7 +11,7 @@ import {
 import { REGISTERED_BUYER } from "../../domain/value-objects/order-buyer-kind.js";
 import { ensureCounterAccountFulfillment } from "./counter-account-service-guard.js";
 import type { DraftedOrder, DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
-import { offerPartyOf } from "./order-offering.js";
+import { offerPartyOf, withOfferedDelivery } from "./order-offering.js";
 import { counterCompanyStatusRefusal } from "./staff-settlement-refusal.js";
 
 /** Ce que la préparation lit, et rien d'autre. */
@@ -101,7 +101,7 @@ export async function prepareStaffOrder(
     payload.entryShortcut,
     // D'où vient la saisie, gardée sur la commande (Hugo, 2026-11-04).
     staffEntryOriginOf(payload.entryOrigin, payload.entryShortcut),
-    policy,
+    withOfferedDelivery(policy, payload),
   );
 }
 

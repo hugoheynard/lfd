@@ -16,7 +16,7 @@ import { DraftStore } from '../draft.store';
 /**
  * **Les réglages qu'une clientèle donne à l'acheminement** : ce qu'un client sans
  * carnet, servi aux créneaux publics, ne doit jamais voir ni envoyer
- * (`plan-saisie-pro-et-particulier.md`, L2). Les réglages par défaut, ceux des
+ * (`une-seule-saisie.md`). Les réglages par défaut, ceux des
  * pros, sont tenus par `acheminement-commande.spec.ts`.
  */
 

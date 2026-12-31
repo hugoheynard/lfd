@@ -165,8 +165,9 @@
     --fold-button-min-height: 2rem;
   }
 
-  /* Des boutons à l'icône seule : carrés, de la hauteur de la rangée. */
-  .pr-actions > button {
+  /* Des boutons à l'icône seule : carrés, de la hauteur de la rangée. Celui d'un
+     article indisponible porte des mots : il garde leur largeur. */
+  .pr-actions > button:not(.pr-notify) {
     width: 2rem;
     padding-inline: 0;
   }

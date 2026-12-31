@@ -7,6 +7,7 @@ import { REGISTERED_BUYER } from "../../domain/value-objects/order-buyer-kind.js
 import { COUNTER_ENTRY } from "../../domain/value-objects/order-supply.js";
 import type { CounterFichePromotionBuyer } from "./counter-fiche-promotion-buyer.js";
 import type { DraftedOrder, DraftPolicy, OrderDrafting } from "./order-drafting.service.js";
+import { withOfferedDelivery } from "./order-offering.js";
 import { ensureParticular } from "./particular-buyer-wall.js";
 
 /** Ce que la préparation lit, et rien d'autre. */
@@ -82,9 +83,6 @@ export async function prepareCounterParticularOrder(
     undefined,
     undefined,
     COUNTER_ENTRY,
-    // « Offrir la livraison » : sans objet sur un retrait.
-    payload.offerDelivery === true && payload.fulfillmentMethod === "delivery"
-      ? { ...policy, offeredDelivery: true }
-      : policy,
+    withOfferedDelivery(policy, payload),
   );
 }

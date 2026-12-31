@@ -37,6 +37,7 @@ const choice = (over: Partial<ParticularOrderChoice> = {}): ParticularOrderChoic
   fulfillment: PICKUP,
   requestedDate: '2026-12-01',
   note: '',
+  origin: 'commercial',
   ...over,
 });
 const REASON = { nature: 'tasting', note: 'Dégustation', notifyCustomer: false } as const;
@@ -49,6 +50,20 @@ describe('particularEstimateBodyOf', () => {
     const unsaid = particularEstimateBodyOf(choice(), { kind: 'order', reason: null }, LINES);
     expect(unsaid?.offered).toBe(true);
     expect(unsaid?.payload).not.toHaveProperty('offer');
+  });
+
+  it('offerte au comptoir, elle le dit ; réglée en boutique, sa route le sait déjà', () => {
+    const atCounter = choice({ origin: 'counter' });
+    const gift = { kind: 'order', reason: REASON } as const;
+    expect(particularEstimateBodyOf(atCounter, gift, LINES)?.payload).toMatchObject({
+      entryOrigin: 'counter',
+    });
+    expect(particularEstimateBodyOf(choice(), gift, LINES)?.payload).not.toHaveProperty(
+      'entryOrigin',
+    );
+    expect(particularEstimateBodyOf(atCounter, null, LINES)?.payload).not.toHaveProperty(
+      'entryOrigin',
+    );
   });
 
   it('offrir la livraison ne vaut que pour une livraison', () => {

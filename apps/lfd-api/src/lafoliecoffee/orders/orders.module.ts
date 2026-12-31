@@ -191,6 +191,11 @@ import { QuoteOrderHandler } from "./application/queries/quote-order.handler.js"
 import { EstimateOrderForCustomerHandler } from "./application/queries/estimate-order-for-customer.handler.js";
 import { AdminOrderEstimatesController } from "./http/admin-order-estimates.controller.js";
 import { AdminOrderingGridController } from "./http/admin-ordering-grid.controller.js";
+import { AdminCounterParticularHistoryController } from "./http/admin-counter-particular-history.controller.js";
+import { ListParticularPastOrdersHandler } from "./application/queries/list-particular-past-orders.handler.js";
+import { ListParticularSkusHandler } from "./application/queries/list-particular-skus.handler.js";
+import { ParticularPastOrdersReader } from "./domain/ports/particular-past-orders.reader.js";
+import { PrismaParticularPastOrdersReader } from "./infrastructure/prisma-particular-past-orders.reader.js";
 import { AdminCounterParticularOrdersController } from "./http/admin-counter-particular-orders.controller.js";
 import { AdminOfferedParticularOrdersController } from "./http/admin-offered-particular-orders.controller.js";
 import { AdminCounterNoShowController } from "./http/admin-counter-no-show.controller.js";
@@ -505,6 +510,7 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     ...ORDER_PLANNED_RECOVERY_CONTROLLERS,
     // La commande d'un particulier notée au comptoir, réglée à la caisse de la boutique.
     AdminCounterParticularOrdersController,
+    AdminCounterParticularHistoryController,
     AdminOfferedParticularOrdersController,
     AdminCounterNoShowController,
     AdminCounterThirdPartyReferenceController,
@@ -835,6 +841,9 @@ import { AdminDailySummaryController } from "./http/admin-daily-summary.controll
     GetAdminOrderHistoryHandler,
     ListCatalogHandler,
     ListCustomerSkusHandler,
+    ListParticularSkusHandler,
+    ListParticularPastOrdersHandler,
+    { provide: ParticularPastOrdersReader, useClass: PrismaParticularPastOrdersReader },
     QuoteOrderHandler,
     // Le devis B, sur le chemin de la passation (plan `le-prix-d-un-panier.md`, L3).
     OrderQuoting,

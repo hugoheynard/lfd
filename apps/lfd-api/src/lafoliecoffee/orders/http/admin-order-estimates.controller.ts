@@ -50,6 +50,7 @@ export class AdminOrderEstimatesController {
         payload,
         mayExceedItemLimits(permissions),
         hasStaffPermission(permissions, "b2b_counter_accounts:write"),
+        hasStaffPermission(permissions, "b2b_offer_order:write"),
       ),
     );
   }

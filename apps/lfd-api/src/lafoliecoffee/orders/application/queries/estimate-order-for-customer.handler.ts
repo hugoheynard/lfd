@@ -5,6 +5,7 @@ import { OrderGuardReader } from "../../domain/ports/order-guard.reader.js";
 import { CounterAccountCeilingCheck } from "../services/counter-account-ceiling-check.js";
 import { OrderCutoffNotice } from "../services/order-cutoff-notice.service.js";
 import { OrderDrafting, PLACEMENT_POLICY } from "../services/order-drafting.service.js";
+import { ensureMayOffer } from "../services/order-offering.js";
 import { ShelfCircuit } from "../services/shelf-circuit.service.js";
 import { StaffOrderEstimation } from "../services/staff-order-estimation.js";
 import { EstimateOrderForCustomerQuery } from "./estimate-order-for-customer.query.js";
@@ -42,7 +43,9 @@ export class EstimateOrderForCustomerHandler implements IQueryHandler<
     });
   }
 
-  execute(query: EstimateOrderForCustomerQuery): Promise<AdminOrderEstimateView> {
+  /** @throws {OfferNotPermittedError} la livraison offerte sans le droit d'offrir. */
+  async execute(query: EstimateOrderForCustomerQuery): Promise<AdminOrderEstimateView> {
+    ensureMayOffer(query.payload.offerDelivery === true, query.mayOfferDelivery);
     return this.estimation.estimate(
       query.staffUserId,
       query.payload,

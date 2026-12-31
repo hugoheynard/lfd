@@ -1513,6 +1513,14 @@ describe("EstimateOrderForCustomerHandler", () => {
     expect(estimate.refusal?.code).toBe(new DeliveryClosedForAudienceError().code);
   });
 
+  it("🔴 refuse la livraison offerte sans le droit, dès l'estimation", async () => {
+    await expect(
+      estimator(guard("orders")).execute(
+        new EstimateOrderForCustomerQuery("staff_1", payload({ offerDelivery: true }), false),
+      ),
+    ).rejects.toBeInstanceOf(OfferNotPermittedError);
+  });
+
   it("refuse le lien de règlement au comptoir, comme la passation (E4)", async () => {
     const estimate = await estimator(guard("orders")).execute(
       new EstimateOrderForCustomerQuery(
@@ -2019,6 +2027,17 @@ describe("PlaceOrderForCustomerHandler — la commande offerte", () => {
 
     await expect(
       handler(guard("orders"), sink).execute(placement("staff_1", offered())),
+    ).rejects.toBeInstanceOf(OfferNotPermittedError);
+    expect(sink.placed).toBeNull();
+  });
+
+  it("🔴 refuse la livraison offerte sans le droit, à la passation, sans rien écrire", async () => {
+    const sink = { placed: null as OrderToPlace | null };
+
+    await expect(
+      handler(guard("orders"), sink).execute(
+        placement("staff_1", payload({ offerDelivery: true })),
+      ),
     ).rejects.toBeInstanceOf(OfferNotPermittedError);
     expect(sink.placed).toBeNull();
   });

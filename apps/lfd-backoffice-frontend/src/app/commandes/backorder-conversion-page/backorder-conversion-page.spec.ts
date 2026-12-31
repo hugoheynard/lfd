@@ -160,6 +160,8 @@ async function mount(
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(BackorderConversionPage);
   fixture.componentRef.setInput('orderId', 'ord_1');
+  // Les lectures s'enchaînent sans rien poser à l'écran : un tour de boucle les laisse finir.
+  await new Promise((resolve) => setTimeout(resolve));
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, quote, convert, placeOrder, navigate };

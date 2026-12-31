@@ -5,7 +5,7 @@ import type {
 } from '@lfd/backoffice-contracts';
 import { STAFF_SETTLEMENT_LABELS } from '@lfd/contracts';
 
-import { buyerOf } from '../commandes/nouvelle-commande/draft-payload';
+import { buyerOf } from '../commandes/nouvelle-commande/order-composition';
 import type { EventCustomer } from './event-customers.service';
 import {
   NO_DEPOSIT,

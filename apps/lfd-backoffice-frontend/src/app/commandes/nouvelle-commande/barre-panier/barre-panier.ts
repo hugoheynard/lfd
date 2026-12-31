@@ -5,7 +5,7 @@ import type { AdminOrderEstimateView } from '@lfd/backoffice-contracts';
 
 import type { CartStore } from '../cart.store';
 import type { DraftStore } from '../draft.store';
-import { estimateRowsOf } from '../order-estimate';
+import { estimateRowsOf } from '../estimate-rows';
 
 /**
  * La barre du bas, en mobile : **ce que contient le panier, et comment l'ouvrir**.

@@ -3460,3 +3460,7 @@ export {
   type GiftOfferTally,
   type GiftOfferView,
 } from "./gift-offers.js";
+export type {
+  CounterParticularPastLineView,
+  CounterParticularPastOrderView,
+} from "./counter-particular-history.js";

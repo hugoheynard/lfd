@@ -86,6 +86,8 @@ describe("/admin/order-drafts", () => {
     expect(draft?.lines).toEqual([{ sku: "VIE-001-1", quantity: 40 }]);
     // La trace vient de la porte, pas du corps.
     expect(draft?.savedByStaffId).not.toBeNull();
+    // Nommée : l'écran dit à qui demander.
+    expect(draft?.savedByName).toEqual(expect.any(String));
     expect(draft?.savedAt).not.toBe("");
   });
 

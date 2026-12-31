@@ -6,7 +6,9 @@ import type {
   CounterParticularCard,
   CounterParticularOrderEstimatePayload,
   CounterParticularOrderPayload,
+  CounterParticularPastOrderView,
   CounterParticularPlacedOrderResponse,
+  CustomerShelfPriceView,
   OfferedParticularOrderEstimatePayload,
   OfferedParticularOrderPayload,
   OfferedParticularPlacedOrderResponse,
@@ -85,10 +87,18 @@ export function estimateOf(totalCents: number): AdminOrderEstimateView {
 /** L'accalmie du devis (400 ms), en vrai temps. */
 export const settled = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 500));
 
+/** Ce qui change du décor : son rayon, ses commandes passées, le point du comptoir. */
+export interface ParticularScene {
+  readonly shelf?: readonly CustomerShelfPriceView[];
+  readonly pastOrders?: () => Promise<readonly CounterParticularPastOrderView[]>;
+  readonly point?: string;
+}
+
 /** La page ouverte sur Jeanne et deux baguettes, sans devis encore demandé. */
 export async function openedFor(
   first: () => Observable<AdminOrderEstimateView>,
   granted: readonly StaffPermission[] = [],
+  scene: ParticularScene = {},
 ) {
   const estimate =
     vi.fn<(body: CounterParticularOrderEstimatePayload) => Observable<AdminOrderEstimateView>>(
@@ -122,7 +132,9 @@ export async function openedFor(
         useValue: {
           place,
           estimate,
-          shelfPrices: () => Promise.resolve({ audience: 'public', items: [] }),
+          shelfPrices: () => Promise.resolve({ audience: 'public', items: scene.shelf ?? [] }),
+          pastOrders: scene.pastOrders ?? (() => Promise.resolve([])),
+          habits: () => Promise.resolve([]),
           delivery: () => Promise.resolve({ open: true, windowMode: 'slot' }),
         },
       },
@@ -142,6 +154,9 @@ export async function openedFor(
     ],
   });
   const fixture = TestBed.createComponent(ParticularOrderPage);
+  if (scene.point !== undefined) {
+    fixture.componentRef.setInput('point', scene.point);
+  }
   await fixture.whenStable();
   const page = fixture.componentInstance;
   page['choose'](JEANNE);

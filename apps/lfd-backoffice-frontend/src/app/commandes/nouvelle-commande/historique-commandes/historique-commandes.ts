@@ -7,8 +7,9 @@ import {
   output,
 } from '@angular/core';
 import { FoldEmptyStateComponent, FoldPaginatorComponent } from 'fold-ng';
-import type { AdminOrderRow } from '@lfd/contracts';
 import { OrderRow } from '@lfd/b2b-ui/order';
+
+import type { PastOrderRow } from '../source-produits/proposed-line';
 
 /**
  * Combien de commandes par page. Douze mois d'un client régulier en font une
@@ -38,7 +39,7 @@ const PAGE_SIZE = 8;
   styleUrl: './historique-commandes.scss',
 })
 export class HistoriqueCommandes {
-  readonly orders = input.required<readonly AdminOrderRow[]>();
+  readonly orders = input.required<readonly PastOrderRow[]>();
   readonly selectedId = input<string | null>(null);
 
   readonly select = output<string>();
@@ -48,7 +49,7 @@ export class HistoriqueCommandes {
    * change (on vient d'y poser une commande) revient page 1 plutôt que de rester
    * sur une page qui n'existe peut-être plus.
    */
-  protected readonly page = linkedSignal<readonly AdminOrderRow[], number>({
+  protected readonly page = linkedSignal<readonly PastOrderRow[], number>({
     source: this.orders,
     computation: () => 1,
   });

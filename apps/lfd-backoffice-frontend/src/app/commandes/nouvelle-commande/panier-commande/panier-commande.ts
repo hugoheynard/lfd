@@ -35,7 +35,7 @@ import {
 import { PermissionsStore } from '../../../auth/permissions.store';
 import { narrowViewport } from '../../../shared/viewport/narrow-viewport';
 import type { CartStore } from '../cart.store';
-import type { OrderDraft } from '../draft-payload';
+import type { OrderDraft } from '../order-composition';
 import type { DraftStore } from '../draft.store';
 import { LimitOverride } from '../limit-override/limit-override';
 import { MontantsPanier } from '../montants-panier/montants-panier';
@@ -50,7 +50,7 @@ import type { PanierInputs } from './state/panier-inputs';
 import { panierIssuesOf } from './state/panier-issues';
 import { PanierSettlementRules } from './state/panier-settlement-rules';
 
-export type { OrderDraft } from '../draft-payload';
+export type { OrderDraft } from '../order-composition';
 export type { PanierBlocker, PanierView } from '../panier-blockers';
 
 /** Le tiroir d'un téléphone : une colonne, donc la bascule. */
@@ -205,11 +205,9 @@ export class PanierCommande implements PanierInputs {
 
   /** Ses entrées, telles que ses parties les lisent. */
   protected readonly self: PanierInputs = this;
-  protected readonly entry = new PanierEntry(this);
-  protected readonly rules = new PanierSettlementRules(
-    this,
-    computed(() => this.permissions.can('b2b_offer_order:write')),
-  );
+  private readonly mayOffer = computed(() => this.permissions.can('b2b_offer_order:write'));
+  protected readonly entry = new PanierEntry(this, this.mayOffer);
+  protected readonly rules = new PanierSettlementRules(this, this.mayOffer);
   protected readonly estimated = new PanierEstimate(this, this.entry);
   protected readonly blockers = computed(() =>
     panierIssuesOf(this, this.entry, this.rules, this.estimated),

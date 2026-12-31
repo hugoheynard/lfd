@@ -118,9 +118,10 @@ export class CartStore {
   /** Les lignes, dans l'ordre où elles ont été ajoutées. */
   readonly lines: Signal<readonly CartLine[]> = this.lines$.asReadonly();
 
-  private readonly optionGroups$ = signal<ReadonlyMap<string, readonly OfferedOptionGroupView[]>>(
-    new Map(),
-  );
+  private readonly optionGroups$ = signal<ReadonlyMap<
+    string,
+    readonly OfferedOptionGroupView[]
+  > | null>(null);
 
   /**
    * Les groupes d'options proposés à CE client, par SKU — servis avec les
@@ -128,7 +129,7 @@ export class CartStore {
    * que la table n'est pas lue, ou quand elle a échoué : rien à choisir.
    */
   optionGroupsOf(sku: string): readonly OfferedOptionGroupView[] {
-    return this.optionGroups$().get(sku) ?? [];
+    return this.optionGroups$()?.get(sku) ?? [];
   }
 
   /**
@@ -137,13 +138,19 @@ export class CartStore {
    */
   offerOptions(groups: ReadonlyMap<string, readonly OfferedOptionGroupView[]>): void {
     this.optionGroups$.set(groups);
-    this.lines$.update((lines) =>
-      lines.map((line) =>
-        line.optionChoices === undefined
-          ? line
-          : withOptions(line, offeredChoicesOnly(line.optionChoices, groups.get(line.sku) ?? [])),
-      ),
-    );
+    this.lines$.update((lines) => this.offeredOnly(lines));
+  }
+
+  /** Tant que les groupes ne sont pas arrivés, rien ne se juge. */
+  private offeredOnly(lines: readonly CartLine[]): readonly CartLine[] {
+    const groups = this.optionGroups$();
+    return groups === null
+      ? lines
+      : lines.map((line) =>
+          line.optionChoices === undefined
+            ? line
+            : withOptions(line, offeredChoicesOnly(line.optionChoices, groups.get(line.sku) ?? [])),
+        );
   }
 
   /** Les options d'une ligne, déjà bornées par le sélecteur. */
@@ -236,9 +243,12 @@ export class CartStore {
     this.lines$.set([]);
   }
 
-  /** Repose des lignes entières — la reprise d'un brouillon mis de côté. */
+  /**
+   * Repose des lignes entières — la reprise d'un brouillon mis de côté —, sans les options
+   * que ce client ne se voit plus proposer.
+   */
   restore(lines: readonly CartLine[]): void {
-    this.lines$.set([...lines]);
+    this.lines$.set([...this.offeredOnly(lines)]);
   }
 
   /**
