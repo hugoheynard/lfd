@@ -152,8 +152,9 @@ La date vient du serveur, jamais d'un calcul à l'écran. Sur la fiche de la fac
 
 C'est une **seconde machine d'état**, avec tous ses gestes : un gros chantier.
 
-**Déploiement** : migrations additives. P2a et P2b sont en production **avant** P3, sinon
-une facture émise au prélèvement ne serait jamais encaissée, ou le serait deux fois.
+**Déploiement** : les cinq lots sont en production depuis le 2026-12-31, réglage éteint.
+C'est lui qui garantit qu'aucune facture n'est émise au prélèvement avant que le lot sache
+l'encaisser.
 
 **Retour arrière après P3** : l'image d'avant ignore les factures `due` sans les perdre.
 Tant qu'un lot vivant en contient, elle ne doit faire **aucun** geste sur lui : ni dépôt,
