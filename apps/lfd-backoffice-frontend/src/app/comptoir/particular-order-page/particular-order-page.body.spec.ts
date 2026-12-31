@@ -52,9 +52,9 @@ function deliver(page: ParticularOrderPage): void {
 }
 
 function offer(page: ParticularOrderPage): void {
-  page['offerDraft'].offering.set(true);
-  page['offerDraft'].nature.set(OFFER.nature);
-  page['offerDraft'].note.set(OFFER.note);
+  page['entry'].offer.offering.set(true);
+  page['entry'].offer.nature.set(OFFER.nature);
+  page['entry'].offer.note.set(OFFER.note);
 }
 
 describe('ParticularOrderPage — le corps du devis et de la passation', () => {
@@ -105,7 +105,7 @@ describe('ParticularOrderPage — le corps du devis et de la passation', () => {
       enter: (page) => {
         page['settlementDraft'].mode.set('shop_till_prepaid');
         deliver(page);
-        page['offerDraft'].offerDelivery.set(true);
+        page['entry'].offer.offerDelivery.set(true);
       },
       body: { ...DELIVERED, offerDelivery: true },
     },

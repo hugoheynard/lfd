@@ -172,7 +172,7 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-particular-picker')).not.toBeNull();
-    expect(fixture.componentInstance['pickups']().map((p) => p.id)).toEqual(['a', 'b']);
+    expect(fixture.componentInstance['readings'].pickups().map((p) => p.id)).toEqual(['a', 'b']);
   });
 
   it('prend par défaut le point du comptoir qui saisit', async () => {
@@ -253,7 +253,9 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
     await settle(fixture);
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(fixture.componentInstance['catalogue']().map((item) => item.sku)).toEqual(['OPEN']);
+    expect(fixture.componentInstance['readings'].catalogue().map((item) => item.sku)).toEqual([
+      'OPEN',
+    ]);
     expect(el.textContent).toContain('Croissant');
     expect(el.textContent).not.toContain('Pain réservé');
     expect(el.textContent).toContain('0,95');
@@ -265,7 +267,7 @@ describe('ParticularOrderPage — la commande d’un particulier au comptoir', (
     await settle(fixture);
 
     expect(fixture.componentInstance['state']()).toBe('error');
-    expect(fixture.componentInstance['catalogue']()).toEqual([]);
+    expect(fixture.componentInstance['readings'].catalogue()).toEqual([]);
   });
 });
 
@@ -286,7 +288,7 @@ describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 202
 
   it('part en livraison à l’adresse dictée, livraison offerte si elle est cochée', async () => {
     const { page } = await delivering(['b2b_offer_order:write']);
-    expect(page['request']()?.payload).toMatchObject({
+    expect(page['entry'].request()?.payload).toMatchObject({
       offered: false,
       payload: {
         fulfillmentMethod: 'delivery',
@@ -294,18 +296,18 @@ describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 202
         settlement: { venue: 'shop_till_prepaid' },
       },
     });
-    expect(page['request']()?.payload.payload).not.toHaveProperty('offerDelivery');
+    expect(page['entry'].request()?.payload.payload).not.toHaveProperty('offerDelivery');
 
-    page['offerDraft'].offerDelivery.set(true);
-    expect(page['request']()?.payload.payload).toHaveProperty('offerDelivery', true);
+    page['entry'].offer.offerDelivery.set(true);
+    expect(page['entry'].request()?.payload.payload).toHaveProperty('offerDelivery', true);
   });
 
   it('sans le droit d’offrir, livre sans pouvoir offrir la livraison', async () => {
     const { fixture, page } = await delivering([]);
-    page['offerDraft'].offerDelivery.set(true);
+    page['entry'].offer.offerDelivery.set(true);
     fixture.detectChanges();
 
-    expect(page['request']()?.payload.payload).not.toHaveProperty('offerDelivery');
+    expect(page['entry'].request()?.payload.payload).not.toHaveProperty('offerDelivery');
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('[data-delivery-street]')).not.toBeNull();
     expect(el.querySelector('[data-offer-delivery]')).toBeNull();
@@ -314,11 +316,11 @@ describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 202
   /** Régression : le comptoir envoyait une heure de début que le mode « échéance » refuse. */
   it('à échéance, ne demande et n’envoie que l’heure limite', async () => {
     const { fixture, page } = await delivering([]);
-    page['deliverySetting'].set({ open: true, windowMode: 'deadline' });
+    page['readings'].deliverySetting.set({ open: true, windowMode: 'deadline' });
     page['route'].window.set({ start: null, end: '18:30' });
     fixture.detectChanges();
 
-    expect(page['request']()?.payload.payload).toMatchObject({
+    expect(page['entry'].request()?.payload.payload).toMatchObject({
       requestedWindow: { start: null, end: '18:30' },
     });
     const el = fixture.nativeElement as HTMLElement;
@@ -336,7 +338,7 @@ describe('ParticularOrderPage — livrer une commande déjà réglée (Hugo, 202
     page['route'].window.set({ start: '08:00', end: '09:00' });
     fixture.detectChanges();
 
-    expect(page['request']()?.payload.payload).toMatchObject({ fulfillmentMethod: 'pickup' });
+    expect(page['entry'].request()?.payload.payload).toMatchObject({ fulfillmentMethod: 'pickup' });
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-method]')).toBeNull();
   });
 });
@@ -364,13 +366,13 @@ describe('ParticularOrderPage — offrir la commande (O7c)', () => {
     const { fixture } = mount(rights, undefined, delivery);
     await settle(fixture);
     const page = fixture.componentInstance;
-    expect(page['deliveryClosedReason']()).toContain('pas ouverte à l’équipe');
+    expect(page['readings'].deliveryClosedReason()).toContain('pas ouverte à l’équipe');
 
     // Rouverte entre deux clients : le suivant la retrouve.
     delivery.mockResolvedValue({ open: true, windowMode: 'slot' });
     page['next']();
     await settle(fixture);
-    expect(page['deliveryClosedReason']()).toBeNull();
+    expect(page['readings'].deliveryClosedReason()).toBeNull();
   });
 
   it('réglage illisible : la saisie s’ouvre, en retrait seulement', async () => {
@@ -379,7 +381,9 @@ describe('ParticularOrderPage — offrir la commande (O7c)', () => {
     );
     await settle(fixture);
     expect(fixture.componentInstance['state']()).toBe('ready');
-    expect(fixture.componentInstance['deliveryClosedReason']()).toContain('pas pu être lu');
+    expect(fixture.componentInstance['readings'].deliveryClosedReason()).toContain(
+      'pas pu être lu',
+    );
   });
 
   it('avec le droit, offre par la route offerte : motif, total nul, valeur offerte', async () => {

@@ -1,0 +1,51 @@
+<fold-card>
+  <fold-element-title
+    variant="title"
+    [title]="'Pour ' + (person().firstName + ' ' + person().lastName).trim()"
+    [subtitle]="contactLineOf(person())"
+  >
+    @if (!phone()) {
+      <div titleAction class="row">
+        <ng-container [ngTemplateOutlet]="personActions" />
+      </div>
+    }
+  </fold-element-title>
+  @if (phone()) {
+    <!-- Au téléphone, sous le nom : à côté, ils le recouvraient. -->
+    <div class="row person-actions" data-person-actions>
+      <ng-container [ngTemplateOutlet]="personActions" />
+    </div>
+  }
+  <ng-template #personActions>
+    @if (draftOffered()) {
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        intent="neutral"
+        icon="save"
+        [loading]="draftSaving()"
+        [disabled]="draftDisabled()"
+        (click)="saveDraft.emit()"
+        data-save-draft
+      >
+        Enregistrer le brouillon
+      </button>
+    }
+    <button
+      foldButton
+      type="button"
+      size="sm"
+      emphasis="outline"
+      intent="neutral"
+      (click)="changePerson.emit()"
+      data-change-person
+    >
+      Changer de personne
+    </button>
+  </ng-template>
+  @if (!hasEmailOf(person()) && !person().connectable) {
+    <app-particular-email-add [person]="person()" (added)="emailAdded.emit($event)" />
+  }
+</fold-card>

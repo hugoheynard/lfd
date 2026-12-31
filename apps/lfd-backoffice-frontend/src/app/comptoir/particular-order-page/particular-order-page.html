@@ -27,35 +27,7 @@
         (finished)="finish()"
       />
     } @else {
-      <fold-card data-placed>
-        @if (order.offeredTotalCents === undefined) {
-          <fold-element-title
-            variant="title"
-            [title]="'Commande ' + order.orderNumber + ' notée'"
-            [subtitle]="
-              'Total ' + cents(order.totalCents) + ' TTC — ' + (order.settlementMention ?? '')
-            "
-          />
-        } @else {
-          <fold-element-title
-            variant="title"
-            [title]="'Commande ' + order.orderNumber + ' offerte'"
-            [subtitle]="
-              'Valeur offerte ' + cents(order.offeredTotalCents) + ' TTC — ni facturée ni prélevée.'
-            "
-            data-placed-offered
-          />
-        }
-        <div class="row">
-          <a foldButton emphasis="outline" [routerLink]="['/commandes', order.id]" data-placed-link>
-            Voir la commande
-          </a>
-          <button foldButton emphasis="outline" type="button" (click)="next()">
-            Client suivant
-          </button>
-          <button foldButton type="button" (click)="finish()" data-finish>Terminer</button>
-        </div>
-      </fold-card>
+      <app-particular-placed [order]="order" (next)="next()" (finished)="finish()" />
     }
   } @else {
     @switch (state()) {
@@ -79,71 +51,29 @@
           @if (supply.draft()?.blocked) {
             <!-- Le bon ne se commande pas : le résumé dit pourquoi, rien d'autre ne s'ouvre. -->
           } @else if (person(); as who) {
-            <fold-card>
-              <fold-element-title
-                variant="title"
-                [title]="'Pour ' + (who.firstName + ' ' + who.lastName).trim()"
-                [subtitle]="contactLineOf(who)"
-              >
-                @if (!phone()) {
-                  <div titleAction class="row">
-                    <ng-container [ngTemplateOutlet]="personActions" />
-                  </div>
-                }
-              </fold-element-title>
-              @if (phone()) {
-                <!-- Au téléphone, sous le nom : à côté, ils le recouvraient. -->
-                <div class="row person-actions" data-person-actions>
-                  <ng-container [ngTemplateOutlet]="personActions" />
-                </div>
-              }
-              <ng-template #personActions>
-                @if (!fromBon()) {
-                  <button
-                    foldButton
-                    type="button"
-                    size="sm"
-                    emphasis="outline"
-                    intent="neutral"
-                    icon="save"
-                    [loading]="draft.saving()"
-                    [disabled]="placing.submitting() || cart.isEmpty()"
-                    (click)="onSaveDraft(who.id)"
-                    data-save-draft
-                  >
-                    Enregistrer le brouillon
-                  </button>
-                }
-                <button
-                  foldButton
-                  type="button"
-                  size="sm"
-                  emphasis="outline"
-                  intent="neutral"
-                  (click)="changePerson()"
-                  data-change-person
-                >
-                  Changer de personne
-                </button>
-              </ng-template>
-              @if (!hasEmailOf(who) && !who.connectable) {
-                <app-particular-email-add [person]="who" (added)="onEmailAdded($event)" />
-              }
-            </fold-card>
+            <app-particular-person-card
+              [person]="who"
+              [draftOffered]="!fromBon()"
+              [draftDisabled]="placing.submitting() || cart.isEmpty()"
+              [draftSaving]="draft.saving()"
+              (saveDraft)="onSaveDraft(who.id)"
+              (changePerson)="changePerson()"
+              (emailAdded)="person.set($event)"
+            />
 
             <app-particular-draft-notice
               [state]="draft.state()"
-              (resume)="onResumeDraft()"
-              (drop)="onDropDraft(who.id)"
-              (retry)="openDraft(who.id)"
+              (resume)="drafting.resume()"
+              (drop)="drafting.drop(who.id)"
+              (retry)="drafting.open(who.id)"
             />
 
             <app-order-entry-shell
               [cart]="cart"
               [draft]="route"
-              [catalogue]="catalogue()"
-              [shelfPrices]="shelfPrices()"
-              [pickups]="pickups()"
+              [catalogue]="readings.catalogue()"
+              [shelfPrices]="readings.shelfPrices()"
+              [pickups]="readings.pickups()"
               [estimate]="estimate()"
               [estimateReady]="estimateReady()"
               [rows]="totalRows()"
@@ -157,23 +87,23 @@
               @if (!narrow()) {
                 <app-particular-cart
                   [cart]="cart"
-                  [pickups]="pickups()"
+                  [pickups]="readings.pickups()"
                   [route]="route"
-                  [zones]="zones() ?? []"
-                  [zonesUnread]="zones() === null"
-                  [deliveryAvailability]="deliveryAvailability()"
+                  [zones]="readings.zones() ?? []"
+                  [zonesUnread]="readings.zones() === null"
+                  [deliveryAvailability]="readings.deliveryAvailability()"
                   [estimate]="estimate()"
                   [estimateReady]="estimateReady()"
                   [submitting]="placing.submitting()"
                   [offer]="offer()"
-                  [canDeliver]="canDeliver()"
+                  [canDeliver]="entry.canDeliver()"
                   [proposesSlot]="!fromBon()"
-                  [deliveryClosedReason]="deliveryClosedReason()"
+                  [deliveryClosedReason]="readings.deliveryClosedReason()"
                   [settlement]="settlementDraft"
                   [timeHint]="supply.timeHint()"
                   [pageBlockers]="pageBlockers()"
                   (place)="onPlace()"
-                  (retryEstimate)="retryEstimate()"
+                  (retryEstimate)="estimates.refresh()"
                 >
                   @if (supply.draft()) {
                     <app-event-supply-contact deliveryContact [(contact)]="supply.contact" />

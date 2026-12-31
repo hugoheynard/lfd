@@ -1,0 +1,28 @@
+@let offered = order().offeredTotalCents;
+<fold-card data-placed>
+  @if (offered === undefined) {
+    <fold-element-title
+      variant="title"
+      [title]="'Commande ' + order().orderNumber + ' notée'"
+      [subtitle]="
+        'Total ' + cents(order().totalCents) + ' TTC — ' + (order().settlementMention ?? '')
+      "
+    />
+  } @else {
+    <fold-element-title
+      variant="title"
+      [title]="'Commande ' + order().orderNumber + ' offerte'"
+      [subtitle]="'Valeur offerte ' + cents(offered) + ' TTC — ni facturée ni prélevée.'"
+      data-placed-offered
+    />
+  }
+  <div class="row">
+    <a foldButton emphasis="outline" [routerLink]="['/commandes', order().id]" data-placed-link>
+      Voir la commande
+    </a>
+    <button foldButton emphasis="outline" type="button" (click)="next.emit()">
+      Client suivant
+    </button>
+    <button foldButton type="button" (click)="finished.emit()" data-finish>Terminer</button>
+  </div>
+</fold-card>

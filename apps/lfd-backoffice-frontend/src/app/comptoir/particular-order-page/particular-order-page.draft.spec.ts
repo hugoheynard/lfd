@@ -262,7 +262,7 @@ describe('ParticularOrderPage — le brouillon d’un particulier', () => {
     await settle();
     page['draft'].placed('u1');
     expect(discard).not.toHaveBeenCalled();
-    page['onResumeDraft']();
+    page['drafting'].resume();
     page['draft'].placed('u1');
     expect(discard).toHaveBeenCalledWith('u1');
   });
