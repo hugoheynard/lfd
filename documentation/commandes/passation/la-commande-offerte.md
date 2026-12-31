@@ -173,7 +173,7 @@ composition (`offered-particular-order-preparation.ts`, par `OrderDrafting`)
 est celle du public : clientèle `public`, prix `exact_ht`, CGV particuliers ;
 retrait, ou livraison jugée par `deliveryRoute` (une livraison fermée aux
 particuliers ou un code postal non desservi est refusé). La commande porte
-l'origine `commercial`, `not_required`, et le délai d'annulation du
+l'origine `counter` si elle est saisie au comptoir, `commercial` sinon, `not_required`, et le délai d'annulation du
 particulier. Sa saisie se met de côté comme toute saisie de particulier
 ([`commande-particulier-reglee-en-boutique.md`](commande-particulier-reglee-en-boutique.md), § 5 ter).
 

@@ -235,7 +235,8 @@ articles proposés viennent de `GET /admin/counter/particular-orders/shelf-price
 qui rend `RecognisedShelf.read(null)` — le rayon, la clé et le cache d'un
 particulier connecté (`/shop/catalogue/mine`), sans recalcul. Ni article
 réservé à une société, ni promotion des pros ne l'atteignent (e2e
-`counter-particular-shelf-prices`).
+`counter-particular-shelf-prices`). Chaque article y porte les options proposées
+aux particuliers (tranchage), jamais celles des pros.
 
 - `POST /admin/counter/particular-orders/estimate` (le devis) et
   `POST /admin/counter/particular-orders` (clé d'intention, rejouable), sous
