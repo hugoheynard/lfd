@@ -4,8 +4,8 @@ import { formatOrderInstant } from '@lfd/b2b-ui/order';
 /** La trace qu'un brouillon porte : quand, et par qui. */
 export interface DraftTrace {
   readonly savedAt: string;
-  /** `null` si la fiche du salarié n'est plus connue. */
-  readonly savedByName: string | null;
+  /** Absent quand le serveur ne le dit pas, `null` si la fiche du salarié n'est plus connue. */
+  readonly savedByName?: string | null;
 }
 
 /** Ce que l'écran sait du brouillon du client choisi. */
@@ -102,5 +102,5 @@ export class DraftKeeper<D extends DraftTrace, P> {
 
 function labelOf(draft: DraftTrace): string {
   const at = `le ${formatOrderInstant(draft.savedAt)}`;
-  return draft.savedByName === null ? at : `${at} par ${draft.savedByName}`;
+  return draft.savedByName == null ? at : `${at} par ${draft.savedByName}`;
 }

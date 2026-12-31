@@ -12,6 +12,8 @@ import {
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { CART_DRAWER_MEDIA } from '../../commandes/nouvelle-commande/cart-drawer-media';
+import { CartDrawer } from '../../commandes/nouvelle-commande/cart-drawer';
+import { DraftNotice } from '../../commandes/nouvelle-commande/draft-notice/draft-notice';
 import { EstimateDesk } from '../../commandes/nouvelle-commande/estimate-desk';
 import { itemLimitReasonPayloadOf } from '../../commandes/nouvelle-commande/item-limits';
 import { pointOf, returnTargetOf } from '../../commandes/nouvelle-commande/order-entry-return';
@@ -26,8 +28,7 @@ import { EventSupplySummary } from '../event-supply-summary/event-supply-summary
 import { OfferedParticularOrdersService } from '../offered-particular-orders.service';
 import { ParticularCart } from '../particular-cart/particular-cart';
 import { particularTotalRowsOf } from '../particular-cart/particular-total-rows';
-import { ParticularCartDrawer } from '../particular-cart-drawer';
-import { ParticularDraftNotice } from '../particular-draft-notice/particular-draft-notice';
+import { ParticularCartPanel } from '../particular-cart-panel/particular-cart-panel';
 import { ParticularDrafting } from '../particular-drafting';
 import { ParticularEntryState } from '../particular-entry-state';
 import { ParticularEventSupply } from '../particular-event-supply';
@@ -79,6 +80,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   selector: 'app-particular-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DraftNotice,
     EventSupplyContact,
     EventSupplyPlaced,
     EventSupplySummary,
@@ -89,7 +91,6 @@ type LoadState = 'loading' | 'ready' | 'error';
     FoldPageLayoutComponent,
     OrderEntryShell,
     ParticularCart,
-    ParticularDraftNotice,
     ParticularPersonCard,
     ParticularPicker,
     ParticularPlaced,
@@ -122,7 +123,7 @@ export class ParticularOrderPage {
   protected readonly backLink = computed(() => backLinkOf(this.returnTarget()));
   /** Écran étroit : le panier passe en tiroir, derrière la barre du bas, comme pour un pro. */
   protected readonly narrow = narrowViewport(CART_DRAWER_MEDIA);
-  private readonly drawer = new ParticularCartDrawer();
+  private readonly drawer = new CartDrawer(ParticularCartPanel);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly person = signal<CounterParticularCard | null>(null);

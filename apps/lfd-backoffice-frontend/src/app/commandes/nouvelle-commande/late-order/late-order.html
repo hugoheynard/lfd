@@ -1,0 +1,33 @@
+<fold-callout variant="warning" announce data-late-order>
+  <p><strong>Heure limite passée — encore rattrapable.</strong></p>
+  <p>
+    Cette commande arrive après l'heure limite du
+    <strong>{{ serviceDay() }}</strong
+    >, mais la fenêtre de rattrapage court encore. Une <strong>dérogation</strong> la laisse
+    passer&nbsp;: elle vaut pour ce client et cette date seulement, et reste au journal avec votre
+    nom.
+  </p>
+
+  @if (canWaive()) {
+    <fold-input
+      label="Motif de la dérogation"
+      placeholder="Client bloqué en tournée, rupture chez lui…"
+      [value]="reason()"
+      (valueChange)="reason.set($event)"
+    />
+    <div class="actions">
+      <!-- La dérogation ouvre la surtaxe : le total se montre avant de
+           valider (plan total vu, T3). -->
+      <button foldButton [disabled]="!ready()" (click)="grant()">Accorder la dérogation</button>
+      <button foldButton emphasis="soft" (click)="dismissed.emit()">Choisir une autre date</button>
+    </div>
+  } @else {
+    <!-- Accorder une dérogation est un droit à part : le dire plutôt que
+         d'afficher un bouton qui répondrait 403. -->
+    <p>
+      Vous n'avez pas le droit d'accorder une dérogation. Demandez-la à un responsable, ou
+      choisissez une autre date.
+    </p>
+    <button foldButton emphasis="soft" (click)="dismissed.emit()">Choisir une autre date</button>
+  }
+</fold-callout>

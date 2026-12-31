@@ -16,10 +16,6 @@
     min-height: 0;
     overflow-y: auto;
   }
-
-  .nc-columns {
-    grid-template-rows: minmax(0, 1fr);
-  }
 }
 
 .nc-head {
@@ -60,65 +56,10 @@
   white-space: nowrap;
 }
 
-.nc-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
-  gap: var(--fold-space-lg);
-  flex: 1;
-  /* Un plancher : les bandeaux du dessus (brouillon repris, dérogation…)
-     prennent de la hauteur, et sans lui la colonne du panier se tassait
-     jusqu'à couper son pied — « Valider la commande » disparaissait. Sous ce
-     plancher, c'est la page qui défile. */
-  min-height: 34rem;
-}
-
-.nc-col {
-  min-height: 0;
-  padding: var(--fold-space-lg);
-  border: 1px solid var(--fold-color-border);
-  border-radius: var(--fold-radius-md);
-  background: var(--fold-color-surface-card);
-  overflow: hidden;
-}
-
-.nc-right {
-  /* Le panier tient sa bascule et son pied fixes ; seule sa vue défile
-     (2026-11-03). La colonne ne défile donc plus d'un bloc. */
-  display: flex;
-  flex-direction: column;
-}
-
-/* Le panier en tiroir (`narrow`, sous 1280 px) : les sources prennent toute la
-   largeur. Posé par le TypeScript, qui décide déjà du tiroir — une media query
-   ici aurait un second seuil à tenir d'accord. */
-.nc-columns.is-drawer {
-  grid-template-columns: 1fr;
-}
-
-/* La barre du panier, en mobile : collée en bas de la page, au-dessus de tout
-   ce qui défile. */
-.nc-bar {
-  position: sticky;
-  bottom: 0;
-  padding: var(--fold-space-sm) 0;
-  background: var(--fold-color-surface-card);
-  border-top: 1px solid var(--fold-color-border);
-}
-
-/* Au téléphone, plus de cartes (Hugo, 2026-11-28) : la page ne garde qu'une
-   gouttière étroite, et le bloc central perd son cadre et ses marges — la
-   largeur va aux noms des articles. L'encadré du brouillon prend la largeur
-   lui aussi. */
+/* Au téléphone, une gouttière étroite (Hugo, 2026-11-28). */
 @media (max-width: 40rem) {
   :host {
     gap: var(--fold-space-md);
     padding: var(--fold-space-md) var(--fold-space-sm);
-  }
-
-  .nc-col {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
   }
 }

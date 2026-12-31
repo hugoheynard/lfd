@@ -1,21 +1,32 @@
-@if (placeError(); as message) {
+@if (placing().error(); as message) {
   <fold-callout variant="alert" announce data-place-error>{{ message }}</fold-callout>
 }
 
-@if (totalChange(); as message) {
+@if (placing().totalChange(); as message) {
   <fold-callout variant="warning" announce data-total-changed>
-    {{ message }}
-    <button
-      actions
-      foldButton
-      type="button"
-      size="sm"
-      [disabled]="submitting() || !estimateReady()"
-      (click)="placeAtNewTotal.emit()"
-      data-place-new-total
-    >
-      Valider au nouveau total
-    </button>
+    <p class="change">{{ message }}</p>
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        [disabled]="placing().submitting() || !estimateReady()"
+        (click)="placeAtNewTotal.emit()"
+        data-place-new-total
+      >
+        Valider au nouveau total
+      </button>
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="soft"
+        (click)="placing().dismissChange()"
+        data-dismiss-change
+      >
+        Modifier la saisie
+      </button>
+    </div>
   </fold-callout>
 }
 
@@ -24,11 +35,15 @@
     class="col"
     [kind]="source()"
     [catalogue]="catalogue()"
-    [habits]="[]"
-    [orders]="[]"
+    [habits]="habits()"
+    [orders]="orders()"
+    [selectedOrderId]="selectedOrderId()"
+    [order]="selectedOrder()"
+    [shelfLeft]="shelfLeft()"
     [cart]="cart()"
     [shelfPrices]="shelfPrices()"
     (kindChange)="source.set($event)"
+    (selectOrder)="onSelectOrder($event)"
     (add)="onAdd($event)"
     (addAll)="onAddAll($event)"
     (quantityChange)="cart().setQuantity($event.product.id, $event.quantity)"

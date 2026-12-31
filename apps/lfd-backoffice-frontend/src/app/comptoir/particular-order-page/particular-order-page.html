@@ -61,7 +61,7 @@
               (emailAdded)="person.set($event)"
             />
 
-            <app-particular-draft-notice
+            <app-draft-notice
               [state]="draft.state()"
               (resume)="drafting.resume()"
               (drop)="drafting.drop(who.id)"
@@ -77,9 +77,7 @@
               [estimate]="estimate()"
               [estimateReady]="estimateReady()"
               [rows]="totalRows()"
-              [submitting]="placing.submitting()"
-              [placeError]="placing.error()"
-              [totalChange]="placing.totalChange()"
+              [placing]="placing"
               [narrow]="narrow()"
               (placeAtNewTotal)="onPlace()"
               (openCart)="openCart(who)"

@@ -80,12 +80,12 @@ describe('NouvelleCommandePage — le stock de la vitrine sans réponse', () => 
 
   it('🔴 cesse de retenir la validation à l’échéance, et dit le stock illisible', async () => {
     const page = atCounter().componentInstance;
-    expect(page['shelfIssue']()).toBe('Lecture du stock de la vitrine…');
+    expect(page['shelf'].issue()).toBe('Lecture du stock de la vitrine…');
 
     await vi.advanceTimersByTimeAsync(SHELF_READ_TIMEOUT_MS);
 
-    expect(page['shelfIssue']()).toBeNull();
-    expect(page['shelfUnread']()).toBe(true);
+    expect(page['shelf'].issue()).toBeNull();
+    expect(page['shelf'].unread()).toBe(true);
   });
 
   it('« Relire le stock » repart, et la réponse lève l’avis', async () => {
@@ -100,11 +100,11 @@ describe('NouvelleCommandePage — le stock de la vitrine sans réponse', () => 
       immediateWithoutStock: true,
     });
 
-    page['retryShelf']();
+    page['shelf'].retry();
     await vi.advanceTimersByTimeAsync(0);
 
     expect(read).toHaveBeenCalledTimes(2);
-    expect(page['shelfUnread']()).toBe(false);
-    expect(page['shelfIssue']()).toBeNull();
+    expect(page['shelf'].unread()).toBe(false);
+    expect(page['shelf'].issue()).toBeNull();
   });
 });

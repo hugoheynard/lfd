@@ -28,73 +28,39 @@
         @if (phone()) {
           <h1 class="nc-title nc-title--phone">
             <span class="nc-eyebrow">Nouvelle commande</span>
-            <span class="nc-company">{{ companyName() }}</span>
+            <span class="nc-company">{{ readings.companyName() }}</span>
           </h1>
           <button
             foldButton
             emphasis="outline"
             intent="neutral"
             icon="save"
-            [loading]="savingDraft()"
+            [loading]="drafting.keeper.saving()"
             aria-label="Enregistrer le brouillon"
             title="Enregistrer le brouillon"
-            (click)="onSaveDraft()"
+            (click)="drafting.save(id())"
           ></button>
         } @else {
-          <h1 class="nc-title">Nouvelle commande — {{ companyName() }}</h1>
+          <h1 class="nc-title">Nouvelle commande — {{ readings.companyName() }}</h1>
           <button
             foldButton
             emphasis="outline"
             intent="neutral"
-            [disabled]="savingDraft()"
-            (click)="onSaveDraft()"
+            [disabled]="drafting.keeper.saving()"
+            (click)="drafting.save(id())"
           >
-            {{ savingDraft() ? 'Enregistrement…' : 'Enregistrer le brouillon' }}
+            {{ drafting.keeper.saving() ? 'Enregistrement…' : 'Enregistrer le brouillon' }}
           </button>
         }
       </div>
     </header>
 
-    @if (resumedAt(); as at) {
-      <fold-callout variant="accent">
-        <!-- Au téléphone, la date seule (Hugo, 2026-11-28) ; ailleurs, la phrase
-             entière, qui dit aussi que les prix ont été rafraîchis. -->
-        @if (phone()) {
-          <strong>Brouillon repris</strong> du {{ at }}
-        } @else {
-          <strong>Brouillon repris.</strong> Saisie mise de côté le {{ at }}. Les prix ont été
-          rafraîchis au catalogue du jour.
-        }
-        <!-- Au téléphone, l'icône seule (Hugo, 2026-11-28) : le libellé y mangeait
-             une ligne. Ailleurs, le geste se dit en toutes lettres (Hugo, 2026-12-30). -->
-        <div actions>
-          @if (phone()) {
-            <button
-              foldButton
-              emphasis="outline"
-              intent="neutral"
-              size="sm"
-              icon="reload"
-              aria-label="Jeter le brouillon"
-              title="Jeter le brouillon"
-              (click)="onDropDraft()"
-              data-drop-draft
-            ></button>
-          } @else {
-            <button
-              foldButton
-              emphasis="outline"
-              intent="neutral"
-              size="sm"
-              (click)="onDropDraft()"
-              data-drop-draft
-            >
-              Jeter le brouillon
-            </button>
-          }
-        </div>
-      </fold-callout>
-    }
+    <app-draft-notice
+      [state]="drafting.keeper.state()"
+      (resume)="drafting.resume()"
+      (drop)="drafting.drop(id())"
+      (retry)="drafting.reread(id())"
+    />
 
     @if (plannedColumnDay(); as day) {
       <!-- La saisie reprend une commande planifiée manquée sans mode ni heure :
@@ -108,7 +74,7 @@
             emphasis="outline"
             intent="neutral"
             size="sm"
-            (click)="onDetachPlannedColumn()"
+            (click)="draft.plannedColumn.set(null)"
             data-detach-planned-column
           >
             Détacher
@@ -117,13 +83,13 @@
       </fold-callout>
     }
 
-    @if (shelfPricesIssue(); as issue) {
+    @if (readings.shelfPricesIssue(); as issue) {
       <!-- Sans la table du client, la liste reste au prix d'étiquette : on le
            dit, pour qu'il ne soit jamais lu comme le sien. -->
       <fold-callout variant="alert" data-shelf-prices-unavailable>{{ issue }}</fold-callout>
     }
 
-    @if (buyers().length === 0) {
+    @if (readings.buyers().length === 0) {
       <!-- Sans personne à qui porter la commande, l'écran ne mène nulle part :
            on le dit avant que le commercial ne remplisse un panier pour rien. -->
       <fold-callout variant="warning">
@@ -132,166 +98,68 @@
       </fold-callout>
     }
 
-    @if (totalChange(); as change) {
-      <!-- Le total a changé depuis l'estimation (plan total vu, T3) : un
-           message, terme à terme ; le commercial confirme ou modifie. -->
-      <fold-callout variant="warning" announce data-total-changed>
-        <p>{{ change.message }}</p>
-        <div class="nc-waiver-actions">
-          <button
-            foldButton
-            [disabled]="submitting() || !estimateReady()"
-            (click)="onPlace(change.draft)"
-          >
-            Valider au nouveau total
-          </button>
-          <button foldButton emphasis="soft" (click)="onDismissTotalChange()">
-            Modifier la saisie
-          </button>
-        </div>
-      </fold-callout>
-    }
-
-    @if (lateDraft(); as late) {
-      <!-- Le refus arrive au moment le plus coûteux : le client est en ligne. On
-           garde la saisie et on propose le geste ici, plutôt qu'un toast qui
-           laisse deviner ce qui reste possible. -->
-      <fold-callout variant="warning">
-        <p><strong>Heure limite passée — encore rattrapable.</strong></p>
-        <p>
-          Cette commande arrive après l'heure limite du
-          <strong>{{ late.requestedDeliveryDate }}</strong
-          >, mais la fenêtre de rattrapage court encore. Une <strong>dérogation</strong> la laisse
-          passer&nbsp;: elle vaut pour ce client et cette date seulement, et reste au journal avec
-          votre nom.
-        </p>
-
-        @if (canWaive()) {
-          <fold-input
-            label="Motif de la dérogation"
-            placeholder="Client bloqué en tournée, rupture chez lui…"
-            [value]="waiverReason()"
-            (valueChange)="waiverReason.set($event)"
-          />
-          <div class="nc-waiver-actions">
-            <!-- La dérogation ouvre la surtaxe : le total se montre avant de
-                 valider (plan total vu, T3). -->
-            <button foldButton [disabled]="!waiverReady()" (click)="onWaiveAndPlace()">
-              Accorder la dérogation
-            </button>
-            <button foldButton emphasis="soft" (click)="onDismissLate()">
-              Choisir une autre date
-            </button>
-          </div>
-        } @else {
-          <!-- Accorder une dérogation est un droit à part : le dire plutôt que
-               d'afficher un bouton qui répondrait 403. -->
-          <p>
-            Vous n'avez pas le droit d'accorder une dérogation. Demandez-la à un responsable, ou
-            choisissez une autre date.
-          </p>
-          <button foldButton emphasis="soft" (click)="onDismissLate()">
-            Choisir une autre date
-          </button>
-        }
-      </fold-callout>
-    }
-
-    @if (shelfDelivery() && departureFailed()) {
-      <fold-callout variant="warning" data-departure-unread>
-        Le point de départ des tournées n’a pas pu être lu : le catalogue n’est pas réduit à sa
-        vitrine, et le stock sera vérifié à la validation.
-      </fold-callout>
-    }
-
-    @if (shelfPlaceId() !== null) {
-      @if (shelfFailed()) {
-        <fold-callout variant="warning">
-          Le stock de la vitrine n’a pas pu être lu : tout le catalogue est proposé, et le stock
-          sera vérifié à la validation.
-          <button foldButton emphasis="outline" intent="neutral" (click)="retryShelf()">
-            Relire le stock
-          </button>
-        </fold-callout>
-      } @else if (withoutStock()) {
-        <fold-callout variant="info">
-          Ce point vend sans vérifier le réassort reçu : tout le catalogue est proposé, et le stock
-          du jour peut passer sous zéro.
-        </fold-callout>
-      } @else if (shelfLeft()?.size === 0) {
-        <fold-callout variant="warning">
-          Rien en vitrine à ce point aujourd’hui : aucun réassort réceptionné, ou tout est parti.
-          Passez une commande programmée.
-        </fold-callout>
-      }
-    }
-
-    <div class="nc-columns" [class.is-drawer]="narrow()">
-      <app-source-produits
-        class="nc-col nc-left"
-        [kind]="source()"
-        [catalogue]="shownCatalogue()"
-        [shelfLeft]="shelfPlaceId() !== null ? shelfLeft() : null"
-        [habits]="habits()"
-        [shelfPrices]="shelfPrices()"
-        [orders]="history()"
-        [selectedOrderId]="selectedOrderId()"
-        [order]="selectedOrder()"
-        [cart]="cart"
-        (kindChange)="source.set($event)"
-        (selectOrder)="onSelectOrder($event)"
-        (add)="onAdd($event)"
-        (addAll)="onAddAll($event)"
-        (quantityChange)="cart.setQuantity($event.product.id, $event.quantity)"
+    @if (lateDay(); as day) {
+      <app-late-order
+        [companyId]="id()"
+        [serviceDay]="day"
+        (granted)="onWaived()"
+        (dismissed)="lateDay.set(null)"
       />
+    }
 
-      <!-- En large, le panier tient sa colonne ; en étroit, il passe en tiroir et
-           ne laisse que sa barre. Rendu conditionnel et non masqué en CSS : deux
-           instances vivantes, ce serait deux paniers à tenir d'accord. -->
+    <app-shelf-sale-notices [shelf]="shelf" />
+
+    <app-order-entry-shell
+      [cart]="cart"
+      [draft]="draft"
+      [catalogue]="shelf.catalogue()"
+      [shelfLeft]="shelf.shownLeft()"
+      [shelfPrices]="readings.shelfPrices()"
+      [habits]="readings.habits()"
+      [orders]="readings.history()"
+      [selectedOrderId]="readings.selectedOrderId()"
+      [selectedOrder]="readings.selectedOrder()"
+      [pickups]="readings.pickups()"
+      [estimate]="estimate()"
+      [estimateReady]="estimateReady()"
+      [placing]="placing"
+      [narrow]="narrow()"
+      (selectOrder)="onSelectOrder($event)"
+      (placeAtNewTotal)="onPlace()"
+      (openCart)="openPanier()"
+    >
       @if (!narrow()) {
         <app-panier-commande
-          class="nc-col nc-right"
           [cart]="cart"
           [draft]="draft"
-          [companyName]="companyName()"
-          [buyers]="buyers()"
-          [pickups]="pickups()"
-          [addresses]="addresses()"
-          [zones]="zones()"
-          [deliveryAvailability]="deliveryAvailability()"
-          [audience]="audience()"
-          [preferredPickupId]="preferredPickupId()"
-          [settlesOnAccount]="settlesOnAccount()"
-          [canKeepAddress]="canKeepAddress"
+          [companyName]="readings.companyName()"
+          [buyers]="readings.buyers()"
+          [pickups]="readings.pickups()"
+          [addresses]="readings.addresses()"
+          [zones]="readings.zones()"
+          [deliveryAvailability]="readings.deliveryAvailability()"
+          [audience]="readings.audience()"
+          [preferredPickupId]="readings.preferredPickupId()"
+          [settlesOnAccount]="readings.settlesOnAccount()"
+          [canKeepAddress]="customerSource.keepsAddresses"
           [counterPlaceId]="counterPlaceId()"
-          [shelfIssue]="shelfIssue()"
-          [shelfUnread]="shelfUnread()"
-          (retryShelf)="retryShelf()"
-          (retryEstimate)="retryEstimate()"
-          [shelfSourceLabel]="shelfSourceLabel()"
+          [shelfIssue]="shelf.issue()"
+          [shelfUnread]="shelf.unread()"
+          (retryShelf)="shelf.retry()"
+          (retryEstimate)="estimates.refresh()"
+          [shelfSourceLabel]="shelf.sourceLabel()"
           [estimate]="estimate()"
           [linkOffered]="linkOffered()"
-          [payerIsPublic]="payerIsPublic()"
-          [payerIsInHouse]="payerIsInHouse()"
-          [commitmentRequirements]="commitmentRequirements()"
-          [commitmentRequirementsFailed]="commitmentRequirementsFailed()"
-          [externalOrderNumberAccepted]="externalOrderNumberAccepted()"
-          [submitting]="submitting()"
+          [payerIsPublic]="readings.payerIsPublic()"
+          [payerIsInHouse]="readings.payerIsInHouse()"
+          [commitmentRequirements]="readings.commitmentRequirements()"
+          [commitmentRequirementsFailed]="readings.commitmentRequirementsFailed()"
+          [externalOrderNumberAccepted]="readings.externalOrderNumberAccepted()"
+          [submitting]="placing.submitting()"
           [estimateReady]="estimateReady()"
-          (place)="onPlace($event)"
+          (place)="onPlace()"
         />
       }
-    </div>
-
-    @if (narrow()) {
-      <app-barre-panier
-        class="nc-bar"
-        [cart]="cart"
-        [draft]="draft"
-        [pickups]="pickups()"
-        [estimate]="estimate()"
-        (open)="openPanier()"
-      />
-    }
+    </app-order-entry-shell>
   }
 }

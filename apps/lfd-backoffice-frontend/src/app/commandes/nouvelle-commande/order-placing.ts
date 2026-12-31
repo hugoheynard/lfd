@@ -23,9 +23,14 @@ export interface OrderPlacingPorts<P, R> {
   readonly changeText: (
     refused: AdminOrderEstimateAmountsView,
     current: AdminOrderEstimateAmountsView,
-  ) => string;
+  ) => string | null;
   /** Une limite de produit est passée sans motif : l'écran ouvre le champ. */
   readonly askLimitReason: () => void;
+  /**
+   * Un refus que l'écran traite lui-même, avec SA sortie (une dérogation, chez un pro) :
+   * vrai s'il l'a pris, et rien d'autre ne se dit.
+   */
+  readonly takesOver?: (error: unknown) => boolean;
   /** La livraison s'est fermée pendant la saisie : l'écran relit le réglage. */
   readonly deliveryClosed: () => void;
 }
@@ -60,6 +65,11 @@ export class OrderPlacing<P, R> {
   });
 
   constructor(private readonly ports: OrderPlacingPorts<P, R>) {}
+
+  /** « Modifier la saisie » : l'écart n'est plus à confirmer. */
+  dismissChange(): void {
+    this.refused.set(null);
+  }
 
   /** Envoie la saisie à l'écran ; `null` quand rien n'est parti, ou qu'un refus est dit. */
   async place(): Promise<{ readonly payload: P; readonly placed: R } | null> {
@@ -96,6 +106,9 @@ export class OrderPlacing<P, R> {
       // Pas une panne : garder l'ancien total ferait refuser chaque clic suivant.
       this.refused.set(refused);
       await this.ports.estimates.refresh();
+      return;
+    }
+    if (this.ports.takesOver?.(error) === true) {
       return;
     }
     if (isItemLimitReasonRefusal(error)) {

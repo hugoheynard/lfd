@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import {
   DEFAULT_DELIVERY_AVAILABILITY,
@@ -32,6 +33,7 @@ import { CommercialOrderEntrySource, CounterOrderEntrySource } from '../../order
 import { AdminOrdersService } from '../../orders.service';
 import { tomorrowIso } from '../draft.store';
 import { isoDayOf } from '../immediate-pickup';
+import { LateOrder } from '../late-order/late-order';
 import { NouvelleCommandePage } from '../nouvelle-commande-page';
 import type { OrderEntryCustomer } from '../order-entry-customer';
 
@@ -139,6 +141,7 @@ interface Scene {
 }
 
 const RIGHTS: readonly StaffPermission[] = [
+  'b2b_order_waivers:write',
   'b2b_companies:read',
   'b2b_counter:read',
   'b2b_place_order:write',
@@ -261,11 +264,10 @@ async function filled(scene: Scene = {}) {
 
 /** Valide la saisie à l'écran, comme le panier la rend. */
 async function submit(page: NouvelleCommandePage): Promise<void> {
-  const draft = page['composedDraft']();
-  if (draft === null) {
+  if (page['composedDraft']() === null) {
     throw new Error('la saisie ne compose pas de commande');
   }
-  await page['onPlace'](draft);
+  await page['onPlace']();
 }
 
 function totalChanged(): HttpErrorResponse {
@@ -408,11 +410,10 @@ describe('NouvelleCommandePage — le total vu', () => {
     await submit(page);
     fixture.detectChanges();
 
-    const change = page['totalChange']();
-    expect(change?.message).toContain('2,00');
-    expect(change?.message).toContain('2,50');
-    if (change === null) throw new Error('écart absent');
-    await page['onPlace'](change.draft);
+    const change = page['placing'].totalChange();
+    expect(change).toContain('2,00');
+    expect(change).toContain('2,50');
+    await page['onPlace']();
 
     expect(place.mock.calls.map(([body]) => body.expectedTotalCents)).toEqual([200, 250]);
     expect(place.mock.calls[1]?.[1]).toBe(place.mock.calls[0]?.[1]);
@@ -427,7 +428,7 @@ describe('NouvelleCommandePage — le total vu', () => {
     await submit(page);
     fixture.detectChanges();
 
-    expect(page['totalChange']()).toBeNull();
+    expect(page['placing'].totalChange()).toBeNull();
     const el = fixture.nativeElement as HTMLElement;
     await submit(page);
     expect(place).toHaveBeenCalledTimes(1);
@@ -450,6 +451,37 @@ describe('NouvelleCommandePage — le total vu', () => {
   });
 });
 
+describe('NouvelleCommandePage — les refus de la passation', () => {
+  const refusal = (code: string) =>
+    new HttpErrorResponse({ status: 409, error: { code, message: 'Refus du serveur.' } });
+
+  it('l’heure limite passée entre-temps ouvre la dérogation, sans autre message', async () => {
+    const { fixture, page, place } = await filled();
+    await quoted(fixture);
+    place.mockRejectedValueOnce(refusal('orders.cutoff.grace'));
+
+    await submit(page);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-late-order]')).not.toBeNull();
+    expect(host.querySelector('[data-place-error]')).toBeNull();
+  });
+
+  it('tout autre refus se dit à l’écran, dans les mots du serveur, et la saisie reste', async () => {
+    const { fixture, page, place } = await filled();
+    await quoted(fixture);
+    place.mockRejectedValueOnce(refusal('orders.line.below_minimum'));
+
+    await submit(page);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-place-error]')?.textContent).toContain('Refus du serveur.');
+    expect(page['cart'].isEmpty()).toBe(false);
+  });
+});
+
 describe('NouvelleCommandePage — la dérogation', () => {
   it('heure limite rattrapable : la dérogation ne passe pas la commande, elle remontre le total', async () => {
     const mounted = mount();
@@ -460,12 +492,18 @@ describe('NouvelleCommandePage — la dérogation', () => {
     await quoted(mounted.fixture);
 
     await submit(page);
-    expect(page['lateDraft']()).not.toBeNull();
+    mounted.fixture.detectChanges();
+    const host = mounted.fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-late-order]')).not.toBeNull();
     expect(mounted.place).not.toHaveBeenCalled();
 
     mounted.estimate.mockReturnValue(of(estimateOf(230)));
-    page['waiverReason'].set('Client bloqué en tournée');
-    await page['onWaiveAndPlace']();
+    const late: LateOrder = mounted.fixture.debugElement.query(
+      By.directive(LateOrder),
+    ).componentInstance;
+    late['reason'].set('Client bloqué en tournée');
+    await late['grant']();
+    await mounted.fixture.whenStable();
 
     expect(mounted.grant).toHaveBeenCalledExactlyOnceWith({
       companyId: COMPANY,

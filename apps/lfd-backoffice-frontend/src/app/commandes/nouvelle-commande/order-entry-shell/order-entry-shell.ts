@@ -1,17 +1,30 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import type { TotalRow } from '@lfd/b2b-ui/order';
-import type { CatalogItemView, PickupAddressView } from '@lfd/contracts';
+import type {
+  AdminOrderRow,
+  CatalogItemView,
+  CustomerSkuStat,
+  OrderView,
+  PickupAddressView,
+} from '@lfd/contracts';
 import type { AdminOrderEstimateView, CustomerShelfPricesView } from '@lfd/backoffice-contracts';
 import { FoldButtonComponent, FoldCalloutComponent } from 'fold-ng';
 
 import { BarrePanier } from '../barre-panier/barre-panier';
 import { type CartStore, saleLineOf } from '../cart.store';
 import type { DraftStore } from '../draft.store';
+import type { OrderPlacing } from '../order-placing';
 import {
   type ProposedLine,
   SourceProduits,
   type SourceKind,
 } from '../source-produits/source-produits';
+
+/** Ce que la mise en page lit de l'envoi, quelle que soit la clientèle. */
+type PlacingState = Pick<
+  OrderPlacing<unknown, unknown>,
+  'submitting' | 'error' | 'totalChange' | 'dismissChange'
+>;
 
 /**
  * **La saisie d'une commande, telle qu'elle se présente**, pour tout client : ce
@@ -40,17 +53,29 @@ export class OrderEntryShell {
   readonly estimateReady = input(false);
   /** Le récapitulatif du client, que la barre du bas résume. */
   readonly rows = input<readonly TotalRow[] | null | undefined>(undefined);
-  readonly submitting = input(false);
-  /** Le refus de la passation, et l'écart de total à confirmer. */
-  readonly placeError = input<string | null>(null);
-  readonly totalChange = input<string | null>(null);
+  /** L'envoi : son refus, et l'écart de total à confirmer. */
+  readonly placing = input.required<PlacingState>();
+  /** Ses commandes passées, celle qu'on relit, et ses habitudes ; vides, les onglets le disent. */
+  readonly orders = input<readonly AdminOrderRow[]>([]);
+  readonly selectedOrderId = input<string | null>(null);
+  readonly selectedOrder = input<OrderView | null>(null);
+  readonly habits = input<readonly CustomerSkuStat[]>([]);
+  /** Ce qui reste en vitrine, par article ; `null` hors d'une vente sur stock. */
+  readonly shelfLeft = input<ReadonlyMap<string, number> | null>(null);
   /** Écran étroit : le panier vit dans un tiroir, que la page ouvre. */
   readonly narrow = input(false);
 
   readonly placeAtNewTotal = output();
   readonly openCart = output();
+  readonly selectOrder = output<string>();
 
   protected readonly source = signal<SourceKind>('catalogue');
+
+  /** Relire une commande passée ouvre son contenu : c'est « la même que mardi ». */
+  protected onSelectOrder(id: string): void {
+    this.source.set('commande');
+    this.selectOrder.emit(id);
+  }
 
   protected onAdd(line: ProposedLine): void {
     this.cart().add(

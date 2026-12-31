@@ -18,6 +18,30 @@
 
 .col {
   min-width: 0;
+  padding: var(--fold-space-lg);
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
+  background: var(--fold-color-surface-card);
+}
+
+/* Au téléphone, plus de cadre (Hugo, 2026-11-28) : la largeur va aux noms des articles. */
+@media (max-width: 40rem) {
+  .col {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}
+
+.change {
+  margin: 0 0 var(--fold-space-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-sm);
 }
 
 /* La barre du panier, sur petit écran : collée en bas, au-dessus de ce qui défile. */
@@ -48,13 +72,12 @@
 
   .col {
     min-height: 0;
-    padding: var(--fold-space-lg);
-    border: 1px solid var(--fold-color-border);
-    border-radius: var(--fold-radius-md);
-    background: var(--fold-color-surface-card);
   }
 
+  /* Un panier qui sait se tasser fait défiler sa propre vue ; un autre défile ici. */
   .cart {
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
     overscroll-behavior: contain;
   }

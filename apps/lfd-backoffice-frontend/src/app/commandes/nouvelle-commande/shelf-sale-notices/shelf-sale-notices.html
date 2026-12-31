@@ -1,0 +1,28 @@
+@if (shelf().departureUnread()) {
+  <fold-callout variant="warning" data-departure-unread>
+    Le point de départ des tournées n’a pas pu être lu : le catalogue n’est pas réduit à sa vitrine,
+    et le stock sera vérifié à la validation.
+  </fold-callout>
+}
+
+@if (shelf().placeId() !== null) {
+  @if (shelf().failed()) {
+    <fold-callout variant="warning">
+      Le stock de la vitrine n’a pas pu être lu : tout le catalogue est proposé, et le stock sera
+      vérifié à la validation.
+      <button foldButton emphasis="outline" intent="neutral" (click)="shelf().retry()">
+        Relire le stock
+      </button>
+    </fold-callout>
+  } @else if (shelf().withoutStock()) {
+    <fold-callout variant="info">
+      Ce point vend sans vérifier le réassort reçu : tout le catalogue est proposé, et le stock du
+      jour peut passer sous zéro.
+    </fold-callout>
+  } @else if (shelf().left()?.size === 0) {
+    <fold-callout variant="warning">
+      Rien en vitrine à ce point aujourd’hui : aucun réassort réceptionné, ou tout est parti. Passez
+      une commande programmée.
+    </fold-callout>
+  }
+}

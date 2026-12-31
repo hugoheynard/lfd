@@ -1,0 +1,51 @@
+@switch (state().kind) {
+  @case ('resumed') {
+    <fold-callout variant="accent" data-draft-resumed>
+      <strong>Brouillon</strong> mis de côté {{ label() }}.
+      @if (!phone()) {
+        À la reprise, les prix sont ceux du jour.
+      }
+      <div actions>
+        <button
+          foldButton
+          type="button"
+          size="sm"
+          emphasis="outline"
+          intent="neutral"
+          [icon]="phone() ? 'reload' : undefined"
+          [attr.aria-label]="phone() ? 'Jeter le brouillon' : null"
+          (click)="drop.emit()"
+          data-draft-drop
+        >
+          {{ phone() ? '' : 'Jeter le brouillon' }}
+        </button>
+      </div>
+    </fold-callout>
+  }
+  @case ('waiting') {
+    <fold-callout variant="warning" data-draft-waiting>
+      Un brouillon a été mis de côté pour ce client {{ label() }}. Le reprendre remplace le panier
+      en cours ; enregistrer le panier en cours remplace ce brouillon.
+      <button
+        actions
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        (click)="resume.emit()"
+        data-draft-resume
+      >
+        Reprendre le brouillon
+      </button>
+    </fold-callout>
+  }
+  @case ('unread') {
+    <fold-callout variant="warning" data-draft-unread>
+      Impossible de savoir si un brouillon existe pour ce client. En enregistrer un remplacerait
+      celui qui existe.
+      <button actions foldButton type="button" size="sm" emphasis="outline" (click)="retry.emit()">
+        Réessayer
+      </button>
+    </fold-callout>
+  }
+}
