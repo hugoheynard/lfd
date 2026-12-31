@@ -123,7 +123,7 @@ describe('AcheminementCommande — fenêtres générées par la zone', () => {
     const { fixture, asked, draft } = await courier(GENERATED);
 
     expect(asked).toEqual([{ postalCode: '73150', day: draft.requestedDate() }]);
-    expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+    expect(fixture.componentInstance['slots'].bookSlotOptions().map((o) => o.value)).toEqual([
       '06:00-07:00',
       '07:00-08:00',
     ]);
@@ -140,7 +140,7 @@ describe('AcheminementCommande — fenêtres générées par la zone', () => {
 
   it('envoie le créneau de la zone choisi', async () => {
     const { fixture, choice } = await courier(GENERATED);
-    fixture.componentInstance['onBookSlot']('07:00-08:00');
+    fixture.componentInstance['slots'].onBookSlot('07:00-08:00');
     fixture.detectChanges();
 
     expect(choice().window).toEqual({ start: '07:00', end: '08:00' });
@@ -162,7 +162,7 @@ describe('AcheminementCommande — fenêtres générées par la zone', () => {
       windowMode: 'deadline',
     });
 
-    expect(fixture.componentInstance['deadlineOptions']().map((o) => o.value)).toEqual([
+    expect(fixture.componentInstance['deadline'].deadlineOptions().map((o) => o.value)).toEqual([
       '07:00',
       '08:00',
     ]);
@@ -175,7 +175,7 @@ describe('AcheminementCommande — fenêtres générées par la zone', () => {
   it('une zone du commercial garde le créneau du carnet', async () => {
     const { fixture } = await courier({ zoneId: 'zone_73', source: 'commercial' });
 
-    expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+    expect(fixture.componentInstance['slots'].bookSlotOptions().map((o) => o.value)).toEqual([
       '07:25-07:30',
     ]);
   });
@@ -183,7 +183,7 @@ describe('AcheminementCommande — fenêtres générées par la zone', () => {
   it('une lecture en échec se lit comme une zone du commercial', async () => {
     const { fixture } = await courier('failure');
 
-    expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+    expect(fixture.componentInstance['slots'].bookSlotOptions().map((o) => o.value)).toEqual([
       '07:25-07:30',
     ]);
   });
@@ -202,11 +202,11 @@ describe('AcheminementCommande — adresse livrée à heure précise', () => {
   it('propose ses heures, même en zone générée, et envoie une fenêtre sans largeur', async () => {
     const { fixture, choice } = await courier(GENERATED, SLOT_MODE, exactAt(['07:00']));
 
-    expect(fixture.componentInstance['bookSlotOptions']()).toEqual([
+    expect(fixture.componentInstance['slots'].bookSlotOptions()).toEqual([
       { value: '07:00-07:00', label: 'à 7 h 00 précises' },
     ]);
     expect(choice().issue).toContain('heure précise');
-    fixture.componentInstance['onBookSlot']('07:00-07:00');
+    fixture.componentInstance['slots'].onBookSlot('07:00-07:00');
     fixture.detectChanges();
     expect(choice().window).toEqual({ start: '07:00', end: '07:00' });
     expect(choice().issue).toBeNull();
@@ -229,8 +229,8 @@ describe('AcheminementCommande — l’adresse libre d’un particulier (Hugo, 2
     const { fixture, choice } = await free();
     const { componentInstance: screen } = fixture;
 
-    expect(screen['deadlineOptions']().at(-1)?.label).toBe('Une autre heure…');
-    screen['onTypedDeadline']('18:30');
+    expect(screen['deadline'].deadlineOptions().at(-1)?.label).toBe('Une autre heure…');
+    screen['deadline'].onTypedDeadline('18:30');
     fixture.detectChanges();
     expect(choice().window).toEqual({ start: null, end: '18:30' });
     expect(choice().issue).toBeNull();
@@ -238,14 +238,14 @@ describe('AcheminementCommande — l’adresse libre d’un particulier (Hugo, 2
 
   it('à heure fixe, envoie une fenêtre sans largeur', async () => {
     const { fixture, choice } = await free();
-    fixture.componentInstance['onTiming']('exact');
+    fixture.componentInstance['courierWindow'].onTiming('exact');
     fixture.detectChanges();
     expect(choice().issue).toContain('Heure fixe');
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('[data-exact-time]'),
     ).not.toBeNull();
 
-    fixture.componentInstance['onTypedExact']('18:30');
+    fixture.componentInstance['slots'].onTypedExact('18:30');
     fixture.detectChanges();
     expect(choice().window).toEqual({ start: '18:30', end: '18:30' });
     expect(choice().issue).toBeNull();
@@ -253,9 +253,9 @@ describe('AcheminementCommande — l’adresse libre d’un particulier (Hugo, 2
 
   it('en créneau, se tape librement, hors de la grille de la zone', async () => {
     const { fixture, choice } = await free();
-    fixture.componentInstance['onTiming']('slot');
-    fixture.componentInstance['onTypedSlot']('start', '18:00');
-    fixture.componentInstance['onTypedSlot']('end', '18:30');
+    fixture.componentInstance['courierWindow'].onTiming('slot');
+    fixture.componentInstance['slots'].onTypedSlot('start', '18:00');
+    fixture.componentInstance['slots'].onTypedSlot('end', '18:30');
     fixture.detectChanges();
 
     expect(choice().window).toEqual({ start: '18:00', end: '18:30' });

@@ -93,7 +93,7 @@ function type(
   bound: 'start' | 'end',
   time: string,
 ): void {
-  fixture.componentInstance['onTypedSlot'](bound, time);
+  fixture.componentInstance['slots'].onTypedSlot(bound, time);
   fixture.detectChanges();
 }
 
@@ -110,7 +110,7 @@ describe('AcheminementCommande — le retrait d’une personne', () => {
     const { fixture, draft, last } = mount();
     draft.pickupId.set('labo');
     fixture.detectChanges();
-    expect(fixture.componentInstance['slotOptions']().map((slot) => slot.value)).toEqual([
+    expect(fixture.componentInstance['point'].slotOptions().map((slot) => slot.value)).toEqual([
       '08:00-09:00',
       '09:00-10:00',
     ]);
@@ -188,7 +188,7 @@ describe('AcheminementCommande — la livraison d’une personne', () => {
     fixture.detectChanges();
     expect(el.querySelector('[data-deadline]')).toBeNull();
     expect(last()?.issue).toBe('Heure limite de livraison à saisir.');
-    fixture.componentInstance['onTypedDeadline']('18:30');
+    fixture.componentInstance['deadline'].onTypedDeadline('18:30');
     fixture.detectChanges();
     expect(last()?.window).toEqual({ start: null, end: '18:30' });
   });
@@ -204,12 +204,15 @@ describe('AcheminementCommande — la livraison d’une personne', () => {
 
     draft.restore({ ...draft.snapshot(), window: { start: '10:00', end: '12:00' } });
     fixture.detectChanges();
-    expect(fixture.componentInstance['typedSlot']()).toEqual({ start: '10:00', end: '12:00' });
+    expect(fixture.componentInstance['slots'].typedSlot()).toEqual({
+      start: '10:00',
+      end: '12:00',
+    });
 
     type(fixture, 'end', '13:00');
     draft.reset();
     dictate(draft);
     fixture.detectChanges();
-    expect(fixture.componentInstance['typedSlot']()).toEqual({ start: '', end: '' });
+    expect(fixture.componentInstance['slots'].typedSlot()).toEqual({ start: '', end: '' });
   });
 });

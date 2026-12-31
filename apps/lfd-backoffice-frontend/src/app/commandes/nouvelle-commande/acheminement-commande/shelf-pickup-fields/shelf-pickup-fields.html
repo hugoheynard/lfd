@@ -1,0 +1,50 @@
+<!-- Le retrait boutique sur stock : le point dont on prend la vitrine, puis
+     l'heure que le client a dite — un créneau à venir, ou « à partir de ». -->
+@if (point().pickupOptions().length > 0) {
+  <fold-listbox
+    label="Point de retrait"
+    placeholder="Où le client retire-t-il ?"
+    [options]="point().pickupOptions()"
+    [value]="point().pickup()?.id ?? ''"
+    (selectionChange)="pointChange.emit($event)"
+    data-shelf-point
+  />
+}
+@if (point().pickup() !== null && point().slots().length > 0) {
+  <fold-view-toggle
+    class="ach-toggle"
+    ariaLabel="Heure de retrait"
+    [options]="shelf().shelfTimingOptions"
+    [value]="shelf().shelfTiming()"
+    (valueChange)="shelf().onShelfTiming($event)"
+    data-shelf-timing
+  />
+  @if (shelf().shelfTiming() === 'from') {
+    <fold-time
+      label="À partir de"
+      required
+      [hint]="shelf().fromHint()"
+      [value]="shelf().fromTime()"
+      (valueChange)="shelf().onFromTime($event)"
+      data-shelf-from
+    />
+  } @else {
+    <fold-listbox
+      label="Créneau de retrait"
+      required
+      placeholder="Quand le client passe-t-il ?"
+      [options]="shelf().shelfSlotOptions()"
+      [value]="shelf().shelfSlotChoice()"
+      (selectionChange)="shelf().onShelfSlot($event)"
+      data-shelf-slot
+    />
+  }
+} @else if (point().pickup() !== null) {
+  <p class="ach-line">
+    Ce point n’a aucune heure d’ouverture déclarée — aucune heure ne peut être convenue (Réglages ›
+    Sites).
+  </p>
+}
+<p class="ach-line" data-shelf-line>
+  Pris sur le stock de la vitrine aujourd’hui, mis de côté pour le client.
+</p>

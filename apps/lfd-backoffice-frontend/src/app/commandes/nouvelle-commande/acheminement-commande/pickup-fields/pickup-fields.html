@@ -1,0 +1,40 @@
+<!-- Toujours une liste, même à un seul point (Hugo, 2026-11-03) : le
+       vendeur doit voir qu'il choisit, et pouvoir prendre l'autre boutique
+       quand elle est ouverte aux pros. -->
+@if (point().pickupOptions().length > 0) {
+  <fold-listbox
+    label="Point de retrait"
+    placeholder="Où le client retire-t-il ?"
+    [options]="point().pickupOptions()"
+    [value]="point().pickup()?.id ?? ''"
+    (selectionChange)="pointChange.emit($event)"
+    data-pickup
+  />
+  @if (point().pickup(); as chosen) {
+    <!-- Au téléphone, l'adresse d'un point qu'on connaît saute (Hugo,
+           2026-11-28) : la hauteur manque, et le nom suffit. -->
+    <p class="ach-line ach-pickup-address">
+      {{ chosen.ligne1 }}, {{ chosen.codePostal }} {{ chosen.ville }}
+    </p>
+  }
+}
+
+<!-- 🔴 OBLIGATOIRE. Le premier créneau est pré-rempli pour que le prix
+       s'estime (Hugo, 2026-11-21), et DIT qu'il n'est qu'une proposition tant
+       qu'on ne l'a pas choisi : une heure suggérée ne doit pas se lire comme
+       un engagement du client. `required` marque le champ — le refus, lui,
+       vient de l'acheminement. -->
+@if (point().slots().length > 0) {
+  <fold-listbox
+    label="Créneau de retrait"
+    required
+    placeholder="Quand le client passe-t-il ?"
+    [hint]="point().slotHint()"
+    [options]="point().slotOptions()"
+    [value]="point().slotId()"
+    (selectionChange)="point().onSlot($event)"
+    data-slot
+  />
+} @else if (point().pickup() !== null) {
+  <p class="ach-line">{{ point().noSlotLine() }}</p>
+}

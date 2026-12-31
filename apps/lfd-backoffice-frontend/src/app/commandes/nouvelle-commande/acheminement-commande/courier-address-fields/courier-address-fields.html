@@ -1,0 +1,79 @@
+<!-- Le carnet de la société d'abord, la saisie ensuite. -->
+@if (addressBook()) {
+  <fold-listbox
+    label="Adresse de livraison"
+    [options]="address().addressOptions()"
+    [value]="address().addressId()"
+    (selectionChange)="addressChange.emit($event)"
+  />
+}
+
+@if (address().isNewAddress()) {
+  <label class="ach-field">
+    <span class="ach-label">Rue</span>
+    <input
+      type="text"
+      autocomplete="street-address"
+      placeholder="N° et rue"
+      [value]="address().address().ligne1"
+      (input)="onField('ligne1', $event)"
+      data-delivery-street
+    />
+  </label>
+  @if (complementAsked()) {
+    <label class="ach-field">
+      <span class="ach-label">Complément (facultatif)</span>
+      <input
+        type="text"
+        autocomplete="address-line2"
+        placeholder="Bâtiment, étage, code"
+        [value]="address().address().ligne2"
+        (input)="onField('ligne2', $event)"
+        data-delivery-complement
+      />
+    </label>
+  }
+  <div class="ach-row">
+    <label class="ach-field ach-field--cp">
+      <span class="ach-label">Code postal</span>
+      <input
+        type="text"
+        inputmode="numeric"
+        autocomplete="postal-code"
+        [value]="address().address().codePostal"
+        (input)="onField('codePostal', $event)"
+      />
+    </label>
+    <label class="ach-field">
+      <span class="ach-label">Ville</span>
+      <input
+        type="text"
+        autocomplete="address-level2"
+        [value]="address().address().ville"
+        (input)="onField('ville', $event)"
+      />
+    </label>
+  </div>
+
+  <!-- Un geste explicite : la commande peut très bien livrer une adresse de
+       passage, qui n'a rien à faire au carnet du compte. -->
+  @if (canKeepAddress()) {
+    <label class="ach-keep">
+      <input type="checkbox" [checked]="address().keepAddress()" (change)="onKeep($event)" />
+      <span>Enregistrer cette adresse au carnet du compte</span>
+    </label>
+  }
+} @else {
+  <p class="ach-line">
+    {{ address().address().ligne1 }}, {{ address().address().codePostal }}
+    {{ address().address().ville }}
+  </p>
+}
+
+@if (address().zoneLabel(); as zone) {
+  <p class="ach-line" data-zone>{{ zone }}</p>
+} @else if (zonesUnread()) {
+  <p class="ach-line" data-zones-unread>
+    Le secteur n’a pas pu être lu : la desserte et les frais seront vérifiés au calcul du montant.
+  </p>
+}

@@ -17,50 +17,13 @@
   font-size: var(--fold-text-sm);
 }
 
-.ach-field {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  gap: var(--fold-space-xs);
-
-  input {
-    padding: var(--fold-space-sm);
-    border: 1px solid var(--fold-color-border);
-    border-radius: var(--fold-radius-sm);
-    background: var(--fold-color-surface-card);
-    color: inherit;
-    font: inherit;
-  }
-}
-
-.ach-field--cp {
-  flex: 0 0 7rem;
-}
-
-.ach-row {
-  display: flex;
-  gap: var(--fold-space-sm);
-}
-
 .ach-label {
   color: var(--fold-color-text-muted);
   font-size: var(--fold-text-sm);
   font-weight: 500;
 }
 
-/* La case « garder au carnet » : sous les champs qu'elle concerne, et jamais
-   ailleurs — elle n'a de sens que sur une adresse dictée. */
-.ach-keep {
-  display: flex;
-  align-items: center;
-  gap: var(--fold-space-sm);
-  color: var(--fold-color-text-secondary);
-  font-size: var(--fold-text-sm);
-  cursor: pointer;
-}
-
-/* Lot L6 : « Retrait immédiat » à gauche, le groupe « Commande programmée » à
+/* « Retrait immédiat » à gauche, le groupe « Commande programmée » à
    droite — à parts égales (Hugo, 2026-11-03). Le panneau fait ~350 px au
    bureau, ~450 px sur iPad, trop peu pour les deux côte à côte sans défiler
    de côté : chacun prend alors toute la largeur, l'un sous l'autre. */
@@ -82,11 +45,4 @@
   flex-direction: column;
   gap: var(--fold-space-xs);
   min-width: 0;
-}
-
-/* Au téléphone, le nom du point suffit : son adresse saute (Hugo, 2026-11-28). */
-@media (max-width: 40rem) {
-  .ach-pickup-address {
-    display: none;
-  }
 }

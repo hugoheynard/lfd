@@ -1,14 +1,14 @@
 @if (!methodOffered()) {
   <!-- La commande ne peut que se retirer : aucun mode à choisir. -->
 } @else if (counterPlaceId() !== null) {
-  <!-- Lot L6 : d'abord la nature de la commande (tout de suite, ou pour une
+  <!-- D'abord la nature de la commande (tout de suite, ou pour une
        date), ensuite son acheminement. -->
   <div class="ach-entry">
     <fold-view-toggle
       activeStyle="accent"
       ariaLabel="Retrait immédiat"
       [options]="immediateOptions"
-      [value]="immediate() ? 'immediate' : ''"
+      [value]="nature.immediate() ? 'immediate' : ''"
       (valueChange)="onImmediate()"
       data-immediate
     />
@@ -17,8 +17,8 @@
       <fold-view-toggle
         activeStyle="accent"
         ariaLabel="Commande programmée"
-        [options]="methods()"
-        [value]="immediate() ? '' : method()"
+        [options]="nature.methods()"
+        [value]="nature.immediate() ? '' : nature.method()"
         (valueChange)="onMethod($event)"
         data-scheduled
       />
@@ -29,19 +29,19 @@
     class="ach-toggle"
     activeStyle="accent"
     ariaLabel="Mode d'acheminement"
-    [options]="methods()"
-    [value]="methodValue()"
+    [options]="nature.methods()"
+    [value]="nature.methodValue()"
     (valueChange)="onMethod($event)"
     data-method
   />
-  @if (shelfEntry()) {
+  @if (nature.shelfEntry()) {
     <!-- La commande sur stock, en deux temps : retrait au point, ou livraison
          depuis la vitrine du départ (Hugo, 2026-12-13). -->
     <fold-view-toggle
       class="ach-toggle"
       ariaLabel="Commande sur stock"
-      [options]="shelfModes()"
-      [value]="method()"
+      [options]="nature.shelfModes()"
+      [value]="nature.method()"
       (valueChange)="onShelfMode($event)"
       data-shelf-mode
     />
@@ -49,279 +49,41 @@
 }
 
 @if (methodOffered()) {
-  @if (deliveryClosedReason(); as reason) {
+  @if (nature.deliveryClosedReason(); as reason) {
     <p class="ach-line" data-delivery-closed>{{ reason }}</p>
   }
 }
 
-@if (isCourier()) {
-  <!-- Le carnet de la société d'abord, la saisie ensuite. -->
-  @if (addressBook()) {
-    <fold-listbox
-      label="Adresse de livraison"
-      [options]="addressOptions()"
-      [value]="addressId()"
-      (selectionChange)="onAddress($event)"
-    />
-  }
-
-  @if (isNewAddress()) {
-    <label class="ach-field">
-      <span class="ach-label">Rue</span>
-      <input
-        type="text"
-        autocomplete="street-address"
-        placeholder="N° et rue"
-        [value]="address().ligne1"
-        (input)="onField('ligne1', $event)"
-        data-delivery-street
-      />
-    </label>
-    @if (complementAsked()) {
-      <label class="ach-field">
-        <span class="ach-label">Complément (facultatif)</span>
-        <input
-          type="text"
-          autocomplete="address-line2"
-          placeholder="Bâtiment, étage, code"
-          [value]="address().ligne2"
-          (input)="onField('ligne2', $event)"
-          data-delivery-complement
-        />
-      </label>
-    }
-    <div class="ach-row">
-      <label class="ach-field ach-field--cp">
-        <span class="ach-label">Code postal</span>
-        <input
-          type="text"
-          inputmode="numeric"
-          autocomplete="postal-code"
-          [value]="address().codePostal"
-          (input)="onField('codePostal', $event)"
-        />
-      </label>
-      <label class="ach-field">
-        <span class="ach-label">Ville</span>
-        <input
-          type="text"
-          autocomplete="address-level2"
-          [value]="address().ville"
-          (input)="onField('ville', $event)"
-        />
-      </label>
-    </div>
-
-    <!-- Un geste explicite : la commande peut très bien livrer une adresse de
-         passage, qui n'a rien à faire au carnet du compte. -->
-    @if (canKeepAddress()) {
-      <label class="ach-keep">
-        <input type="checkbox" [checked]="keepAddress()" (change)="onKeep($event)" />
-        <span>Enregistrer cette adresse au carnet du compte</span>
-      </label>
-    }
-  } @else {
-    <p class="ach-line">{{ address().ligne1 }}, {{ address().codePostal }} {{ address().ville }}</p>
-  }
-
-  @if (zoneLabel(); as zone) {
-    <p class="ach-line" data-zone>{{ zone }}</p>
-  } @else if (zonesUnread()) {
-    <p class="ach-line" data-zones-unread>
-      Le secteur n’a pas pu être lu : la desserte et les frais seront vérifiés au calcul du montant.
-    </p>
-  }
-
-  @if (shelfDelivery()) {
+@if (nature.isCourier()) {
+  <app-courier-address-fields
+    [address]="address"
+    [addressBook]="addressBook()"
+    [canKeepAddress]="canKeepAddress()"
+    [complementAsked]="complementAsked()"
+    [zonesUnread]="zonesUnread()"
+    (addressChange)="onAddress($event)"
+  />
+  @if (nature.shelfDelivery()) {
     <!-- Le serveur fige la vitrine du départ : elle se lit, elle ne se choisit pas. -->
     <p class="ach-line" data-shelf-source>
       {{ shelfSourceLine() }}, livrée aujourd’hui — en vrac, sans colisage.
     </p>
   }
-
-  <!-- L'heure de livraison (CA3, CA1b) : une livraison ne part plus sans
-       fenêtre CHOISIE (2026-10-14). En échéance, on n'envoie aucun début ; en
-       créneau, on choisit parmi ceux du carnet, ou on le tape s'il n'en a pas. -->
-  @if (freeTiming()) {
-    <fold-view-toggle
-      activeStyle="accent"
-      ariaLabel="Comment l'heure est convenue"
-      [options]="timingOptions"
-      [value]="windowMode()"
-      (valueChange)="onTiming($event)"
-      data-timing
-    />
-  }
-  @if (windowMode() === 'deadline') {
-    @if (deadlineListed()) {
-      <fold-listbox
-        label="Échéance de livraison"
-        required
-        placeholder="Livré avant quelle heure ?"
-        [options]="deadlineOptions()"
-        [value]="deadlineChoice()"
-        (selectionChange)="onDeadline($event)"
-        data-deadline
-      />
-    }
-    @if (otherDeadline()) {
-      <fold-time
-        label="Livré avant"
-        required
-        [value]="typedDeadline()"
-        (valueChange)="onTypedDeadline($event)"
-        data-deadline-other
-      />
-    }
-  } @else if (bookSlotOptions().length > 0) {
-    <!-- Les créneaux du carnet ce jour-là (CA3b), ou ceux de la zone quand elle
-         les génère : la commande en porte un, choisi. -->
-    <fold-listbox
-      [label]="windowMode() === 'exact' ? 'Heure de livraison' : 'Créneau de livraison'"
-      required
-      [placeholder]="slotPlaceholder()"
-      [options]="bookSlotOptions()"
-      [value]="bookSlotChoice()"
-      (selectionChange)="onBookSlot($event)"
-      data-book-slot
-    />
-  } @else if (freeTiming() && windowMode() === 'exact') {
-    <fold-time
-      label="Livré à"
-      required
-      [value]="typedExact()"
-      (valueChange)="onTypedExact($event)"
-      data-exact-time
-    />
-  } @else if (windowMode() === 'exact') {
-    <p class="ach-line" data-exact-none>
-      Cette adresse est livrée à heure précise, et n’a aucune heure ce jour-là.
-    </p>
-  } @else if (zoneGrid() !== null) {
-    <!-- Zone générée sans créneau ce jour-là : rien à taper, le serveur
-         refuserait toute heure hors de la grille. -->
-    <p class="ach-line" data-zone-no-slot>
-      La zone ne propose aucun créneau de livraison ce jour-là.
-    </p>
-  } @else if (!freeTimeAllowed()) {
-    <p class="ach-line" data-shelf-no-window>
-      Plus aucune heure à venir inscrite sur cette adresse aujourd’hui.
-    </p>
-  } @else {
-    <div class="ach-row">
-      <fold-time
-        label="Livré à partir de"
-        required
-        [value]="typedSlot().start"
-        (valueChange)="onTypedSlot('start', $event)"
-        data-slot-start
-      />
-      <fold-time
-        label="Livré avant"
-        required
-        [value]="typedSlot().end"
-        (valueChange)="onTypedSlot('end', $event)"
-        data-slot-end
-      />
-    </div>
-  }
-} @else if (immediate()) {
-  @if (counterPoint(); as point) {
+  <app-courier-window-fields
+    [window]="courierWindow"
+    [timing]="timing"
+    [deadline]="deadline"
+    [slots]="slots"
+  />
+} @else if (nature.immediate()) {
+  @if (point.counterPoint(); as counter) {
     <p class="ach-line" data-immediate-line>
-      Retrait à <strong>{{ point.label || point.ville }}</strong
-      >, aujourd’hui{{ immediateSlot() }}, pris sur le stock de la vitrine.
+      Retrait à <strong>{{ counter.label || counter.ville }}</strong
+      >, aujourd’hui{{ point.immediateSlot() }}, pris sur le stock de la vitrine.
     </p>
   }
-} @else if (shelfEntry()) {
-  <!-- Le retrait boutique sur stock : le point dont on prend la vitrine, puis
-       l'heure que le client a dite — un créneau à venir, ou « à partir de ». -->
-  @if (pickupOptions().length > 0) {
-    <fold-listbox
-      label="Point de retrait"
-      placeholder="Où le client retire-t-il ?"
-      [options]="pickupOptions()"
-      [value]="pickup()?.id ?? ''"
-      (selectionChange)="onPickup($event)"
-      data-shelf-point
-    />
-  }
-  @if (pickup() !== null && slots().length > 0) {
-    <fold-view-toggle
-      class="ach-toggle"
-      ariaLabel="Heure de retrait"
-      [options]="shelfTimingOptions"
-      [value]="shelfTiming()"
-      (valueChange)="onShelfTiming($event)"
-      data-shelf-timing
-    />
-    @if (shelfTiming() === 'from') {
-      <fold-time
-        label="À partir de"
-        required
-        [hint]="fromHint()"
-        [value]="fromTime()"
-        (valueChange)="onFromTime($event)"
-        data-shelf-from
-      />
-    } @else {
-      <fold-listbox
-        label="Créneau de retrait"
-        required
-        placeholder="Quand le client passe-t-il ?"
-        [options]="shelfSlotOptions()"
-        [value]="shelfSlotChoice()"
-        (selectionChange)="onShelfSlot($event)"
-        data-shelf-slot
-      />
-    }
-  } @else if (pickup() !== null) {
-    <p class="ach-line">
-      Ce point n’a aucune heure d’ouverture déclarée — aucune heure ne peut être convenue (Réglages
-      › Sites).
-    </p>
-  }
-  <p class="ach-line" data-shelf-line>
-    Pris sur le stock de la vitrine aujourd’hui, mis de côté pour le client.
-  </p>
+} @else if (nature.shelfEntry()) {
+  <app-shelf-pickup-fields [point]="point" [shelf]="shelf" (pointChange)="onPickup($event)" />
 } @else {
-  <!-- Toujours une liste, même à un seul point (Hugo, 2026-11-03) : le
-       vendeur doit voir qu'il choisit, et pouvoir prendre l'autre boutique
-       quand elle est ouverte aux pros. -->
-  @if (pickupOptions().length > 0) {
-    <fold-listbox
-      label="Point de retrait"
-      placeholder="Où le client retire-t-il ?"
-      [options]="pickupOptions()"
-      [value]="pickup()?.id ?? ''"
-      (selectionChange)="onPickup($event)"
-      data-pickup
-    />
-    @if (pickup(); as chosen) {
-      <!-- Au téléphone, l'adresse d'un point qu'on connaît saute (Hugo,
-           2026-11-28) : la hauteur manque, et le nom suffit. -->
-      <p class="ach-line ach-pickup-address">
-        {{ chosen.ligne1 }}, {{ chosen.codePostal }} {{ chosen.ville }}
-      </p>
-    }
-  }
-
-  <!-- 🔴 OBLIGATOIRE. Le premier créneau est pré-rempli pour que le prix
-       s'estime (Hugo, 2026-11-21), et DIT qu'il n'est qu'une proposition tant
-       qu'on ne l'a pas choisi : une heure suggérée ne doit pas se lire comme
-       un engagement du client. `required` marque le champ — le refus, lui,
-       vient de l'acheminement. -->
-  @if (slots().length > 0) {
-    <fold-listbox
-      label="Créneau de retrait"
-      required
-      placeholder="Quand le client passe-t-il ?"
-      [hint]="slotHint()"
-      [options]="slotOptions()"
-      [value]="slotId()"
-      (selectionChange)="onSlot($event)"
-      data-slot
-    />
-  } @else if (pickup() !== null) {
-    <p class="ach-line">{{ noSlotLine() }}</p>
-  }
+  <app-pickup-fields [point]="point" (pointChange)="onPickup($event)" />
 }

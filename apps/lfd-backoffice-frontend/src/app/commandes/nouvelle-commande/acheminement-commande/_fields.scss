@@ -1,0 +1,19 @@
+/* Ce que les champs de l'acheminement partagent. Chaque groupe s'efface de la mise en
+   page (`display: contents`) : ses champs s'alignent dans la colonne du parent. */
+:host {
+  display: contents;
+}
+
+/* Le point de retrait, l'adresse retenue ou le secteur : une phrase, pas un
+   champ — il n'y a rien à y choisir quand il n'y a qu'une réponse. */
+.ach-line {
+  margin: 0;
+  color: var(--fold-color-text-secondary);
+  font-size: var(--fold-text-sm);
+}
+
+.ach-label {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+  font-weight: 500;
+}

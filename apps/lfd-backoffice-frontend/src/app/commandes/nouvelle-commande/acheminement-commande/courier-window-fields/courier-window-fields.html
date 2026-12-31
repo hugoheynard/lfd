@@ -1,0 +1,86 @@
+<!-- L'heure de livraison (CA3, CA1b) : une livraison ne part plus sans
+     fenêtre CHOISIE (2026-10-14). En échéance, on n'envoie aucun début ; en
+     créneau, on choisit parmi ceux du carnet, ou on le tape s'il n'en a pas. -->
+@if (timing().freeTiming()) {
+  <fold-view-toggle
+    activeStyle="accent"
+    ariaLabel="Comment l'heure est convenue"
+    [options]="timing().timingOptions"
+    [value]="timing().windowMode()"
+    (valueChange)="window().onTiming($event)"
+    data-timing
+  />
+}
+@if (timing().windowMode() === 'deadline') {
+  @if (deadline().deadlineListed()) {
+    <fold-listbox
+      label="Échéance de livraison"
+      required
+      placeholder="Livré avant quelle heure ?"
+      [options]="deadline().deadlineOptions()"
+      [value]="deadline().deadlineChoice()"
+      (selectionChange)="deadline().onDeadline($event)"
+      data-deadline
+    />
+  }
+  @if (deadline().otherDeadline()) {
+    <fold-time
+      label="Livré avant"
+      required
+      [value]="deadline().typedDeadline()"
+      (valueChange)="deadline().onTypedDeadline($event)"
+      data-deadline-other
+    />
+  }
+} @else if (slots().bookSlotOptions().length > 0) {
+  <!-- Les créneaux du carnet ce jour-là (CA3b), ou ceux de la zone quand elle
+       les génère : la commande en porte un, choisi. -->
+  <fold-listbox
+    [label]="timing().windowMode() === 'exact' ? 'Heure de livraison' : 'Créneau de livraison'"
+    required
+    [placeholder]="slots().slotPlaceholder()"
+    [options]="slots().bookSlotOptions()"
+    [value]="slots().bookSlotChoice()"
+    (selectionChange)="slots().onBookSlot($event)"
+    data-book-slot
+  />
+} @else if (timing().freeTiming() && timing().windowMode() === 'exact') {
+  <fold-time
+    label="Livré à"
+    required
+    [value]="slots().typedExact()"
+    (valueChange)="slots().onTypedExact($event)"
+    data-exact-time
+  />
+} @else if (timing().windowMode() === 'exact') {
+  <p class="ach-line" data-exact-none>
+    Cette adresse est livrée à heure précise, et n’a aucune heure ce jour-là.
+  </p>
+} @else if (timing().zoneGrid() !== null) {
+  <!-- Zone générée sans créneau ce jour-là : rien à taper, le serveur
+       refuserait toute heure hors de la grille. -->
+  <p class="ach-line" data-zone-no-slot>
+    La zone ne propose aucun créneau de livraison ce jour-là.
+  </p>
+} @else if (!timing().freeTimeAllowed()) {
+  <p class="ach-line" data-shelf-no-window>
+    Plus aucune heure à venir inscrite sur cette adresse aujourd’hui.
+  </p>
+} @else {
+  <div class="ach-row">
+    <fold-time
+      label="Livré à partir de"
+      required
+      [value]="slots().typedSlot().start"
+      (valueChange)="slots().onTypedSlot('start', $event)"
+      data-slot-start
+    />
+    <fold-time
+      label="Livré avant"
+      required
+      [value]="slots().typedSlot().end"
+      (valueChange)="slots().onTypedSlot('end', $event)"
+      data-slot-end
+    />
+  </div>
+}

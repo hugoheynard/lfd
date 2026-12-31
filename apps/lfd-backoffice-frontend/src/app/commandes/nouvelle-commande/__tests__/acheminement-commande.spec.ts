@@ -116,23 +116,12 @@ function choiceOf(options: {
     type Field = 'ligne1' | 'codePostal' | 'ville';
     const fields: readonly Field[] = ['ligne1', 'codePostal', 'ville'];
     for (const field of fields) {
-      // Un vrai élément et un vrai événement : `onField` lit `event.target`, et le
-      // simuler par un littéral aurait demandé un cast que le dépôt interdit.
-      const input = document.createElement('input');
-      input.value = dictated[field];
-      input.addEventListener('input', (event) =>
-        fixture.componentInstance['onField'](field, event),
-      );
-      input.dispatchEvent(new Event('input'));
+      fixture.componentInstance['address'].patch(field, dictated[field]);
     }
     fixture.detectChanges();
   }
   if (options.keep === true) {
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.checked = true;
-    box.addEventListener('change', (event) => fixture.componentInstance['onKeep'](event));
-    box.dispatchEvent(new Event('change'));
+    fixture.componentInstance['address'].keep(true);
     fixture.detectChanges();
   }
   if (last === null) {
@@ -231,7 +220,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
     it('🔴 n’en retient AUCUN à plusieurs, et demande de choisir', () => {
       const fixture = mount([LABO, VILLAGE]);
 
-      expect(fixture.componentInstance['pickup']()).toBeNull();
+      expect(fixture.componentInstance['point'].pickup()).toBeNull();
       expect(fixture.componentInstance['choice']().pickupAddressId).toBeNull();
       expect(fixture.componentInstance['choice']().issue).toContain(
         'Choisissez le point de retrait',
@@ -241,18 +230,18 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
     it('retient le point préféré du client parmi plusieurs', () => {
       const fixture = mount([LABO, VILLAGE], 'pick_2');
 
-      expect(fixture.componentInstance['pickup']()?.id).toBe('pick_2');
+      expect(fixture.componentInstance['point'].pickup()?.id).toBe('pick_2');
     });
 
     it('ignore un point préféré absent de la liste servie', () => {
-      expect(mount([VILLAGE], 'pick_1').componentInstance['pickup']()?.id).toBe('pick_2');
+      expect(mount([VILLAGE], 'pick_1').componentInstance['point'].pickup()?.id).toBe('pick_2');
     });
 
     it('ne filtre plus lui-même : il propose ce que le serveur sert', () => {
       const shop: PickupAddressView = { ...VILLAGE, pickupAudiences: { b2b: false, b2c: true } };
       const fixture = mount([LABO, shop]);
 
-      expect(fixture.componentInstance['pickupOptions']().map((o) => o.value)).toEqual([
+      expect(fixture.componentInstance['point'].pickupOptions().map((o) => o.value)).toEqual([
         'pick_1',
         'pick_2',
       ]);
@@ -318,7 +307,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
     }
 
     const courierDisabled = (fixture: ComponentFixture<AcheminementCommande>): boolean =>
-      fixture.componentInstance['methods']().find((option) => option.value === 'delivery')
+      fixture.componentInstance['nature'].methods().find((option) => option.value === 'delivery')
         ?.disabled === true;
 
     it('propose le coursier quand la livraison est ouverte à la clientèle', () => {
@@ -389,17 +378,17 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
 
     it('dit que le créneau pré-rempli n’est qu’une proposition, jusqu’au choix', () => {
       const fixture = mount([OUVERT]);
-      expect(fixture.componentInstance['slotHint']()).toContain('Proposé');
+      expect(fixture.componentInstance['point'].slotHint()).toContain('Proposé');
 
-      fixture.componentInstance['onSlot']('06:00-06:30');
+      fixture.componentInstance['point'].onSlot('06:00-06:30');
       fixture.detectChanges();
 
-      expect(fixture.componentInstance['slotHint']()).toBeUndefined();
+      expect(fixture.componentInstance['point'].slotHint()).toBeUndefined();
     });
 
     it('retient la tranche choisie, bornes comprises', () => {
       const fixture = mount([OUVERT]);
-      fixture.componentInstance['onSlot']('05:00-06:00');
+      fixture.componentInstance['point'].onSlot('05:00-06:00');
       fixture.detectChanges();
 
       expect(fixture.componentInstance['choice']().window).toEqual({
@@ -416,7 +405,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
       // retard de rien.
       const fixture = mount([OUVERT]);
 
-      const values = fixture.componentInstance['slotOptions']().map((option) => option.value);
+      const values = fixture.componentInstance['point'].slotOptions().map((option) => option.value);
       expect(values).toEqual(['05:00-06:00', '06:00-06:30', '07:00-08:00', '08:00-09:00']);
     });
 
@@ -424,9 +413,9 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
       // La sentinelle disparue traînerait dans un gabarit ou un brouillon ; la
       // laisser remettre la tranche à `null` rouvrirait l'échappatoire.
       const fixture = mount([OUVERT]);
-      fixture.componentInstance['onSlot']('05:00-06:00');
+      fixture.componentInstance['point'].onSlot('05:00-06:00');
       fixture.detectChanges();
-      fixture.componentInstance['onSlot']('__none__');
+      fixture.componentInstance['point'].onSlot('__none__');
       fixture.detectChanges();
 
       expect(fixture.componentInstance['choice']().window).toEqual({
@@ -448,7 +437,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
       const fixture = mount([OUVERT, village]);
       fixture.componentInstance['onPickup'](OUVERT.id);
       fixture.detectChanges();
-      fixture.componentInstance['onSlot']('05:00-06:00');
+      fixture.componentInstance['point'].onSlot('05:00-06:00');
       fixture.detectChanges();
 
       fixture.componentInstance['onPickup']('pick_2');
@@ -520,7 +509,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
     it('propose les échéances de l’adresse, puis une autre heure', () => {
       const fixture = courier([DEADLINES]);
 
-      expect(fixture.componentInstance['deadlineOptions']()).toEqual([
+      expect(fixture.componentInstance['deadline'].deadlineOptions()).toEqual([
         { value: '06:00', label: 'avant 6 h 00' },
         { value: '11:00', label: 'avant 11 h 00' },
         { value: '__other__', label: 'Une autre heure…' },
@@ -529,7 +518,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
 
     it('🔴 une échéance choisie part SANS début', () => {
       const fixture = courier([DEADLINES]);
-      fixture.componentInstance['onDeadline']('11:00');
+      fixture.componentInstance['deadline'].onDeadline('11:00');
       fixture.detectChanges();
 
       expect(choice(fixture).window).toEqual({ start: null, end: '11:00' });
@@ -538,18 +527,18 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
 
     it('accepte une autre heure que celles de l’adresse', () => {
       const fixture = courier([DEADLINES]);
-      fixture.componentInstance['onDeadline']('__other__');
-      fixture.componentInstance['onTypedDeadline']('09:15');
+      fixture.componentInstance['deadline'].onDeadline('__other__');
+      fixture.componentInstance['deadline'].onTypedDeadline('09:15');
       fixture.detectChanges();
 
-      expect(fixture.componentInstance['deadlineChoice']()).toBe('__other__');
+      expect(fixture.componentInstance['deadline'].deadlineChoice()).toBe('__other__');
       expect(choice(fixture).window).toEqual({ start: null, end: '09:15' });
     });
 
     it('suit le réglage général quand l’adresse en hérite', () => {
       const fixture = courier([ADRESSE], { ...OPEN_TO_ALL, windowMode: 'deadline' });
 
-      expect(fixture.componentInstance['windowMode']()).toBe('deadline');
+      expect(fixture.componentInstance['timing'].windowMode()).toBe('deadline');
       expect(choice(fixture).issue).toContain('Échéance de livraison à choisir');
     });
 
@@ -559,8 +548,8 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
 
       expect(choice(fixture).window).toBeNull();
       expect(choice(fixture).issue).toContain('Créneau de livraison à choisir');
-      const [only] = fixture.componentInstance['bookSlotOptions']();
-      fixture.componentInstance['onBookSlot'](only?.value ?? '');
+      const [only] = fixture.componentInstance['slots'].bookSlotOptions();
+      fixture.componentInstance['slots'].onBookSlot(only?.value ?? '');
       fixture.detectChanges();
       expect(choice(fixture).window).not.toBeNull();
       expect(choice(fixture).issue).toBeNull();
@@ -572,11 +561,11 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
         specs: { ...ADRESSE.specs, slotList: { mode: 'everyday', slots: [] } },
       };
       const fixture = courier([bare]);
-      fixture.componentInstance['onTypedSlot']('start', '07:00');
+      fixture.componentInstance['slots'].onTypedSlot('start', '07:00');
       fixture.detectChanges();
       expect(choice(fixture).issue).toContain('Créneau de livraison à convenir');
 
-      fixture.componentInstance['onTypedSlot']('end', '08:30');
+      fixture.componentInstance['slots'].onTypedSlot('end', '08:30');
       fixture.detectChanges();
       expect(choice(fixture).window).toEqual({ start: '07:00', end: '08:30' });
       expect(choice(fixture).issue).toBeNull();
@@ -600,7 +589,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
       it('réclame un choix parmi les créneaux de l’adresse', () => {
         const fixture = courier([MANY]);
 
-        expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+        expect(fixture.componentInstance['slots'].bookSlotOptions().map((o) => o.value)).toEqual([
           '07:00-08:00',
           '18:00-19:00',
         ]);
@@ -610,7 +599,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
 
       it('envoie le créneau choisi, bornes comprises', () => {
         const fixture = courier([MANY]);
-        fixture.componentInstance['onBookSlot']('18:00-19:00');
+        fixture.componentInstance['slots'].onBookSlot('18:00-19:00');
         fixture.detectChanges();
 
         expect(choice(fixture).window).toEqual({ start: '18:00', end: '19:00' });
@@ -628,12 +617,12 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
         };
         const fixture = courier([one]);
 
-        expect(fixture.componentInstance['bookSlotOptions']().map((o) => o.value)).toEqual([
+        expect(fixture.componentInstance['slots'].bookSlotOptions().map((o) => o.value)).toEqual([
           '18:00-19:00',
         ]);
         expect(choice(fixture).window).toBeNull();
         expect(choice(fixture).issue).toContain('Créneau de livraison à choisir');
-        fixture.componentInstance['onBookSlot']('18:00-19:00');
+        fixture.componentInstance['slots'].onBookSlot('18:00-19:00');
         fixture.detectChanges();
         expect(choice(fixture).window).toEqual({ start: '18:00', end: '19:00' });
       });
@@ -657,10 +646,10 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
       };
       const fixture = courier([single]);
 
-      expect(fixture.componentInstance['deadlineChoice']()).toBe('');
+      expect(fixture.componentInstance['deadline'].deadlineChoice()).toBe('');
       expect(choice(fixture).window).toBeNull();
       expect(choice(fixture).issue).toContain('Échéance de livraison à choisir');
-      fixture.componentInstance['onDeadline']('06:00');
+      fixture.componentInstance['deadline'].onDeadline('06:00');
       fixture.detectChanges();
       expect(choice(fixture).window).toEqual({ start: null, end: '06:00' });
     });
@@ -668,7 +657,7 @@ describe("le sélecteur d'acheminement de la saisie staff", () => {
     it('changer d’adresse efface l’échéance choisie', () => {
       const other: DeliveryAddressView = { ...DEADLINES, id: 'addr_2', isDefault: false };
       const fixture = courier([DEADLINES, other]);
-      fixture.componentInstance['onDeadline']('06:00');
+      fixture.componentInstance['deadline'].onDeadline('06:00');
       fixture.componentInstance['onAddress']('addr_2');
       fixture.detectChanges();
 
@@ -860,8 +849,8 @@ describe('AcheminementCommande — commande sur stock, en retrait', () => {
   it('« à partir de » va de l’heure tapée à la fermeture du point', () => {
     const { fixture, draft, last } = mountShelf();
     enterShelf(fixture, 'pick_all_day');
-    fixture.componentInstance['onShelfTiming']('from');
-    fixture.componentInstance['onFromTime']('23:00');
+    fixture.componentInstance['shelf'].onShelfTiming('from');
+    fixture.componentInstance['shelf'].onFromTime('23:00');
     fixture.detectChanges();
 
     expect(draft.window()).toEqual({ start: '23:00', end: '23:59' });
@@ -876,8 +865,8 @@ describe('AcheminementCommande — commande sur stock, en retrait', () => {
   it('refuse une heure où le point est fermé, en la nommant', () => {
     const { fixture, draft, last } = mountShelf();
     enterShelf(fixture, 'pick_daytime');
-    fixture.componentInstance['onShelfTiming']('from');
-    fixture.componentInstance['onFromTime']('21:00');
+    fixture.componentInstance['shelf'].onShelfTiming('from');
+    fixture.componentInstance['shelf'].onFromTime('21:00');
     fixture.detectChanges();
 
     expect(draft.window()).toBeNull();
@@ -887,8 +876,8 @@ describe('AcheminementCommande — commande sur stock, en retrait', () => {
   it('« à partir de » se rejuge quand on change de point', () => {
     const { fixture, draft } = mountShelf();
     enterShelf(fixture, 'pick_all_day');
-    fixture.componentInstance['onShelfTiming']('from');
-    fixture.componentInstance['onFromTime']('21:00');
+    fixture.componentInstance['shelf'].onShelfTiming('from');
+    fixture.componentInstance['shelf'].onFromTime('21:00');
     fixture.componentInstance['onPickup']('pick_daytime');
     fixture.detectChanges();
 
@@ -991,10 +980,10 @@ describe('AcheminementCommande — commande sur stock, en livraison', () => {
     atTwoPm();
     const { fixture, last } = mountDelivery();
 
-    expect(fixture.componentInstance['deadlineOptions']().map((option) => option.value)).toEqual([
-      '18:00',
-    ]);
-    fixture.componentInstance['onDeadline']('18:00');
+    expect(
+      fixture.componentInstance['deadline'].deadlineOptions().map((option) => option.value),
+    ).toEqual(['18:00']);
+    fixture.componentInstance['deadline'].onDeadline('18:00');
     fixture.detectChanges();
     expect(last()).toMatchObject({ window: { start: null, end: '18:00' }, issue: null });
   });
@@ -1014,17 +1003,16 @@ describe('AcheminementCommande — commande sur stock, en livraison', () => {
     atTwoPm();
     const { fixture, last } = mountDelivery({ audience: 'b2c' });
 
-    expect(fixture.componentInstance['deadlineOptions']().map((option) => option.value)).toEqual([
-      '18:00',
-      '__other__',
-    ]);
-    fixture.componentInstance['onDeadline']('__other__');
-    fixture.componentInstance['onTypedDeadline']('13:00');
+    expect(
+      fixture.componentInstance['deadline'].deadlineOptions().map((option) => option.value),
+    ).toEqual(['18:00', '__other__']);
+    fixture.componentInstance['deadline'].onDeadline('__other__');
+    fixture.componentInstance['deadline'].onTypedDeadline('13:00');
     fixture.detectChanges();
     expect(last()?.window).toBeNull();
     expect(last()?.issue).toContain('déjà passée');
 
-    fixture.componentInstance['onTypedDeadline']('16:30');
+    fixture.componentInstance['deadline'].onTypedDeadline('16:30');
     fixture.detectChanges();
     expect(last()).toMatchObject({ window: { start: null, end: '16:30' }, issue: null });
   });
@@ -1032,7 +1020,7 @@ describe('AcheminementCommande — commande sur stock, en livraison', () => {
   it('revenir au retrait garde la commande sur stock et efface l’heure de livraison', () => {
     atTwoPm();
     const { fixture, draft } = mountDelivery();
-    fixture.componentInstance['onDeadline']('18:00');
+    fixture.componentInstance['deadline'].onDeadline('18:00');
     fixture.componentInstance['onShelfMode']('pickup');
     fixture.detectChanges();
 
