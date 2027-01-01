@@ -1,5 +1,8 @@
 # Plan — le récap des factures, une liste lisible pour le comptable (2026-12-07)
 
+> ⚠️ **Remplacé en partie le 2027-01-01** : la page s'ouvre sur un mois, la liste continue est
+> « Tous les mois ». Voir [la refonte](refonte-recap-des-factures/README.md).
+
 📐 Plan, doc-first. Demandé par Hugo le 2026-12-07 : « une seule liste en
 infinite scroll, load more, où la date devient un filtre, le moyen de
 paiement aussi ; par défaut carte bancaire ne peut pas être impayée » — « un

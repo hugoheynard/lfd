@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Récap des factures — proposition</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              Inter,
+              system-ui,
+              -apple-system,
+              "Segoe UI",
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          button,
+          input,
+          select {
+            font: inherit;
+            color: inherit;
+          }
+          .num {
+            font-variant-numeric: tabular-nums;
+          }
+          .t {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: clip;
+            font-size: 13.5px;
+          }
+          .t th {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fafafa;
+            white-space: nowrap;
+          }
+          .t td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0f1f3;
+            vertical-align: middle;
+          }
+          .t tbody tr:hover td {
+            background: #fafbfd;
+          }
+          .t tbody tr.sel td {
+            background: #eef2ff;
+          }
+          .t tfoot td {
+            padding: 12px 14px;
+            border-top: 1px solid #d1d5db;
+            background: #fafafa;
+            font-weight: 600;
+          }
+          .fld {
+            height: 36px;
+            box-sizing: border-box;
+            padding: 0 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            font-size: 13.5px;
+          }
+          .sec {
+            height: 36px;
+            padding: 0 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            color: #1e3a8a;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+          }
+          .sec:hover {
+            border-color: #1e3a8a;
+          }
+          .pri {
+            height: 36px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 6px;
+            background: #1e3a8a;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+          }
+          .ico {
+            width: 32px;
+            height: 32px;
+            display: inline-grid;
+            place-items: center;
+            border: 0;
+            border-radius: 6px;
+            background: none;
+            color: #6b7280;
+            cursor: pointer;
+          }
+          .ico:hover {
+            background: #f1f3f7;
+            color: #1e3a8a;
+          }
+          .chip {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+          }
+          .menu {
+            position: absolute;
+            right: 0;
+            top: 36px;
+            z-index: 30;
+            min-width: 220px;
+            padding: 6px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 12px 32px -12px rgba(17, 24, 39, 0.3);
+          }
+          .mi {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: 6px;
+            background: none;
+            cursor: pointer;
+          }
+          .mi:hover {
+            background: #f3f4f6;
+          }
+          input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #1e3a8a;
+            margin: 0;
+            cursor: pointer;
+          }
+          button:focus-visible,
+          select:focus-visible,
+          input:focus-visible {
+            outline: 2px solid #1e3a8a;
+            outline-offset: 1px;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          min-height: 1420px;
+          background: #f6f7f9;
+          color: #111827;
+          font-size: 14px;
+          line-height: 1.5;
+        "
+      >
+        <sc-if value="{{anyOpen}}" hint-placeholder-val="{{false}}"
+          ><button
+            aria-label="Fermer"
+            onClick="{{closeAll}}"
+            style="
+              position: fixed;
+              inset: 0;
+              z-index: 20;
+              border: 0;
+              background: transparent;
+              cursor: default;
+            "
+          ></button
+        ></sc-if>
+
+        <div
+          style="
+            background: #121826;
+            color: #fff;
+            padding: 12px max(2.5vw, 16px);
+            font-size: 16px;
+            letter-spacing: 0.02em;
+          "
+        >
+          <b>LFC PRO</b> <span style="color: #9aa3b5">/ RÉCAP DES FACTURES</span>
+        </div>
+
+        <div
+          style="
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px max(2.5vw, 16px) 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              align-items: flex-end;
+              gap: 16px;
+            "
+          >
+            <div style="max-width: 680px">
+              <h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em">
+                Récap des factures
+              </h1>
+              <p style="margin: 4px 0 0; color: #4b5563">
+                Factures et avoirs émis sur le mois. Une facture est considérée payée sauf rejet
+                bancaire non résolu ou déclaration d’impayé. Tout est conservé à l’historique.
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+              <label
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  color: #4b5563;
+                  font-size: 13px;
+                "
+                >Entité<select class="fld" aria-label="Entité émettrice">
+                  <option>CrazEATivity</option>
+                </select></label
+              >
+              <div
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  border: 1px solid #d1d5db;
+                  border-radius: 6px;
+                  background: #fff;
+                  height: 36px;
+                "
+              >
+                <button class="ico" aria-label="Mois précédent" onClick="{{prevMonth}}">‹</button>
+                <span class="num" style="min-width: 120px; text-align: center; font-weight: 600"
+                  >{{monthLabel}}</span
+                >
+                <button class="ico" aria-label="Mois suivant" onClick="{{nextMonth}}">›</button>
+              </div>
+              <button class="sec" onClick="{{exportMonth}}">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11"></path></svg
+                >Export comptable
+              </button>
+            </div>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+              background: #fff;
+              border: 1px solid #e5e7eb;
+              border-radius: 8px;
+            "
+          >
+            <div style="padding: 16px 20px; border-right: 1px solid #f0f1f3">
+              <p style="margin: 0; font-size: 12px; color: #6b7280">Pièces émises</p>
+              <p class="num" style="margin: 2px 0 0; font-size: 24px; font-weight: 600">{{k.n}}</p>
+              <p style="margin: 0; font-size: 12px; color: #6b7280">{{k.nSub}}</p>
+            </div>
+            <div style="padding: 16px 20px; border-right: 1px solid #f0f1f3">
+              <p style="margin: 0; font-size: 12px; color: #6b7280">Net TTC</p>
+              <p class="num" style="margin: 2px 0 0; font-size: 24px; font-weight: 600">
+                {{k.net}}
+              </p>
+              <p style="margin: 0; font-size: 12px; color: #6b7280">factures moins avoirs</p>
+            </div>
+            <div style="padding: 16px 20px; border-right: 1px solid #f0f1f3">
+              <p style="margin: 0; font-size: 12px; color: #6b7280">Encaissé ou à l’échéance</p>
+              <p class="num" style="margin: 2px 0 0; font-size: 24px; font-weight: 600">
+                {{k.paid}}
+              </p>
+              <p style="margin: 0; font-size: 12px; color: #166534">{{k.paidPct}}</p>
+            </div>
+            <div style="padding: 16px 20px">
+              <p style="margin: 0; font-size: 12px; color: #6b7280">Impayé</p>
+              <p class="num" style="{{k.unpaidStyle}}">{{k.unpaid}}</p>
+              <p style="margin: 0; font-size: 12px; color: #6b7280">{{k.unpaidSub}}</p>
+            </div>
+            <div
+              style="grid-column: 1 / -1; padding: 14px 20px 16px; border-top: 1px solid #f0f1f3"
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  font-size: 12px;
+                  color: #6b7280;
+                  margin-bottom: 6px;
+                "
+              >
+                <span>Répartition du net par moyen de paiement</span
+                ><span class="num">{{k.net}}</span>
+              </div>
+              <div
+                role="img"
+                aria-label="{{mixLabel}}"
+                style="
+                  display: flex;
+                  height: 10px;
+                  border-radius: 99px;
+                  overflow: hidden;
+                  background: #eef0f4;
+                  gap: 2px;
+                "
+              >
+                <sc-for list="{{mix}}" as="m" hint-placeholder-count="4"
+                  ><span style="{{m.bar}}"></span
+                ></sc-for>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 6px 20px;
+                  margin-top: 8px;
+                  font-size: 12.5px;
+                "
+              >
+                <sc-for list="{{mix}}" as="m" hint-placeholder-count="4"
+                  ><span style="display: inline-flex; align-items: center; gap: 6px"
+                    ><span style="{{m.dot}}"></span>{{m.label}}
+                    <b class="num" style="font-weight: 600">{{m.amount}}</b
+                    ><span class="num" style="color: #6b7280">{{m.pct}}</span></span
+                  ></sc-for
+                >
+              </div>
+            </div>
+          </div>
+
+          <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 8px">
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+                padding: 12px 14px;
+                border-bottom: 1px solid #e5e7eb;
+              "
+            >
+              <div style="position: relative; flex: 1 1 240px; max-width: 320px">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="#9ca3af"
+                  stroke-width="1.6"
+                  style="position: absolute; left: 10px; top: 10px"
+                  aria-hidden="true"
+                >
+                  <circle cx="7" cy="7" r="4.5"></circle>
+                  <path d="M10.5 10.5L14 14"></path>
+                </svg>
+                <input
+                  class="fld"
+                  type="search"
+                  aria-label="Rechercher un client ou une facture"
+                  placeholder="Client, raison sociale, n° de facture"
+                  value="{{q}}"
+                  onInput="{{setQ}}"
+                  style="width: 100%; padding-left: 32px"
+                />
+              </div>
+              <select
+                class="fld"
+                aria-label="Moyen de paiement"
+                value="{{pay}}"
+                onChange="{{setPay}}"
+              >
+                <option value="">Tous les moyens</option>
+                <option>Prélèvement SEPA</option>
+                <option>Prélèvement sans mandat</option>
+                <option>Virement</option>
+                <option>Carte bancaire</option>
+                <option>Avoir</option>
+              </select>
+              <select class="fld" aria-label="État" value="{{state}}" onChange="{{setSt}}">
+                <option value="">Tous les états</option>
+                <option>Payée</option>
+                <option>Impayée</option>
+              </select>
+              <select
+                class="fld"
+                aria-label="Lot de prélèvement"
+                value="{{lot}}"
+                onChange="{{setLot}}"
+              >
+                <option value="">Tous les lots</option>
+                <option value="PRL-261214-HM">Lot PRL-261214-HM</option>
+                <option value="none">Sans lot</option>
+              </select>
+              <label
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 13px;
+                  color: #4b5563;
+                "
+                >Émise du
+                <input class="fld" type="date" aria-label="Émise à partir du" style="width: 136px"
+              /></label>
+              <label
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 6px;
+                  font-size: 13px;
+                  color: #4b5563;
+                "
+                >au <input class="fld" type="date" aria-label="Émise jusqu’au" style="width: 136px"
+              /></label>
+              <sc-if value="{{hasFilters}}" hint-placeholder-val="{{false}}"
+                ><button
+                  onClick="{{clearFilters}}"
+                  style="
+                    border: 0;
+                    background: none;
+                    color: #1e3a8a;
+                    font-weight: 600;
+                    cursor: pointer;
+                    padding: 0 6px;
+                  "
+                >
+                  Effacer
+                </button></sc-if
+              >
+            </div>
+
+            <sc-if value="{{hasSel}}" hint-placeholder-val="{{false}}">
+              <div
+                role="toolbar"
+                aria-label="Actions sur la sélection"
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-items: center;
+                  gap: 10px;
+                  padding: 10px 14px;
+                  background: #1e3a8a;
+                  color: #fff;
+                "
+              >
+                <b class="num">{{selLabel}}</b
+                ><span class="num" style="opacity: 0.8">{{selTotal}}</span>
+                <span style="flex: 1"></span>
+                <button
+                  class="sec"
+                  onClick="{{dlSel}}"
+                  style="height: 32px; border-color: #fff; color: #1e3a8a"
+                >
+                  Télécharger les PDF
+                </button>
+                <button
+                  onClick="{{clearSel}}"
+                  style="
+                    height: 32px;
+                    padding: 0 10px;
+                    border: 0;
+                    background: none;
+                    color: #fff;
+                    cursor: pointer;
+                    text-decoration: underline;
+                  "
+                >
+                  Désélectionner
+                </button>
+              </div>
+            </sc-if>
+
+            <div style="overflow-x: auto">
+              <table class="t">
+                <thead>
+                  <tr>
+                    <th scope="col" style="width: 4%">
+                      <div
+                        style="
+                          position: relative;
+                          display: inline-flex;
+                          align-items: center;
+                          gap: 2px;
+                        "
+                      >
+                        <input
+                          type="checkbox"
+                          aria-label="Tout sélectionner"
+                          checked="{{allChecked}}"
+                          onChange="{{toggleAll}}"
+                        /><button
+                          class="ico"
+                          aria-label="Sélection rapide"
+                          onClick="{{tgPick}}"
+                          style="width: 20px; height: 24px"
+                        >
+                          ▾
+                        </button>
+                        <sc-if value="{{pickOpen}}" hint-placeholder-val="{{false}}"
+                          ><div
+                            class="menu"
+                            style="
+                              left: 0;
+                              right: auto;
+                              font-weight: 400;
+                              color: #111827;
+                              font-size: 13.5px;
+                            "
+                          >
+                            <sc-for list="{{picks}}" as="p" hint-placeholder-count="4"
+                              ><button class="mi" onClick="{{p.go}}">{{p.label}}</button></sc-for
+                            >
+                          </div></sc-if
+                        >
+                      </div>
+                    </th>
+                    <th scope="col" style="width: 18%">Facture</th>
+                    <th scope="col" style="width: 20%">Client</th>
+                    <th scope="col" style="width: 8%">Émise le</th>
+                    <th scope="col" style="width: 11%">Période</th>
+                    <th scope="col" style="width: 16%">Paiement</th>
+                    <th scope="col" style="width: 11%; text-align: right">Montant TTC</th>
+                    <th scope="col" style="width: 9%">État</th>
+                    <th scope="col" style="width: 4%">
+                      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden"
+                        >Actions</span
+                      >
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+                    <tr class="{{r.cls}}">
+                      <td>
+                        <input
+                          type="checkbox"
+                          aria-label="Sélectionner {{r.no}}"
+                          checked="{{r.sel}}"
+                          onChange="{{r.toggle}}"
+                        />
+                      </td>
+                      <td>
+                        <div style="display: flex; align-items: center; gap: 4px">
+                          <div>
+                            <a
+                              href="#"
+                              class="num"
+                              style="
+                                color: #1e3a8a;
+                                font-weight: 600;
+                                text-decoration: none;
+                                white-space: nowrap;
+                              "
+                              >{{r.no}}</a
+                            >
+                            <div style="font-size: 12px; color: #6b7280">{{r.type}}</div>
+                          </div>
+                          <button
+                            class="ico"
+                            aria-label="Télécharger le PDF {{r.no}}"
+                            onClick="{{r.dl}}"
+                          >
+                            <svg
+                              width="15"
+                              height="15"
+                              viewBox="0 0 16 16"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.6"
+                              aria-hidden="true"
+                            >
+                              <path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11"></path>
+                            </svg>
+                          </button>
+                        </div>
+                      </td>
+                      <td>
+                        <div style="font-weight: 600">{{r.client}}</div>
+                        <div style="font-size: 12px; color: #6b7280">{{r.co}}</div>
+                      </td>
+                      <td class="num" style="white-space: nowrap">{{r.date}}</td>
+                      <td class="num" style="color: #4b5563; white-space: nowrap">{{r.period}}</td>
+                      <td>
+                        <div style="white-space: nowrap">{{r.pay}}</div>
+                        <sc-if value="{{r.hasLot}}" hint-placeholder-val="{{false}}"
+                          ><div
+                            class="num"
+                            title="Échéance le 18 déc. 2026"
+                            style="font-size: 12px; color: #6b7280; white-space: nowrap"
+                          >
+                            Lot {{r.lot}} · 18 déc.
+                          </div></sc-if
+                        >
+                      </td>
+                      <td
+                        class="num"
+                        style="text-align: right; font-weight: 600; white-space: nowrap"
+                      >
+                        {{r.amount}}
+                      </td>
+                      <td><span class="chip" style="{{r.stateStyle}}">{{r.state}}</span></td>
+                      <td>
+                        <div style="position: relative">
+                          <button
+                            class="ico"
+                            aria-label="Actions pour {{r.no}}"
+                            onClick="{{r.tgMenu}}"
+                          >
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 16 16"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <circle cx="3.5" cy="8" r="1.3"></circle>
+                              <circle cx="8" cy="8" r="1.3"></circle>
+                              <circle cx="12.5" cy="8" r="1.3"></circle>
+                            </svg>
+                          </button>
+                          <sc-if value="{{r.menuOpen}}" hint-placeholder-val="{{false}}"
+                            ><div class="menu">
+                              <button class="mi" onClick="{{r.dl}}">Télécharger le PDF</button
+                              ><button class="mi">Voir l’historique</button
+                              ><button class="mi" onClick="{{r.flip}}" style="{{r.flipStyle}}">
+                                {{r.flipLabel}}
+                              </button>
+                            </div></sc-if
+                          >
+                        </div>
+                      </td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td><br /></td>
+                    <td class="num">{{totalCount}}</td>
+                    <td><br /></td>
+                    <td><br /></td>
+                    <td><br /></td>
+                    <td><br /></td>
+                    <td class="num" style="text-align: right; white-space: nowrap">
+                      {{totalAmount}}
+                    </td>
+                    <td><br /></td>
+                    <td><br /></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"
+              ><p style="margin: 0; padding: 28px; text-align: center; color: #6b7280">
+                Aucune facture avec ces filtres.
+              </p></sc-if
+            >
+          </div>
+        </div>
+
+        <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+          <div
+            style="
+              position: fixed;
+              inset: 0;
+              z-index: 50;
+              background: rgba(17, 24, 39, 0.4);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 16px;
+            "
+          >
+            <div
+              role="dialog"
+              aria-labelledby="cf"
+              style="
+                width: 100%;
+                max-width: 440px;
+                background: #fff;
+                border-radius: 10px;
+                padding: 24px;
+                box-shadow: 0 24px 60px -20px rgba(17, 24, 39, 0.5);
+              "
+            >
+              <h2 id="cf" style="margin: 0; font-size: 18px; font-weight: 600">
+                Déclarer {{cf.no}} impayée ?
+              </h2>
+              <p style="margin: 6px 0 16px; color: #4b5563">
+                {{cf.client}} · <span class="num">{{cf.amount}}</span>. La facture passera en impayé
+                et la déclaration sera inscrite à l’historique.
+              </p>
+              <label
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  font-size: 13px;
+                  color: #4b5563;
+                "
+                >Motif<select class="fld" style="width: 100%">
+                  <option>Rejet bancaire</option>
+                  <option>Client injoignable</option>
+                  <option>Litige sur la livraison</option>
+                  <option>Autre</option>
+                </select></label
+              >
+              <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px">
+                <button class="sec" onClick="{{cancelConfirm}}" style="color: #374151">
+                  Annuler</button
+                ><button class="pri" onClick="{{doConfirm}}" style="background: #b42318">
+                  Déclarer impayée
+                </button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"
+          ><div
+            role="status"
+            style="
+              position: fixed;
+              left: 50%;
+              bottom: 24px;
+              transform: translateX(-50%);
+              z-index: 60;
+              background: #111827;
+              color: #fff;
+              padding: 10px 16px;
+              border-radius: 8px;
+            "
+          >
+            {{toast}}
+          </div></sc-if
+        >
+      </div>
+    </x-dc>
+    <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1420}}'>
+      class Component extends DCLogic {
+        constructor(p) {
+          super(p);
+          this.state = { q: '', pay: '', st: '', lot: '', sel: [], open: null, confirm: null, unpaid: [], toast: '', month: 1 };
+        }
+        renderVals() {
+          const S = this.state, set = (o) => this.setState(o);
+          const eur = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+          const say = (t) => { clearTimeout(this._t); set({ toast: t }); this._t = setTimeout(() => this.setState({ toast: '' }), 3000); };
+          const P = '7 au 13 déc.';
+          const INV = [
+            [29, '16 déc.', 'Sherpa', 'La Daille Supermarché LDS SAS', 812.04, '1er au 15 déc.', 'Virement', ''],
+            [28, '15 déc.', 'Chalet La Marsa', 'Indivision Gliner EI', 28.54, P, 'Prélèvement sans mandat', ''],
+            [27, '15 déc.', 'La Poya', 'Barafogo SAS', 219.23, P, 'Prélèvement SEPA', 'PRL-261214-HM'],
+            [26, '15 déc.', 'Purple Ski', 'Purple Ski (étranger)', 316.34, P, 'Prélèvement SEPA', 'PRL-261214-HM'],
+            [25, '15 déc.', 'Les Crozets', 'La Grivolla SARL', 156.69, P, 'Prélèvement SEPA', 'PRL-261214-HM'],
+            [24, '15 déc.', 'Chalet Pearl', 'Thomily SASU', 107.28, P, 'Prélèvement sans mandat', ''],
+            [23, '15 déc.', 'Just Before', 'Madival SARL', 31.23, P, 'Prélèvement SEPA', 'PRL-261214-HM'],
+            [22, '15 déc.', 'Chalet Hermine Blanche', 'SARL Valcat', 60.72, P, 'Prélèvement SEPA', 'PRL-261214-HM'],
+            [21, '15 déc.', 'Ski Elements Ltd', 'Ski Éléments Ltd (étranger)', 85.96, P, 'Prélèvement sans mandat', ''],
+            [20, '15 déc.', 'SPAR / Les Halles de Val', 'Dis Aval SAS', 1257.86, P, 'Virement', ''],
+            [19, '15 déc.', 'Buildmyskitrip.com Ltd', 'Buildmyskitrip.com Ltd (étranger)', 417.21, P, 'Virement', ''],
+            [18, '7 déc.', 'Buildmyskitrip.com Ltd', 'Buildmyskitrip.com Ltd (étranger)', 119.93, '1er au 6 déc.', 'Virement', ''],
+            [17, '7 déc.', 'SPAR / Les Halles de Val', 'Dis Aval SAS', 586.59, '1er au 6 déc.', 'Virement', ''],
+            [16, '4 déc.', 'Alpine Appartment Services', 'Consensio SAS', 3.23, '—', 'Carte bancaire', '']
+          ].map((a) => ({ id: a[0], no: 'FA-CRZ-2026-0000' + a[0], date: a[1], client: a[2], co: a[3], v: a[4], period: a[5], pay: a[6], lot: a[7] }));
+          const isUnpaid = (i) => S.unpaid.includes(i.id);
+          const q = S.q.trim().toLowerCase();
+          const list = S.month !== 1 ? [] : INV.filter((i) => (!q || (i.client + ' ' + i.co + ' ' + i.no).toLowerCase().includes(q)) && (!S.pay || i.pay === S.pay) && (!S.st || (S.st === 'Impayée') === isUnpaid(i)) && (!S.lot || (S.lot === 'none' ? !i.lot : i.lot === S.lot)));
+          const vis = list.map((i) => i.id), sel = S.sel.filter((id) => vis.includes(id));
+          const all = S.month !== 1 ? [] : INV;
+          const net = all.reduce((s, i) => s + i.v, 0), unpaidV = all.filter(isUnpaid).reduce((s, i) => s + i.v, 0);
+          const COLORS = { 'Virement': '#1e3a8a', 'Prélèvement SEPA': '#4f6fd1', 'Prélèvement sans mandat': '#9fb2ea', 'Carte bancaire': '#c9a227' };
+          const mix = Object.keys(COLORS).map((k) => { const v = all.filter((i) => i.pay === k).reduce((s, i) => s + i.v, 0); return { k, v }; }).filter((m) => m.v > 0)
+            .map((m) => ({ label: m.k, amount: eur(m.v), pct: Math.round(m.v / net * 100) + ' %', bar: 'flex: ' + m.v.toFixed(2) + ' 1 0; min-width: 3px; background: ' + COLORS[m.k], dot: 'width: 10px; height: 10px; border-radius: 3px; background: ' + COLORS[m.k] }));
+          const MONTHS = ['novembre 2026', 'décembre 2026', 'janvier 2027'];
+          const tog = (id) => () => set({ open: S.open === id ? null : id });
+          const pickSet = (ids) => () => set({ sel: ids, open: null });
+          return {
+            monthLabel: MONTHS[S.month], prevMonth: () => set({ month: Math.max(0, S.month - 1), sel: [] }), nextMonth: () => set({ month: Math.min(2, S.month + 1), sel: [] }),
+            exportMonth: () => say('Export comptable de ' + MONTHS[S.month] + ' (démo)'),
+            k: { n: String(all.length), nSub: all.length ? all.length + ' factures, 0 avoir' : 'aucune pièce', net: eur(net), paid: eur(net - unpaidV), paidPct: net ? Math.round((net - unpaidV) / net * 100) + ' % du net' : '—',
+              unpaid: eur(unpaidV), unpaidStyle: 'margin: 2px 0 0; font-size: 24px; font-weight: 600; color: ' + (unpaidV > 0 ? '#b42318' : '#9ca3af'), unpaidSub: S.unpaid.length ? S.unpaid.length + ' facture' + (S.unpaid.length > 1 ? 's' : '') : 'aucune facture' },
+            mix, mixLabel: mix.map((m) => m.label + ' ' + m.pct).join(', '),
+            q: S.q, setQ: (e) => set({ q: e.target.value }), pay: S.pay, setPay: (e) => set({ pay: e.target.value }), state: S.st, setSt: (e) => set({ st: e.target.value }), lot: S.lot, setLot: (e) => set({ lot: e.target.value }),
+            hasFilters: !!(q || S.pay || S.st || S.lot), clearFilters: () => set({ q: '', pay: '', st: '', lot: '' }),
+            anyOpen: !!S.open, closeAll: () => set({ open: null }),
+            allChecked: vis.length > 0 && sel.length === vis.length, toggleAll: () => set({ sel: sel.length === vis.length ? [] : vis.slice() }),
+            pickOpen: S.open === 'pick', tgPick: tog('pick'),
+            picks: [{ label: 'Toutes les factures affichées', go: pickSet(vis) }, { label: 'Sans lot de prélèvement', go: pickSet(list.filter((i) => !i.lot).map((i) => i.id)) }, { label: 'Lot PRL-261214-HM', go: pickSet(list.filter((i) => i.lot === 'PRL-261214-HM').map((i) => i.id)) }, { label: 'Aucune', go: pickSet([]) }],
+            hasSel: sel.length > 0, selLabel: sel.length + ' facture' + (sel.length > 1 ? 's' : '') + ' sélectionnée' + (sel.length > 1 ? 's' : ''),
+            selTotal: eur(INV.filter((i) => sel.includes(i.id)).reduce((s, i) => s + i.v, 0)),
+            dlSel: () => { say(sel.length + ' PDF téléchargés, inscrit à l’historique (démo)'); set({ sel: [] }); }, clearSel: () => set({ sel: [] }),
+            rows: list.map((i) => { const u = isUnpaid(i), on = sel.includes(i.id); return {
+              no: i.no, type: 'Facture', client: i.client, co: i.co, date: i.date, period: i.period, pay: i.pay, hasLot: !!i.lot, lot: i.lot, amount: eur(i.v),
+              state: u ? 'Impayée' : 'Payée', stateStyle: u ? 'background: #fef3f2; color: #b42318' : 'background: #ecfdf3; color: #166534',
+              sel: on, cls: on ? 'sel' : '', toggle: () => this.setState((st) => ({ sel: st.sel.includes(i.id) ? st.sel.filter((x) => x !== i.id) : st.sel.concat(i.id) })),
+              dl: () => { set({ open: null }); say(i.no + '.pdf téléchargé (démo)'); },
+              menuOpen: S.open === 'm' + i.id, tgMenu: tog('m' + i.id),
+              flipLabel: u ? 'Annuler la déclaration d’impayé' : 'Déclarer impayée…', flipStyle: u ? '' : 'color: #b42318',
+              flip: () => u ? (set({ unpaid: S.unpaid.filter((x) => x !== i.id), open: null }), say(i.no + ' repasse en payée, inscrit à l’historique')) : set({ confirm: i.id, open: null })
+            }; }),
+            totalCount: list.length + ' pièce' + (list.length > 1 ? 's' : ''), totalAmount: eur(list.reduce((s, i) => s + i.v, 0)), empty: list.length === 0,
+            hasConfirm: !!S.confirm, cf: (() => { const i = INV.find((x) => x.id === S.confirm); return i ? { no: i.no, client: i.client, amount: eur(i.v) } : {}; })(),
+            cancelConfirm: () => set({ confirm: null }), doConfirm: () => { const i = INV.find((x) => x.id === S.confirm); set({ unpaid: S.unpaid.concat(S.confirm), confirm: null }); say(i.no + ' déclarée impayée, inscrit à l’historique'); },
+            hasToast: !!S.toast, toast: S.toast
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

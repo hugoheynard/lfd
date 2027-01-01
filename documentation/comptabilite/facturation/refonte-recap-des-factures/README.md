@@ -1,0 +1,76 @@
+# Refonte du récap des factures
+
+> 🟡 **En cours.** Plan accepté par Hugo le 2027-01-01. Étapes 1 à 3 bâties sur `dev`, pas encore en
+> production.
+
+# Partie 1 — En simple
+
+La page **Finance › Récap des factures** montre un mois à la fois : ses chiffres en haut (pièces,
+net, encaissé, impayé, répartition par moyen de paiement), puis ses pièces. « Tous les mois »
+enchaîne les mois en une liste, pour chercher un client ou les impayés au-delà d'un seul.
+
+Le cahier des charges est dans [`SPEC.md`](SPEC.md), les libellés dans [`TEXTES.md`](TEXTES.md), les
+maquettes dans `maquette/`. **Là où ils contredisent le tableau ci-dessous, c'est lui qui vaut.**
+
+| Sujet                   | Décidé par Hugo le 2027-01-01                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Période                 | Un mois, plus « Tous les mois » ; les chiffres du mois y sont masqués                                                  |
+| Export comptable        | Inchangé : les pièces jamais exportées, sans mois ([`export-comptable-ve3.md`](../export-comptable-ve3.md))            |
+| Annuler une déclaration | Un vrai retrait : la facture reprend son état calculé. Pas le geste « payée », qui l'emporterait sur un rejet bancaire |
+| Totaux                  | Ceux du mois viennent du serveur ; ceux des lignes filtrées ou cochées sont des sommes de centimes servis              |
+| Ligne de total          | Un pied de tableau ajouté à fold-ng 0.42.0 (`foldFootCell`)                                                            |
+
+## Les étapes
+
+1. ✅ **Structure et données** : chiffres et entités servis, période, tableau, total.
+2. ✅ **Filtres et sélection** : une ligne, le lot, le n° de facture, « Effacer », la barre de sélection.
+3. ✅ **Impayés** : menu « ⋯ », confirmation avec motif, retrait, historique. Une migration additive.
+4. **Mobile** : cartes par jour, pastilles, panneau bas.
+5. **Accessibilité** : clavier, focus, axe.
+
+# Partie 2 — La technique
+
+- `GET admin/accounting/invoice-recap?month=&legalEntityId=` rend en plus `entities` (les sociétés du
+  mois, toutes) et `summary` (`invoice-recap-summary.ts`). Les deux sont facultatifs au contrat : une
+  API d'avant ne les sert pas, et l'écran se passe du bloc chiffré. **L'API se déploie avant l'écran.**
+- Les noms de PDF se numérotent sur le mois entier, toutes sociétés, **avant** le filtre d'entité :
+  l'archive fait de même, et les deux doivent donner les mêmes noms.
+- La somme des parts est le net. Les avoirs y sont négatifs : ils ont une ligne de légende, ni segment
+  ni pourcentage.
+- Une facture impayée puis créditée compte encore en impayé. L'encaissé peut donc passer sous zéro ; le
+  pourcentage se tait alors.
+- `RecapMonths` tient les mois lus, et ignore une réponse dépassée par un autre mois ou une autre entité.
+- L'adresse porte `mois` (`AAAA-MM` ou `tous`), `entite` et les filtres. Un lien sans `mois` dont `du` et
+  `au` tombent dans le même mois ouvre ce mois ; d'autres bornes ouvrent « Tous les mois ».
+- Le mois par défaut est celui de Paris.
+
+- Changer un filtre, le mois ou l'entité vide la sélection : on ne télécharge jamais une pièce qu'on ne
+  voit plus. Changer de mois retire aussi les dates et le lot.
+- Une pièce sans PDF ne se coche pas, sinon le zip entier serait refusé. « Tout sélectionner » et la
+  sélection rapide (`recap-selection.ts`) la laissent de côté.
+- La case « Tout sélectionner » et son menu sont dans la barre au-dessus des colonnes, et non dans
+  l'en-tête comme le dit la spec : `fold-data-table` n'y accepte que du texte.
+
+## Déclarer, retirer, dire payée
+
+| La facture est                                  | Le menu « ⋯ » propose                |
+| ----------------------------------------------- | ------------------------------------ |
+| payée                                           | « Déclarer impayée… », avec un motif |
+| impayée, déclarée                               | « Annuler la déclaration d'impayé »  |
+| impayée, par rejet bancaire ou carte non réglée | « Déclarer payée »                   |
+| acquittée par carte à la commande, ou un avoir  | rien                                 |
+
+- `POST …/payment-declarations` prend `{ state, reason? }` : `unpaid` avec un motif
+  (`bank_rejection`, `client_unreachable`, `delivery_dispute`, `other`), `paid`, ou `withdrawn`.
+- Le registre reste en ajout seul. `declaredStateOf` dit la déclaration en vigueur : un retrait annule
+  l'impayé qu'il suit, et ce qui précédait reprend effet. Un rejet bancaire n'est donc jamais masqué par
+  un retrait ; il l'est par « Déclarer payée », et c'est voulu.
+- Retirer sans impayé déclaré est refusé (409).
+- **Au déploiement** : une API d'avant lit `withdrawn` comme « payée », et un écran d'avant l'affiche
+  « Déclarée payée ». L'API et l'écran se déploient ensemble. Le retour arrière est dans
+  `apps/lfd-api/prisma/rollback/20270106100000_le_motif_et_le_retrait_d_un_impaye.sql`.
+
+## Le bug de la spec (§ 9)
+
+« novembre 2026 » au-dessus de factures de décembre venait du sélecteur de la **barre d'export**, qui
+proposait le mois précédent ; la liste, elle, partait du mois en cours. Ce sélecteur n'existe plus.
