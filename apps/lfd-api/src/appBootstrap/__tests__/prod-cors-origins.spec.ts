@@ -15,4 +15,19 @@ describe("les origines autorisées en production", () => {
   it("refuse l'ancienne boutique, dont nous ne maîtrisons plus le contenu", () => {
     expect(PROD_CORS_ORIGINS).not.toContain("https://lfc-b2b.pages.dev");
   });
+
+  /**
+   * Régression : deux adresses `pages.dev` dont le nom ne résolvait plus restaient
+   * admises — un nom de projet libéré se reprend par n'importe quel compte.
+   */
+  it.each(["https://lfc-b2b-admin.pages.dev", "https://lfc-pim.pages.dev"])(
+    "refuse %s, une adresse qu'aucun de nos projets ne sert plus",
+    (origin) => {
+      expect(PROD_CORS_ORIGINS).not.toContain(origin);
+    },
+  );
+
+  it("n'autorise rien d'autre que les adresses servies", () => {
+    expect(PROD_CORS_ORIGINS).toHaveLength(4);
+  });
 });

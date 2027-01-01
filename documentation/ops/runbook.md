@@ -1508,7 +1508,7 @@ pendant la traversée.
 4. **Vérifier** : se connecter sur la nouvelle adresse, et regarder qu'un appel
    d'API rend bien un `access-control-allow-origin`.
 5. **Puis seulement** : passer `LFD_BACKOFFICE_URL` à la nouvelle adresse
-   (les liens des e-mails staff), retirer `LEGACY_B2B_ADMIN_FRONT` du CORS,
+   (les liens des e-mails staff), retirer l'ancienne origine de `PROD_CORS_ORIGINS`,
    retirer l'ancienne URL d'Auth0, supprimer le projet Pages `lfc-b2b-admin`.
 
 ⚠️ L'étape 5 est celle qu'on oublie, **parce que tout marche sans elle**. Une

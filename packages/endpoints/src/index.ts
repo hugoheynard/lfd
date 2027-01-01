@@ -125,7 +125,7 @@ export const DEV_CORS_ORIGINS: string[] = [
  * d'environnement : une seule source de vérité, zéro câblage CI pour le CORS.
  *
  * Noms de projet Pages (cf. `.github/workflows/deploy_*_frontend*.yml`) :
- * `lfc-ecommerce` (boutique), `lfd-backoffice` (staff), `lfc-pim`. Quand un domaine
+ * `lfc-ecommerce` (boutique), `lfd-backoffice` (staff). Quand un domaine
  * custom est branché (ex. `b2b.lafoliedouce.eu`), l'AJOUTER ici — le navigateur
  * envoie l'`Origin` du domaine réellement visité.
  */
@@ -157,26 +157,7 @@ export const PROD_FRONT_ORIGINS = {
   // web autorisées de l'application du back-office — oublié, la connexion
   // échoue au retour.
   b2bAdminFront: "https://lfd-backoffice.com",
-  pimFront: "https://lfc-pim.pages.dev",
 } as const;
-
-/**
- * L'ancienne adresse du back-office, gardée le temps de la bascule vers
- * `lfd-backoffice`.
- *
- * 🔴 **Sa raison a cessé d'être vraie.** Elle disait « tant que le projet
- * `lfc-b2b-admin` existe, il répond, et des onglets déjà ouverts continuent
- * d'en émettre des appels ». Le nom n'a plus d'entrée DNS : `host` ne le
- * résout pas et `curl` rend `000` (vérifié le 2026-09-13). Aucun onglet ne
- * peut donc plus charger cette origine, ni en émettre un appel — la ligne
- * n'autorise plus personne.
- *
- * ⚠️ À RETIRER, et c'est désormais sans contrepartie. Retirer une origine reste
- * un geste sur une frontière de sécurité : il se décide pour lui-même, pas en
- * passant. `documentation/ops/securite-frontiere-de-confiance.md` §3 porte le
- * tableau des préflights qui le vérifiera.
- */
-const LEGACY_B2B_ADMIN_FRONT = "https://lfc-b2b-admin.pages.dev";
 
 /**
  * L'app CLIENT servie par la ZONE, à la racine de `lafoliecoffee.info` (sous
@@ -204,15 +185,19 @@ const BACKOFFICE_PAGES_FRONT = "https://lfd-backoffice.pages.dev";
 
 /**
  * Origines CORS autorisées **en prod**. Une seule liste, pour la même raison
- * qu'en dev : une seule API, trois fronts. Liste **fermée** → un site tiers
- * reste refusé.
+ * qu'en dev : une seule API pour tous les fronts. Liste **fermée** → un site
+ * tiers reste refusé.
+ *
+ * 🔴 **Une adresse `pages.dev` qu'aucun de nos projets ne sert n'y reste pas.**
+ * Un nom de projet Pages libéré se reprend par n'importe quel compte
+ * Cloudflare : l'origine laissée ici serait alors celle d'un inconnu, admise
+ * par l'API. Quand un projet est supprimé ou renommé, sa ligne part avec lui
+ * (`prod-cors-origins.spec.ts` nomme celles qui ont été retirées).
  */
 export const PROD_CORS_ORIGINS: string[] = [
   PROD_FRONT_ORIGINS.b2bFront,
   PROD_FRONT_ORIGINS.b2bAdminFront,
   BACKOFFICE_PAGES_FRONT,
-  PROD_FRONT_ORIGINS.pimFront,
-  LEGACY_B2B_ADMIN_FRONT,
   ZONE_CLIENT_FRONT,
 ];
 

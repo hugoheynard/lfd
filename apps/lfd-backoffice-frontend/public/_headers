@@ -6,8 +6,34 @@
 # et l'écran ne se chargeait pas (constaté en production le 2026-10-30).
 # On retire ces en-têtes : le navigateur précharge depuis le HTML, qui connaît
 # sa base.
+#
+# Les en-têtes de sécurité, sur toute réponse.
+#
+# - `frame-ancestors 'none'` et `X-Frame-Options: DENY` : aucune page tierce
+#   n'encadre ce site dans une iframe — sans eux, un clic se détourne
+#   (clickjacking). Les deux, parce que les navigateurs anciens ne lisent que
+#   le second.
+# - `base-uri 'self'` : une injection ne peut pas déplacer la base des
+#   adresses relatives.
+# - `nosniff` : le navigateur croit le type annoncé, jamais le contenu.
+# - `Referrer-Policy` : vers un autre site, seule l'origine part — jamais un
+#   chemin qui porte un identifiant.
+# - `Permissions-Policy` : la caméra (lecture des codes) et la position (gestes du livreur)
+#   restent ouvertes à ce site seul ; le micro est fermé.
+#
+# ⚠️ Cette politique ne restreint PAS les scripts (`script-src`), les appels
+# (`connect-src`), les images ni les greffons (`object-src`, dont dépend
+# l'affichage d'un PDF dans un cadre) : elle ne protège donc pas d'une
+# injection de script. La politique complète demande la liste des origines réellement
+# chargées en production (API, Auth0, paiement, Sentry, médias) et s'essaie
+# d'abord en `Content-Security-Policy-Report-Only`.
 /*
   ! Link
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=()
 
 # Le fichier de version (plan-nouvelle-version-des-fronts.md, N1) : un onglet
 # le relit pour savoir si une version neuve est en ligne. Jamais en cache, ni

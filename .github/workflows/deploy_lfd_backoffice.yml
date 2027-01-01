@@ -187,7 +187,7 @@ jobs:
       #    est donc NEUF, et l'ancien continue de servir jusqu'à suppression
       #    manuelle. C'est ce qui rend la bascule sans coupure, à condition que
       #    les DEUX origines soient autorisées en CORS (elles le sont, cf.
-      #    `packages/endpoints` → `LEGACY_B2B_ADMIN_FRONT`) et déclarées chez
+      #    `packages/endpoints` → `PROD_CORS_ORIGINS`) et déclarées chez
       #    Auth0.
       #
       # ⚠️ APRÈS LE PREMIER DÉPLOIEMENT, LIRE L'URL RENDUE ICI. Si le nom court
