@@ -43,7 +43,7 @@ const ADJUSTMENTS = "/admin/accounting/adjustments";
 
 /**
  * Les plafonds, en appels ORM (pas en instructions SQL), relevés le
- * 2026-12-06. La vue par clôture coûte moins que le jour parce que sa fenêtre
+ * 2027-01-01. La vue par clôture coûte moins que le jour parce que sa fenêtre
  * ne porte ici qu'une clôture, sans les offertes ni l'horizon de 36 jours.
  *
  * Les noms des payeurs viennent de la société en mémoire, lue en UNE fois
@@ -55,14 +55,19 @@ const ADJUSTMENTS = "/admin/accounting/adjustments";
  * Nos restaurants, jamais facturés, se lisent en UNE fois pour tous les payeurs
  * (`InHousePayersReader`).
  *
+ * L'assiette se lit en deux temps (`readInvoicingBase`) : les identifiants de la
+ * fenêtre, puis le détail des seuls bons à facturer. Un appel fixe de plus, pour
+ * ne pas charger les lignes de tous les bons déjà facturés. La vue par clôture
+ * n'a ici aucun bon à détailler : elle ne le paie pas.
+ *
  * ⚠️ La scène n'a aucun brouillon : l'engagement des commandes à brouillon
  * (`LiveDrafts.among`) n'y coûte rien.
  */
 const CEILINGS = {
-  day: 37,
-  month: 38,
+  day: 38,
+  month: 39,
   closures: 27,
-  payer: 36,
+  payer: 37,
 } as const;
 
 type Route = keyof typeof CEILINGS;
