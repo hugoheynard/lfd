@@ -49,6 +49,8 @@ export function dateContent(
     details: {
       title: date.slot.title ?? settings.title,
       ...shownLook(date.theme, date.slot, settings),
+      // Celle du thème se lit en direct : la date n'en recopie aucune.
+      posterColor: null,
       slug: date.slug,
       opensAt: before(settings.opensMinutesBefore),
       venueId,

@@ -90,15 +90,19 @@ export function copiedContent(
 }
 
 /**
- * Le contenu réécrit garde l'adresse de la page et les identifiants des lignes
- * qui restent : une séance par son rang, un tarif par le modèle dont il est la
+ * Le contenu réécrit garde l'adresse de la page, sa couleur — aucun rendez-vous
+ * n'en donne — et les identifiants des lignes qui restent : une séance par son rang, un tarif par le modèle dont il est la
  * copie. Un code promo vise un tarif par son identifiant : au rang, retirer un
  * tarif en ferait remiser un autre.
  */
 export function withKeptIds(held: EventContent, next: EventContent): EventContent {
   const copies = new Map(held.ticketTypes.map((line) => [line.templateId ?? null, line.id]));
   return {
-    details: { ...next.details, slug: held.details.slug },
+    details: {
+      ...next.details,
+      slug: held.details.slug,
+      posterColor: held.details.posterColor,
+    },
     sessions: next.sessions.map((line, i) => ({ ...line, id: held.sessions[i]?.id ?? line.id })),
     ticketTypes: next.ticketTypes.map((line) => {
       const template = line.templateId ?? null;

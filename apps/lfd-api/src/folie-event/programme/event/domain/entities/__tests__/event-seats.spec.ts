@@ -58,6 +58,7 @@ function event(status: EventStatus): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

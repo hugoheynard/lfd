@@ -1,6 +1,10 @@
 @if (found(); as evening) {
   <main>
-    <fold-ticket [heading]="evening.title.fr" [headingLevel]="1">
+    <fold-ticket
+      [heading]="evening.title.fr"
+      [headingLevel]="1"
+      [color]="evening.posterColor ?? undefined"
+    >
       @if (evening.posterUrl; as poster) {
         <img
           foldTicketArt
@@ -64,7 +68,11 @@
               <span class="name">
                 {{ offer.name }}
                 @if (offer.left; as left) {
-                  <small>Encore {{ left }} à ce prix</small>
+                  <small
+                    >Encore {{ left }} à ce prix{{
+                      offer.nextPrice ? ', ensuite ' + offer.nextPrice : ''
+                    }}</small
+                  >
                 }
               </span>
               <span class="price" data-price>

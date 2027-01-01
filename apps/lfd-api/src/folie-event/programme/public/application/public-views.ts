@@ -6,7 +6,7 @@ import type {
 
 import type { SeatsTaken } from "../../../ticketing/channels/index.js";
 import type { PublishedEvent } from "../../channels/index.js";
-import { priceAt, seatsLeftAtPrice } from "../../event/domain/entities/price-ladder.js";
+import { nextPrice, priceAt } from "../../event/domain/entities/price-ladder.js";
 import { seatsLeft } from "../../event/domain/entities/seats-in-use.js";
 import type { TicketType } from "../../event/domain/entities/ticket-type-list.js";
 import { salesEndAt } from "../../event/domain/value-objects/late-sales.js";
@@ -26,6 +26,7 @@ export function publicSummaryView(
     slug: event.slug,
     title: event.title,
     posterUrl: event.posterUrl,
+    posterColor: event.posterColor,
     startsAt: next.startsAt.toISOString(),
     venue: venue === null ? null : { name: venue.name, city: venue.city },
   };
@@ -44,6 +45,7 @@ export function publicEventView(event: PublishedEvent): FolieEventPublicEventVie
     title: event.title,
     text: event.text,
     posterUrl: event.posterUrl,
+    posterColor: event.posterColor,
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
     partners: event.partnerLogos,
@@ -99,10 +101,12 @@ function liveTicketType(
   const { id, quota, salesOpenAt, salesCloseAt } = type;
   const ladder = { basePriceCents: type.priceCents, steps: type.steps };
   const reached = taken.rankByTicketType.get(id) ?? 0;
+  const next = nextPrice(ladder, reached, at);
   return {
     id,
     priceCents: priceAt(ladder, reached + 1, at).priceCents,
-    leftAtPrice: seatsLeftAtPrice(ladder, reached, at),
+    leftAtPrice: next?.after ?? null,
+    nextPriceCents: next?.priceCents ?? null,
     remaining: quota === null ? null : seatsLeft(quota, taken.byTicketType.get(id) ?? 0),
     onSale:
       published &&

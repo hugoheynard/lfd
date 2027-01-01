@@ -9,6 +9,7 @@
 import type { FolieEventEventSummaryView, FolieEventEventView } from "@lfd/backoffice-contracts";
 import { addDays, instantToLocal } from "@lfd/contracts";
 
+import { EventNotices } from "../src/folie-event/programme/channels/index.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { EVENT_ROOT, eventScene, MARIE_SUB, poster } from "./folie-event-scene.js";
@@ -135,6 +136,36 @@ describe("Folie Events — l'événement en brouillon", () => {
       .send({ name: "Disco", posterUrl: null, text: null, version: 1 })
       .expect(204);
     expect(await read(id)).toMatchObject({ posterUrl: image, text: { fr: "Venez en disco" } });
+  });
+
+  it("suit en direct la couleur de son thème, sauf s'il a la sienne", async () => {
+    const themeId = await theme(arcs);
+    const recolor = (version: number, posterColor: string) =>
+      admin()
+        .put(`${EVENT_ROOT}/themes/${themeId}`)
+        .send({ name: "Disco", posterUrl: null, text: null, version, posterColor });
+    await recolor(1, "#FF5A2B").expect(204);
+    const id = await draft(arcs, { venueId: await venue(arcs), themeId });
+    const notices = ctx.app.get(EventNotices, { strict: false });
+    const shown = async () => (await notices.of(id))?.posterColor;
+    expect((await read(id)).posterColor).toBeNull();
+    expect(await shown()).toBe("#ff5a2b");
+
+    await recolor(2, "#ffc72e").expect(204);
+    expect(await shown()).toBe("#ffc72e");
+
+    await admin()
+      .put(`${EVENTS}/${id}/details`)
+      .send(await details(id, { posterColor: "#2350ff" }))
+      .expect(204);
+    expect(await shown()).toBe("#2350ff");
+    // Un envoi qui n'en parle pas (un écran d'avant) ne l'efface pas.
+    await admin()
+      .put(`${EVENTS}/${id}/details`)
+      .send(await details(id, { title: { fr: "Autre titre" } }))
+      .expect(204);
+    expect((await read(id)).posterColor).toBe("#2350ff");
+    await recolor(3, "rouge").expect(400);
   });
 
   it("des créations simultanées ont des numéros qui se suivent, toutes sociétés confondues", async () => {

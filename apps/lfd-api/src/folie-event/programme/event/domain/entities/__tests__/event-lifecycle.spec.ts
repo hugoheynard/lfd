@@ -54,6 +54,7 @@ function event(status: EventStatus, over: Partial<EventSnapshot> = {}): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,
@@ -87,6 +88,7 @@ const INPUT = {
   title: { fr: "Années 80" },
   text: null,
   posterUrl: "affiche.png",
+  posterColor: null,
   slug: "annees-80",
   opensAt: null,
 };

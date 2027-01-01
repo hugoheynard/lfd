@@ -60,6 +60,8 @@ export interface FolieEventPublicEventView {
   readonly title: FolieEventPublicText;
   readonly text: FolieEventPublicText | null;
   readonly posterUrl: string | null;
+  /** La couleur de l'affiche, `#rrggbb` ; `null` : celle du site. */
+  readonly posterColor: string | null;
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
   readonly entryConditions: FolieEventPublicText | null;
@@ -87,6 +89,11 @@ export interface FolieEventLiveTicketTypeView {
    * garde les places dit le total.
    */
   readonly leftAtPrice: number | null;
+  /**
+   * Le prix de la place d'après ces `leftAtPrice` ; `null` en même temps que lui.
+   * Un prix qui changera à une date n'est pas annoncé.
+   */
+  readonly nextPriceCents: number | null;
   /** `null` : le tarif n'a pas de quota, seules les séances le limitent. */
   readonly remaining: number | null;
   /** Vrai dans sa fenêtre de vente, la soirée publiée. */

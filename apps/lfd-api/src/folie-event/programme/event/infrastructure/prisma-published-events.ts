@@ -13,11 +13,16 @@ import {
 } from "../../channels/published-events.js";
 import { salesEndAt } from "../domain/value-objects/late-sales.js";
 import { toSnapshot, WITH_PARTS, type EventWithParts } from "./event.mapper.js";
+import { shownPosterColor, THEME_COLOR, type PosterColorRow } from "./poster-color-column.js";
 
 const VISIBLE: readonly PublishedEventStatus[] = ["published", "paused", "cancelled"];
-const WITH_VENUE = { ...WITH_PARTS, venue: true } satisfies Prisma.FolieEventEventInclude;
+const WITH_VENUE = {
+  ...WITH_PARTS,
+  venue: true,
+  theme: THEME_COLOR,
+} satisfies Prisma.FolieEventEventInclude;
 
-type PublicRow = EventWithParts & { readonly venue: VenueRow | null };
+type PublicRow = EventWithParts & PosterColorRow & { readonly venue: VenueRow | null };
 
 @Injectable()
 export class PrismaPublishedEvents extends PublishedEvents {
@@ -86,6 +91,7 @@ function toPublished(row: PublicRow): PublishedEvent {
     title: event.title,
     text: event.text,
     posterUrl: event.posterUrl,
+    posterColor: shownPosterColor(row),
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
     sellsAfterStart: event.sellsAfterStart,

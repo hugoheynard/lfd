@@ -178,6 +178,7 @@ describe("Folie Events — les soirées pour le public", () => {
           id: event.ticketTypeId,
           priceCents: 0,
           leftAtPrice: null,
+          nextPriceCents: null,
           remaining: 26,
           onSale: true,
         },

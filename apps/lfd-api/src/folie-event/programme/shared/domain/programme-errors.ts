@@ -43,3 +43,13 @@ export class NameTooLongError extends DomainError {
     super("folie_event.name_too_long", `Ce nom est trop long : ${String(max)} caractères au plus.`);
   }
 }
+
+/** Une couleur d'affiche que le site ne saurait pas peindre. */
+export class InvalidPosterColorError extends DomainError {
+  constructor(color: string) {
+    super(
+      "folie_event.invalid_poster_color",
+      `« ${color} » n'est pas une couleur : écrivez un dièse et six chiffres ou lettres de a à f, comme #ff5a2b.`,
+    );
+  }
+}

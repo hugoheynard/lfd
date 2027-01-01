@@ -10,6 +10,7 @@ export interface FolieEventPublicEventSummaryView {
   readonly slug: string;
   readonly title: FolieEventText;
   readonly posterUrl: string | null;
+  readonly posterColor: string | null;
   /** Le début de sa prochaine séance. */
   readonly startsAt: string;
   readonly venue: { readonly name: string; readonly city: string } | null;

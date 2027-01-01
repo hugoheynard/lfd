@@ -1,6 +1,6 @@
 # L'habillage du site de Folie Events
 
-> 📝 **Plan, 2027-01-01. Les lots H1 (fold 0.43.0), H2 (le thème, les polices, le ton, le nom) et H3 (la soirée, l'achat, le billet) sont bâtis ; le site n'est toujours pas en ligne.** Il dit comment le site public prend le design « l'affiche est
+> 📝 **Plan, 2027-01-01. Les lots H1 (fold 0.43.0), H2 (le thème, les polices, le ton, le nom) H3 (la soirée, l'achat, le billet) et H4 (la couleur d'une soirée, le prix suivant) sont bâtis ; le site n'est toujours pas en ligne.** Il dit comment le site public prend le design « l'affiche est
 > le billet », en gardant fold et en l'améliorant là où il manque quelque chose. Le design vient d'un
 > export du 24 décembre 2026 (captures, couleurs, textes FR et EN). En cas de conflit,
 > [`concept.md`](concept.md) l'emporte sur la maquette.
@@ -81,10 +81,22 @@ flowchart LR
   poids mesuré : l'objectif d'affichage de `plan-front.md` (2,5 s sur mobile) tient ou la police cède.
 - Une police de secours à la largeur d'Anybody : les titres se coupent au même endroit avant et après
   son arrivée, et la page ne bouge pas.
-- Le compte à rebours en pastille, l'en-tête ; les paliers de prix viennent avec H4.
+- Le compte à rebours en pastille, l'en-tête ; pas de barre de paliers, une phrase la remplace.
 - L'achat ne montre pas l'affiche : réduite à une bande, elle serait coupée.
 - Un billet annulé, donné ou vendu perd sa couleur, pour ne pas être tendu à la porte.
 - Le mouvement du billet à l'arrivée, coupé sous `prefers-reduced-motion`.
+
+### La couleur d'une soirée
+
+La communication la choisit **sur le thème** ; une soirée peut avoir la sienne. Le thème se lit **en
+direct** : changer sa couleur change celle de toutes ses soirées, dates récurrentes comprises. L'affiche et
+le texte, eux, restent recopiés. Donner sa couleur à une date ne la détache pas de son événement
+récurrent, et celui-ci ne la lui reprend pas. Le billet reçu prend la couleur d'aujourd'hui.
+
+Le prix suivant ne s'annonce que s'il dépend du **nombre de billets** : « Encore 43 à ce prix, ensuite
+35 € ». Un prix qui changera à une date reste tu.
+
+Revenir en arrière : le code d'abord, sans toucher la base, où l'ancien tourne ; les colonnes ensuite.
 
 ## 4. Où l'on ne suit pas la maquette
 
@@ -99,15 +111,15 @@ flowchart LR
 
 ## 5. Les lots
 
-| Lot | Contenu                                                                                                                    | Dépend de |
-| --- | -------------------------------------------------------------------------------------------------------------------------- | --------- |
-| H1  | ✅ fold : thème, tailles de titre, `fold-ticket`, bouton `xl` ; publiés en 0.43.0 le 2027-01-01                            | rien      |
-| H2  | ✅ Site : le thème, les polices, le tutoiement, le nom ; **toutes** les pages relues au téléphone                          | H1        |
-| H3  | ✅ Site : la page d'une soirée, l'achat, le billet reçu, à la forme de la maquette                                         | H2        |
-| H4  | API : la couleur sur le thème et l'événement (colonnes ajoutées, `null` permis), le prix suivant ; écran de gestion ; site | H3        |
-| H5  | L'accueil : la lecture du rendu, les cartes, les questions fréquentes, le pied de page                                     | H4        |
-| H6  | L'anglais : adresses `/en/…`, textes, dates et prix par langue                                                             | H5        |
-| H7  | Les e-mails des billets et les refus de l'API au même ton, et les e-mails aux mêmes couleurs                               | H2        |
+| Lot | Contenu                                                                                                                       | Dépend de |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | --------- |
+| H1  | ✅ fold : thème, tailles de titre, `fold-ticket`, bouton `xl` ; publiés en 0.43.0 le 2027-01-01                               | rien      |
+| H2  | ✅ Site : le thème, les polices, le tutoiement, le nom ; **toutes** les pages relues au téléphone                             | H1        |
+| H3  | ✅ Site : la page d'une soirée, l'achat, le billet reçu, à la forme de la maquette                                            | H2        |
+| H4  | ✅ API : la couleur sur le thème et l'événement (colonnes ajoutées, `null` permis), le prix suivant ; écran de gestion ; site | H3        |
+| H5  | L'accueil : la lecture du rendu, les cartes, les questions fréquentes, le pied de page                                        | H4        |
+| H6  | L'anglais : adresses `/en/…`, textes, dates et prix par langue                                                                | H5        |
+| H7  | Les e-mails des billets et les refus de l'API au même ton, et les e-mails aux mêmes couleurs                                  | H2        |
 
 Sans couleur choisie, une soirée prend celle du thème `poster` : H3 n'attend pas H4. « Ma sélection » sur
 plusieurs soirées et le filtre DJ ou fondue viennent après, s'ils servent encore.

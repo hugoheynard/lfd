@@ -134,10 +134,13 @@ export interface DetailsCorrection {
   readonly changes: EventDetailsChanges;
 }
 
+/** Ce qu'une date ne recopie pas de son rendez-vous : y toucher ne l'en détache pas. */
+const NOT_COPIED: ReadonlySet<string> = new Set(["slug", "posterColor"]);
+
 /**
  * L'état après une correction des réglages ; `null` : rien ne change. Le lieu
- * ne change qu'en brouillon ; l'adresse seule ne compte pas comme une retouche
- * à la main, ce n'est pas un réglage copié d'un rendez-vous.
+ * ne change qu'en brouillon ; l'adresse ou la couleur seules ne comptent pas comme
+ * une retouche à la main, ce ne sont pas des réglages copiés d'un rendez-vous.
  */
 export function detailsCorrected(
   state: EventState,
@@ -154,7 +157,7 @@ export function detailsCorrected(
   }
   assertEditable(state, seenVersion, title, { draftOnly: changes.venueId !== undefined });
   assertSelectable(legalEntityId, choices, before);
-  const byHand = Object.keys(changes).some((key) => key !== "slug");
+  const byHand = Object.keys(changes).some((key) => !NOT_COPIED.has(key));
   return {
     state: written(state, { ...state.content, details }, title, {
       byHand,

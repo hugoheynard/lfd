@@ -61,6 +61,7 @@ export function toSnapshot(row: EventWithParts): EventSnapshot {
         ? null
         : readLocalizedColumn(FOLIE_EVENT_LANGUAGES, row.text, "folie_event.event.text"),
     posterUrl: row.posterUrl,
+    posterColor: row.posterColor,
     slug: slug.slug,
     opensAt: row.opensAt,
     venueId: row.venueId,
@@ -119,6 +120,7 @@ export function eventColumns(event: EventSnapshot) {
     title: localizedColumn(FOLIE_EVENT_LANGUAGES, event.title),
     text: event.text === null ? Prisma.DbNull : localizedColumn(FOLIE_EVENT_LANGUAGES, event.text),
     posterUrl: event.posterUrl,
+    posterColor: event.posterColor,
     opensAt: event.opensAt,
     venueId: event.venueId,
     themeId: event.themeId,

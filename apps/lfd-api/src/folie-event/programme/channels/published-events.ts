@@ -34,6 +34,8 @@ export interface PublishedEvent extends EntryRules, LateSales {
   readonly title: LocalizedText;
   readonly text: LocalizedText | null;
   readonly posterUrl: string | null;
+  /** La sienne, sinon celle de son thème ; `null` : aucune des deux. */
+  readonly posterColor: string | null;
   readonly venue: PublishedVenue | null;
   readonly partnerLogos: readonly PartnerLogo[];
   readonly sessions: readonly Session[];

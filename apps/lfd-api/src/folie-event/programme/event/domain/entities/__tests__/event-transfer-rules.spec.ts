@@ -23,6 +23,7 @@ function event(status: EventStatus, rules: TransferRules = PAID_AND_FREE): Event
     title: { fr: "Années 80" },
     text: null,
     posterUrl: null,
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

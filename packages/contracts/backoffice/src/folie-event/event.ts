@@ -109,6 +109,8 @@ export interface FolieEventTicketTypeView {
 }
 
 export interface FolieEventEventView extends FolieEventEventSummaryView {
+  /** La sienne, `#rrggbb` ; `null` : celle de son thème. */
+  readonly posterColor: string | null;
   readonly text: FolieEventText | null;
   /** L'âge annoncé à l'entrée ; `null` : aucun. */
   readonly minimumAge: number | null;
@@ -243,6 +245,8 @@ export interface CorrectFolieEventEventPayload {
   readonly title: FolieEventTextInput;
   readonly text: FolieEventTextInput | null;
   readonly posterUrl: string | null;
+  /** Absente : celle en place ; `null` : celle du thème. */
+  readonly posterColor?: string | null | undefined;
   readonly slug: string;
   readonly opensAt: FolieEventMoment | null;
   readonly venueId: string | null;

@@ -33,6 +33,11 @@
       [url]="draft().posterUrl"
       (urlChange)="set({ posterUrl: $event })"
     />
+    <app-fe-poster-color-field
+      [readOnly]="!editable()"
+      [color]="draft().posterColor"
+      (colorChange)="set({ posterColor: $event })"
+    />
     <app-fe-text-fields
       label="Texte"
       multiline
@@ -73,7 +78,7 @@
       intent="warning"
       title="Archiver"
       actionLabel="Archiver"
-      message="Il ne se choisit plus. Les événements déjà créés gardent son affiche et son texte. On peut le remettre en service."
+      message="Il ne se choisit plus. Les événements déjà créés gardent son affiche, son texte et sa couleur. On peut le remettre en service."
       (confirmed)="move('archive')"
     />
   }

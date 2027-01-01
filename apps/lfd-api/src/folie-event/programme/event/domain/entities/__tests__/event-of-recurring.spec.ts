@@ -27,6 +27,7 @@ function content(prefix: string, capacity = 500): EventContent {
       title: { fr: "Les jeudis" },
       text: null,
       posterUrl: "jeudi.png",
+      posterColor: null,
       minimumAge: null,
       entryConditions: null,
       needsSeatingPlan: false,
@@ -124,6 +125,19 @@ describe("Event — une date de rendez-vous", () => {
       sessions: [{ id: "a-s", capacity: 700 }],
       ticketTypes: [{ id: "a-t" }],
     });
+  });
+
+  it("sa couleur ne l'en détache pas, et le rendez-vous la lui laisse", () => {
+    const event = date();
+    correction(event, { posterColor: "#2350ff" });
+    expect(event.toPersistence().origin?.handEdited).toBe(false);
+    expect(event.rewrite(content("b", 700))).toBe(true);
+    expect(event.toPersistence()).toMatchObject({
+      posterColor: "#2350ff",
+      sessions: [{ capacity: 700 }],
+    });
+    // Rejoué, il ne voit plus rien à changer : la couleur ne compte pas comme un écart.
+    expect(event.rewrite(content("c", 700))).toBe(false);
   });
 
   it("reprise après une retouche : elle revient telle quelle", () => {

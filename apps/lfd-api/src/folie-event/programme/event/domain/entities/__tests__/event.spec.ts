@@ -29,6 +29,7 @@ const INPUT: EventDetailsInput = {
   title: { fr: "Années 80" },
   text: null,
   posterUrl: null,
+  posterColor: null,
   slug: "annees-80",
   opensAt: null,
 };
@@ -94,6 +95,7 @@ describe("Event — la fiche", () => {
     const row = {
       ...draft().toPersistence(),
       posterUrl: "old",
+      posterColor: null,
       status: "cancelled" as const,
       cancellationReason: "Neige",
     };

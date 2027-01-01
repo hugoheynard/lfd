@@ -14,6 +14,7 @@ function event(status: EventStatus, reportsToSibil = false): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: null,
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

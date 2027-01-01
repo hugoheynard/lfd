@@ -27,6 +27,7 @@ import { choiceOptions } from '../data/labels';
 import type { ProgrammeChoices } from '../data/programme.service';
 import { optionalTextOf, type TextDraft, textDraftOf, textInputOf } from '../data/text-draft';
 import { TicketedEventsService } from '../data/ticketed-events.service';
+import { PosterColorField } from '../poster-color-field/poster-color-field';
 import { PosterField } from '../poster-field/poster-field';
 import { TextFields } from '../text-fields/text-fields';
 
@@ -34,6 +35,7 @@ interface DetailsDraft {
   readonly title: TextDraft;
   readonly text: TextDraft;
   readonly posterUrl: string | null;
+  readonly posterColor: string | null;
   readonly slug: string;
   readonly opensDay: string;
   readonly opensTime: string;
@@ -60,6 +62,7 @@ interface DetailsDraft {
     FoldListboxComponent,
     FoldNumberInputComponent,
     FoldTimeComponent,
+    PosterColorField,
     PosterField,
     TextFields,
   ],
@@ -87,6 +90,11 @@ export class EventDetailsCard {
   protected readonly themes = computed(() =>
     choiceOptions(this.choices().themes, this.event().theme),
   );
+  /** Celle du thème choisi à l'écran, que la soirée suit sans la recopier. */
+  protected readonly themeColor = computed(() => {
+    const { themeId } = this.draft();
+    return this.choices().themes.find(({ id }) => id === themeId)?.posterColor ?? null;
+  });
   readonly canSave = computed(
     () =>
       this.editable() &&
@@ -129,6 +137,7 @@ function draftOf(event: FolieEventEventView): DetailsDraft {
     title: textDraftOf(event.title),
     text: textDraftOf(event.text),
     posterUrl: event.posterUrl,
+    posterColor: event.posterColor,
     slug: event.slug,
     opensDay: event.opensAt?.day ?? '',
     opensTime: event.opensAt?.time ?? '',
@@ -150,6 +159,7 @@ function payloadOf(
     title: textInputOf(title),
     text: optionalTextOf(text),
     posterUrl,
+    posterColor: draft.posterColor,
     slug: slug.trim(),
     opensAt: day === '' ? null : { day, time },
     themeId,

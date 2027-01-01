@@ -41,6 +41,7 @@ function published(over: Partial<PublishedEvent> = {}): PublishedEvent {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     sellsAfterStart: false,
@@ -135,6 +136,7 @@ describe("Les lectures publiques des soirées", () => {
         slug: "annees-80",
         title: { fr: "Années 80" },
         posterUrl: "affiche.png",
+        posterColor: null,
         startsAt: SOON.toISOString(),
         venue: { name: "La Terrasse", city: "Bourg" },
       },
@@ -173,8 +175,22 @@ describe("Les lectures publiques des soirées", () => {
         { id: "s1", remaining: 0, open: true },
       ],
       ticketTypes: [
-        { id: "t1", priceCents: 0, leftAtPrice: null, remaining: 18, onSale: true },
-        { id: "t2", priceCents: 0, leftAtPrice: null, remaining: null, onSale: true },
+        {
+          id: "t1",
+          priceCents: 0,
+          leftAtPrice: null,
+          nextPriceCents: null,
+          remaining: 18,
+          onSale: true,
+        },
+        {
+          id: "t2",
+          priceCents: 0,
+          leftAtPrice: null,
+          nextPriceCents: null,
+          remaining: null,
+          onSale: true,
+        },
       ],
       resales: [],
     });
@@ -200,7 +216,14 @@ describe("Les lectures publiques des soirées", () => {
       ],
     });
     expect((await sale(published({ ticketTypes }))).ticketTypes).toEqual([
-      { id: "t3", priceCents: 2000, leftAtPrice: 3, remaining: null, onSale: true },
+      {
+        id: "t3",
+        priceCents: 2000,
+        leftAtPrice: 3,
+        nextPriceCents: 3000,
+        remaining: null,
+        onSale: true,
+      },
     ]);
   });
 

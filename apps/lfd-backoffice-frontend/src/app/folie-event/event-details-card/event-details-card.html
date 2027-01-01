@@ -16,7 +16,7 @@
         />
         <fold-listbox
           label="Thème"
-          hint="En changer recopie son affiche et son texte."
+          hint="En changer recopie son affiche et son texte ; sa couleur se suit."
           placeholder="Sans thème"
           allowClear
           [disabled]="!editable()"
@@ -76,11 +76,20 @@
           />
         </div>
       </div>
-      <app-fe-poster-field
-        [readOnly]="!editable()"
-        [url]="draft().posterUrl"
-        (urlChange)="set({ posterUrl: $event })"
-      />
+      <div class="content">
+        <app-fe-poster-field
+          [readOnly]="!editable()"
+          [url]="draft().posterUrl"
+          (urlChange)="set({ posterUrl: $event })"
+        />
+        <app-fe-poster-color-field
+          [readOnly]="!editable()"
+          [color]="draft().posterColor"
+          [inherited]="themeColor()"
+          whenEmpty="Celle du thème s’il en a une, sinon l’orange de Folie Events."
+          (colorChange)="set({ posterColor: $event })"
+        />
+      </div>
     </div>
     @if (gesture.refusal(); as message) {
       <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>

@@ -29,7 +29,12 @@ async function seen({ sales }: ReturnType<typeof world>) {
 describe("SalesTermsDesk — les conditions d'un achat", () => {
   it("ce qui était affiché s'accepte, avec sa copie des conditions d'entrée", async () => {
     const w = world();
-    w.notices.notice = { minimumAge: 18, entryConditions: { fr: "Tenue" }, partnerLogos: [] };
+    w.notices.notice = {
+      minimumAge: 18,
+      entryConditions: { fr: "Tenue" },
+      partnerLogos: [],
+      posterColor: null,
+    };
     const accepted = await w.sales.accept(await seen(w), "arcs", "e1", AT);
     expect(accepted).toEqual({
       versionId: "cgv-1",
@@ -46,7 +51,12 @@ describe("SalesTermsDesk — les conditions d'un achat", () => {
     await expect(w.sales.accept(shown, "arcs", "e1", AT)).rejects.toThrow(TermsChangedError);
     w.terms.sales = "cgv-1";
     const accepted = await w.sales.accept(shown, "arcs", "e1", AT);
-    w.notices.notice = { minimumAge: 18, entryConditions: null, partnerLogos: [] };
+    w.notices.notice = {
+      minimumAge: 18,
+      entryConditions: null,
+      partnerLogos: [],
+      posterColor: null,
+    };
     await expect(w.sales.assertInForce(accepted, "arcs", "e1")).rejects.toThrow(TermsChangedError);
   });
 

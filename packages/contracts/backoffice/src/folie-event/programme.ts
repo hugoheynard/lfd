@@ -104,6 +104,8 @@ export interface FolieEventThemeView {
   readonly name: string;
   /** L'adresse d'une image de la médiathèque ; `null` : pas d'affiche. */
   readonly posterUrl: string | null;
+  /** `#rrggbb` ; une soirée la suit en direct, tant qu'elle n'a pas la sienne. */
+  readonly posterColor: string | null;
   readonly text: FolieEventText | null;
   readonly status: FolieEventRecordStatus;
   readonly version: number;
@@ -112,6 +114,8 @@ export interface FolieEventThemeView {
 export interface FolieEventThemeDetails {
   readonly name: string;
   readonly posterUrl: string | null;
+  /** Absente : celle en place ; `null` l'efface. */
+  readonly posterColor?: string | null | undefined;
   readonly text: FolieEventTextInput | null;
 }
 

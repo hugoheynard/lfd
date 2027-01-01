@@ -12,6 +12,7 @@ export function toSnapshot(row: ThemeRow): ThemeSnapshot {
     legalEntityId: row.legalEntityId,
     name: row.name,
     posterUrl: row.posterUrl,
+    posterColor: row.posterColor,
     text:
       row.text === null
         ? null

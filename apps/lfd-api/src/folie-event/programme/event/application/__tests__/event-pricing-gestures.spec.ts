@@ -54,6 +54,7 @@ function draft({ status, priceCents, payment }: Shape = DRAFT): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: status === "draft" ? null : "affiche.png",
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

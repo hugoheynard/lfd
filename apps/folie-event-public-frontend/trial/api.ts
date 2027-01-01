@@ -33,6 +33,7 @@ interface TrialEnv {
 /** Bien reconnaissables : l'essai cherche ces nombres dans le HTML rendu. */
 const TRIAL_PRICE_CENTS = 4173;
 const TRIAL_REMAINING = 8261;
+const TRIAL_NEXT_CENTS = 5219;
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -55,6 +56,7 @@ function trialEvent(slug: string): FolieEventPublicEventView {
     title: { fr: number === undefined ? "La Soirée d'essai" : `Soirée numéro ${number}.` },
     text: { fr: 'Une soirée inventée pour éprouver le site. Rien ne se vend ici.' },
     posterUrl: '/affiche-essai.svg',
+    posterColor: number === undefined ? '#ffc72e' : null,
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.\nPas de gros sac.' },
     partners: [
@@ -91,7 +93,8 @@ const SALE: FolieEventLiveSaleView = {
     {
       id: 'type-1',
       priceCents: TRIAL_PRICE_CENTS,
-      leftAtPrice: null,
+      leftAtPrice: 43,
+      nextPriceCents: TRIAL_NEXT_CENTS,
       remaining: TRIAL_REMAINING,
       onSale: true,
     },
@@ -99,10 +102,18 @@ const SALE: FolieEventLiveSaleView = {
       id: 'type-2',
       priceCents: TRIAL_PRICE_CENTS,
       leftAtPrice: null,
+      nextPriceCents: null,
       remaining: 0,
       onSale: true,
     },
-    { id: 'type-3', priceCents: 0, leftAtPrice: null, remaining: null, onSale: true },
+    {
+      id: 'type-3',
+      priceCents: 0,
+      leftAtPrice: null,
+      nextPriceCents: null,
+      remaining: null,
+      onSale: true,
+    },
   ],
   resales: [{ sessionId: 'session-1', ticketTypeId: 'type-2', count: 2, priceCents: 3600 }],
 };
@@ -206,6 +217,7 @@ function trialTickets(received: boolean): FolieEventPublicTicketsView {
     holderName: received ? RECIPIENT : 'Ana Essai',
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.' },
+    posterColor: '#ffc72e',
     partners: [
       { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
     ],
@@ -265,6 +277,7 @@ function resale(request: Request): Response | null {
     holderName: 'Ana Essai',
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.' },
+    posterColor: '#ffc72e',
     partners: [
       { name: 'Partenaire Essai', logoUrl: '/affiche-essai.svg', website: 'https://example.com/' },
     ],

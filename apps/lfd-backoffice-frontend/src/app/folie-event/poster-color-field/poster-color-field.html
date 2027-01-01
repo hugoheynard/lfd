@@ -1,0 +1,45 @@
+<fold-fieldset legend="Couleur de l’affiche">
+  <div class="row">
+    <span
+      class="swatch"
+      role="img"
+      [attr.aria-label]="shown() ? 'Aperçu ' + shown() : 'Pas de couleur'"
+      [style.background]="shown()"
+    ></span>
+    @if (!readOnly()) {
+      <input
+        #picker
+        type="color"
+        class="picker"
+        aria-label="Choisir la couleur de l’affiche"
+        [value]="shown() ?? '#ff5a2b'"
+        (input)="change(picker.value)"
+        data-picker
+      />
+    }
+    <fold-input
+      class="code"
+      ariaLabel="Couleur de l’affiche, code hexadécimal"
+      placeholder="#rrggbb"
+      [readOnly]="readOnly()"
+      [value]="color() ?? ''"
+      (valueChange)="change($event)"
+    />
+    @if (!readOnly() && color() !== null) {
+      <button
+        foldButton
+        type="button"
+        emphasis="outline"
+        intent="neutral"
+        size="sm"
+        (click)="colorChange.emit(null)"
+        data-clear
+      >
+        Retirer
+      </button>
+    }
+  </div>
+  @if (source(); as from) {
+    <p class="source" data-source>{{ from }}</p>
+  }
+</fold-fieldset>

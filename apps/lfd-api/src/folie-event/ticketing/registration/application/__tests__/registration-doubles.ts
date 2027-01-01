@@ -76,6 +76,7 @@ export function publishedEvent(): PublishedEvent {
     title: open.title,
     text: null,
     posterUrl: null,
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     sellsAfterStart: false,

@@ -124,6 +124,7 @@ export class EventPage {
         mayRise:
           now !== undefined && now.leftAtPrice !== null && now.leftAtPrice < type.maxPerOrder,
         left: now?.onSale === true && !soldOut ? now.leftAtPrice : null,
+        nextPrice: now?.nextPriceCents == null ? null : formatPrice(now.nextPriceCents),
         soldOut,
         closed: now?.onSale === false,
         free: now?.priceCents === 0,

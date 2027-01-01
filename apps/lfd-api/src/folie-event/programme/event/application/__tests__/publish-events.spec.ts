@@ -43,6 +43,7 @@ function event(id: string, posterUrl: string | null = "affiche.png"): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl,
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

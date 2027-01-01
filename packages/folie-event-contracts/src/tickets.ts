@@ -43,6 +43,8 @@ export interface FolieEventPublicTicketsView {
   readonly minimumAge: number | null;
   readonly entryConditions: FolieEventPublicText | null;
   readonly partners: readonly FolieEventPublicPartnerView[];
+  /** La couleur de l'affiche, celle d'aujourd'hui ; `null` : celle du site. */
+  readonly posterColor: string | null;
   readonly tickets: readonly FolieEventPublicTicketView[];
 }
 

@@ -36,6 +36,18 @@ describe("Theme", () => {
     expect(() => theme.correct(INPUT, 1)).toThrow(StaleVersionError);
   });
 
+  it("garde sa couleur quand l'envoi n'en dit rien, et dit son changement", () => {
+    const theme = Theme.declare(
+      { id: "t3", legalEntityId: "arcs" },
+      { ...INPUT, posterColor: "#FF5A2B" },
+    );
+    expect(theme.toPersistence().posterColor).toBe("#ff5a2b");
+    expect(theme.correct(INPUT, 1)).toBeNull();
+    expect(theme.correct({ ...INPUT, posterColor: null }, 1)).toEqual({
+      posterColor: { from: "#ff5a2b", to: null },
+    });
+  });
+
   it("archivé, il ne se modifie plus, mais son affiche suit la médiathèque", () => {
     const theme = declare();
     theme.archive(1);

@@ -71,7 +71,7 @@ describe('ThemePanel', () => {
     panel.set({ name: ' Disco ', text: { fr: ' ', en: '' } });
     await panel.submit();
     expect(declareTheme).toHaveBeenCalledExactlyOnceWith(
-      { legalEntityId: 'le_1', name: 'Disco', posterUrl: null, text: null },
+      { legalEntityId: 'le_1', name: 'Disco', posterUrl: null, posterColor: null, text: null },
       expect.any(String),
     );
     expect(close).toHaveBeenCalledExactlyOnceWith(true);
@@ -86,6 +86,7 @@ describe('ThemePanel', () => {
       version: 2,
       name: 'Thème t_1',
       posterUrl: null,
+      posterColor: null,
       text: { fr: 'Texte t_1' },
     });
   });

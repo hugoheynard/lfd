@@ -49,6 +49,8 @@ export class TicketCard {
   readonly token = input.required<string>();
   /** On me l'a donné : son argent est à qui l'a payé. */
   readonly received = input(false);
+  /** La couleur de l'affiche ; `null` : celle du site. */
+  readonly color = input<string | null>(null);
   /** Le billet a changé : la liste se relit. */
   readonly changed = output();
 
@@ -75,7 +77,7 @@ export class TicketCard {
   protected readonly cover = computed(() =>
     this.ticket().state === 'cancelled' || this.given() !== null || this.sold() !== null
       ? DEAD_COVER
-      : undefined,
+      : (this.color() ?? undefined),
   );
 
   protected readonly price = computed(() => {

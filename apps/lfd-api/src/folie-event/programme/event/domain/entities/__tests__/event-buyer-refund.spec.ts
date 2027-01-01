@@ -18,6 +18,7 @@ function event(status: EventStatus, buyerRefundHoursBefore: number | null = null
     title: { fr: "Années 80" },
     text: null,
     posterUrl: null,
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

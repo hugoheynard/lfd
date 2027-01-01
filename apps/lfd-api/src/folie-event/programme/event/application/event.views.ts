@@ -49,6 +49,7 @@ export function eventView(record: EventRecord, maxAttendance: number | null): Fo
   return {
     ...eventSummaryView(record),
     text: event.text,
+    posterColor: event.posterColor,
     minimumAge: event.minimumAge,
     entryConditions: event.entryConditions,
     needsSeatingPlan: event.needsSeatingPlan,

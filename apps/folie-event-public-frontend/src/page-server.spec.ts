@@ -13,6 +13,7 @@ const event = (slug: string): FolieEventPublicEventView => ({
   title: { fr: slug },
   text: null,
   posterUrl: null,
+  posterColor: null,
   minimumAge: null,
   entryConditions: null,
   partners: [],

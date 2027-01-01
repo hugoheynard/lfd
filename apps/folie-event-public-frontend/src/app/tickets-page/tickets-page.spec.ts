@@ -67,6 +67,7 @@ async function holding(...tickets: FolieEventPublicTicketView[]) {
     minimumAge: 18,
     entryConditions: { fr: 'Tenue correcte exigée.' },
     partners: [],
+    posterColor: '#ffc72e',
     language: 'fr',
     received: false,
     tickets,
@@ -125,7 +126,7 @@ describe('mes billets', () => {
     const covers = [...host.querySelectorAll<HTMLElement>('fold-ticket')].map((one) =>
       one.style.getPropertyValue('--_cover'),
     );
-    expect(covers).toEqual(['', '#c9d8e9']);
+    expect(covers).toEqual(['#ffc72e', '#c9d8e9']);
   });
 
   it('rend un billet gratuit après confirmation, puis relit la liste', async () => {
@@ -313,6 +314,7 @@ describe('mes billets', () => {
       minimumAge: 18,
       entryConditions: { fr: 'Tenue correcte exigée.' },
       partners: [],
+      posterColor: null,
       language: 'fr',
       received: true,
       tickets: [ticket({ mention: 'paid', priceCents: 1500, transfer: { state: 'allowed' } })],

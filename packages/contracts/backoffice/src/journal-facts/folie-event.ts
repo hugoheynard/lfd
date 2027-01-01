@@ -133,6 +133,7 @@ export const FOLIE_EVENT_FACTS = {
     changes: changes({
       name: z.string(),
       posterUrl: z.string().nullable(),
+      posterColor: z.string().nullable(),
       text: localizedText().nullable(),
     }),
   }),
@@ -144,6 +145,7 @@ export const FOLIE_EVENT_FACTS = {
       title: localizedText(),
       text: localizedText().nullable(),
       posterUrl: z.string().nullable(),
+      posterColor: z.string().nullable(),
       slug: z.string(),
       opensAt: instant().nullable(),
       venue: z.string().nullable(),

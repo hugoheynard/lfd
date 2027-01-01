@@ -31,6 +31,7 @@ import { Gesture } from '../data/gesture';
 import { companyName, companyOptions } from '../data/labels';
 import { ProgrammeService } from '../data/programme.service';
 import { EMPTY_TEXT, optionalTextOf, type TextDraft, textDraftOf } from '../data/text-draft';
+import { PosterColorField } from '../poster-color-field/poster-color-field';
 import { PosterField } from '../poster-field/poster-field';
 import { TextFields } from '../text-fields/text-fields';
 
@@ -45,6 +46,7 @@ export interface ThemeDraft {
   readonly legalEntityId: string | null;
   readonly name: string;
   readonly posterUrl: string | null;
+  readonly posterColor: string | null;
   readonly text: TextDraft;
 }
 
@@ -65,6 +67,7 @@ export interface ThemeDraft {
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
     FoldPanelHeaderComponent,
+    PosterColorField,
     PosterField,
     TextFields,
   ],
@@ -158,11 +161,18 @@ export class ThemePanel {
 
 function draftOf({ held, companies }: ThemePanelData): ThemeDraft {
   return held === null
-    ? { legalEntityId: onlyCompany(companies), name: '', posterUrl: null, text: EMPTY_TEXT }
+    ? {
+        legalEntityId: onlyCompany(companies),
+        name: '',
+        posterUrl: null,
+        posterColor: null,
+        text: EMPTY_TEXT,
+      }
     : {
         legalEntityId: held.legalEntityId,
         name: held.name,
         posterUrl: held.posterUrl,
+        posterColor: held.posterColor,
         text: textDraftOf(held.text),
       };
 }
@@ -172,11 +182,12 @@ function payloadOf({
   legalEntityId,
   name,
   posterUrl,
+  posterColor,
   text,
 }: ThemeDraft): FolieEventThemeDetails | null {
   return legalEntityId === null || name.trim() === ''
     ? null
-    : { name: name.trim(), posterUrl, text: optionalTextOf(text) };
+    : { name: name.trim(), posterUrl, posterColor, text: optionalTextOf(text) };
 }
 
 /** La seule société où l'on peut créer se choisit d'elle-même. */

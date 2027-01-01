@@ -45,6 +45,7 @@ function paused(status: "paused" | "published" = "paused"): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: "affiche.png",
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

@@ -249,6 +249,7 @@ export const KEY_LABELS: Readonly<Record<string, string>> = {
   mode: 'Mode',
   name: 'Nom',
   posterUrl: 'Affiche',
+  posterColor: 'Couleur de l’affiche',
   minimumAge: 'Âge minimum',
   needsSeatingPlan: 'Nécessite un plan de table',
   sellsAfterStart: 'Billets en cours de route',

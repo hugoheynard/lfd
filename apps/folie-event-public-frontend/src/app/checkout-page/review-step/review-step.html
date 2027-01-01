@@ -1,4 +1,7 @@
-<fold-ticket [heading]="event()?.title?.fr ?? 'Tes places'">
+<fold-ticket
+  [heading]="event()?.title?.fr ?? 'Tes places'"
+  [color]="event()?.posterColor ?? undefined"
+>
   <ul>
     @for (line of lines(); track line.id) {
       <li>

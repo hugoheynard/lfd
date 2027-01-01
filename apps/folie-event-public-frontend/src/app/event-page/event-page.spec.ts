@@ -21,6 +21,7 @@ const EVENING: FolieEventPublicEventView = {
   minimumAge: null,
   entryConditions: null,
   partners: [],
+  posterColor: '#2350ff',
   venue: null,
   sessions: [
     {
@@ -36,7 +37,14 @@ const EVENING: FolieEventPublicEventView = {
   ],
 };
 
-const OFFER = { id: 'a', priceCents: 2050, leftAtPrice: null, remaining: 3, onSale: true };
+const OFFER = {
+  id: 'a',
+  priceCents: 2050,
+  leftAtPrice: null,
+  nextPriceCents: null,
+  remaining: 3,
+  onSale: true,
+};
 
 function create(event: EventReading) {
   TestBed.configureTestingModule({
@@ -80,10 +88,16 @@ describe("la page d'une soirée", () => {
     expect(rows[1]?.querySelector('fold-number-input')).toBeNull();
   });
 
+  it('porte la couleur de son affiche', async () => {
+    const { host } = await selling({});
+    const ticket = host.querySelector<HTMLElement>('fold-ticket');
+    expect(ticket?.style.getPropertyValue('--_cover')).toBe('#2350ff');
+  });
+
   it('dit « à partir de » quand une commande peut passer la marche suivante', async () => {
     const { rows } = await selling({
       ticketTypes: [
-        { ...OFFER, leftAtPrice: 5 },
+        { ...OFFER, leftAtPrice: 5, nextPriceCents: 3500 },
         { ...OFFER, id: 'b', leftAtPrice: 6 },
       ],
     });
@@ -94,11 +108,11 @@ describe("la page d'une soirée", () => {
   it('dit combien de places restent à ce prix, seulement quand il va changer', async () => {
     const { rows } = await selling({
       ticketTypes: [
-        { ...OFFER, leftAtPrice: 5 },
+        { ...OFFER, leftAtPrice: 5, nextPriceCents: 3500 },
         { ...OFFER, id: 'b' },
       ],
     });
-    expect(rows[0]?.textContent).toContain('Encore 5 à ce prix');
+    expect(rows[0]?.textContent).toMatch(/Encore 5 à ce prix, ensuite 35,00\s€/u);
     expect(rows[1]?.textContent).not.toContain('Encore');
   });
 

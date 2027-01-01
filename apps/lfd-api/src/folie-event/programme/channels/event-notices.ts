@@ -4,6 +4,8 @@ import type { PartnerLogo } from "../event/domain/value-objects/partner-logos.js
 /** Ce qu'une soirée annonce à qui vient. */
 export interface EventNotice extends EntryRules {
   readonly partnerLogos: readonly PartnerLogo[];
+  /** La couleur de son affiche ; `null` : aucune. */
+  readonly posterColor: string | null;
 }
 
 /**

@@ -107,20 +107,31 @@ export function priceSlices(
   return slices;
 }
 
+/** La marche qui vient : combien de places avant elle, et le prix d'après. */
+export interface NextPrice {
+  readonly after: number;
+  readonly priceCents: number;
+}
+
 /**
- * Combien de places partent encore au prix de la prochaine, après le rang
- * `after` : jusqu'à la première marche au nombre de billets qui change
- * vraiment le prix. `null` : aucune ne le changera — une marche qu'un prix à la
- * main recouvre ne compte pas. Une marche datée n'est pas annoncée.
+ * **La prochaine marche** après le rang `reached` : la première, au nombre de
+ * billets, qui change vraiment le prix. `null` : aucune ne le changera — une
+ * marche qu'un prix à la main recouvre ne compte pas. Une marche datée n'est
+ * pas annoncée.
  */
-export function seatsLeftAtPrice(ladder: PriceLadder, after: number, now: Date): number | null {
-  const next = after + 1;
+export function nextPrice(ladder: PriceLadder, reached: number, now: Date): NextPrice | null {
+  const next = reached + 1;
   const { priceCents } = priceAt(ladder, next, now);
   const thresholds = ladder.steps
     .flatMap(({ fromRank }) => (fromRank !== null && fromRank > next ? [fromRank] : []))
     .sort((a, b) => a - b);
-  const change = thresholds.find((rank) => priceAt(ladder, rank, now).priceCents !== priceCents);
-  return change === undefined ? null : change - next;
+  for (const rank of thresholds) {
+    const then = priceAt(ladder, rank, now).priceCents;
+    if (then !== priceCents) {
+      return { after: rank - next, priceCents: then };
+    }
+  }
+  return null;
 }
 
 /**

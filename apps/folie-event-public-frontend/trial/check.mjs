@@ -21,7 +21,7 @@ const PORT = 8791;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const PAGE = '/evenements/soiree-d-essai';
 /** Le prix et les places de l'API d'essai : ils ne doivent jamais être dans le HTML. */
-const LIVE_FIGURES = ['4173', '41,73', '8261', 'priceCents', 'leftAtPrice'];
+const LIVE_FIGURES = ['4173', '41,73', '5219', '52,19', '8261', 'priceCents', 'leftAtPrice'];
 const START_TIMEOUT_MS = 30_000;
 
 const failures = [];

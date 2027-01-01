@@ -12,6 +12,8 @@ const details = {
   name: z.string(),
   /** L'adresse d'une image de la médiathèque ; `null` : sans affiche. */
   posterUrl: z.string().nullable(),
+  /** Absente : celle en place. */
+  posterColor: z.string().nullable().optional(),
   text: localizedInputSchema.nullable(),
 };
 

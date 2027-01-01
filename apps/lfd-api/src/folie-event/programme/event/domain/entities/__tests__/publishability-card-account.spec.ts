@@ -16,6 +16,7 @@ const INPUT = {
   title: { fr: "Années 80" },
   text: null,
   posterUrl: null,
+  posterColor: null,
   slug: "annees-80",
   opensAt: null,
 };
@@ -57,6 +58,7 @@ function content(priceCents: number) {
       venueId: "v1",
       themeId: null,
       posterUrl: "a.png",
+      posterColor: null,
       ...NO_ENTRY_RULES,
       needsSeatingPlan: false,
       sellsAfterStart: false,

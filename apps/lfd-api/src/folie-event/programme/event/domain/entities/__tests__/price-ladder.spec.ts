@@ -2,9 +2,9 @@ import { instantToLocal } from "@lfd/contracts";
 
 import { InvalidPriceStepError } from "../../errors/pricing-errors.js";
 import {
+  nextPrice,
   priceAt,
   priceSlices,
-  seatsLeftAtPrice,
   stepsFrom,
   type PriceLadder,
   type PriceStep,
@@ -144,31 +144,36 @@ describe("stepsFrom — l'échelle saisie par l'équipe", () => {
   });
 });
 
-describe("seatsLeftAtPrice — les places qui partent encore au prix affiché", () => {
+describe("nextPrice — la marche qui vient, annoncée au public", () => {
   const ladder = (...steps: PriceStep[]): PriceLadder => ({ basePriceCents: 1000, steps });
 
-  it("compte jusqu'à la marche suivante, celle qu'on va prendre comprise", () => {
+  it("compte jusqu'à elle, la place qu'on va prendre comprise, et dit son prix", () => {
     const early = ladder(rank("a", 101, 2000), rank("b", 201, 3000));
-    expect(seatsLeftAtPrice(early, 0, NOW)).toBe(100);
-    expect(seatsLeftAtPrice(early, 99, NOW)).toBe(1);
-    expect(seatsLeftAtPrice(early, 100, NOW)).toBe(100);
-    expect(seatsLeftAtPrice(early, 200, NOW)).toBeNull();
+    expect(nextPrice(early, 0, NOW)).toEqual({ after: 100, priceCents: 2000 });
+    expect(nextPrice(early, 99, NOW)).toEqual({ after: 1, priceCents: 2000 });
+    expect(nextPrice(early, 100, NOW)).toEqual({ after: 100, priceCents: 3000 });
+    expect(nextPrice(early, 200, NOW)).toBeNull();
   });
 
   it("dit la même chose que la garde qui facture", () => {
     const early = ladder(rank("a", 5, 2000), rank("b", 9, 3000));
-    for (let after = 0; after < 12; after += 1) {
-      const [first] = priceSlices(early, after, 40, NOW);
-      const left = seatsLeftAtPrice(early, after, NOW);
-      expect(left ?? 40).toBe(first?.count);
-      expect(first?.priceCents).toBe(priceAt(early, after + 1, NOW).priceCents);
+    for (let reached = 0; reached < 12; reached += 1) {
+      const [first, second] = priceSlices(early, reached, 40, NOW);
+      const next = nextPrice(early, reached, NOW);
+      expect(next?.after ?? 40).toBe(first?.count);
+      expect(next?.priceCents).toBe(second?.priceCents);
+      expect(first?.priceCents).toBe(priceAt(early, reached + 1, NOW).priceCents);
     }
   });
 
   it("ignore une marche qu'un prix à la main recouvre, ou qui garde le même prix", () => {
-    expect(
-      seatsLeftAtPrice(ladder(rank("a", 5, 2000), dated("m", at(-1), 1500, "p")), 0, NOW),
-    ).toBeNull();
-    expect(seatsLeftAtPrice(ladder(rank("a", 5, 1000), rank("b", 9, 3000)), 0, NOW)).toBe(8);
+    const byHand = ladder(rank("a", 5, 2000), dated("m", at(-1), 1500, "p"));
+    expect(nextPrice(byHand, 0, NOW)).toBeNull();
+    const flat = ladder(rank("a", 5, 1000), rank("b", 9, 3000));
+    expect(nextPrice(flat, 0, NOW)).toEqual({ after: 8, priceCents: 3000 });
+  });
+
+  it("n'annonce pas un prix qui changera à une date", () => {
+    expect(nextPrice(ladder(dated("d", at(2), 2500)), 0, NOW)).toBeNull();
   });
 });

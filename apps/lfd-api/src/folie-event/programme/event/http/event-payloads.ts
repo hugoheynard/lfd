@@ -83,6 +83,8 @@ export const eventDetailsSchema = z.strictObject({
   title: localizedInputSchema,
   text: localizedInputSchema.nullable(),
   posterUrl: z.string().nullable(),
+  /** Absente : celle en place ; `null` : celle du thème. */
+  posterColor: z.string().nullable().optional(),
   slug: z.string(),
   opensAt: momentSchema.nullable(),
   venueId: choiceId,

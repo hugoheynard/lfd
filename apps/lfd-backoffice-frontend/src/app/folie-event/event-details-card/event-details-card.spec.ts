@@ -58,6 +58,7 @@ describe('EventDetailsCard', () => {
       title: { fr: 'Soirée disco' },
       text: null,
       posterUrl: null,
+      posterColor: null,
       slug: 'soiree-disco',
       opensAt: { day: '2030-01-01', time: '10:00' },
       venueId: 'v_1',

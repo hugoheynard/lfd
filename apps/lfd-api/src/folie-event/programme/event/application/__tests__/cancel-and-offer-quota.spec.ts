@@ -45,6 +45,7 @@ function published(): Event {
     title: { fr: "Années 80" },
     text: null,
     posterUrl: null,
+    posterColor: null,
     minimumAge: null,
     entryConditions: null,
     needsSeatingPlan: false,

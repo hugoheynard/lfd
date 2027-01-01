@@ -20,6 +20,7 @@ const INPUT = {
   title: { fr: "Années 80" },
   text: null,
   posterUrl: null,
+  posterColor: null,
   slug: "annees-80",
   opensAt: null,
 };
@@ -264,6 +265,7 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
         venueId: "v1",
         themeId: null,
         posterUrl: "a.png",
+        posterColor: null,
         ...NO_ENTRY_RULES,
         needsSeatingPlan: false,
         sellsAfterStart: false,
@@ -317,6 +319,7 @@ describe("Publier un payant (plan-e4, § 5.1) : le refus reste, ses manques dise
           venueId: "v1",
           themeId: null,
           posterUrl: "a.png",
+          posterColor: null,
           ...NO_ENTRY_RULES,
           needsSeatingPlan: false,
           sellsAfterStart: false,
