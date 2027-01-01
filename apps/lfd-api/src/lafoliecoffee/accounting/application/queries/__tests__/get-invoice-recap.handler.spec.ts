@@ -16,6 +16,8 @@ import {
 import {
   BUYER,
   issueInput,
+  SELLER,
+  SELLER_FACTS,
 } from "../../../../../invoicing/channels/__tests__/invoicing-fixtures.js";
 import {
   InvoiceRecapReader,
@@ -40,6 +42,7 @@ import {
   recapRowOf,
   settlementOf,
 } from "../../invoice-recap-support.js";
+import { recapSummaryOf } from "../../invoice-recap-summary.js";
 import { recapArchiveName } from "../export-invoice-recap-archive.handler.js";
 import { GetInvoiceRecapHandler } from "../get-invoice-recap.handler.js";
 import { GetInvoiceRecapQuery } from "../issued-invoice-queries.js";
@@ -199,6 +202,98 @@ describe("GetInvoiceRecapHandler", () => {
   });
 });
 
+describe("GetInvoiceRecapHandler — les chiffres du mois et l'entité", () => {
+  const OTHER = Invoice.issue(
+    issueInput({
+      id: "inv_8",
+      number: InvoiceNumber.compose("LFD", 2026, 8),
+      seller: { ...SELLER, legalEntityId: "le_2", name: "Atelier Deux" },
+      sellerFacts: { ...SELLER_FACTS, legalEntityId: "le_2" },
+      paymentMeans: { code: "58" },
+    }),
+  );
+  const READ: readonly RecapInvoice[] = [
+    { invoice: DEBIT, tradeName: "Le Port", collection: null },
+    { invoice: OTHER, tradeName: "Le Port", collection: null },
+  ];
+  const viewOf = (read: readonly RecapInvoice[], entity: string | null = null) =>
+    handler(new MemoryRecap(read), new FixedInvoicePeriods(new Map())).execute(
+      new GetInvoiceRecapQuery("2026-09", entity),
+    );
+
+  it("sert les entités du mois et leur total, toutes sociétés", async () => {
+    const view = await viewOf(READ);
+    expect(view.entities?.map((entity) => entity.legalEntityId).sort()).toEqual(["le_1", "le_2"]);
+    expect(view.summary?.invoiceCount).toBe(2);
+    expect(view.summary?.netTtcCents).toBe(view.netTtcCents);
+  });
+
+  it("une entité : ses pièces seules, et les noms de PDF du mois entier, ceux du zip", async () => {
+    const all = await viewOf(READ);
+    const one = await viewOf(READ, "le_2");
+    expect(one.rows.map((row) => row.invoiceId)).toEqual(["inv_8"]);
+    expect(one.rows[0]?.fileName).toBe(all.rows[1]?.fileName);
+    expect(one.entities).toHaveLength(2);
+    expect(one.summary?.netTtcCents).toBe(OTHER.toState().vat.totalCents);
+  });
+
+  it("un mois vide : tout à zéro, aucune part", async () => {
+    expect((await viewOf([])).summary).toEqual({
+      invoiceCount: 0,
+      creditNoteCount: 0,
+      netTtcCents: 0,
+      settledTtcCents: 0,
+      unpaidTtcCents: 0,
+      unpaidCount: 0,
+      shares: [],
+    });
+  });
+});
+
+describe("recapSummaryOf", () => {
+  const base = recapRowOf(
+    DEBIT,
+    null,
+    null,
+    null,
+    { unresolvedReturn: false, declared: null, awaitingCard: false },
+    { fileName: "f.pdf", downloads: [], declarations: [] },
+  );
+  const UNPAID = {
+    ...base,
+    totalTtcCents: 10_000,
+    settlement: "unpaid",
+    unpaidReason: "declared",
+  } as const;
+  const CREDIT = {
+    ...base,
+    kind: "credit_note",
+    totalTtcCents: 10_000,
+    paymentMeans: "none",
+    settlement: "not_applicable",
+  } as const;
+
+  it("les parts somment au net, les avoirs à part et en négatif", () => {
+    const transfer = { ...base, paymentMeans: "bank_transfer", totalTtcCents: 30_000 } as const;
+    const summary = recapSummaryOf([UNPAID, CREDIT, transfer]);
+    expect(summary.shares).toEqual([
+      { kind: "bank_transfer", totalTtcCents: 30_000 },
+      { kind: "sepa_debit", totalTtcCents: 10_000 },
+      { kind: "credit_note", totalTtcCents: -10_000 },
+    ]);
+    expect(summary.netTtcCents).toBe(30_000);
+    expect(summary).toMatchObject({ invoiceCount: 2, creditNoteCount: 1, unpaidCount: 1 });
+  });
+
+  it("une facture impayée puis créditée compte encore en impayé : l'encaissé passe sous zéro", () => {
+    expect(recapSummaryOf([UNPAID, CREDIT])).toMatchObject({
+      netTtcCents: 0,
+      unpaidTtcCents: 10_000,
+      settledTtcCents: -10_000,
+    });
+  });
+});
+
 describe("GetInvoiceRecapHandler — règlement optimiste", () => {
   const TRANSFER = Invoice.issue(
     issueInput({
@@ -233,11 +328,11 @@ describe("GetInvoiceRecapHandler — règlement optimiste", () => {
         [
           "inv_3",
           [
-            { state: "paid", staffId: "s_1", at: LATER },
-            { state: "unpaid", staffId: "s_1", at: EARLIER },
+            { state: "paid", reason: null, staffId: "s_1", at: LATER },
+            { state: "unpaid", reason: null, staffId: "s_1", at: EARLIER },
           ],
         ],
-        ["inv_2", [{ state: "unpaid", staffId: "s_2", at: LATER }]],
+        ["inv_2", [{ state: "unpaid", reason: null, staffId: "s_2", at: LATER }]],
       ]),
       new Map([["inv_1", [{ staffId: "s_1", at: LATER }]]]),
     ).execute(new GetInvoiceRecapQuery("2026-10"));
@@ -253,6 +348,42 @@ describe("GetInvoiceRecapHandler — règlement optimiste", () => {
     expect(view.unpaidTtcCents).toBe(
       DEBIT.toState().vat.totalCents + CARD.toState().vat.totalCents,
     );
+  });
+});
+
+describe("GetInvoiceRecapHandler — retirer un impayé", () => {
+  /** Des instants seulement comparés entre eux. */
+  const gesture = (state: Gesture["state"], day: number): Gesture => ({
+    state,
+    reason: state === "unpaid" ? "bank_rejection" : null,
+    staffId: "s_1",
+    at: new Date(Date.UTC(2026, 9, day)),
+  });
+  const rowWith = async (unresolvedReturn: boolean, gestures: readonly Gesture[]) => {
+    const view = await handler(
+      new MemoryRecap([
+        { invoice: DEBIT, tradeName: null, collection: { ...SEPTEMBER_LOT, unresolvedReturn } },
+      ]),
+      new FixedInvoicePeriods(new Map()),
+      new Map([["inv_1", gestures]]),
+    ).execute(new GetInvoiceRecapQuery("2026-10"));
+    return view.rows[0];
+  };
+
+  it("la facture redevient payée, et l'historique garde les deux gestes et le motif", async () => {
+    const row = await rowWith(false, [gesture("withdrawn", 5), gesture("unpaid", 2)]);
+    expect(row).toMatchObject({ settlement: "paid", unpaidReason: null });
+    expect(row?.declarations.map(({ state, reason }) => [state, reason])).toEqual([
+      ["withdrawn", null],
+      ["unpaid", "bank_rejection"],
+    ]);
+  });
+
+  it("un rejet bancaire non résolu n'est pas masqué par le retrait", async () => {
+    expect(await rowWith(true, [gesture("withdrawn", 5), gesture("unpaid", 2)])).toMatchObject({
+      settlement: "unpaid",
+      unpaidReason: "bank_return",
+    });
   });
 });
 

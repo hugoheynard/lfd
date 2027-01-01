@@ -39,7 +39,7 @@ const MEANS_BY_CODE: Readonly<Record<InvoicePaymentMeans["code"], InvoiceRecapPa
 export interface RecapSettlementFacts {
   /** Un rejet bancaire non résolu sur sa ligne de prélèvement. */
   readonly unresolvedReturn: boolean;
-  /** Le dernier geste du staff ; `null` sans geste. */
+  /** Ce que le staff déclare, retraits compris (`declaredStateOf`) ; `null` : rien. */
   readonly declared: "unpaid" | "paid" | null;
   /**
    * Une facture à payer par carte (48 sans déjà payé) que son lien n'a pas
@@ -50,7 +50,7 @@ export interface RecapSettlementFacts {
 
 /**
  * Réglée sauf signal contraire — un virement est tenu pour reçu (Hugo,
- * 2026-12-02). Le dernier geste du staff fait foi ; sans geste, une facture à
+ * 2026-12-02). La déclaration du staff fait foi ; sans elle, une facture à
  * payer par carte que son lien n'a pas réglée est impayée (le règlement carte
  * est un fait bancaire qu'on lit, pas un virement qu'on présume), puis un
  * rejet bancaire non résolu la dit impayée.

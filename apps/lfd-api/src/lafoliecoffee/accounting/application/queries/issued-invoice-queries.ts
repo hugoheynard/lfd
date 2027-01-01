@@ -57,9 +57,15 @@ export class ExportMyCompanyInvoicesArchiveQuery {
   ) {}
 }
 
-/** Le récapitulatif des pièces émises sur un mois (`AAAA-MM`), pour la comptabilité. */
+/**
+ * Le récapitulatif des pièces émises sur un mois (`AAAA-MM`), pour la
+ * comptabilité ; `legalEntityId` à `null` : toutes les sociétés.
+ */
 export class GetInvoiceRecapQuery {
-  constructor(readonly month: string) {}
+  constructor(
+    readonly month: string,
+    readonly legalEntityId: string | null = null,
+  ) {}
 }
 
 /** Le zip des pièces cochées du récapitulatif d'un mois (`AAAA-MM`). */

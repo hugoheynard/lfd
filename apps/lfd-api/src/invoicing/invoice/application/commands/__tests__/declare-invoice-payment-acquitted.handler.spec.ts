@@ -5,21 +5,10 @@ import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { Invoice, issueInput } from "../../../../channels/__tests__/invoicing-fixtures.js";
 import { BANK_CARD, InvoiceNumber } from "../../../../channels/body/index.js";
 import { AcquittedInvoiceUnpaidDeclarationError } from "../../../domain/errors/invoice-payment-declaration-errors.js";
-import {
-  InvoicePaymentDeclarationLog,
-  type InvoicePaymentDeclaration,
-} from "../../../domain/ports/invoice-payment-declarations.js";
+import { MemoryDeclarations } from "../../../domain/ports/__tests__/memory-payment-declarations.js";
 import { MemoryInvoiceReader } from "../../../domain/ports/__tests__/memory-invoice-reader.js";
 import { DeclareInvoicePaymentCommand } from "../declare-invoice-payment.command.js";
 import { DeclareInvoicePaymentHandler } from "../declare-invoice-payment.handler.js";
-
-class MemoryDeclarations extends InvoicePaymentDeclarationLog {
-  readonly rows: InvoicePaymentDeclaration[] = [];
-  record(declaration: InvoicePaymentDeclaration): Promise<void> {
-    this.rows.push(declaration);
-    return Promise.resolve();
-  }
-}
 
 /** Un instant seulement recopié dans le geste, jamais comparé à l'horloge réelle. */
 const NOW = new Date("2026-10-20T10:00:00.000Z");
@@ -45,6 +34,7 @@ function declare(log: MemoryDeclarations): DeclareInvoicePaymentHandler {
     inMemoryIntents(),
     new FixedClock(NOW),
     new FixedIdGenerator(),
+    log.reader(),
   );
 }
 

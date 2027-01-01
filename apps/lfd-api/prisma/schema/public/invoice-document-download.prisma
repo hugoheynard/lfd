@@ -25,9 +25,10 @@ model InvoiceDocumentDownload {
   @@schema("public")
 }
 
-/// Une déclaration de règlement d'une pièce par le staff : `unpaid` ou `paid`.
-/// Registre d'ajouts (`invoice_payment_declaration_append_only`) ; la dernière
-/// ligne d'une pièce fait foi.
+/// Une déclaration de règlement d'une pièce par le staff : `unpaid`, `paid`, ou
+/// `withdrawn`, qui retire l'impayé en vigueur.
+/// Registre d'ajouts (`invoice_payment_declaration_append_only`) ; `declaredStateOf`
+/// dit laquelle est en vigueur.
 model InvoicePaymentDeclaration {
   /// ULID.
   id String @id
@@ -35,11 +36,14 @@ model InvoicePaymentDeclaration {
   invoiceId String  @map("invoice_id")
   invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
-  /// `unpaid` | `paid` (CHECK `invoice_payment_declaration_state_known`).
-  state              String
+  /// `unpaid` | `paid` | `withdrawn` (CHECK `invoice_payment_declaration_state_known`).
+  state             String
+  /// Le motif d'un `unpaid` (CHECK `invoice_payment_declaration_reason_known`) ;
+  /// `null` : sans motif, ou un autre état.
+  reason            String?
   /// Référence opaque du staff ; nommée par l'annuaire à la lecture.
-  declaredByStaffId  String   @map("declared_by_staff_id")
-  declaredAt         DateTime @map("declared_at") @db.Timestamptz(3)
+  declaredByStaffId String   @map("declared_by_staff_id")
+  declaredAt        DateTime @map("declared_at") @db.Timestamptz(3)
 
   @@index([invoiceId, declaredAt])
   @@map("invoice_payment_declaration")

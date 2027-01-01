@@ -73,6 +73,7 @@ export {
   InvoicePaymentDeclarationsReader,
   type InvoicePaymentDeclaration,
 } from "../../invoice/domain/ports/invoice-payment-declarations.js";
+export { declaredStateOf } from "../../invoice/domain/services/declared-state.js";
 
 /**
  * Les formes figées de l'acheteur et du moyen de paiement d'un en-tête

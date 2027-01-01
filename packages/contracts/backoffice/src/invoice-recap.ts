@@ -13,6 +13,8 @@ import type { IssuedInvoiceKind } from "@lfd/contracts";
 /** Le mois d'émission demandé, `AAAA-MM`. */
 export const invoiceRecapQuerySchema = z.object({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "un mois s'écrit AAAA-MM"),
+  /** L'entité émettrice ; absente, toutes les sociétés. */
+  legalEntityId: z.string().min(1, "une entité se nomme par son identifiant").optional(),
 });
 export type InvoiceRecapQuery = z.infer<typeof invoiceRecapQuerySchema>;
 
@@ -28,7 +30,8 @@ const recapIdsSchema = z
  * `GET admin/accounting/invoice-recap/archive?month=AAAA-MM&ids=a,b` — le zip
  * `factures-AAMM.zip` des pièces cochées, chaque PDF sous le nom du récap.
  */
-export const invoiceRecapArchiveQuerySchema = invoiceRecapQuerySchema.extend({
+export const invoiceRecapArchiveQuerySchema = z.object({
+  month: invoiceRecapQuerySchema.shape.month,
   ids: z
     .string()
     .transform((ids) => ids.split(",").filter((id) => id !== ""))
@@ -82,18 +85,41 @@ export type InvoiceRecapSettlement = "paid" | "unpaid" | "not_applicable";
  */
 export type InvoiceRecapUnpaidReason = "declared" | "bank_return" | "card_unpaid";
 
-/** Ce qu'un geste déclare. */
-export type InvoicePaymentDeclarationState = "unpaid" | "paid";
+/**
+ * Ce qu'un geste déclare. `withdrawn` retire la déclaration d'impayé en
+ * vigueur : la facture reprend l'état qu'elle aurait sans elle. Ce n'est pas
+ * `paid`, qui l'emporte sur un rejet bancaire.
+ */
+export const INVOICE_PAYMENT_DECLARATION_STATES = ["unpaid", "paid", "withdrawn"] as const;
+export type InvoicePaymentDeclarationState = (typeof INVOICE_PAYMENT_DECLARATION_STATES)[number];
+
+/** Pourquoi le staff déclare une facture impayée. */
+export const INVOICE_UNPAID_MOTIVES = [
+  "bank_rejection",
+  "client_unreachable",
+  "delivery_dispute",
+  "other",
+] as const;
+export type InvoiceUnpaidMotive = (typeof INVOICE_UNPAID_MOTIVES)[number];
 
 /** `POST admin/accounting/invoices/:invoiceId/payment-declarations`. */
-export const declareInvoicePaymentPayloadSchema = z.object({
-  state: z.enum(["unpaid", "paid"]),
-});
+export const declareInvoicePaymentPayloadSchema = z
+  .object({
+    state: z.enum(INVOICE_PAYMENT_DECLARATION_STATES),
+    /** Absent d'un écran d'avant le motif : la déclaration s'inscrit sans. */
+    reason: z.enum(INVOICE_UNPAID_MOTIVES).optional(),
+  })
+  .refine(({ state, reason }) => reason === undefined || state === "unpaid", {
+    path: ["reason"],
+    message: "un motif n'accompagne qu'une déclaration d'impayé",
+  });
 export type DeclareInvoicePaymentPayload = z.infer<typeof declareInvoicePaymentPayloadSchema>;
 
 /** Un geste de l'historique du règlement. */
 export interface InvoiceRecapDeclarationView {
   readonly state: InvoicePaymentDeclarationState;
+  /** `null` : sans motif, ou un autre geste qu'« impayée ». Absent d'une réponse d'avant ce champ. */
+  readonly reason?: InvoiceUnpaidMotive | null;
   /** Prénom et nom de la fiche staff ; `null` si l'annuaire ne la connaît plus. */
   readonly byName: string | null;
   /** ISO. */
@@ -149,8 +175,46 @@ export interface InvoiceRecapRowView {
   readonly documentAvailable: boolean;
 }
 
+/** Une entité qui a émis au moins une pièce dans le mois. */
+export interface InvoiceRecapEntityView {
+  readonly legalEntityId: string;
+  /** Le nom figé sur sa pièce la plus récente du mois. */
+  readonly name: string;
+}
+
+/** Ce qui se répartit : un moyen figé sur les factures, ou les avoirs à part. */
+export type InvoiceRecapShareKind = InvoiceRecapPaymentMeans | "credit_note";
+
+/** La part d'un moyen de paiement dans le net du mois. */
+export interface InvoiceRecapShareView {
+  readonly kind: InvoiceRecapShareKind;
+  /** Σ TTC des factures au moyen dit ; négatif pour `credit_note`. Leur somme est le net. */
+  readonly totalTtcCents: number;
+}
+
+/** Les chiffres du mois entier, pour l'entité demandée : aucun filtre de l'écran n'y touche. */
+export interface InvoiceRecapSummaryView {
+  readonly invoiceCount: number;
+  readonly creditNoteCount: number;
+  /** Σ TTC des factures − Σ TTC des avoirs. */
+  readonly netTtcCents: number;
+  /**
+   * Encaissé ou à l'échéance : le net moins l'impayé. Négatif quand une
+   * facture impayée a été créditée — elle compte encore en impayé.
+   */
+  readonly settledTtcCents: number;
+  readonly unpaidTtcCents: number;
+  readonly unpaidCount: number;
+  /** Les moyens présents dans le mois, dans un ordre fixe, les avoirs en dernier. */
+  readonly shares: readonly InvoiceRecapShareView[];
+}
+
 export interface InvoiceRecapView {
   readonly month: string;
+  /** Les entités du mois, toutes, même quand une seule est demandée. Absent d'une réponse d'avant ce champ. */
+  readonly entities?: readonly InvoiceRecapEntityView[];
+  /** Absent d'une réponse d'avant ce champ. */
+  readonly summary?: InvoiceRecapSummaryView;
   /** Dans l'ordre d'émission. */
   readonly rows: readonly InvoiceRecapRowView[];
   /** Σ TTC des factures − Σ TTC des avoirs. */

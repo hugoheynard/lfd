@@ -7,6 +7,7 @@ import { CollectionBatchReader } from "../../domain/ports/collection-batch.reade
 import { InvoiceDownloads } from "../../../../invoicing/channels/readings/invoice-downloads.js";
 import {
   InvoiceCardSettlements,
+  declaredStateOf,
   InvoicePaymentDeclarationsReader,
 } from "../../../../invoicing/channels/readings/index.js";
 import { isCardToPay } from "../../../../invoicing/channels/body/index.js";
@@ -21,14 +22,13 @@ import {
   recapRowOf,
   recapTotalsOf,
 } from "../invoice-recap-support.js";
+import { recapEntitiesOf, recapSummaryOf } from "../invoice-recap-summary.js";
 import { GetInvoiceRecapQuery } from "./issued-invoice-queries.js";
 
 /**
- * Les pièces émises sur un mois, toutes sociétés : leur période facturée, le
- * cycle de prélèvement qui les encaisse, et leur règlement vu de façon
- * optimiste — réglée sauf rejet bancaire non résolu, virement échu non
- * reçu (jugé au jour de Paris comme « Virements en retard »), ou facture à
- * payer par carte que son lien n'a pas réglée.
+ * Les pièces émises sur un mois, toutes sociétés ou une seule : leur période
+ * facturée, le cycle de prélèvement qui les encaisse, leur règlement vu de
+ * façon optimiste (`settlementOf`), et les chiffres du mois.
  */
 @QueryHandler(GetInvoiceRecapQuery)
 export class GetInvoiceRecapHandler implements IQueryHandler<
@@ -85,7 +85,7 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
         collection === null ? null : nameCycle(collection),
         {
           unresolvedReturn: collection?.unresolvedReturn ?? false,
-          declared: gestures[0]?.state ?? null,
+          declared: declaredStateOf(gestures),
           awaitingCard: isCardToPay(invoice.toState()) && !cardSettled.has(invoice.id),
         },
         {
@@ -96,12 +96,26 @@ export class GetInvoiceRecapHandler implements IQueryHandler<
           })),
           declarations: gestures.map((entry) => ({
             state: entry.state,
+            reason: entry.reason,
             byName: names.nameOf(entry.staffId),
             at: entry.at.toISOString(),
           })),
         },
       );
     });
-    return { month: query.month, rows, ...recapTotalsOf(rows) };
+    // Les noms de PDF se numérotent sur le mois entier, toutes sociétés, comme
+    // l'archive : l'entité demandée ne retire des lignes qu'ensuite.
+    const kept = rows.filter(
+      (_, index) =>
+        query.legalEntityId === null ||
+        read[index]?.invoice.toState().seller.legalEntityId === query.legalEntityId,
+    );
+    return {
+      month: query.month,
+      entities: recapEntitiesOf(read),
+      summary: recapSummaryOf(kept),
+      rows: kept,
+      ...recapTotalsOf(kept),
+    };
   }
 }

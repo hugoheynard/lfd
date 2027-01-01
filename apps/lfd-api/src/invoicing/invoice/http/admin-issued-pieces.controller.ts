@@ -63,7 +63,7 @@ export class AdminIssuedPiecesController {
     );
   }
 
-  /** « Impayée » / « payée » : un geste de plus au registre, jamais un état réécrit. */
+  /** « Impayée », avec son motif, « payée » ou « retirée » : un geste de plus au registre, jamais un état réécrit. */
   @Post("accounting/invoices/:invoiceId/payment-declarations")
   @HttpCode(HttpStatus.NO_CONTENT)
   async declarePayment(
@@ -73,7 +73,13 @@ export class AdminIssuedPiecesController {
     @IntentKey() intentKey: string,
   ): Promise<void> {
     await this.commands.execute<DeclareInvoicePaymentCommand, void>(
-      new DeclareInvoicePaymentCommand(invoiceId, payload.state, staffUserId, intentKey),
+      new DeclareInvoicePaymentCommand(
+        invoiceId,
+        payload.state,
+        staffUserId,
+        intentKey,
+        payload.reason ?? null,
+      ),
     );
   }
 

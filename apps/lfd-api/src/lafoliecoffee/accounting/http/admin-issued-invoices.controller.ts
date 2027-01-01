@@ -82,14 +82,14 @@ export class AdminIssuedInvoicesController {
     );
   }
 
-  /** Le récapitulatif des pièces émises sur un mois, toutes sociétés. */
+  /** Le récapitulatif des pièces émises sur un mois : toutes les sociétés, ou une seule. */
   @Get("accounting/invoice-recap")
   @AgentRead("Le récapitulatif des factures et avoirs émis sur un mois, toutes sociétés")
   recap(
     @Query(new ZodQuery(invoiceRecapQuerySchema)) query: InvoiceRecapQuery,
   ): Promise<InvoiceRecapView> {
     return this.queries.execute<GetInvoiceRecapQuery, InvoiceRecapView>(
-      new GetInvoiceRecapQuery(query.month),
+      new GetInvoiceRecapQuery(query.month, query.legalEntityId ?? null),
     );
   }
 

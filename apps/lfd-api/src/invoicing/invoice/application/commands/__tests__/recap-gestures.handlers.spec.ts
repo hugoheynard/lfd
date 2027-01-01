@@ -4,15 +4,13 @@ import { inMemoryIntents } from "../../../../../platform/intent/__tests__/in-mem
 import { FixedClock } from "../../../../../platform/time/fixed-clock.js";
 import { Invoice } from "../../../../channels/__tests__/invoicing-fixtures.js";
 import { issueInput } from "../../../../channels/__tests__/invoicing-fixtures.js";
+import { NoUnpaidDeclarationToWithdrawError } from "../../../domain/errors/invoice-payment-declaration-errors.js";
 import { InvoiceNotFoundError } from "../../../../channels/body/index.js";
 import {
   InvoiceDownloadLog,
   type InvoiceDownload,
 } from "../../../domain/ports/invoice-download-log.js";
-import {
-  InvoicePaymentDeclarationLog,
-  type InvoicePaymentDeclaration,
-} from "../../../domain/ports/invoice-payment-declarations.js";
+import { MemoryDeclarations } from "../../../domain/ports/__tests__/memory-payment-declarations.js";
 import { MemoryInvoiceReader } from "../../../domain/ports/__tests__/memory-invoice-reader.js";
 import { DeclareInvoicePaymentCommand } from "../declare-invoice-payment.command.js";
 import { DeclareInvoicePaymentHandler } from "../declare-invoice-payment.handler.js";
@@ -23,14 +21,6 @@ class MemoryDownloads extends InvoiceDownloadLog {
   readonly rows: InvoiceDownload[] = [];
   record(downloads: readonly InvoiceDownload[]): Promise<void> {
     this.rows.push(...downloads);
-    return Promise.resolve();
-  }
-}
-
-class MemoryDeclarations extends InvoicePaymentDeclarationLog {
-  readonly rows: InvoicePaymentDeclaration[] = [];
-  record(declaration: InvoicePaymentDeclaration): Promise<void> {
-    this.rows.push(declaration);
     return Promise.resolve();
   }
 }
@@ -46,6 +36,7 @@ function declare(log: MemoryDeclarations, invoices = [INVOICE]): DeclareInvoiceP
     inMemoryIntents(),
     new FixedClock(NOW),
     new FixedIdGenerator(),
+    log.reader(),
   );
 }
 
@@ -69,6 +60,45 @@ describe("DeclareInvoicePaymentHandler", () => {
     await handler.execute(new DeclareInvoicePaymentCommand("inv_1", "unpaid", "s_1", "k1"));
 
     expect(log.rows).toHaveLength(1);
+  });
+
+  it("garde le motif d'un impayé, et aucun motif ailleurs", async () => {
+    const log = new MemoryDeclarations();
+    const handler = declare(log);
+    await handler.execute(
+      new DeclareInvoicePaymentCommand("inv_1", "unpaid", "s_1", "k1", "delivery_dispute"),
+    );
+    await handler.execute(new DeclareInvoicePaymentCommand("inv_1", "withdrawn", "s_2", "k2"));
+
+    expect(log.rows.map((row) => [row.state, row.reason, row.staffId])).toEqual([
+      ["unpaid", "delivery_dispute", "s_1"],
+      ["withdrawn", null, "s_2"],
+    ]);
+  });
+
+  it("la même clé avec un autre motif est refusée, pas prise pour un rejeu", async () => {
+    const log = new MemoryDeclarations();
+    const handler = declare(log);
+    await handler.execute(
+      new DeclareInvoicePaymentCommand("inv_1", "unpaid", "s_1", "k1", "bank_rejection"),
+    );
+    await expect(
+      handler.execute(new DeclareInvoicePaymentCommand("inv_1", "unpaid", "s_1", "k1", "other")),
+    ).rejects.toMatchObject({ code: "intent.key_reused" });
+    expect(log.rows).toHaveLength(1);
+  });
+
+  it("refuse de retirer sans impayé déclaré, et de retirer deux fois", async () => {
+    const log = new MemoryDeclarations();
+    const handler = declare(log);
+    const withdraw = (key: string) =>
+      handler.execute(new DeclareInvoicePaymentCommand("inv_1", "withdrawn", "s_1", key));
+
+    await expect(withdraw("k1")).rejects.toBeInstanceOf(NoUnpaidDeclarationToWithdrawError);
+    await handler.execute(new DeclareInvoicePaymentCommand("inv_1", "unpaid", "s_1", "k2"));
+    await withdraw("k3");
+    await expect(withdraw("k4")).rejects.toBeInstanceOf(NoUnpaidDeclarationToWithdrawError);
+    expect(log.rows.map((row) => row.state)).toEqual(["unpaid", "withdrawn"]);
   });
 
   it("refuse une pièce inconnue sans rien inscrire", async () => {

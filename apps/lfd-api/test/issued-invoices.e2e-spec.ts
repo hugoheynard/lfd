@@ -525,6 +525,52 @@ describe("les factures depuis le back-office (E6)", () => {
     await staff().get("/admin/accounting/invoices/absente").expect(404);
   });
 
+  it("déclarée impayée avec son motif, puis retirée : l'état, les chiffres et l'historique suivent", async () => {
+    const id = await entity();
+    const { company, owner } = await payer(id, "patron@port.test");
+    await orderOf(company.id, owner);
+    await issue(id);
+    const [issued] = jsonBody<IssuedInvoicesView>(
+      await staff().get(`/admin/companies/${company.id}/invoices`).expect(200),
+    ).invoices;
+    const declare = (body: object, status: number) =>
+      staff()
+        .post(`/admin/accounting/invoices/${issued?.invoiceId ?? ""}/payment-declarations`)
+        .set(INTENT_KEY, freshIntent())
+        .send(body)
+        .expect(status);
+    const recap = async () =>
+      jsonBody<InvoiceRecapView>(
+        await staff()
+          .get(`/admin/accounting/invoice-recap?month=${(issued?.issuedOn ?? "").slice(0, 7)}`)
+          .expect(200),
+      );
+
+    await declare({ state: "withdrawn" }, 409);
+    await declare({ state: "paid", reason: "other" }, 400);
+    await declare({ state: "unpaid", reason: "inconnu" }, 400);
+    await declare({ state: "unpaid", reason: "delivery_dispute" }, 204);
+
+    const unpaid = await recap();
+    expect(unpaid.rows[0]).toMatchObject({ settlement: "unpaid", unpaidReason: "declared" });
+    expect(unpaid.summary).toMatchObject({
+      unpaidCount: 1,
+      unpaidTtcCents: issued?.totalTtcCents,
+      settledTtcCents: 0,
+    });
+
+    await declare({ state: "withdrawn" }, 204);
+    await declare({ state: "withdrawn" }, 409);
+
+    const back = await recap();
+    expect(back.rows[0]).toMatchObject({ settlement: "paid", unpaidReason: null });
+    expect(back.summary).toMatchObject({ unpaidCount: 0, unpaidTtcCents: 0 });
+    expect(back.rows[0]?.declarations.map(({ state, reason }) => [state, reason])).toEqual([
+      ["withdrawn", null],
+      ["unpaid", "delivery_dispute"],
+    ]);
+  });
+
   it("le récapitulatif du mois lit la pièce au canal de la facture, avec l'enseigne du payeur (B5)", async () => {
     const id = await entity();
     const { company, owner } = await payer(id, "patron@port.test");

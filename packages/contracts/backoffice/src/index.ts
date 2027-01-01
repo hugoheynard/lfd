@@ -332,11 +332,18 @@ export {
   invoiceRecapArchiveQuerySchema,
   invoiceRecapQuerySchema,
   recordInvoiceDownloadsPayloadSchema,
+  INVOICE_PAYMENT_DECLARATION_STATES,
+  INVOICE_UNPAID_MOTIVES,
 } from "./invoice-recap.js";
 export type {
   DeclareInvoicePaymentPayload,
   InvoicePaymentDeclarationState,
   InvoiceRecapDeclarationView,
+  InvoiceUnpaidMotive,
+  InvoiceRecapEntityView,
+  InvoiceRecapShareKind,
+  InvoiceRecapShareView,
+  InvoiceRecapSummaryView,
   InvoiceRecapArchiveQuery,
   RecordInvoiceDownloadsPayload,
   InvoiceRecapCyclePeriodView,

@@ -9,14 +9,20 @@ import { InvoiceNotFoundError } from "../../domain/errors/invoice-not-found.erro
 import {
   AcquittedInvoiceUnpaidDeclarationError,
   CreditNotePaymentDeclarationError,
+  NoUnpaidDeclarationToWithdrawError,
 } from "../../domain/errors/invoice-payment-declaration-errors.js";
-import { InvoicePaymentDeclarationLog } from "../../domain/ports/invoice-payment-declarations.js";
+import {
+  InvoicePaymentDeclarationLog,
+  InvoicePaymentDeclarationsReader,
+} from "../../domain/ports/invoice-payment-declarations.js";
 import { InvoiceReader } from "../../domain/ports/invoice.reader.js";
+import { declaredStateOf } from "../../domain/services/declared-state.js";
 import { DeclareInvoicePaymentCommand } from "./declare-invoice-payment.command.js";
 
 /**
- * Inscrit un geste « impayée » ou « payée » sur une facture. Rien n'est muté :
- * la facture est immuable, l'état se lit sur le dernier geste du registre.
+ * Inscrit un geste « impayée », « payée » ou « retirée » sur une facture. Rien
+ * n'est muté : la facture est immuable, l'état se lit sur les gestes du
+ * registre (`declaredStateOf`).
  * Une fois par intention.
  *
  * @sans-journal le registre des déclarations EST la trace : chaque ligne
@@ -26,6 +32,7 @@ import { DeclareInvoicePaymentCommand } from "./declare-invoice-payment.command.
  * @throws {CreditNotePaymentDeclarationError} c'est un avoir.
  * @throws {AcquittedInvoiceUnpaidDeclarationError} « impayée » sur une facture
  *   acquittée ; les gestes déjà inscrits ne sont pas réécrits.
+ * @throws {NoUnpaidDeclarationToWithdrawError} un retrait sans impayé déclaré.
  */
 @CommandHandler(DeclareInvoicePaymentCommand)
 export class DeclareInvoicePaymentHandler implements ICommandHandler<
@@ -39,6 +46,7 @@ export class DeclareInvoicePaymentHandler implements ICommandHandler<
     private readonly intents: OncePerIntent,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
+    private readonly declarations: InvoicePaymentDeclarationsReader,
   ) {}
 
   execute(command: DeclareInvoicePaymentCommand): Promise<void> {
@@ -47,7 +55,9 @@ export class DeclareInvoicePaymentHandler implements ICommandHandler<
         actorId: command.staffUserId,
         key: command.intentKey,
         gesture: DECLARE_PAYMENT_GESTURE,
-        subject: intentSubject(command.invoiceId, command.state),
+        // Le motif en fait partie : la même clé avec un autre motif est refusée,
+        // au lieu d'être prise pour un rejeu qui le perdrait.
+        subject: intentSubject(command.invoiceId, command.state, command.reason),
       },
       NOTHING_TO_REPLAY,
       (seal) => this.declare(command, seal),
@@ -69,10 +79,17 @@ export class DeclareInvoicePaymentHandler implements ICommandHandler<
       throw new AcquittedInvoiceUnpaidDeclarationError(invoice.number);
     }
     await this.uow.run(async () => {
+      if (command.state === "withdrawn") {
+        const gestures = (await this.declarations.ofInvoices([invoice.id])).get(invoice.id) ?? [];
+        if (declaredStateOf(gestures) !== "unpaid") {
+          throw new NoUnpaidDeclarationToWithdrawError(invoice.number);
+        }
+      }
       await this.log.record({
         id: this.ids.next(),
         invoiceId: invoice.id,
         state: command.state,
+        reason: command.reason,
         staffId: command.staffUserId,
         at: this.clock.now(),
       });

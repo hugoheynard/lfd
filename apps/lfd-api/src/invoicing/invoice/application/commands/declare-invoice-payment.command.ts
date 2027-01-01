@@ -1,6 +1,9 @@
-import type { InvoicePaymentDeclarationState } from "@lfd/backoffice-contracts";
+import type {
+  InvoicePaymentDeclarationState,
+  InvoiceUnpaidMotive,
+} from "@lfd/backoffice-contracts";
 
-/** « Cette facture est impayée » / « elle est payée » — un geste, inscrit au registre. */
+/** « Impayée », « payée », ou « je retire l'impayé » — un geste, inscrit au registre. */
 export class DeclareInvoicePaymentCommand {
   constructor(
     readonly invoiceId: string,
@@ -8,5 +11,7 @@ export class DeclareInvoicePaymentCommand {
     readonly staffUserId: string,
     /** La clé d'intention de l'écran : un double clic n'inscrit qu'un geste. */
     readonly intentKey: string,
+    /** Le motif d'un impayé ; `null` sinon. */
+    readonly reason: InvoiceUnpaidMotive | null = null,
   ) {}
 }
