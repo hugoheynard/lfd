@@ -1,0 +1,19 @@
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--fold-space-sm);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fold-space-xs);
+}
+
+/* Assez large pour « septembre 2026 » : les flèches ne bougent pas d'un mois à l'autre. */
+.month {
+  min-width: 9rem;
+  text-align: center;
+  font-weight: var(--fold-weight-semibold);
+}

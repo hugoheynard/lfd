@@ -1,0 +1,12 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--fold-space-sm);
+}
+
+/* La recherche prend la place qui reste, sans pousser les autres à la ligne. */
+.search {
+  flex: 1 1 200px;
+  max-width: 320px;
+}

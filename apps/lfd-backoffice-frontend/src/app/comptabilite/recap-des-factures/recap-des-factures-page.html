@@ -1,10 +1,20 @@
 <fold-page-layout title="Récap des factures" separator>
   <p description>
-    Les factures et avoirs émis sur le mois, toutes sociétés. Une facture est tenue pour
-    <strong>payée</strong> sauf signal contraire&nbsp;: un rejet bancaire non résolu, ou une
-    déclaration «&nbsp;impayée&nbsp;». Chaque déclaration et chaque téléchargement s'inscrivent à
-    l'historique&nbsp;; rien n'est effacé.
+    Factures et avoirs émis sur le mois. Une facture est considérée payée sauf rejet bancaire non
+    résolu ou déclaration d’impayé. Tout est conservé à l’historique.
   </p>
+  <app-recap-period-bar
+    pageActions
+    [scope]="months.scope()"
+    [entity]="months.entity()"
+    [entities]="months.entities()"
+    (scopeChange)="chooseScope($event)"
+    (entityChange)="chooseEntity($event)"
+  />
+
+  @if (months.summary(); as summary) {
+    <app-recap-summary [summary]="summary" />
+  }
 
   @if (canExportLedger()) {
     <app-ledger-export-bar (generated)="retailSalesPanel()?.load()" />
@@ -13,71 +23,26 @@
     <app-retail-sales-panel (changed)="ledgerExportBar()?.load()" />
   }
 
-  <div class="toolbar">
-    <fold-date label="Du" [value]="filters().from" (valueChange)="setFilter('from', $event)" />
-    <fold-date label="Au" [value]="filters().to" (valueChange)="setFilter('to', $event)" />
-    <fold-listbox
-      label="Moyen de paiement"
-      [options]="meansOptions"
-      [value]="filters().means"
-      (selectionChange)="setFilter('means', $event)"
-    />
-    <fold-listbox
-      label="État"
-      [options]="stateOptions"
-      [value]="filters().state"
-      (selectionChange)="setFilter('state', $event)"
-    />
-    <fold-input
-      label="Client"
-      placeholder="Enseigne ou raison sociale"
-      leadingIcon="search"
-      clearable
-      [value]="filters().client"
-      (valueChange)="setFilter('client', $event)"
-    />
-  </div>
-
-  <div class="toolbar">
-    <fold-listbox
-      label="Cocher"
-      placeholder="Choisir…"
-      [options]="cycleOptions()"
-      [value]="null"
-      (selectionChange)="selectCycle($event)"
-    />
-    <button
-      foldButton
-      type="button"
-      size="sm"
-      emphasis="solid"
-      [disabled]="selectedCount() === 0 || busy() === 'zip'"
-      (click)="downloadSelection()"
-    >
-      <fold-icon name="download" /> Télécharger la sélection ({{ selectedCount() }})
-    </button>
-  </div>
+  <app-recap-filter-bar
+    [filters]="filters()"
+    [lots]="lots()"
+    [bounds]="monthBounds()"
+    (filtersChange)="setFilters($event)"
+  />
 
   @if (firstLoad()) {
     <fold-loading message="Lecture des pièces émises…" />
-  } @else if (loadError() !== null && months().length === 0) {
+  } @else if (months.error() !== null && !months.started()) {
     <fold-empty-state
       tone="alert"
       title="Impossible de lire le récapitulatif"
-      [subtitle]="loadError()?.message ?? ''"
+      [subtitle]="months.error() ?? ''"
     >
-      <button foldButton type="button" (click)="loadMore()">Réessayer</button>
+      <button foldButton type="button" (click)="months.loadMore()">Réessayer</button>
     </fold-empty-state>
   } @else {
     @if (empty()) {
-      <fold-empty-state
-        title="Aucune pièce à montrer"
-        [subtitle]="
-          oldestLoaded() === null
-            ? 'Rien d’émis.'
-            : 'Rien pour ces filtres depuis ' + periodLabel(oldestLoaded() ?? '') + '.'
-        "
-      >
+      <fold-empty-state [title]="emptyTitle()">
         <fold-icon empty-icon name="receipt" />
       </fold-empty-state>
     } @else {
@@ -85,11 +50,23 @@
         <fold-data-table
           [caption]="caption()"
           narrowLayout="cards"
+          density="compact"
           zebra
           [columns]="columns"
           [rows]="rows()"
           [rowKey]="rowKey"
+          [toolbarSurface]="selection().count > 0 ? 'accent' : 'default'"
         >
+          <app-recap-selection-bar
+            foldToolbar
+            [picks]="quickPicks()"
+            [count]="selection().count"
+            [netTtcCents]="selection().netTtcCents"
+            [selectable]="selectableCount()"
+            [busy]="busy() === 'zip'"
+            (pick)="quickPick($event)"
+            (download)="downloadSelection()"
+          />
           <!-- `fold-data-table` n'a AUCUN rendu par défaut : chaque `key` de
              `columns` a son template ici. -->
           <ng-template foldCell="select" let-row>
@@ -131,82 +108,62 @@
             </span>
           </ng-template>
           <ng-template foldCell="period" let-row>
-            {{ of(row).periodLabel ?? '—' }}
+            <span class="wrapping">{{ of(row).periodLabel ?? '—' }}</span>
           </ng-template>
           <ng-template foldCell="amount" let-row>{{ euros(of(row).totalTtcCents) }}</ng-template>
-          <ng-template foldCell="means" let-row>{{ meansLabel(of(row)) }}</ng-template>
-          <ng-template foldCell="unpaid" let-row>
+          <ng-template foldCell="state" let-row>
+            @let badge = settlementBadge(of(row));
+            <fold-badge [variant]="badge.variant" [content]="badge.label" />
+          </ng-template>
+          <ng-template foldCell="actions" let-row>
+            <app-recap-row-menu
+              [row]="of(row)"
+              [canDeclare]="canDeclare()"
+              [busy]="busy() === of(row).invoiceId"
+              (download)="download(of(row))"
+              (history)="showHistory(of(row))"
+              (settle)="settle(of(row), $event)"
+            />
+          </ng-template>
+          <ng-template foldCell="payment" let-row>
             <span class="two-lines">
-              @let badge = settlementBadge(of(row));
-              <fold-badge [variant]="badge.variant" [content]="badge.label" />
-              @if (of(row).settlement === 'paid' && of(row).acquitted !== true) {
-                <button
-                  foldButton
-                  type="button"
-                  size="sm"
-                  emphasis="outline"
-                  [disabled]="busy() === of(row).invoiceId"
-                  (click)="declare(of(row), 'unpaid')"
-                >
-                  Déclarer impayée
-                </button>
-              } @else if (of(row).settlement === 'unpaid') {
-                <button
-                  foldButton
-                  type="button"
-                  size="sm"
-                  emphasis="outline"
-                  [disabled]="busy() === of(row).invoiceId"
-                  (click)="declare(of(row), 'paid')"
-                >
-                  Déclarer payée
-                </button>
-              }
-              @if (of(row).declarations[0]; as last) {
-                <fold-disclosure>
-                  <span summary class="secondary">
-                    {{ declarationLabel(last.state) }} {{ byLine(last) }}
-                  </span>
-                  <ol class="history">
-                    @for (gesture of of(row).declarations; track gesture.at) {
-                      <li>{{ declarationLabel(gesture.state) }} {{ byLine(gesture) }}</li>
-                    }
-                  </ol>
-                </fold-disclosure>
+              {{ meansLabel(of(row)) }}
+              @if (of(row).cycle; as cycle) {
+                <span class="secondary wrapping" [attr.title]="cycleTitle(cycle)">
+                  Lot {{ cycle.code }}
+                  @if (cycle.collectionDay !== null) {
+                    · échéance {{ day(cycle.collectionDay) }}
+                  }
+                </span>
               }
             </span>
           </ng-template>
-          <ng-template foldCell="cycle" let-row>
-            @if (of(row).cycle; as cycle) {
-              <span class="two-lines">
-                <strong>{{ cycle.code }}</strong>
-                @for (period of cycle.periods; track period.mode) {
-                  <span class="secondary">{{ cyclePeriodLine(period) }}</span>
-                }
-                @if (cycle.collectionDay !== null) {
-                  <span class="secondary">Échéance le {{ day(cycle.collectionDay) }}</span>
-                }
-              </span>
-            } @else {
-              —
-            }
+          <ng-template foldFootCell="invoice">
+            <span data-recap-total="pieces">{{ total().pieces }}</span>
+          </ng-template>
+          <ng-template foldFootCell="amount">
+            <span data-recap-total="net">{{ total().net }}</span>
           </ng-template>
         </fold-data-table>
       </fold-card>
     }
 
-    @if (loadError(); as failure) {
+    @if (months.error(); as failure) {
       <fold-callout variant="alert">
-        {{ failure.message }}
-        <button actions foldButton type="button" size="sm" (click)="loadMore()">Réessayer</button>
+        {{ failure }}
+        <button actions foldButton type="button" size="sm" (click)="months.loadMore()">
+          Réessayer
+        </button>
       </fold-callout>
-    } @else if (loading()) {
+    } @else if (months.loading() && months.allMonths()) {
       <fold-loading size="sm" message="Lecture du mois précédent…" />
-    } @else if (endReason(); as reason) {
+    } @else if (!months.allMonths()) {
+      <!-- Un mois choisi se lit en une fois : rien à charger ensuite. -->
+    } @else if (months.endReason(); as reason) {
       <p class="secondary">{{ reason }}</p>
     } @else {
       <div #sentinel class="load-more">
-        <button foldButton type="button" emphasis="outline" (click)="loadMore()">
+        <button foldButton type="button" emphasis="outline" (click)="months.loadMore()">
           Charger plus
         </button>
       </div>

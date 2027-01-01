@@ -1,0 +1,23 @@
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fold-space-sm) var(--fold-space-md);
+  font-size: var(--fold-text-md);
+}
+
+.pickers,
+.summary,
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+}
+
+.summary {
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  margin-inline-start: auto;
+}

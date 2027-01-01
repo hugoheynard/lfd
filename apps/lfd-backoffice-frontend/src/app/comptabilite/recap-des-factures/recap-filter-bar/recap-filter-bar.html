@@ -1,0 +1,52 @@
+<div class="filters" role="search" aria-label="Filtrer les factures">
+  <fold-input
+    class="search"
+    label="Rechercher"
+    placeholder="Client, raison sociale, n° de facture"
+    leadingIcon="search"
+    size="sm"
+    clearable
+    [value]="filters().client"
+    (valueChange)="set('client', $event)"
+  />
+  <fold-listbox
+    label="Moyen de paiement"
+    size="sm"
+    [options]="meansOptions"
+    [value]="filters().means"
+    (selectionChange)="set('means', $event)"
+  />
+  <fold-listbox
+    label="État"
+    size="sm"
+    [options]="stateOptions"
+    [value]="filters().state"
+    (selectionChange)="set('state', $event)"
+  />
+  <fold-listbox
+    label="Lot de prélèvement"
+    size="sm"
+    [options]="lotOptions()"
+    [value]="filters().lot"
+    (selectionChange)="set('lot', $event)"
+  />
+  <fold-date
+    label="Émise du"
+    size="sm"
+    [min]="bounds()?.first"
+    [max]="bounds()?.last"
+    [value]="filters().from"
+    (valueChange)="set('from', $event)"
+  />
+  <fold-date
+    label="au"
+    size="sm"
+    [min]="bounds()?.first"
+    [max]="bounds()?.last"
+    [value]="filters().to"
+    (valueChange)="set('to', $event)"
+  />
+  @if (active()) {
+    <button foldButton type="button" size="sm" emphasis="outline" (click)="clear()">Effacer</button>
+  }
+</div>

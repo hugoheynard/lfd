@@ -1,0 +1,41 @@
+<fold-dropdown placement="bottom-end" [ariaLabel]="label()">
+  <button
+    foldPopoverTrigger="menu"
+    foldButton
+    type="button"
+    size="sm"
+    emphasis="outline"
+    intent="neutral"
+    icon="more-vertical"
+    [loading]="busy()"
+    [attr.aria-label]="label()"
+    [attr.data-row-menu]="row().invoiceId"
+  ></button>
+  <fold-dropdown-item
+    icon="download"
+    [disabled]="!row().documentAvailable"
+    (selected)="download.emit()"
+  >
+    Télécharger le PDF
+  </fold-dropdown-item>
+  <fold-dropdown-item icon="clock" (selected)="history.emit()">
+    Voir l’historique
+  </fold-dropdown-item>
+  @switch (gesture()) {
+    @case ('unpaid') {
+      <fold-dropdown-item icon="alert" tone="danger" (selected)="settle.emit('unpaid')">
+        Déclarer impayée…
+      </fold-dropdown-item>
+    }
+    @case ('withdrawn') {
+      <fold-dropdown-item (selected)="settle.emit('withdrawn')">
+        Annuler la déclaration d’impayé
+      </fold-dropdown-item>
+    }
+    @case ('paid') {
+      <fold-dropdown-item icon="check" (selected)="settle.emit('paid')">
+        Déclarer payée
+      </fold-dropdown-item>
+    }
+  }
+</fold-dropdown>

@@ -1,0 +1,36 @@
+<fold-panel-header [title]="title()" />
+
+<fold-panel-body>
+  <div class="form">
+    @if (refusal(); as message) {
+      <fold-callout variant="alert" announce data-dialog-refusal>{{ message }}</fold-callout>
+    }
+    <p class="summary">
+      <strong>{{ summary() }}</strong
+      >. La facture passera en impayé et la déclaration sera inscrite à l’historique.
+    </p>
+    <fold-listbox
+      label="Motif"
+      [options]="motives"
+      [value]="motive()"
+      [disabled]="saving()"
+      (selectionChange)="motive.set($event)"
+    />
+  </div>
+</fold-panel-body>
+
+<fold-panel-footer>
+  <button foldButton type="button" emphasis="outline" intent="neutral" (click)="cancel()">
+    Annuler
+  </button>
+  <button
+    foldButton
+    type="button"
+    intent="danger"
+    [loading]="saving()"
+    (click)="submit()"
+    data-declare-unpaid
+  >
+    Déclarer impayée
+  </button>
+</fold-panel-footer>

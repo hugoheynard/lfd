@@ -1,0 +1,19 @@
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fold-space-xs);
+  }
+}
+
+.who {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+}

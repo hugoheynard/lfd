@@ -1,11 +1,15 @@
 import { BILLING_RHYTHM_KIND_LABELS } from '@lfd/contracts';
-import { type InvoiceRecapPaymentMeans, type InvoiceRecapRowView } from '@lfd/backoffice-contracts';
+import type {
+  InvoiceRecapCycleView,
+  InvoiceRecapPaymentMeans,
+  InvoiceRecapRowView,
+} from '@lfd/backoffice-contracts';
 
 const MEANS_LABELS: Readonly<Record<InvoiceRecapPaymentMeans, string>> = {
   sepa_debit: 'Prélèvement SEPA',
   card: 'Carte bancaire',
   bank_transfer: 'Virement',
-  none: 'Prélèvement — sans mandat',
+  none: 'Prélèvement sans mandat',
 };
 
 /** Le moyen de paiement d'une ligne ; un avoir n'appelle aucun paiement. */
@@ -20,8 +24,13 @@ export function shiftMonth(month: string, step: number): string {
   return `${String(Math.floor(index / 12))}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 
+/** L'infobulle d'un lot : la période de chaque rythme qu'il encaisse. */
+export function cycleTitle(cycle: InvoiceRecapCycleView): string {
+  return cycle.periods.map(cyclePeriodLine).join(' · ');
+}
+
 /** « Mensuel : du 1er au 30 septembre 2026 ». */
-export function cyclePeriodLine(period: {
+function cyclePeriodLine(period: {
   readonly mode: keyof typeof BILLING_RHYTHM_KIND_LABELS;
   readonly label: string;
 }): string {
@@ -61,11 +70,6 @@ export function whenLabel(iso: string): string {
 /** « par Léa Martin le 2 déc. 2026, 09:14 » ; un auteur que l'annuaire ne connaît plus reste anonyme. */
 export function byLine(entry: { readonly byName: string | null; readonly at: string }): string {
   return `par ${entry.byName ?? 'un membre du staff'} le ${whenLabel(entry.at)}`;
-}
-
-/** Le libellé d'un geste de règlement. */
-export function declarationLabel(state: 'unpaid' | 'paid'): string {
-  return state === 'unpaid' ? 'Déclarée impayée' : 'Déclarée payée';
 }
 
 /** La clé de regroupement d'un lot de prélèvement ; les pièces sans lot se groupent sous « — ». */

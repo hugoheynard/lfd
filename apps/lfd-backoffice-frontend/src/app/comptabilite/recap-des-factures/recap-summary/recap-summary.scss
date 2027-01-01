@@ -1,0 +1,121 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: var(--fold-space-lg);
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+
+  dt,
+  dd {
+    margin: 0;
+  }
+
+  dt {
+    color: var(--fold-color-text-muted);
+    font-size: var(--fold-text-sm);
+  }
+}
+
+.value {
+  font-size: var(--fold-text-2xl);
+  font-weight: var(--fold-weight-semibold);
+  line-height: var(--fold-leading-tight);
+
+  &.is-unpaid {
+    color: var(--fold-color-alert-text);
+  }
+
+  &.is-none {
+    color: var(--fold-color-text-muted);
+  }
+}
+
+.note {
+  margin: 0;
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-sm);
+
+  &.is-settled {
+    color: var(--fold-color-success-text);
+  }
+}
+
+.shares {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  padding-block-start: var(--fold-space-lg);
+  border-block-start: 1px solid var(--fold-color-border-subtle);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--fold-radius-pill);
+}
+
+.segment {
+  flex: 1 1 0;
+  min-width: 3px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fold-space-xs) var(--fold-space-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fold-text-md);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fold-space-xs);
+  }
+
+  strong {
+    font-weight: var(--fold-weight-semibold);
+  }
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--fold-radius-xs);
+}
+
+/* Le segment et sa pastille de légende partagent la couleur du moyen. */
+[data-kind='bank_transfer'] {
+  background: var(--fold-color-primary);
+}
+
+[data-kind='sepa_debit'] {
+  background: var(--fold-color-info);
+}
+
+[data-kind='none'] {
+  background: var(--fold-color-text-faded);
+}
+
+[data-kind='card'] {
+  background: var(--fold-color-warning);
+}
+
+[data-kind='credit_note'] {
+  border: 1px solid var(--fold-color-border-field);
+}

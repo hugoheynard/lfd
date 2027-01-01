@@ -6,7 +6,6 @@ import { firstValueFrom } from 'rxjs';
 import type { IssuedInvoiceView, IssuedInvoicesView, OrderInvoicesView } from '@lfd/contracts';
 import type {
   DeclareInvoicePaymentPayload,
-  InvoicePaymentDeclarationState,
   InvoiceRecapView,
   RecordInvoiceDownloadsPayload,
 } from '@lfd/backoffice-contracts';
@@ -42,11 +41,14 @@ export class IssuedInvoicesService {
     );
   }
 
-  /** `GET admin/accounting/invoice-recap?month=AAAA-MM` — les pièces émises du mois, toutes sociétés. */
-  async recap(month: string): Promise<InvoiceRecapView> {
+  /**
+   * `GET admin/accounting/invoice-recap?month=AAAA-MM` — les pièces émises du
+   * mois et ses chiffres ; `legalEntityId` à `null` : toutes les sociétés.
+   */
+  async recap(month: string, legalEntityId: string | null = null): Promise<InvoiceRecapView> {
     return firstValueFrom(
       this.http.get<InvoiceRecapView>(`${B2B_API_BASE}/admin/accounting/invoice-recap`, {
-        params: { month },
+        params: { month, ...(legalEntityId === null ? {} : { legalEntityId }) },
       }),
     );
   }
@@ -72,16 +74,16 @@ export class IssuedInvoicesService {
     );
   }
 
-  /** `POST admin/accounting/invoices/:id/payment-declarations` — un geste « impayée / payée ». */
+  /** `POST admin/accounting/invoices/:id/payment-declarations` — un geste « impayée », « payée » ou « retirée ». */
   async declarePayment(
     invoiceId: string,
-    state: InvoicePaymentDeclarationState,
+    declaration: DeclareInvoicePaymentPayload,
     intentKey: string,
   ): Promise<void> {
     await firstValueFrom(
       this.http.post<void>(
         `${B2B_API_BASE}/admin/accounting/invoices/${encodeURIComponent(invoiceId)}/payment-declarations`,
-        { state } satisfies DeclareInvoicePaymentPayload,
+        declaration,
         intentOptions(intentKey),
       ),
     );

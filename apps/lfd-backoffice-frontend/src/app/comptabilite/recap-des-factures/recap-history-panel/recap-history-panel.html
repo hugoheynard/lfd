@@ -1,0 +1,21 @@
+<fold-panel-header [title]="title()" />
+
+<fold-panel-body>
+  @if (entries().length === 0) {
+    <fold-empty-state
+      title="Rien à l’historique"
+      subtitle="Ni déclaration, ni téléchargement de son PDF."
+    >
+      <fold-icon empty-icon name="clock" />
+    </fold-empty-state>
+  } @else {
+    <ol class="entries">
+      @for (entry of entries(); track $index) {
+        <li>
+          <strong>{{ entry.what }}</strong>
+          <span class="who">{{ entry.who }}</span>
+        </li>
+      }
+    </ol>
+  }
+</fold-panel-body>

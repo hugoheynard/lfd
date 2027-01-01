@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import type {
   InvoiceRecapRowView,
+  InvoiceRecapSummaryView,
   InvoiceRecapView,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
@@ -11,8 +12,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { IssuedInvoicesService } from '../issued-invoices.service';
+import { periodLabel } from '../issued-invoice-format';
 import { LedgerExportsService } from '../ledger-exports.service';
 import { RetailSalesService } from '../retail-sales.service';
+import { NO_FILTERS } from './recap-filters';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
 
 /** Des jours seulement affichés ou comparés entre eux : aucun n'est comparé à l'horloge. */
@@ -64,11 +67,25 @@ const OLDER = [
   }),
 ];
 
+const SUMMARY: InvoiceRecapSummaryView = {
+  invoiceCount: 2,
+  creditNoteCount: 0,
+  netTtcCents: 24_000,
+  settledTtcCents: 12_000,
+  unpaidTtcCents: 12_000,
+  unpaidCount: 1,
+  shares: [{ kind: 'sepa_debit', totalTtcCents: 24_000 }],
+};
+
+/** La liste continue : le mois en cours, puis les précédents. */
+const ALL = { mois: 'tous' };
+
 interface Harness {
   readonly page: () => HTMLElement;
   readonly debug: (selector: string) => DebugElement;
   readonly asked: string[];
   readonly archives: { month: string; ids: readonly string[] }[];
+  readonly declared: { invoiceId: string; state: string }[];
   /** Combien de fois la barre d'export et le panneau des ventes ont lu. */
   readonly reads: { ledger: number; retail: number };
   readonly navigate: ReturnType<typeof vi.spyOn>;
@@ -84,6 +101,7 @@ async function render(
 ): Promise<Harness> {
   const asked: string[] = [];
   const archives: { month: string; ids: readonly string[] }[] = [];
+  const declared: { invoiceId: string; state: string }[] = [];
   const reads = { ledger: 0, retail: 0 };
   TestBed.configureTestingModule({
     imports: [RecapDesFacturesPage],
@@ -124,13 +142,24 @@ async function render(
             asked.push(month);
             return answer instanceof Error
               ? Promise.reject(answer)
-              : Promise.resolve({ month, rows: answer, netTtcCents: 0, unpaidTtcCents: 0 });
+              : Promise.resolve({
+                  month,
+                  rows: answer,
+                  entities: [],
+                  summary: SUMMARY,
+                  netTtcCents: 0,
+                  unpaidTtcCents: 0,
+                });
           },
           recapArchive: (month: string, ids: readonly string[]) => {
             archives.push({ month, ids });
             return Promise.resolve(new Blob());
           },
           recordDownloads: () => Promise.resolve(),
+          declarePayment: (invoiceId: string, { state }: { state: string }) => {
+            declared.push({ invoiceId, state });
+            return Promise.resolve();
+          },
         },
       },
     ],
@@ -154,7 +183,7 @@ async function render(
     await settle();
   };
   const debug = (selector: string): DebugElement => fixture.debugElement.query(By.css(selector));
-  return { page, debug, asked, archives, reads, navigate, settle, click };
+  return { page, debug, asked, archives, declared, reads, navigate, settle, click };
 }
 
 describe('RecapDesFacturesPage', () => {
@@ -189,8 +218,43 @@ describe('RecapDesFacturesPage', () => {
     expect(h.reads).toEqual({ ledger: 2, retail: 2 });
   });
 
-  it('lit le mois en cours, puis le précédent à « Charger plus », la plus récente en haut', async () => {
+  /**
+   * Régression : le 16 décembre 2026, l'écran disait « novembre 2026 » au-dessus
+   * de factures de décembre. Le mois affiché est celui qui a été demandé.
+   */
+  it('le mois affiché est le mois lu, à l’ouverture comme après « Mois précédent »', async () => {
     const h = await render([RECENT, OLDER]);
+    const shown = (): string => h.page().querySelector('[data-recap-month]')?.textContent ?? '';
+    expect(shown()).toBe(periodLabel(h.asked[0] ?? ''));
+
+    h.page().querySelector<HTMLButtonElement>('[aria-label="Mois précédent"]')?.click();
+    await h.settle();
+
+    expect(h.asked).toHaveLength(2);
+    expect(h.asked[1]).not.toBe(h.asked[0]);
+    expect(shown()).toBe(periodLabel(h.asked[1] ?? ''));
+    expect(h.page().textContent).toContain('FA-c');
+    expect(h.page().textContent).not.toContain('FA-a');
+  });
+
+  it('les chiffres du mois ignorent les filtres, et se taisent sur « Tous les mois »', async () => {
+    const h = await render([RECENT, RECENT], { client: 'introuvable' });
+    expect(h.page().querySelector('[data-recap-summary]')?.textContent).toMatch(/240,00/);
+    expect(h.page().textContent).toContain('Aucune facture avec ces filtres.');
+
+    await h.click('Tous les mois');
+
+    expect(h.page().querySelector('[data-recap-summary]')).toBeNull();
+    expect(h.navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ mois: 'tous' }) as unknown,
+      }),
+    );
+  });
+
+  it('lit le mois en cours, puis le précédent à « Charger plus », la plus récente en haut', async () => {
+    const h = await render([RECENT, OLDER], ALL);
     expect(h.asked).toHaveLength(1);
     expect(h.asked[0]).toMatch(/^\d{4}-\d{2}$/);
 
@@ -203,27 +267,57 @@ describe('RecapDesFacturesPage', () => {
     expect(text).toContain('3 pièces');
   });
 
-  it('dit les totaux des pièces affichées : net = factures − avoirs, impayé', async () => {
-    const h = await render([RECENT, OLDER]);
-    await h.click('Charger plus');
+  /** Régression : le 1er du mois, « Tous les mois » s'arrêtait sur un mois en cours vide. */
+  it('« Tous les mois » remonte seul jusqu’au premier mois qui porte une pièce', async () => {
+    const h = await render([[], [], OLDER], ALL);
 
-    const text = h.page().textContent ?? '';
-    expect(text).toContain('3 pièces');
-    expect(text).toMatch(/Net TTC : 220,00/);
-    expect(text).toMatch(/Impayé : 120,00/);
+    expect(h.asked).toHaveLength(3);
+    expect(h.page().textContent).toContain('FA-c');
   });
 
-  it('carte acquittée : « Payée », pas de « Déclarer impayée », l’ancien geste reste lu', async () => {
-    const h = await render([[RECENT[1] ?? row({ invoiceId: 'z' })]]);
-    const text = h.page().textContent ?? '';
+  it('la ligne de total dit les pièces affichées et leur net : factures − avoirs', async () => {
+    const h = await render([RECENT, OLDER], ALL);
+    await h.click('Charger plus');
 
-    expect(text).toContain('Payée');
-    expect(text).not.toContain('Déclarer impayée');
-    expect(text).toContain('Déclarée impayée par Léa Martin');
+    const foot = h.page().querySelector('tfoot');
+    expect(foot?.querySelector('[data-recap-total="pieces"]')?.textContent).toBe('3 pièces');
+    expect(foot?.querySelector('[data-recap-total="net"]')?.textContent).toMatch(/220,00/);
+  });
+
+  it('« Déclarer impayée » n’est plus sur les lignes : un menu « ⋯ » par pièce', async () => {
+    const h = await render([RECENT]);
+    const table = h.page().querySelector('fold-data-table tbody');
+
+    expect(table?.querySelectorAll('[data-row-menu]')).toHaveLength(2);
+    expect(
+      [...(table?.querySelectorAll('button') ?? [])].map((b) => b.textContent.trim()),
+    ).not.toContain('Déclarer impayée');
+  });
+
+  it('retirer une déclaration : l’appel, la relecture, et l’état relu', async () => {
+    const declared = row({
+      invoiceId: 'u',
+      settlement: 'unpaid',
+      unpaidReason: 'declared',
+      declarations: [{ state: 'unpaid', byName: null, at: '2026-10-21T08:00:00.000Z' }],
+    });
+    const h = await render(
+      [[declared], [{ ...declared, settlement: 'paid', unpaidReason: null }]],
+      {},
+      ['b2b_accounting:read', 'b2b_accounting:write'],
+    );
+    expect(h.page().querySelector('tbody')?.textContent).toContain('Impayée');
+
+    h.debug('app-recap-row-menu').triggerEventHandler('settle', 'withdrawn');
+    await h.settle();
+
+    expect(h.declared).toEqual([{ invoiceId: 'u', state: 'withdrawn' }]);
+    expect(h.asked).toHaveLength(2);
+    expect(h.page().querySelector('tbody')?.textContent).toContain('Payée');
   });
 
   it('un mois en échec : alerte, les lignes restent, « Réessayer » relit ce mois', async () => {
-    const h = await render([RECENT, new Error('panne'), OLDER]);
+    const h = await render([RECENT, new Error('panne'), OLDER], ALL);
     await h.click('Charger plus');
 
     expect(h.page().querySelector('fold-callout')).not.toBeNull();
@@ -241,7 +335,7 @@ describe('RecapDesFacturesPage', () => {
     let text = h.page().textContent ?? '';
     expect(text).toContain('FA-a');
     expect(text).not.toContain('FA-b');
-    expect(text).toContain('1 pièce ·');
+    expect(h.page().querySelector('[data-recap-total="pieces"]')?.textContent).toContain('1 pièce');
 
     const input = [...h.page().querySelectorAll('fold-input input')][0] as HTMLInputElement;
     input.value = 'café';
@@ -259,7 +353,7 @@ describe('RecapDesFacturesPage', () => {
   });
 
   it('le moyen « Avoir » se lit sur le genre de la pièce', async () => {
-    const h = await render([RECENT, OLDER], { moyen: 'credit_note' });
+    const h = await render([RECENT, OLDER], { ...ALL, moyen: 'credit_note' });
     await h.click('Charger plus');
     const text = h.page().textContent ?? '';
 
@@ -291,6 +385,26 @@ describe('RecapDesFacturesPage', () => {
     );
   });
 
+  it('changer un filtre vide la sélection ; « Effacer » ne paraît qu’avec un filtre', async () => {
+    const h = await render([RECENT]);
+    expect(h.page().textContent).not.toContain('Effacer');
+    h.page().querySelector<HTMLInputElement>('input[aria-label="Tout sélectionner"]')?.click();
+    await h.settle();
+    expect(h.page().querySelector('[data-selection-summary]')).not.toBeNull();
+
+    h.debug('app-recap-filter-bar').triggerEventHandler('filtersChange', {
+      ...NO_FILTERS,
+      state: 'unpaid',
+    });
+    await h.settle();
+    expect(h.page().querySelector('[data-selection-summary]')).toBeNull();
+    expect(h.page().textContent).not.toContain('FA-b');
+
+    await h.click('Effacer');
+    expect(h.page().textContent).toContain('FA-b');
+    expect(h.page().textContent).not.toContain('Effacer');
+  });
+
   it('zip : un appel par mois de la sélection, factures-AAMM.zip', async () => {
     // Le nom du fichier se lit sur le lien que `saveBlob` clique : le lanceur
     // de tests d'Angular refuse un `vi.mock` d'import relatif.
@@ -302,13 +416,14 @@ describe('RecapDesFacturesPage', () => {
     ) {
       names.push(this.download);
     });
-    const h = await render([RECENT, OLDER]);
+    const h = await render([RECENT, OLDER], ALL);
     await h.click('Charger plus');
-    for (const box of h.page().querySelectorAll<HTMLInputElement>('fold-checkbox input')) {
-      box.click();
-    }
+    h.page().querySelector<HTMLInputElement>('input[aria-label="Tout sélectionner"]')?.click();
     await h.settle();
-    await h.click('Télécharger la sélection');
+    const summary = h.page().querySelector('[data-selection-summary]')?.textContent ?? '';
+    expect(summary).toContain('3 factures sélectionnées');
+    expect(summary).toMatch(/220,00/);
+    await h.click('Télécharger les PDF');
 
     expect(h.archives).toHaveLength(2);
     expect([...(h.archives[0]?.ids ?? [])].sort()).toEqual(['a', 'b']);

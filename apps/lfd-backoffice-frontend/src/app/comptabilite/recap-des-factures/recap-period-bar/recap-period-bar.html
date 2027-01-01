@@ -1,0 +1,45 @@
+<div class="period">
+  @if (showEntities()) {
+    <fold-listbox
+      label="Entité"
+      size="sm"
+      [options]="entityOptions()"
+      [value]="entityValue()"
+      (selectionChange)="chooseEntity($event)"
+    />
+  }
+  @if (!allMonths()) {
+    <div class="stepper" role="group" aria-label="Mois affiché">
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        icon="chevron-left"
+        aria-label="Mois précédent"
+        (click)="step(-1)"
+      ></button>
+      <span class="month" aria-live="polite" data-recap-month>{{ monthLabel() }}</span>
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        icon="chevron-right"
+        aria-label="Mois suivant"
+        [disabled]="atCurrentMonth()"
+        (click)="step(1)"
+      ></button>
+    </div>
+  }
+  <button
+    foldButton
+    type="button"
+    size="sm"
+    [emphasis]="allMonths() ? 'solid' : 'outline'"
+    [attr.aria-pressed]="allMonths()"
+    (click)="toggleAll()"
+  >
+    Tous les mois
+  </button>
+</div>

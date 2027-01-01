@@ -1,0 +1,53 @@
+<div class="selection" role="toolbar" aria-label="Sélection des factures">
+  <span class="pickers">
+    <fold-checkbox
+      size="sm"
+      ariaLabel="Tout sélectionner"
+      [checked]="all()"
+      [indeterminate]="some()"
+      [disabled]="selectable() === 0"
+      (checkedChange)="toggleAll()"
+    />
+    <fold-dropdown placement="bottom-start" ariaLabel="Sélection rapide">
+      <button
+        foldPopoverTrigger="menu"
+        foldButton
+        type="button"
+        size="sm"
+        emphasis="outline"
+        intent="neutral"
+        icon="chevron-down"
+        aria-label="Sélection rapide"
+        data-quick-pick
+      ></button>
+      @for (option of picks(); track option.value) {
+        <fold-dropdown-item (selected)="pick.emit(option.value)">{{
+          option.label
+        }}</fold-dropdown-item>
+      }
+    </fold-dropdown>
+  </span>
+  @if (count() > 0) {
+    <span class="summary" aria-live="polite" data-selection-summary>
+      <strong>{{ label() }}</strong>
+      <span>{{ euros(netTtcCents()) }}</span>
+    </span>
+    <span class="actions">
+      <button
+        foldButton
+        type="button"
+        size="sm"
+        icon="download"
+        [loading]="busy()"
+        (click)="download.emit()"
+      >
+        Télécharger les PDF
+      </button>
+      <button foldButton type="button" size="sm" emphasis="outline" (click)="pick.emit(none)">
+        Désélectionner
+      </button>
+    </span>
+  } @else {
+    <span>Sélectionner des factures pour télécharger leurs PDF</span>
+  }
+</div>

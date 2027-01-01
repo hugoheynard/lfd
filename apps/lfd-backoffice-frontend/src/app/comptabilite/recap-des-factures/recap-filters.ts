@@ -5,6 +5,10 @@ import type { InvoiceRecapPaymentMeans, InvoiceRecapRowView } from '@lfd/backoff
 export type RecapMeansFilter = InvoiceRecapPaymentMeans | 'credit_note' | 'all';
 export type RecapStateFilter = 'all' | 'paid' | 'unpaid';
 
+/** Le filtre de lot : sans filtre, ou les seules pièces qu'aucun lot ne porte. */
+export const ANY_LOT = '';
+export const NO_LOT = 'sans';
+
 /** Les filtres de l'écran ; une borne vide ne filtre pas. */
 export interface RecapFilters {
   /** `AAAA-MM-JJ`, inclus ; `''` sans borne. */
@@ -13,6 +17,9 @@ export interface RecapFilters {
   readonly to: string;
   readonly means: RecapMeansFilter;
   readonly state: RecapStateFilter;
+  /** {@link ANY_LOT}, {@link NO_LOT}, ou le code d'un lot. */
+  readonly lot: string;
+  /** L'enseigne, la raison sociale ou le numéro cherchés. */
   readonly client: string;
 }
 
@@ -21,6 +28,7 @@ export const NO_FILTERS: RecapFilters = {
   to: '',
   means: 'all',
   state: 'all',
+  lot: ANY_LOT,
   client: '',
 };
 
@@ -34,9 +42,9 @@ export const MEANS_FILTER_OPTIONS: readonly { value: RecapMeansFilter; label: st
 ];
 
 export const STATE_FILTER_OPTIONS: readonly { value: RecapStateFilter; label: string }[] = [
-  { value: 'all', label: 'Toutes' },
-  { value: 'paid', label: 'Payées' },
-  { value: 'unpaid', label: 'Impayées' },
+  { value: 'all', label: 'Tous les états' },
+  { value: 'paid', label: 'Payée' },
+  { value: 'unpaid', label: 'Impayée' },
 ];
 
 /** Les paramètres de l'adresse qui portent les filtres. */
@@ -45,6 +53,7 @@ export const RECAP_PARAMS = {
   to: 'au',
   means: 'moyen',
   state: 'etat',
+  lot: 'lot',
   client: 'client',
 } as const;
 
@@ -66,6 +75,7 @@ export function filtersFromParams(get: (name: string) => string | null): RecapFi
     to: dayOf(get(RECAP_PARAMS.to)),
     means: oneOf(MEANS_FILTER_OPTIONS, get(RECAP_PARAMS.means), 'all'),
     state: oneOf(STATE_FILTER_OPTIONS, get(RECAP_PARAMS.state), 'all'),
+    lot: get(RECAP_PARAMS.lot) ?? ANY_LOT,
     client: get(RECAP_PARAMS.client) ?? '',
   };
 }
@@ -79,8 +89,19 @@ export function paramsOfFilters(filters: RecapFilters): Record<string, string | 
     [RECAP_PARAMS.to]: orNull(filters.to, ''),
     [RECAP_PARAMS.means]: orNull(filters.means, 'all'),
     [RECAP_PARAMS.state]: orNull(filters.state, 'all'),
+    [RECAP_PARAMS.lot]: orNull(filters.lot, ANY_LOT),
     [RECAP_PARAMS.client]: orNull(filters.client.trim(), ''),
   };
+}
+
+/** Un filtre au moins est posé : « Effacer » a quelque chose à faire. */
+export function hasFilters(filters: RecapFilters): boolean {
+  return Object.values(paramsOfFilters(filters)).some((value) => value !== null);
+}
+
+function matchesLot(row: InvoiceRecapRowView, lot: string): boolean {
+  if (lot === ANY_LOT) return true;
+  return lot === NO_LOT ? row.cycle === null : row.cycle?.code === lot;
 }
 
 function matchesMeans(row: InvoiceRecapRowView, means: RecapMeansFilter): boolean {
@@ -89,7 +110,7 @@ function matchesMeans(row: InvoiceRecapRowView, means: RecapMeansFilter): boolea
   return row.kind !== 'credit_note' && row.paymentMeans === means;
 }
 
-/** Les pièces que les filtres et la recherche de client laissent, dans leur ordre. */
+/** Les pièces que les filtres et la recherche laissent, dans leur ordre. */
 export function filteredRows(
   rows: readonly InvoiceRecapRowView[],
   filters: RecapFilters,
@@ -99,9 +120,10 @@ export function filteredRows(
       (filters.from === '' || row.issuedOn >= filters.from) &&
       (filters.to === '' || row.issuedOn <= filters.to) &&
       matchesMeans(row, filters.means) &&
+      matchesLot(row, filters.lot) &&
       (filters.state === 'all' || row.settlement === filters.state),
   );
-  return searchBy(kept, filters.client, (row) => [row.clientName, row.legalName]);
+  return searchBy(kept, filters.client, (row) => [row.clientName, row.legalName, row.number]);
 }
 
 /** La pièce la plus récente en haut : jour d'émission décroissant, puis numéro décroissant. */
