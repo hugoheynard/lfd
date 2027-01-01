@@ -46,12 +46,7 @@ import {
   procedureRowView,
   upcomingClosures,
 } from "../collection-procedure-list-support.js";
-import {
-  procedureBatchesOf,
-  readAccountsStep,
-  readMandatesStep,
-  toPrepareOf,
-} from "../collection-procedure-support.js";
+import { procedureBatchesOf, readBankSteps, toPrepareOf } from "../collection-procedure-support.js";
 import { countedPayerIdsOf } from "../counted-payers-support.js";
 import { readBillingDates } from "../invoicing-calendar-support.js";
 import { CollectionAssemblyReaders } from "../collection-constitution-ports.js";
@@ -187,14 +182,15 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     readonly accounts: CollectionProcedureAccountsView;
     readonly mandates: CollectionProcedureMandatesView;
   }> {
-    const accounts = await readAccountsStep(
-      { accounts: this.accounts, fingerprints: this.fingerprints },
+    const { accounts, mandates } = await readBankSteps(
+      {
+        accounts: this.accounts,
+        fingerprints: this.fingerprints,
+        mandates: this.mandates,
+        known: this.known,
+        exports: this.exports,
+      },
       legalEntityId,
-    );
-    const mandates = await readMandatesStep(
-      { mandates: this.mandates, known: this.known, exports: this.exports },
-      legalEntityId,
-      accounts,
     );
     return { accounts, mandates };
   }

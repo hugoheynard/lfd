@@ -2,6 +2,7 @@ import { instantToLocal, localToInstant } from "@lfd/contracts";
 import {
   type CollectionProcedureView,
   type CollectionProcedureBatchView,
+  type CollectionProcedureInvoicesView,
   type CollectionProcedureToPrepareView,
 } from "@lfd/backoffice-contracts";
 import { QueryHandler, type IQueryHandler } from "@nestjs/cqrs";
@@ -106,10 +107,12 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
   ) {}
 
   async execute(query: GetCollectionProcedureQuery): Promise<CollectionProcedureView> {
-    const entity = await exportEntityOrFail(this.entities, query.legalEntityId);
+    const { legalEntityId } = query;
     const now = this.clock.now();
     const today = instantToLocal(now).day;
-    const [bank, stored, dates, payerIds, checks] = await Promise.all([
+    // La société avec le reste : son identifiant est dans la question.
+    const [entity, bank, stored, dates, payerIds, checks] = await Promise.all([
+      exportEntityOrFail(this.entities, legalEntityId),
       readBankSteps(
         {
           accounts: this.accounts,
@@ -118,10 +121,10 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
           known: this.known,
           exports: this.exports,
         },
-        entity.id,
+        legalEntityId,
       ),
-      this.batches.list(entity.id),
-      readBillingDates({ modeDates: this.modeDates, payerModes: this.payerModes }, entity.id),
+      this.batches.list(legalEntityId),
+      readBillingDates({ modeDates: this.modeDates, payerModes: this.payerModes }, legalEntityId),
       countedPayerIdsOf(
         {
           standings: this.standings,
@@ -129,23 +132,17 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
           lot: this.lotInputs,
           means: this.collectionMeans,
         },
-        entity.id,
+        legalEntityId,
         now,
       ),
-      this.checks.ofEntity(entity.id),
+      this.checks.ofEntity(legalEntityId),
     ]);
     const calendar = InvoicingCalendar.of(dates.modes, dates.payers);
-    const attested = await readProcedureAttestations(
-      { attestations: this.attestations, authors: this.authors },
-      stored.map((batch) => batch.id),
-    );
-    const [batches, modes, missed] = await Promise.all([
-      procedureBatchesOf(
-        this.returns,
-        stored,
-        checkedDaysOf(checks),
-        attested.lines,
-        entity.collectionProcedureMode === "simplified",
+    const pinnedDay = query.closureDay;
+    const [attested, modes, missed, pinnedInvoices] = await Promise.all([
+      readProcedureAttestations(
+        { attestations: this.attestations, authors: this.authors },
+        stored.map((batch) => batch.id),
       ),
       readLotPayerModes(
         this.periods,
@@ -155,15 +152,24 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
           closesAt: new Date(batch.cycleClosesAt),
         })),
       ),
-      readMissedProcedure(this.coverage, entity.id, calendar, query.closureDay, now),
+      readMissedProcedure(this.coverage, legalEntityId, calendar, pinnedDay, now),
+      // La plus longue des lectures : l'adresse nomme la clôture, rien à attendre.
+      pinnedDay === null ? null : this.readInvoices(legalEntityId, calendar, pinnedDay, now),
     ]);
-    const toPrepare = pinnedToPrepare(toPrepareOf(entity.id, calendar, stored, now), query);
+    const batches = await procedureBatchesOf(
+      this.returns,
+      stored,
+      checkedDaysOf(checks),
+      attested.lines,
+      entity.collectionProcedureMode === "simplified",
+    );
+    const toPrepare = pinnedToPrepare(toPrepareOf(legalEntityId, calendar, stored, now), query);
     const followed = followedOf(query, batches, today, toPrepare !== null);
     const views = new Map(
       stored.map((batch, index) => [
         batch.id,
         procedureBatchView(
-          entity.id,
+          legalEntityId,
           batch,
           modes[index] ?? [],
           attestationsViewOf(attested.views, batch.id),
@@ -177,12 +183,38 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
       ofClosure.some((row) => row.id === batch.id),
     );
     const { accounts, mandates } = bank;
-    const debtorsNotImported = await readDebtorsNotImported(
-      this.lotDebtors,
-      entity.id,
-      followed === null ? procedureBatches : [followed, ...procedureBatches],
-      bank.standing,
-    );
+    const [debtorsNotImported, returns, invoices, procedure] = await Promise.all([
+      readDebtorsNotImported(
+        this.lotDebtors,
+        legalEntityId,
+        followed === null ? procedureBatches : [followed, ...procedureBatches],
+        bank.standing,
+      ),
+      readReturnsStep(
+        { returns: this.returns, authors: this.authors },
+        {
+          followed,
+          lineCount: followed === null ? null : (storedById.get(followed.id)?.lines.length ?? 0),
+          checks,
+          today,
+        },
+      ),
+      pinnedInvoices ?? this.readInvoices(legalEntityId, calendar, closureDay, now),
+      closureDay === null
+        ? null
+        : procedureIdentityOf(
+            this.periods,
+            calendar,
+            closureDay,
+            ofClosure,
+            procedureRhythmsOf(
+              calendar,
+              lotModesByClosureDay(stored, modes),
+              payerCountsAt(dates.modes, dates.payers, payerIds, now),
+            ),
+            dates.modes,
+          ),
+    ]);
     const file = fileStep(
       {
         followed,
@@ -192,42 +224,13 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
       },
       storedById,
     );
-    const returns = await readReturnsStep(
-      { returns: this.returns, authors: this.authors },
-      {
-        followed,
-        lineCount: followed === null ? null : (storedById.get(followed.id)?.lines.length ?? 0),
-        checks,
-        today,
-      },
-    );
-    const invoices = await this.invoicesStep.read({
-      legalEntityId: entity.id,
-      calendar,
-      closesAt: closureDay === null ? null : localToInstant(closureDay, CLOSURE_TIME),
-      now,
-    });
     const replacement =
       followed !== null && isDeadBatchStatus(followed.status)
         ? replacementOf(followed, batches)
         : null;
     return {
-      legalEntityId: entity.id,
-      procedure:
-        closureDay === null
-          ? null
-          : await procedureIdentityOf(
-              this.periods,
-              calendar,
-              closureDay,
-              ofClosure,
-              procedureRhythmsOf(
-                calendar,
-                lotModesByClosureDay(stored, modes),
-                payerCountsAt(dates.modes, dates.payers, payerIds, now),
-              ),
-              dates.modes,
-            ),
+      legalEntityId: legalEntityId,
+      procedure,
       procedureBatches: viewsOf(views, procedureBatches),
       followed: viewsOf(views, followed === null ? [] : [followed])[0] ?? null,
       replacementBatchId: replacement?.id ?? null,
@@ -247,6 +250,20 @@ export class GetCollectionProcedureHandler implements IQueryHandler<
         returns: returns.state,
       }),
     };
+  }
+
+  private readInvoices(
+    legalEntityId: string,
+    calendar: InvoicingCalendar,
+    closureDay: string | null,
+    now: Date,
+  ): Promise<CollectionProcedureInvoicesView> {
+    return this.invoicesStep.read({
+      legalEntityId,
+      calendar,
+      closesAt: closureDay === null ? null : localToInstant(closureDay, CLOSURE_TIME),
+      now,
+    });
   }
 }
 

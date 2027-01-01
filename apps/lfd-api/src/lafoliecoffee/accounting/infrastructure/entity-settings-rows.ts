@@ -1,4 +1,5 @@
 import type { IssuerSettings } from "../../../invoicing/channels/readings/issuer-settings.js";
+import { readPace } from "../../../platform/database/read-pace.js";
 import type { PrismaService } from "../../../platform/database/prisma.service.js";
 import type { EntityCollectionSettings } from "../domain/entities/entity-collection-settings.js";
 import {
@@ -33,15 +34,19 @@ export async function loadEntitySettings(
   legalEntityIds: readonly string[],
 ): Promise<(legalEntityId: string) => EntitySettings> {
   const ids = [...legalEntityIds];
-  // L'une après l'autre : dans une transaction, elles partagent une connexion.
-  const issuers = await issuerSettings.of(ids);
-  const collections = await prisma.entityCollectionSettings.findMany({
-    where: { legalEntityId: { in: ids } },
-  });
-  const limits = await prisma.legalEntityBankLimits.findMany({
-    where: { legalEntityId: { in: ids } },
-    select: { legalEntityId: true, ...BANK_LIMITS_SELECT },
-  });
+  const start = readPace();
+  const [issuers, collections, limits] = await Promise.all([
+    start(() => issuerSettings.of(ids)),
+    start(() =>
+      prisma.entityCollectionSettings.findMany({ where: { legalEntityId: { in: ids } } }),
+    ),
+    start(() =>
+      prisma.legalEntityBankLimits.findMany({
+        where: { legalEntityId: { in: ids } },
+        select: { legalEntityId: true, ...BANK_LIMITS_SELECT },
+      }),
+    ),
+  ]);
   const issuerOf = new Map(issuers.map((row) => [row.legalEntityId, row]));
   const collectionOf = new Map(collections.map((row) => [row.legalEntityId, row]));
   return (legalEntityId) => {

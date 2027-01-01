@@ -1,3 +1,4 @@
+import { readPace } from "../../../platform/database/read-pace.js";
 import type { ChorusDepositStatusView } from "@lfd/contracts";
 
 import type { ChorusStandings } from "../../../invoicing/channels/readings/chorus-standings.js";
@@ -34,22 +35,28 @@ export async function monthlyIssuedInvoices(
   readings: MonthlyIssuedReadings,
   invoiceIds: readonly string[],
 ): Promise<(invoiceId: string) => MonthlyIssuedInvoice> {
-  const headerOf = await invoiceHeaderLookup(readings.headers, invoiceIds);
-  const standings = await readings.chorus.of(invoiceIds);
-  const counts =
-    invoiceIds.length === 0
-      ? []
-      : await prisma.invoiceOrder.groupBy({
-          by: ["invoiceId"],
-          where: { invoiceId: { in: [...invoiceIds] } },
-          _count: { _all: true },
-        });
+  const start = readPace();
+  const [headerOf, standings, counts] = await Promise.all([
+    start(() => invoiceHeaderLookup(readings.headers, invoiceIds)),
+    start(() => readings.chorus.of(invoiceIds)),
+    start(() => orderCounts(prisma, invoiceIds)),
+  ]);
   const countOf = new Map(counts.map((row) => [row.invoiceId, row._count._all]));
   return (invoiceId) => ({
     header: headerOf(invoiceId),
     standing: standings.get(invoiceId) ?? null,
     orderCount: countOf.get(invoiceId) ?? 0,
   });
+}
+
+function orderCounts(prisma: PrismaService, invoiceIds: readonly string[]) {
+  return invoiceIds.length === 0
+    ? Promise.resolve([])
+    : prisma.invoiceOrder.groupBy({
+        by: ["invoiceId"],
+        where: { invoiceId: { in: [...invoiceIds] } },
+        _count: { _all: true },
+      });
 }
 
 /** `AAAA-MM-JJ` d'une colonne `@db.Date` (minuit UTC). */

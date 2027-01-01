@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { readPace } from "../../../platform/database/read-pace.js";
 import {
   IssuerSettings,
   type IssuerSettingsRecord,
@@ -18,15 +19,17 @@ export class PrismaIssuerSettings extends IssuerSettings {
     if (ids.length === 0) {
       return [];
     }
-    // L'une après l'autre : dans une transaction, elles partagent une connexion.
-    const issuers = await this.prisma.invoiceIssuer.findMany({
-      where: { legalEntityId: { in: ids } },
-    });
-    const issued = await this.prisma.invoice.findMany({
-      where: { legalEntityId: { in: ids } },
-      distinct: ["legalEntityId"],
-      select: { legalEntityId: true },
-    });
+    const start = readPace();
+    const [issuers, issued] = await Promise.all([
+      start(() => this.prisma.invoiceIssuer.findMany({ where: { legalEntityId: { in: ids } } })),
+      start(() =>
+        this.prisma.invoice.findMany({
+          where: { legalEntityId: { in: ids } },
+          distinct: ["legalEntityId"],
+          select: { legalEntityId: true },
+        }),
+      ),
+    ]);
     const issuedBy = new Set(issued.map((row) => row.legalEntityId));
     return issuers.map((row) => ({ ...row, invoicesIssued: issuedBy.has(row.legalEntityId) }));
   }

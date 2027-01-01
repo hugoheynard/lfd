@@ -7,6 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { InvoiceHeaders } from "../../../invoicing/channels/readings/invoice-headers.js";
 import { PrintableIdentity } from "../../../legal-entities/channels/readings/printable-identity.js";
 import { PrismaService } from "../../../platform/database/prisma.service.js";
+import { readPace } from "../../../platform/database/read-pace.js";
 import { LegalEntityNotFoundError } from "../domain/errors/accounting-errors.js";
 import { EntityCollectionSettingsMissingError } from "../domain/errors/entity-settings-errors.js";
 import { isBatchDepositable } from "../domain/entities/collection-batch-depositability.js";
@@ -40,71 +41,77 @@ export class PrismaCollectionBatchReader extends CollectionBatchReader {
   }
 
   async list(legalEntityId: string): Promise<readonly StoredBatchView[]> {
-    const rows = await this.prisma.collectionBatch.findMany({
-      where: { legalEntityId },
-      orderBy: [{ constitutedAt: "desc" }, { scheme: "asc" }],
-      select: {
-        id: true,
-        scheme: true,
-        cycleStartsAt: true,
-        cycleClosesAt: true,
-        status: true,
-        constitutedAt: true,
-        constitutedBy: true,
-        depositedAt: true,
-        cancelledAt: true,
-        rejectedAt: true,
-        rejectedByStaffId: true,
-        rejectionReason: true,
-        lastDownloadedAt: true,
-        unmandatedCompanies: true,
-        requestedCollectionDay: true,
-        postponedFromDay: true,
-        lines: {
-          orderBy: { rank: "asc" },
+    const start = readPace();
+    const [rows, cutoff] = await Promise.all([
+      start(() =>
+        this.prisma.collectionBatch.findMany({
+          where: { legalEntityId },
+          orderBy: [{ constitutedAt: "desc" }, { scheme: "asc" }],
           select: {
-            rank: true,
-            debtorName: true,
-            amountCents: true,
-            ordersTotalCents: true,
-            orderCount: true,
-            priorOrderCount: true,
-            manualInvoicesCents: true,
-            manualInvoiceCount: true,
-            debtorCompanyId: true,
-            statement: { select: { id: true } },
-            invoices: { select: { invoiceId: true } },
-          },
-        },
-        notices: {
-          select: {
-            lineRank: true,
-            kind: true,
+            id: true,
+            scheme: true,
+            cycleStartsAt: true,
+            cycleClosesAt: true,
             status: true,
-            recipientEmail: true,
-            sentAt: true,
-            failure: true,
+            constitutedAt: true,
+            constitutedBy: true,
+            depositedAt: true,
+            cancelledAt: true,
+            rejectedAt: true,
+            rejectedByStaffId: true,
+            rejectionReason: true,
+            lastDownloadedAt: true,
+            unmandatedCompanies: true,
+            requestedCollectionDay: true,
+            postponedFromDay: true,
+            lines: {
+              orderBy: { rank: "asc" },
+              select: {
+                rank: true,
+                debtorName: true,
+                amountCents: true,
+                ordersTotalCents: true,
+                orderCount: true,
+                priorOrderCount: true,
+                manualInvoicesCents: true,
+                manualInvoiceCount: true,
+                debtorCompanyId: true,
+                statement: { select: { id: true } },
+                invoices: { select: { invoiceId: true } },
+              },
+            },
+            notices: {
+              select: {
+                lineRank: true,
+                kind: true,
+                status: true,
+                recipientEmail: true,
+                sentAt: true,
+                failure: true,
+              },
+            },
           },
-        },
-      },
-    });
-    // Le cut-off ACTUEL de l'entité, le même pour tous ses lots.
-    const cutoff = await this.prisma.entityCollectionSettings.findUnique({
-      where: { legalEntityId },
-      select: { depositCutoffBusinessDays: true, depositCutoffTime: true },
-    });
+        }),
+      ),
+      // Le cut-off ACTUEL de l'entité, le même pour tous ses lots.
+      start(() =>
+        this.prisma.entityCollectionSettings.findUnique({
+          where: { legalEntityId },
+          select: { depositCutoffBusinessDays: true, depositCutoffTime: true },
+        }),
+      ),
+    ]);
     if (cutoff === null && rows.length > 0) {
       throw new EntityCollectionSettingsMissingError(legalEntityId);
     }
-    const invoiceOf = await invoiceHeaderLookup(
-      this.headers,
-      rows.flatMap((row) => row.lines.flatMap((line) => line.invoices.map((l) => l.invoiceId))),
-    );
-    const unsent = await this.unsentAmong(
-      rows
-        .filter((row) => row.status === "constituted")
-        .flatMap((row) => row.lines.flatMap((line) => line.invoices.map((l) => l.invoiceId))),
-    );
+    const invoiceIdsOf = (batches: typeof rows): string[] =>
+      batches.flatMap((row) =>
+        row.lines.flatMap((line) => line.invoices.map((link) => link.invoiceId)),
+      );
+    const [invoiceOf, unsent] = await Promise.all([
+      start(() => invoiceHeaderLookup(this.headers, invoiceIdsOf(rows))),
+      start(() => this.unsentAmong(invoiceIdsOf(rows.filter((r) => r.status === "constituted")))),
+    ]);
     return rows.map((row) => ({
       id: row.id,
       manualInvoiceCount: row.lines.reduce((sum, line) => sum + line.manualInvoiceCount, 0),
