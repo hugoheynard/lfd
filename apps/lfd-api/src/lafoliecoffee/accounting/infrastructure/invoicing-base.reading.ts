@@ -7,6 +7,7 @@ import {
   billableOrderWhere,
   unsettledWhere,
 } from "./billable-order-criterion.js";
+import { DETAIL_CHUNK, HEAD_CHUNK, inChunks } from "./in-chunks.js";
 import { INVOICEABLE_ORDER_SELECT, toInvoiceableOrder } from "./invoiceable-order.mapper.js";
 import { AWAITING_QUOTE_STATE } from "./prisma-period-quote.repository.js";
 
@@ -58,13 +59,32 @@ export async function readInvoicingBase(
   to: Date,
 ): Promise<readonly InvoicingBaseOrder[]> {
   const where = { OR: [billableOrderWhere(from, to), unsettledWhere(from, to)] };
-  const orders = await readOrders(prisma, where);
-  const ids = orders.map((order) => order.id);
+  // Les identifiants d'abord : presque toute la fenêtre est déjà facturée, et le
+  // détail d'un bon (lignes, envois, remises) est le gros de la lecture.
+  const window = await prisma.order.findMany({
+    where: { ...where, company: MONTHLY_PAYER_COMPANY },
+    select: { id: true },
+  });
+  const ids = window.map((order) => order.id);
   const [invoiced, quoted] = await Promise.all([
     invoicedAmong(prisma, ids),
     quotedAmong(prisma, ids),
   ]);
-  return untaken(orders, new Set([...invoiced, ...quoted]));
+  const taken = new Set([...invoiced, ...quoted]);
+  const orders = await inChunks(
+    ids.filter((id) => !taken.has(id)),
+    DETAIL_CHUNK,
+    (chunk) => readOrders(prisma, { AND: [where, { id: { in: chunk } }] }),
+  );
+  return untaken(orders.sort(byPlacement), taken);
+}
+
+/** Du plus ancien au plus récent : l'ordre de tous les bons, pas de chaque paquet. */
+function byPlacement(left: BaseRow, right: BaseRow): number {
+  return (
+    left.createdAt.getTime() - right.createdAt.getTime() ||
+    left.orderNumber.localeCompare(right.orderNumber)
+  );
 }
 
 /**
@@ -93,10 +113,7 @@ export async function readInvoicingBaseAmong(
 
 type BaseRow = Prisma.OrderGetPayload<{ select: typeof INVOICING_BASE_SELECT }>;
 
-function readOrders(
-  prisma: PrismaService,
-  where: Prisma.OrderWhereInput,
-): Promise<readonly BaseRow[]> {
+function readOrders(prisma: PrismaService, where: Prisma.OrderWhereInput): Promise<BaseRow[]> {
   return prisma.order.findMany({
     where: { ...where, company: MONTHLY_PAYER_COMPANY },
     orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }],
@@ -105,10 +122,12 @@ function readOrders(
 }
 
 async function invoicedAmong(prisma: PrismaService, ids: readonly string[]): Promise<string[]> {
-  const rows = await prisma.invoiceOrder.findMany({
-    where: { orderId: { in: [...ids] }, invoiceType: COMMERCIAL_INVOICE },
-    select: { orderId: true },
-  });
+  const rows = await inChunks(ids, HEAD_CHUNK, (chunk) =>
+    prisma.invoiceOrder.findMany({
+      where: { orderId: { in: chunk }, invoiceType: COMMERCIAL_INVOICE },
+      select: { orderId: true },
+    }),
+  );
   return rows.map((row) => row.orderId);
 }
 
@@ -118,10 +137,12 @@ async function invoicedAmong(prisma: PrismaService, ids: readonly string[]): Pro
  * être lu : sa facture porte déjà ses commandes.
  */
 async function quotedAmong(prisma: PrismaService, ids: readonly string[]): Promise<string[]> {
-  const rows = await prisma.periodQuoteOrder.findMany({
-    where: { orderId: { in: [...ids] }, quoteState: AWAITING_QUOTE_STATE },
-    select: { orderId: true },
-  });
+  const rows = await inChunks(ids, HEAD_CHUNK, (chunk) =>
+    prisma.periodQuoteOrder.findMany({
+      where: { orderId: { in: chunk }, quoteState: AWAITING_QUOTE_STATE },
+      select: { orderId: true },
+    }),
+  );
   return rows.map((row) => row.orderId);
 }
 

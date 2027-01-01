@@ -24,21 +24,30 @@ import { readAssembly, type AssemblyMode } from "./collection-constitution-suppo
  * (`missedRow`) —, et une clôture à venir plus lointaine que la prochaine
  * n'est assemblée par rien.
  */
-export async function readCandidateCounts(
-  readers: CollectionAssemblyReaders,
-  legalEntityId: string,
-  now: Date,
-  toPrepare: boolean,
-): Promise<CandidateCounts> {
-  const counted = await Promise.all([
-    toPrepare ? countAt(readers, legalEntityId, now, TO_PREPARE) : null,
-    countAt(readers, legalEntityId, now, RUNNING),
-  ]);
+export function candidateCountsOf(counted: readonly (ClosureCount | null)[]): CandidateCounts {
   const known = counted.filter((entry) => entry !== null);
   return {
     orders: new Map(known.map((entry) => [entry.closureDay, entry.orders])),
     manualInvoices: new Map(known.map((entry) => [entry.closureDay, entry.manualInvoices])),
   };
+}
+
+/** La clôture à préparer, comme la constitution la prendrait. */
+export function countToPrepare(
+  readers: CollectionAssemblyReaders,
+  legalEntityId: string,
+  now: Date,
+): Promise<ClosureCount | null> {
+  return countAt(readers, legalEntityId, now, TO_PREPARE);
+}
+
+/** La prochaine clôture, comme l'aperçu la montre. Ne dépend de rien : elle se lit d'emblée. */
+export function countRunning(
+  readers: CollectionAssemblyReaders,
+  legalEntityId: string,
+  now: Date,
+): Promise<ClosureCount | null> {
+  return countAt(readers, legalEntityId, now, RUNNING);
 }
 
 /** Par jour de clôture ; une clôture que rien n'assemble en est absente. */
@@ -48,7 +57,7 @@ export interface CandidateCounts {
   readonly manualInvoices: ReadonlyMap<string, number>;
 }
 
-interface ClosureCount {
+export interface ClosureCount {
   readonly closureDay: string;
   readonly orders: number;
   readonly manualInvoices: number;

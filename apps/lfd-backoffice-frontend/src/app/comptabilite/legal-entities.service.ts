@@ -48,8 +48,16 @@ export class LegalEntitiesService {
   private readonly http = inject(HttpClient);
   private readonly base = `${B2B_API_BASE}/admin/accounting/legal-entities`;
 
+  /** La lecture en vol, partagée : une page et ses cartes la demandent au même instant. */
+  private listing: Promise<readonly LegalEntityView[]> | null = null;
+
   async list(): Promise<readonly LegalEntityView[]> {
-    return firstValueFrom(this.http.get<readonly LegalEntityView[]>(this.base));
+    this.listing ??= firstValueFrom(this.http.get<readonly LegalEntityView[]>(this.base)).finally(
+      () => {
+        this.listing = null;
+      },
+    );
+    return this.listing;
   }
 
   /**

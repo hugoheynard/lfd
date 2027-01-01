@@ -125,6 +125,7 @@ let canWrite: boolean;
 let entity: Partial<LegalEntityView>;
 let procedure: FakeProcedure;
 let invoices: FakeInvoices;
+let readPreview: () => Promise<never>;
 
 async function render(
   queryParams: Readonly<Record<string, string>> = { lot: 'b1' },
@@ -141,7 +142,7 @@ async function render(
         useValue: {
           cycle: (): Promise<CollectionCycleView> =>
             Promise.resolve({ batches: [], exclusions: [] }),
-          preview: (): Promise<never> => Promise.reject(new Error('aperçu hors sujet ici')),
+          preview: () => readPreview(),
         },
       },
       { provide: MonthlyInvoicesService, useValue: invoices },
@@ -192,9 +193,19 @@ beforeEach(() => {
   canWrite = false;
   procedure = new FakeProcedure();
   invoices = new FakeInvoices();
+  readPreview = () => Promise.reject(new Error('aperçu hors sujet ici'));
 });
 
 describe('la page « Procédure de prélèvement »', () => {
+  /** Régression : la page restait sur « Lecture de la procédure… » tant que l'aperçu n'était pas calculé. */
+  it('s’affiche sans attendre l’aperçu, qui dit qu’il se calcule', async () => {
+    readPreview = () => new Promise<never>(() => undefined);
+    procedure.view = procedureView({ followed: null, openBatches: [], arrivalStep: 'file' });
+    const fixture = await render({});
+    expect(text(fixture)).not.toContain('Lecture de la procédure…');
+    expect(query(fixture, '[data-preview-loading]')).not.toBeNull();
+  });
+
   it('société en simplifiée : une page, sans onglets', async () => {
     entity = { ...ENTITY, collectionProcedureMode: 'simplified' };
     const fixture = await render();

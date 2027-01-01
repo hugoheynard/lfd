@@ -45,23 +45,26 @@ export async function withNextCollection(
   readers: EntityViewReaders,
   now: Date,
 ): Promise<LegalEntityView> {
-  const [modes, payers, countedIds] = await Promise.all([
+  // Une seule vague : aucune de ces lectures n'attend l'autre.
+  const [modes, payers, countedIds, lastClosure, run, pending] = await Promise.all([
     readers.modes.modeDates.timelinesOf(record.id),
     readers.modes.payerModes.segmentsOf(record.id),
     countedPayerIdsOf(readers.counting, record.id, now),
+    readers.closures.lastClosure(record.id),
+    readers.autopilotRuns.lastOf(record.id),
+    withAuthorName(record.pendingCreditorAccount, readers.authors),
   ]);
   const invoicing = InvoicingCalendar.of(modes, payers);
-  const cycle = calendarCycleAt(now, invoicing, await readers.closures.lastClosure(record.id));
+  const cycle = calendarCycleAt(now, invoicing, lastClosure);
   const calendar = collectionCalendar(cycle.closesAt, {
     preNotificationDays: record.preNotificationDays,
     collectionDaysAfterClosure: record.collectionDaysAfterClosure,
     autoCollectionDelayHours: record.autoCollectionDelayHours,
     depositCutoff: record.depositCutoff,
   });
-  const run = await readers.autopilotRuns.lastOf(record.id);
   return {
     ...record,
-    pendingCreditorAccount: await withAuthorName(record.pendingCreditorAccount, readers.authors),
+    pendingCreditorAccount: pending,
     ...entityBillingModes(modes, payers, countedIds, invoicing, now),
     nextCollection: calendarView(calendar),
     lastAutopilotRun:

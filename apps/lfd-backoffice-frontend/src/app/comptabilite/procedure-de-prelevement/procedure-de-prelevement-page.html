@@ -156,11 +156,15 @@
                   }
                   @if (state.followed === null) {
                     <!-- Avant préparation : ce que le prochain lot prélèverait (repris du mois). -->
-                    <app-month-preview
-                      [entity]="current"
-                      [preview]="preview()"
-                      [error]="previewError()"
-                    />
+                    @if (previewLoading()) {
+                      <fold-loading message="Calcul de l’aperçu…" data-preview-loading />
+                    } @else {
+                      <app-month-preview
+                        [entity]="current"
+                        [preview]="preview()"
+                        [error]="previewError()"
+                      />
+                    }
                   }
                 }
                 @case ('returns') {

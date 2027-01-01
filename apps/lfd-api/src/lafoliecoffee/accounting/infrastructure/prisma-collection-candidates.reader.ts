@@ -23,6 +23,7 @@ import {
 import { toOrderCollectionState } from "./order-collection.mapper.js";
 import { unique } from "../application/unique-ids.js";
 import type { FrozenInvoiceOrder } from "../domain/services/invoice-dossier.types.js";
+import { DETAIL_CHUNK, HEAD_CHUNK, inChunks } from "./in-chunks.js";
 import { LIVE_BATCH_STATUS } from "./live-batch-status.js";
 
 /** `AAAA-MM-JJ` d'une colonne `@db.Date` (minuit UTC). */
@@ -30,11 +31,6 @@ const DAY_LENGTH = 10;
 
 /** Les états qu'une constitution reprend : l'absence de ligne compte comme `due`. */
 const OPEN_STATES = ["due", "excluded"] as const;
-
-/** Par paquets : Postgres borne le nombre de paramètres d'une requête. */
-const HEAD_CHUNK = 5_000;
-/** Plus petit : un bon y vient avec ses lignes et ses envois. */
-const DETAIL_CHUNK = 500;
 
 /**
  * Ce que lit la constitution d'un lot — trois ports (candidats, calendrier,
@@ -336,19 +332,4 @@ export class PrismaCollectionCandidatesReader
 
 function isOpen(state: string): boolean {
   return OPEN_STATES.some((open) => open === state);
-}
-
-/** Une lecture par paquet d'identifiants, l'une après l'autre : une transaction n'a qu'une connexion. */
-async function inChunks<Row>(
-  ids: readonly string[],
-  size: number,
-  read: (chunk: string[]) => Promise<Row[]>,
-): Promise<Row[]> {
-  const rows: Row[] = [];
-  for (let start = 0; start < ids.length; start += size) {
-    for (const row of await read(ids.slice(start, start + size))) {
-      rows.push(row);
-    }
-  }
-  return rows;
 }

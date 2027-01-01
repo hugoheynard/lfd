@@ -55,7 +55,11 @@ import {
 import { countedPayerIdsOf } from "../counted-payers-support.js";
 import { readBillingDates } from "../invoicing-calendar-support.js";
 import { CollectionAssemblyReaders } from "../collection-constitution-ports.js";
-import { readCandidateCounts } from "../procedure-candidate-counts-support.js";
+import {
+  candidateCountsOf,
+  countRunning,
+  countToPrepare,
+} from "../procedure-candidate-counts-support.js";
 import { missedClosuresToCome } from "../missed-closures-support.js";
 import { readLotPayerModes } from "../lot-payer-modes-support.js";
 import { lotModesByClosureDay, procedureRhythmsOf } from "../procedure-rhythms-support.js";
@@ -117,7 +121,7 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     const now = this.clock.now();
     const simplified = entity.collectionProcedureMode === "simplified";
     const local = instantToLocal(now);
-    const [steps, stored, dates, payerIds] = await Promise.all([
+    const [steps, stored, dates, payerIds, running] = await Promise.all([
       simplified ? BANK_IMPORTS_WAIVED : this.readSteps(entity.id),
       this.batches.list(entity.id),
       readBillingDates({ modeDates: this.modeDates, payerModes: this.payerModes }, entity.id),
@@ -131,6 +135,7 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
         entity.id,
         now,
       ),
+      countRunning(this.assembly, entity.id, now),
     ]);
     const calendar = InvoicingCalendar.of(dates.modes, dates.payers);
     const settings = collectionSettingsOf(entity);
@@ -143,10 +148,11 @@ export class ListCollectionProceduresHandler implements IQueryHandler<
     const followed = BILLING_MODES.filter((mode) => isRhythmFollowed(mode, counts.get(mode) ?? 0));
     const toPrepare = toPrepareOf(entity.id, calendar, stored, now);
     const toPrepareAt = toPrepare === null ? null : new Date(toPrepare.closesAt);
-    const [candidates, issuable] = await Promise.all([
-      readCandidateCounts(this.assembly, entity.id, now, toPrepareAt !== null),
+    const [preparing, issuable] = await Promise.all([
+      toPrepareAt === null ? null : countToPrepare(this.assembly, entity.id, now),
       toPrepareAt === null ? null : this.upcoming.count(entity.id, calendar, toPrepareAt),
     ]);
+    const candidates = candidateCountsOf([preparing, running]);
     const closedSince = query.includeClosed
       ? addDays(local.day, -CLOSED_PROCEDURES_LOOKBACK_DAYS)
       : null;

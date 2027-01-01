@@ -187,6 +187,9 @@ export class ProcedureDePrelevementPage {
   /** L'aperçu du lot à venir, lu seulement sans lot suivi ; son échec ne coûte que sa carte. */
   protected readonly preview = signal<CollectionPreviewView | null>(null);
   protected readonly previewError = signal<string | null>(null);
+  protected readonly previewLoading = signal(false);
+  /** Le rang de la dernière lecture de l'aperçu. */
+  private previewReading = 0;
   protected readonly tab = signal<CollectionProcedureStepKeyView>('accounts');
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
@@ -250,8 +253,8 @@ export class ProcedureDePrelevementPage {
     this.loading.set(true);
     this.loadError.set(null);
     try {
-      this.entities.set(await this.entitiesApi.list());
-      await this.refresh();
+      // Ensemble : aucune des deux lectures n'attend l'autre.
+      await Promise.all([this.loadEntities(), this.refresh()]);
       const asked = requestedTab(this.route.snapshot.queryParamMap.get(PROCEDURE_TAB_PARAM));
       this.tab.set(asked ?? this.view()?.arrivalStep ?? 'accounts');
     } catch (caught) {
@@ -261,6 +264,10 @@ export class ProcedureDePrelevementPage {
     }
   }
 
+  private async loadEntities(): Promise<void> {
+    this.entities.set(await this.entitiesApi.list());
+  }
+
   /** Relit l'état et les lots sans changer d'onglet — après chaque geste. */
   protected async refresh(): Promise<void> {
     const view = await this.procedureApi.read({ procedureId: this.procedureId() }, this.lot());
@@ -268,21 +275,31 @@ export class ProcedureDePrelevementPage {
     this.view.set(view);
     this.batches.set(cycle.batches);
     this.exclusions.set(excludedRows(cycle.exclusions, cycle.invoiceExclusions));
-    await this.loadPreview(view);
+    // Sans l'attendre : l'aperçu est long et n'occupe qu'un onglet.
+    void this.loadPreview(view);
   }
 
   /** L'aperçu de ce que le prochain lot prélèverait — avant préparation seulement. */
   private async loadPreview(view: CollectionProcedureView): Promise<void> {
+    const reading = ++this.previewReading;
     this.previewError.set(null);
+    this.preview.set(null);
+    this.previewLoading.set(view.followed === null);
     if (view.followed !== null) {
-      this.preview.set(null);
       return;
     }
+    let preview: CollectionPreviewView | null = null;
+    let error: string | null = null;
     try {
-      this.preview.set(await this.batchesApi.preview(view.legalEntityId));
+      preview = await this.batchesApi.preview(view.legalEntityId);
     } catch (caught) {
-      this.preview.set(null);
-      this.previewError.set(httpErrorMessage(caught, 'L’aperçu du lot est illisible.'));
+      error = httpErrorMessage(caught, 'L’aperçu du lot est illisible.');
+    }
+    // Une relecture partie depuis fait foi : celle-ci dit un état dépassé.
+    if (reading === this.previewReading) {
+      this.preview.set(preview);
+      this.previewError.set(error);
+      this.previewLoading.set(false);
     }
   }
 
