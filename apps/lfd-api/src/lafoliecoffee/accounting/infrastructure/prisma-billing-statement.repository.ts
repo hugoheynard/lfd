@@ -23,10 +23,17 @@ export class PrismaBillingStatementRepository extends BillingStatementRepository
     super();
   }
 
-  async insert(statement: BillingStatement): Promise<void> {
-    const state = statement.toPersistence();
-    await this.prisma.billingStatement.create({
-      data: {
+  insert(statement: BillingStatement): Promise<void> {
+    return this.insertAll([statement]);
+  }
+
+  override async insertAll(statements: readonly BillingStatement[]): Promise<void> {
+    if (statements.length === 0) {
+      return;
+    }
+    const states = statements.map((statement) => statement.toPersistence());
+    await this.prisma.billingStatement.createMany({
+      data: states.map((state) => ({
         id: state.id,
         batchId: state.batchId,
         lineRank: state.lineRank,
@@ -45,8 +52,12 @@ export class PrismaBillingStatementRepository extends BillingStatementRepository
         body: bodyJson(state.body),
         bodyVersion: state.bodyVersion,
         computedWith: state.computedWith,
-        orders: { create: state.orderIds.map((orderId) => ({ orderId })) },
-      },
+      })),
+    });
+    await this.prisma.billingStatementOrder.createMany({
+      data: states.flatMap((state) =>
+        state.orderIds.map((orderId) => ({ statementId: state.id, orderId })),
+      ),
     });
   }
 

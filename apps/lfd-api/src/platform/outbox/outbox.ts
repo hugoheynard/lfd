@@ -8,4 +8,11 @@ import type { DurableFact } from "./durable-event.js";
  */
 export abstract class Outbox {
   abstract append(fact: DurableFact): Promise<void>;
+
+  /** Les faits d'un même geste, dans l'ordre ; l'adaptateur les écrit en lot. */
+  async appendAll(facts: readonly DurableFact[]): Promise<void> {
+    for (const fact of facts) {
+      await this.append(fact);
+    }
+  }
 }

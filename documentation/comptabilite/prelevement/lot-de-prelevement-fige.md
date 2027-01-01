@@ -99,15 +99,16 @@ Routes `admin/accounting/collection` (`http/admin-collection-batches.controller.
 
 La constitution tient dans UNE transaction, de 60 s au plus
 (`constitution-transaction.ts`). Au-delà, rien n'est enregistré et l'écran le
-dit (`ConstitutionInterruptedError`, 409). Son coût ne suit pas le nombre de
-bons (`collection-batch-ten-thousand.e2e-spec.ts` le tient) :
+dit (`ConstitutionInterruptedError`, 409). Son nombre de requêtes ne suit ni les
+bons, ni les clients, ni l'historique (`collection-batch-ten-thousand.e2e-spec.ts` le tient) :
 
 - tous les bons depuis le plancher sont verrouillés, puis ceux qui sont déjà
   encaissés sont retirés sur leur seul identifiant — **après** le verrou : un
   lot annulé pendant l'attente rend ses bons, et ils doivent entrer ;
 - les bons restants se lisent par paquets, sans leurs lignes. Le détail d'un bon
   ne se charge que s'il n'a **pas de facture émise** : sinon, la facture fait foi ;
-- les états s'écrivent en une requête.
+- les états, les arrêtés, les avis et leur envoi s'écrivent en une requête chacun,
+  quel que soit le nombre de clients.
 
 L'aperçu d'un mois qui court lit, lui, le détail de ses bons pas encore
 facturés : il grandit avec eux, hors de toute transaction.

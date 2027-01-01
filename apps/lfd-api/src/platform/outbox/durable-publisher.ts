@@ -14,4 +14,14 @@ import type { DurableFact } from "./durable-event.js";
  */
 export abstract class DurablePublisher {
   abstract publish(fact: DurableFact): Promise<void>;
+
+  /**
+   * {@link publish} pour les faits d'un même geste, dans l'ordre. Un geste qui
+   * avertit des centaines de clients ferait sinon un aller-retour par client.
+   */
+  async publishAll(facts: readonly DurableFact[]): Promise<void> {
+    for (const fact of facts) {
+      await this.publish(fact);
+    }
+  }
 }

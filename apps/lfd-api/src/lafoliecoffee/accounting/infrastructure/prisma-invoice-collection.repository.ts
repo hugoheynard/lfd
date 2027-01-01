@@ -46,15 +46,31 @@ export class PrismaInvoiceCollectionRepository extends InvoiceCollectionReposito
     return this.lockWhere(Prisma.sql`"batch_id" = ${batchId} AND "line_rank" = ${rank}`);
   }
 
+  /** Une seule requête, comme les états par commande ; le numéro et l'émission ne se réécrivent pas. */
   async saveAll(collections: readonly InvoiceCollection[]): Promise<void> {
-    for (const collection of collections) {
-      const { invoiceId, invoiceNumber, issuedAt, ...columns } = collection.toPersistence();
-      await this.prisma.invoiceCollection.upsert({
-        where: { invoiceId },
-        create: { invoiceId, invoiceNumber, issuedAt, ...columns },
-        update: columns,
-      });
+    if (collections.length === 0) {
+      return;
     }
+    const rows = collections.map((collection) => collection.toPersistence());
+    await this.prisma.$executeRaw`
+      INSERT INTO "public"."invoice_collection" ("invoice_id", "invoice_number", "issued_at",
+        "state", "batch_id", "line_rank", "exclusion_reason", "amount_cents", "settled_note",
+        "settled_by_staff_id", "bank_transfer_id", "updated_at")
+      SELECT d."invoiceId", d."invoiceNumber", d."issuedAt",
+             d."state"::"public"."InvoiceCollectionState", d."batchId", d."lineRank",
+             d."exclusionReason"::"public"."CollectionExclusionReason", d."amountCents",
+             d."settledNote", d."settledByStaffId", d."bankTransferId", d."updatedAt"
+      FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS d(
+        "invoiceId" text, "invoiceNumber" text, "issuedAt" timestamptz, "state" text,
+        "batchId" text, "lineRank" int, "exclusionReason" text, "amountCents" int,
+        "settledNote" text, "settledByStaffId" text, "bankTransferId" text,
+        "updatedAt" timestamptz)
+      ON CONFLICT ("invoice_id") DO UPDATE
+      SET "state" = EXCLUDED."state", "batch_id" = EXCLUDED."batch_id",
+          "line_rank" = EXCLUDED."line_rank", "exclusion_reason" = EXCLUDED."exclusion_reason",
+          "amount_cents" = EXCLUDED."amount_cents", "settled_note" = EXCLUDED."settled_note",
+          "settled_by_staff_id" = EXCLUDED."settled_by_staff_id",
+          "bank_transfer_id" = EXCLUDED."bank_transfer_id", "updated_at" = EXCLUDED."updated_at"`;
   }
 
   private async lockWhere(condition: Prisma.Sql): Promise<readonly InvoiceCollection[]> {

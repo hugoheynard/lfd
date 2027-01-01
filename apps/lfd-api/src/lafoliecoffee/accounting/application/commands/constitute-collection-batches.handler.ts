@@ -175,9 +175,7 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
     for (const batch of batches) {
       await this.writers.batches.save(batch);
     }
-    for (const { statement } of issued) {
-      await this.writers.statements.insert(statement);
-    }
+    await this.writers.statements.insertAll(issued.map(({ statement }) => statement));
     await this.writers.collections.saveAll(states);
     await this.writers.notices.insertAll(notices);
   }
@@ -211,11 +209,11 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
     entity: BatchEntity,
     at: Date,
   ): Promise<void> {
-    for (const notice of notices) {
-      if (notice.needsSending) {
-        await this.writers.durable.publish(new CollectionNoticeQueuedFact(notice.id).durableFact());
-      }
-    }
+    await this.writers.durable.publishAll(
+      notices
+        .filter((notice) => notice.needsSending)
+        .map((notice) => new CollectionNoticeQueuedFact(notice.id).durableFact()),
+    );
     await this.events.publishTracedAll(
       notices
         .filter((notice) => notice.kind !== "unchanged")

@@ -21,7 +21,14 @@ export class OutboxDurablePublisher extends DurablePublisher {
   }
 
   async publish(fact: DurableFact): Promise<void> {
-    await this.outbox.append(fact);
+    await this.publishAll([fact]);
+  }
+
+  override async publishAll(facts: readonly DurableFact[]): Promise<void> {
+    if (facts.length === 0) {
+      return;
+    }
+    await this.outbox.appendAll(facts);
     this.afterCommit.defer(() => {
       this.relay.wake();
     }, "outbox.relay");

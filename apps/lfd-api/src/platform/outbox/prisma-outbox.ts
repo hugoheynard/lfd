@@ -14,8 +14,8 @@ import { DurableFactOutsideUnitOfWorkError } from "./outbox-errors.js";
 const MESSAGE_ID_PREFIX = "outbox_";
 
 /**
- * L'écriture d'un fait durable : le message ET une livraison par abonné
- * inscrit, en UNE instruction, dans la transaction ambiante.
+ * L'écriture de faits durables : les messages ET une livraison par abonné
+ * inscrit, en UNE instruction quel que soit leur nombre, dans la transaction ambiante.
  *
  * `ON CONFLICT (key) DO NOTHING` : un fait déjà écrit ne se réécrit pas, et
  * ses livraisons non plus — la CTE ne rend aucune ligne.
@@ -31,25 +31,43 @@ export class PrismaOutbox extends Outbox {
     super();
   }
 
-  async append(fact: DurableFact): Promise<void> {
-    if (currentTransaction() === undefined) {
-      throw new DurableFactOutsideUnitOfWorkError(fact.type);
+  append(fact: DurableFact): Promise<void> {
+    return this.appendAll([fact]);
+  }
+
+  override async appendAll(facts: readonly DurableFact[]): Promise<void> {
+    const [first] = facts;
+    if (first === undefined) {
+      return;
     }
-    const id = `${MESSAGE_ID_PREFIX}${this.ids.next()}`;
+    if (currentTransaction() === undefined) {
+      throw new DurableFactOutsideUnitOfWorkError(first.type);
+    }
     const now = this.clock.now();
     const traceId = currentRequestContext()?.traceId ?? null;
-    const names = this.subscribers.subscribersOf(fact.type).map((subscriber) => subscriber.name);
+    const rows = facts.map(({ key, type, payload }) => ({
+      id: `${MESSAGE_ID_PREFIX}${this.ids.next()}`,
+      key,
+      type,
+      payload,
+    }));
+    const deliveries = [...new Set(facts.map(({ type }) => type))].flatMap((type) =>
+      this.subscribers.subscribersOf(type).map(({ name }) => ({ type, name })),
+    );
     await this.prisma.$executeRaw`
       WITH inserted AS (
         INSERT INTO platform.outbox (id, key, type, payload, occurred_at, trace_id)
-        VALUES (${id}, ${fact.key}, ${fact.type}, ${JSON.stringify(fact.payload)}::jsonb,
-                ${now}::timestamptz, ${traceId})
+        SELECT fact.id, fact.key, fact.type, fact.payload, ${now}::timestamptz, ${traceId}
+        FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
+          AS fact(id text, key text, type text, payload jsonb)
         ON CONFLICT (key) DO NOTHING
-        RETURNING id
+        RETURNING id, type
       )
       INSERT INTO platform.outbox_delivery (event_id, subscriber, next_attempt_at)
       SELECT inserted.id, subscriber.name, ${now}::timestamptz
-      FROM inserted CROSS JOIN unnest(${names}::text[]) AS subscriber(name)
+      FROM inserted
+      JOIN jsonb_to_recordset(${JSON.stringify(deliveries)}::jsonb)
+        AS subscriber(type text, name text) ON subscriber.type = inserted.type
     `;
   }
 }

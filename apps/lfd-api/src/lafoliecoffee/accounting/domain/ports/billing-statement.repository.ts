@@ -20,6 +20,13 @@ export abstract class BillingStatementRepository {
   /** Écrit un arrêté neuf et ses bons, dans la transaction de la constitution. */
   abstract insert(statement: BillingStatement): Promise<void>;
 
+  /** {@link insert} pour tous les arrêtés d'une constitution ; l'adaptateur les écrit en lot. */
+  async insertAll(statements: readonly BillingStatement[]): Promise<void> {
+    for (const statement of statements) {
+      await this.insert(statement);
+    }
+  }
+
   /**
    * Passe `cancelled` les arrêtés actifs du lot, et les rend.
    *
