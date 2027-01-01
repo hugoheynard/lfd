@@ -12,6 +12,9 @@
     </fold-empty-state>
   } @else if (entityId(); as currentEntityId) {
     <div class="po-stack">
+      @if (stale()) {
+        <p role="status" data-refreshing>Actualisation…</p>
+      }
       @if (entityOptions().length > 1) {
         <fold-listbox
           label="Entité émettrice"

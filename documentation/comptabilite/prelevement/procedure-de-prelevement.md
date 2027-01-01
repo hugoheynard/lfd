@@ -58,6 +58,11 @@ Légende, sur chaque geste :
 
 Routes API sous `apps/lfd-api/src/lafoliecoffee/accounting/http/` (abrégé `http/`).
 
+> **Rouvrir une page affiche aussitôt la dernière lecture**, avec
+> « Actualisation… », puis les chiffres à jour. Les gestes reviennent à ce
+> moment-là. Après une écriture de ce poste, ou passé cinq minutes, la page se
+> charge normalement.
+
 ## Le cycle
 
 ```mermaid

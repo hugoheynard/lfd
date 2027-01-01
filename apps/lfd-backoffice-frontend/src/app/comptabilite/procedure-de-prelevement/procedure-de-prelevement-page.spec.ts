@@ -26,6 +26,7 @@ import { CardInvoicesService } from '../card-invoices.service';
 import { MonthlyInvoicesService } from '../monthly-invoices.service';
 import { AccountBankExportsService } from '../account-bank-exports.service';
 import { CollectionBatchesService } from '../collection-batches.service';
+import { CompanyWrites } from '../../comptes-clients/company-cache/company-writes';
 import { CollectionProcedureService, type ProcedureAddress } from '../collection-procedure.service';
 import { AccountBankExportCard } from '../entites-juridiques/detail/account-bank-export-card/account-bank-export-card';
 import { LegalEntitiesService } from '../legal-entities.service';
@@ -197,6 +198,41 @@ beforeEach(() => {
 });
 
 describe('la page « Procédure de prélèvement »', () => {
+  it('rouverte : la copie s’affiche aussitôt, sans geste possible, puis la relecture la remplace', async () => {
+    canWrite = true;
+    await render();
+    let answer: (view: CollectionProcedureView) => void = () => undefined;
+    procedure.read = () =>
+      new Promise<CollectionProcedureView>((resolve) => {
+        answer = resolve;
+      });
+    const again = TestBed.createComponent(ProcedureDePrelevementPage);
+    await again.whenStable();
+    again.detectChanges();
+    expect(text(again)).toContain('PRL-261101-M');
+    expect(query(again, '[data-refreshing]')).not.toBeNull();
+    expect(query(again, '[data-procedure-mode]')).toBeNull();
+
+    answer(procedureView({ followed: null, openBatches: [] }));
+    await vi.waitFor(() => {
+      again.detectChanges();
+      expect(query(again, '[data-refreshing]')).toBeNull();
+    });
+    expect(query(again, '[data-procedure-mode]')).not.toBeNull();
+    expect(text(again)).toContain('Prochaine clôture le');
+  });
+
+  it('rouverte après une écriture : jamais l’état d’avant', async () => {
+    await render();
+    TestBed.inject(CompanyWrites).record();
+    procedure.read = () => new Promise<CollectionProcedureView>(() => undefined);
+    const again = TestBed.createComponent(ProcedureDePrelevementPage);
+    await again.whenStable();
+    again.detectChanges();
+    expect(text(again)).toContain('Lecture de la procédure…');
+    expect(text(again)).not.toContain('PRL-261101-M');
+  });
+
   /** Régression : la page restait sur « Lecture de la procédure… » tant que l'aperçu n'était pas calculé. */
   it('s’affiche sans attendre l’aperçu, qui dit qu’il se calcule', async () => {
     readPreview = () => new Promise<never>(() => undefined);

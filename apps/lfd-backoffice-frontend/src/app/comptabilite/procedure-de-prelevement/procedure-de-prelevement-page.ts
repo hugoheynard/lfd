@@ -60,6 +60,7 @@ import {
 } from './procedure-file-step/procedure-file-step';
 import { ProcedureReturnsStep } from './procedure-returns-step/procedure-returns-step';
 import { CLOSURES_ROUTE, PROCEDURE_LIST_ROUTE } from './procedure-list-wording';
+import { ProcedureMemory, type RememberedDetail } from './procedure-memory';
 import { PROCEDURE_TAB_PARAM, requestedTab } from './procedure-tab-param';
 import {
   LOCK_REASONS,
@@ -163,6 +164,7 @@ const MODE_CONFIRMATIONS: Readonly<Record<CollectionProcedureMode, ProcedureConf
 export class ProcedureDePrelevementPage {
   private readonly entitiesApi = inject(LegalEntitiesService);
   private readonly procedureApi = inject(CollectionProcedureService);
+  private readonly memory = inject(ProcedureMemory);
   private readonly batchesApi = inject(CollectionBatchesService);
   private readonly permissions = inject(PermissionsStore);
   private readonly route = inject(ActivatedRoute);
@@ -194,7 +196,14 @@ export class ProcedureDePrelevementPage {
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
 
-  protected readonly canWrite = computed(() => this.permissions.can('b2b_accounting:write'));
+  /** La copie de la dernière ouverture est à l'écran : aucun geste avant la relecture. */
+  protected readonly stale = signal(false);
+  /** Le rang de la dernière lecture de l'état. */
+  private reading = 0;
+
+  protected readonly canWrite = computed(
+    () => !this.stale() && this.permissions.can('b2b_accounting:write'),
+  );
   protected readonly entityId = computed(() => this.view()?.legalEntityId ?? null);
   protected readonly entity = computed(
     () => this.entities().find((entity) => entity.id === this.entityId()) ?? null,
@@ -250,13 +259,19 @@ export class ProcedureDePrelevementPage {
 
   /** Les entités, puis l'état ; l'onglet ouvert est celui de `?onglet=`, sinon le premier qui attend un geste. */
   protected async load(): Promise<void> {
-    this.loading.set(true);
+    const known = this.memory.details.recall(this.memoryKey());
     this.loadError.set(null);
+    this.loading.set(known === null);
+    if (known !== null) {
+      this.show(known);
+      this.openTab();
+      this.stale.set(true);
+      this.previewLoading.set(known.view.followed === null);
+    }
     try {
       // Ensemble : aucune des deux lectures n'attend l'autre.
-      await Promise.all([this.loadEntities(), this.refresh()]);
-      const asked = requestedTab(this.route.snapshot.queryParamMap.get(PROCEDURE_TAB_PARAM));
-      this.tab.set(asked ?? this.view()?.arrivalStep ?? 'accounts');
+      await this.readAndShow(() => this.entitiesApi.list());
+      if (known === null) this.openTab();
     } catch (caught) {
       this.loadError.set(httpErrorMessage(caught, 'La procédure de prélèvement est illisible.'));
     } finally {
@@ -264,19 +279,46 @@ export class ProcedureDePrelevementPage {
     }
   }
 
-  private async loadEntities(): Promise<void> {
-    this.entities.set(await this.entitiesApi.list());
-  }
-
   /** Relit l'état et les lots sans changer d'onglet — après chaque geste. */
   protected async refresh(): Promise<void> {
+    await this.readAndShow(() => Promise.resolve(this.entities()));
+  }
+
+  private async readAndShow(
+    readEntities: () => Promise<readonly LegalEntityView[]>,
+  ): Promise<void> {
+    const reading = ++this.reading;
+    const fresh = await this.memory.details.read(this.memoryKey(), async () => {
+      const [entities, state] = await Promise.all([readEntities(), this.readState()]);
+      return { entities, ...state };
+    });
+    // Une lecture partie depuis (un geste) fait foi.
+    if (reading !== this.reading) return;
+    this.show(fresh);
+    this.stale.set(false);
+    // Sans l'attendre : l'aperçu est long et n'occupe qu'un onglet.
+    void this.loadPreview(fresh.view);
+  }
+
+  private async readState(): Promise<Pick<RememberedDetail, 'view' | 'cycle'>> {
     const view = await this.procedureApi.read({ procedureId: this.procedureId() }, this.lot());
-    const cycle = await this.batchesApi.cycle(view.legalEntityId);
+    return { view, cycle: await this.batchesApi.cycle(view.legalEntityId) };
+  }
+
+  private show({ entities, view, cycle }: RememberedDetail): void {
+    this.entities.set(entities);
     this.view.set(view);
     this.batches.set(cycle.batches);
     this.exclusions.set(excludedRows(cycle.exclusions, cycle.invoiceExclusions));
-    // Sans l'attendre : l'aperçu est long et n'occupe qu'un onglet.
-    void this.loadPreview(view);
+  }
+
+  private openTab(): void {
+    const asked = requestedTab(this.route.snapshot.queryParamMap.get(PROCEDURE_TAB_PARAM));
+    this.tab.set(asked ?? this.view()?.arrivalStep ?? 'accounts');
+  }
+
+  private memoryKey(): string {
+    return `${this.procedureId()}|${this.lot() ?? ''}`;
   }
 
   /** L'aperçu de ce que le prochain lot prélèverait — avant préparation seulement. */

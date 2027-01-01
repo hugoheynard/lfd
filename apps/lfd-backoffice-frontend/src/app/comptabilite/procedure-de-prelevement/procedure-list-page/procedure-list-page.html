@@ -17,6 +17,9 @@
     </fold-empty-state>
   } @else if (entityId() !== null) {
     <div class="pl-stack">
+      @if (stale()) {
+        <p role="status" data-refreshing>Actualisation…</p>
+      }
       <div class="pl-filters">
         @if (entityOptions().length > 1) {
           <fold-listbox

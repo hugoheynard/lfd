@@ -128,6 +128,21 @@ beforeEach(() => {
 });
 
 describe('la table « Procédure de prélèvement »', () => {
+  it('rouverte : la dernière table s’affiche pendant la relecture', async () => {
+    await render();
+    procedures.list = { ...procedures.list, rows: procedures.list.rows.slice(1) };
+    const again = TestBed.createComponent(ProcedureListPage);
+    again.detectChanges();
+    const codes = (): number => root(again).querySelectorAll('[data-code]').length;
+    expect(codes()).toBe(2);
+    expect(root(again).querySelector('[data-refreshing]')).not.toBeNull();
+    await vi.waitFor(() => {
+      again.detectChanges();
+      expect(root(again).querySelector('[data-refreshing]')).toBeNull();
+    });
+    expect(codes()).toBe(1);
+  });
+
   it('chaque ligne porte le code court de sa procédure', async () => {
     const fixture = await render();
     const codes = [...root(fixture).querySelectorAll('[data-code]')].map((node) =>
