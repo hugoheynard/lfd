@@ -2,10 +2,11 @@ import type { Invoice } from "../../../../invoicing/channels/body/index.js";
 
 /**
  * Port de LECTURE des pièces qu'une société cliente voit dans « Mes
- * factures » (E6, suite (a) bâtie le 2026-10-09) : celles dont elle est
- * l'acheteur, **et** celles qui couvrent au moins un de ses bons — un site
- * voit la facture de sa maison mère qui porte sa commande, jamais celle d'un
- * site frère. Le mur est dans la requête, pas dans l'appelant.
+ * factures » : celles dont elle est l'acheteur, **et** celles dont tous les
+ * bons sont les siens. Un site lit ainsi la facture carte de sa propre
+ * commande, émise à sa maison mère ; il ne lit pas la facture groupée, qui
+ * porte aussi les commandes de ses frères. Le mur est dans la requête, pas
+ * dans l'appelant.
  */
 export abstract class CompanyInvoicesReader {
   /**

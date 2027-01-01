@@ -21,8 +21,8 @@ export interface InvoiceRecipient {
  * - au payeur légal : TOUS ses contacts de facturation, à défaut son
  *   détenteur (décidé par Hugo le 2026-12-28) — l'avis de prélèvement, lui,
  *   n'écrit qu'au plus ancien ;
- * - **et** aux rôles facturation des sous-comptes dont des bons figurent sur
- *   la facture (`siteBillingEmails`, déjà restreints par le port).
+ * - **et** aux rôles facturation du sous-compte dont la facture ne porte que
+ *   les bons (`soleSiteOf`) — jamais à un site d'une facture groupée.
  *
  * Dédoublonné sans tenir compte de la casse : une même boîte ne reçoit
  * qu'un message, sous la première source qui l'a nommée (et son identifiant). Une adresse vide ou
@@ -51,6 +51,28 @@ export function invoiceNoticeRecipients(
     add(contact, "site_billing");
   }
   return recipients;
+}
+
+/**
+ * **Le site à qui la facture peut partir**, ou `null`.
+ *
+ * L'e-mail joint le PDF : l'envoyer au site qui a un bon sur une facture
+ * groupée lui remettrait les commandes de ses frères. Un site ne la reçoit
+ * donc que si la pièce ne porte QUE ses bons — la même règle que « Mes
+ * factures » (décidé par Hugo le 2026-11-11).
+ *
+ * @param orderCompanyIds la société de CHAQUE bon de la pièce, `null` pour un
+ *   bon sans société — un seul suffit à écarter tout le monde.
+ */
+export function soleSiteOf(
+  orderCompanyIds: readonly (string | null)[],
+  payerCompanyId: string,
+): string | null {
+  const [first] = orderCompanyIds;
+  if (first === undefined || first === null || first === payerCompanyId) {
+    return null;
+  }
+  return orderCompanyIds.every((companyId) => companyId === first) ? first : null;
 }
 
 /**

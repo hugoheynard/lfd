@@ -1,4 +1,8 @@
-import { invoiceNoticeRecipients, oneOffNoticeRecipients } from "../invoice-notice-recipients.js";
+import {
+  invoiceNoticeRecipients,
+  oneOffNoticeRecipients,
+  soleSiteOf,
+} from "../invoice-notice-recipients.js";
 
 const contact = (n: number, email: string) => ({ id: `contact:${String(n)}`, email });
 const site = (n: number, email: string) => ({ id: `user:${String(n)}`, email });
@@ -90,5 +94,36 @@ describe("à qui part la facture d'un acheteur ponctuel", () => {
 
   it.each([null, "", "  "])("sans adresse (%p) : personne", (email) => {
     expect(oneOffNoticeRecipients("oob_1", email)).toEqual([]);
+  });
+});
+
+describe("le site à qui la facture peut partir", () => {
+  const PAYER = "principal";
+
+  it("le site dont la pièce ne porte que les bons", () => {
+    expect(soleSiteOf(["chalet"], PAYER)).toBe("chalet");
+    expect(soleSiteOf(["chalet", "chalet", "chalet"], PAYER)).toBe("chalet");
+  });
+
+  /** Régression : chaque site d'une facture groupée la recevait, avec les bons de ses frères. */
+  it("personne quand la pièce porte les bons de deux sites", () => {
+    expect(soleSiteOf(["chalet", "refuge"], PAYER)).toBeNull();
+    expect(soleSiteOf(["chalet", "chalet", "refuge"], PAYER)).toBeNull();
+  });
+
+  it("personne quand la pièce porte aussi un bon du payeur, où qu'il soit dans la liste", () => {
+    expect(soleSiteOf(["chalet", PAYER], PAYER)).toBeNull();
+    expect(soleSiteOf([PAYER, "chalet"], PAYER)).toBeNull();
+  });
+
+  it("personne quand un bon n'a pas de société", () => {
+    expect(soleSiteOf(["chalet", null], PAYER)).toBeNull();
+    expect(soleSiteOf([null, "chalet"], PAYER)).toBeNull();
+    expect(soleSiteOf([null], PAYER)).toBeNull();
+  });
+
+  it("personne quand tous les bons sont au payeur, ou quand la pièce n'en a aucun", () => {
+    expect(soleSiteOf([PAYER, PAYER], PAYER)).toBeNull();
+    expect(soleSiteOf([], PAYER)).toBeNull();
   });
 });

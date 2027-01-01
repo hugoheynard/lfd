@@ -30,8 +30,9 @@ dans [`facture-carte-et-remboursements.md`](facture-carte-et-remboursements.md).
   garde son fait générateur** (le paiement, `facture-carte-et-remboursements.md`) :
   ZL ne la touche pas — à confirmer au cabinet.
 - **L'acheteur légal est la maison mère** ; l'émission prévient les rôles
-  facturation de la maison mère **et** des sous-comptes dont les bons figurent
-  sur la facture (Q3).
+  facturation de la maison mère, **et** ceux d'un sous-compte seulement quand
+  la facture ne porte que ses bons (Q3, resserré par décision de Hugo du
+  2026-11-11 : une facture groupée ne part à aucun site).
 - **Pénalités** : l'écran propose le taux BCE + 10 points comme suggestion,
   rien n'est posé d'office (Q4).
 - **Unité** : une pièce (`H87`) partout tant qu'aucun produit ne se vend au
@@ -557,9 +558,11 @@ sa présence.
 - **Mes factures** (boutique, `/mon-compte#compte-invoices` ; `/mes-factures` y
   redirige) : routes `GET companies/:companyId/invoices[/:invoiceId[/pdf]]`,
   détenteur et rôle facturation ; non-membre 404, autre rôle 403. Le mur est dans
-  la requête (`CompanyInvoicesReader`) : la société est l'acheteur, **ou** un bon
-  de la pièce a été passé par elle — un site voit donc la facture entière de sa
-  maison mère. Aucune donnée de paiement hormis la RUM figée.
+  la requête (`CompanyInvoicesReader`) : la société est l'acheteur, **ou** tous
+  les bons de la pièce ont été passés par elle. Un site lit ainsi la facture
+  carte de sa propre commande, émise à sa maison mère ; il ne lit pas la
+  facture groupée, qui porte aussi les commandes de ses frères (décidé par Hugo
+  le 2026-11-11). Aucune donnée de paiement hormis la RUM figée.
 - **Back-office** : carte « Factures émises » de l'onglet « Factures » de la
   fiche (`GET admin/companies/:companyId/invoices`), pièce sur
   `/comptabilite/factures/:id` (`GET admin/accounting/invoices/:invoiceId[/pdf]`,

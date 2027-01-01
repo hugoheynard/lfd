@@ -1,6 +1,8 @@
 # Plan — durcir le compte de groupe (doc-first, 2026-11-11)
 
-> 🟡 **Doc-first.** Rien n'est bâti. Décisions de Hugo du 2026-11-11, après
+> 🟡 **Partiel.** L1 est bâti côté API le 2027-01-01 (mur de « Mes factures »
+> et destinataires de l'e-mail) ; le message de l'écran « Mes factures » d'un
+> site reste à faire, comme L2 à L5. Décisions de Hugo du 2026-11-11, après
 > l'audit du compte de groupe (principal + sites). Ce plan touche l'argent et
 > le mur : contredit par `vitruve` le 2026-11-11 (3 bloquants, 5 sérieux,
 > intégrés ci-dessous).
@@ -33,7 +35,7 @@ Ce que l'audit a trouvé, et ce que ce plan décide :
 
 ## 1. Les factures d'un site — ce qu'il voit (L1)
 
-### Aujourd'hui (vérifié le 2026-11-11)
+### Avant L1 (vérifié le 2026-11-11)
 
 - `PrismaCompanyInvoicesReader` (`apps/lfd-api/src/lafoliecoffee/accounting/infrastructure/prisma-company-invoices.reader.ts`)
   : `visibleTo` et `oneVisibleTo` ouvrent une facture si
@@ -55,7 +57,7 @@ Ce que l'audit a trouvé, et ce que ce plan décide :
   mère ». Contredit par `sous-comptes.md` §3 (un sous-compte ne voit ni le
   principal ni ses frères).
 
-### La règle
+### La règle (bâtie le 2027-01-01, sauf le message de l'écran)
 
 **Un site voit une facture quand elle ne porte que ses propres commandes** —
 ou quand il en est le payeur. Le mur de « Mes factures » devient :

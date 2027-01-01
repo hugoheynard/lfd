@@ -4,10 +4,11 @@
  *
  * Ce que seul le vrai SQL prouve : l'émission écrit son fait durable dans
  * la transaction du numéro ; « Votre facture » part, au bon montant, au
- * contact de facturation du payeur ET aux rôles facturation des sous-comptes
- * dont des bons figurent sur la facture, dédoublonné ; « Mes factures » est
- * muré (non-membre 404, autre rôle 403, pièce d'un autre 404) ; la fiche et
- * la comptabilité lisent les pièces.
+ * contact de facturation du payeur, et aux rôles facturation d'un sous-compte
+ * seulement quand la pièce ne porte que ses bons, dédoublonné ; « Mes
+ * factures » est muré (non-membre 404, autre rôle 403, pièce d'un autre 404,
+ * facture groupée fermée à ses sites) ; la fiche et la comptabilité lisent
+ * les pièces.
  *
  * 🔴 Aucun courriel ne part : le mailer est un double qui enregistre.
  *
@@ -247,16 +248,37 @@ async function issue(entityId: string): Promise<void> {
 }
 
 describe("« Votre facture » à l'émission (E6, Q3)", () => {
-  it("part au payeur et à la facturation du sous-compte, dédoublonnée, au montant de la facture", async () => {
+  /**
+   * Régression : la facture groupée partait, PDF joint, à la facturation de
+   * chaque site qui y avait un bon — avec les commandes de ses frères.
+   */
+  it("une facture groupée ne part qu'au payeur, jamais à la facturation d'un site", async () => {
     const id = await entity();
     const { company, owner } = await payer(id, "patron@groupe.test");
     await billingContact(company.id, "compta@groupe.test");
     const chalet = await site(company.id);
     const chaletOrders = await member(chalet, CustomerRole.orders, "commis@chalet.test");
     await member(chalet, CustomerRole.billing, "gerante@chalet.test");
+    await billingContact(chalet, "compta@chalet.test");
+    await orderOf(company.id, owner);
+    await orderOf(chalet, chaletOrders);
+
+    await issue(id);
+
+    expect(invoiceMails().map((mail) => mail.to)).toEqual(["compta@groupe.test"]);
+  });
+
+  it("part au payeur et à la facturation du sous-compte dont la pièce ne porte que les bons, dédoublonnée, au montant de la facture", async () => {
+    const id = await entity();
+    const { company } = await payer(id, "patron@groupe.test");
+    await billingContact(company.id, "compta@groupe.test");
+    const chalet = await site(company.id);
+    const chaletOrders = await member(chalet, CustomerRole.orders, "commis@chalet.test");
+    await member(chalet, CustomerRole.billing, "gerante@chalet.test");
     // La même boîte que le payeur, à la casse près : un seul message.
     await billingContact(chalet, "COMPTA@groupe.test");
-    await orderOf(company.id, owner);
+    // Seul le site a commandé ce mois-ci : la pièce, au nom du principal, ne
+    // porte que ses bons.
     await orderOf(chalet, chaletOrders);
 
     await issue(id);
@@ -462,17 +484,16 @@ describe("renvoyer « Votre facture » (E6, suite (b))", () => {
   });
 });
 
-describe("« Mes factures » d'un site (E6, suite (a))", () => {
-  it("le site voit la facture de sa maison mère qui couvre son bon, PDF compris ; un site frère sans bon, rien ; le rôle commandes, 403", async () => {
+describe("« Mes factures » d'un site", () => {
+  it("le site voit la facture de sa maison mère qui ne porte que ses bons, PDF compris ; un site frère, rien ; le rôle commandes, 403", async () => {
     const id = await entity();
-    const { company, owner } = await payer(id, "patron@groupe.test");
+    const { company } = await payer(id, "patron@groupe.test");
     const chalet = await site(company.id);
     const sibling = await site(company.id);
     const chaletOrders = await member(chalet, CustomerRole.orders, "commis@chalet.test");
     const chaletBilling = await member(chalet, CustomerRole.billing, "gerante@chalet.test");
     const chaletOwner = await member(chalet, CustomerRole.owner, "patron@chalet.test");
     const siblingBilling = await member(sibling, CustomerRole.billing, "gerante@frere.test");
-    await orderOf(company.id, owner);
     await orderOf(chalet, chaletOrders);
     await issue(id);
     const invoice = await ctx.prisma.invoice.findFirstOrThrow({
@@ -498,6 +519,45 @@ describe("« Mes factures » d'un site (E6, suite (a))", () => {
     expect(siblingList.invoices).toEqual([]);
     await ctx.asSub(siblingBilling).get(`${siblingBase}/${invoice.id}`).expect(404);
     await ctx.asSub(siblingBilling).get(`${siblingBase}/${invoice.id}/pdf`).expect(404);
+  });
+
+  /**
+   * Régression : un site lisait la facture groupée de sa maison mère dès qu'elle
+   * portait un de ses bons — avec les commandes, quantités et montants de ses frères.
+   */
+  it("une facture groupée est fermée à chacun de ses sites — liste, détail et PDF — et reste ouverte au payeur", async () => {
+    const id = await entity();
+    const { company, owner } = await payer(id, "patron@groupe.test");
+    const chalet = await site(company.id);
+    const sibling = await site(company.id);
+    const chaletOrders = await member(chalet, CustomerRole.orders, "commis@chalet.test");
+    const chaletBilling = await member(chalet, CustomerRole.billing, "gerante@chalet.test");
+    const siblingOrders = await member(sibling, CustomerRole.orders, "commis@frere.test");
+    const siblingOwner = await member(sibling, CustomerRole.owner, "patron@frere.test");
+    await orderOf(chalet, chaletOrders);
+    await orderOf(sibling, siblingOrders);
+    await issue(id);
+    const invoice = await ctx.prisma.invoice.findFirstOrThrow({
+      where: { payerCompanyId: company.id },
+    });
+    // La pièce porte bien les bons des deux sites : c'est ce qui la ferme.
+    expect(await ctx.prisma.invoiceOrder.count({ where: { invoiceId: invoice.id } })).toBe(2);
+
+    for (const [siteId, sub] of [
+      [chalet, chaletBilling],
+      [sibling, siblingOwner],
+    ] as const) {
+      const base = `/companies/${siteId}/invoices`;
+      const list = jsonBody<IssuedInvoicesView>(await ctx.asSub(sub).get(base).expect(200));
+      expect(list.invoices).toEqual([]);
+      await ctx.asSub(sub).get(`${base}/${invoice.id}`).expect(404);
+      await ctx.asSub(sub).get(`${base}/${invoice.id}/pdf`).expect(404);
+    }
+
+    const payerList = jsonBody<IssuedInvoicesView>(
+      await ctx.asSub(owner).get(`/companies/${company.id}/invoices`).expect(200),
+    );
+    expect(payerList.invoices.map((one) => one.invoiceId)).toEqual([invoice.id]);
   });
 });
 
