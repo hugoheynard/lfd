@@ -1,0 +1,38 @@
+name: ops_machine_token_check
+
+# Dit si `RECOMPUTE_TOKEN` compte au moins 32 caractères — oui ou non, rien d'autre.
+#
+# Pourquoi un workflow : un secret GitHub ne se relit pas. Seule la CI le tient,
+# c'est donc depuis la CI que sa longueur se contrôle. Même raison que `ops_logs`.
+#
+# `deploy_lfd_api.yml` refuse ce jeton en dessous de 32 caractères, en tête du
+# job. Ce workflow pose la même question SANS déployer : on sait avant le
+# prochain déploiement s'il passera.
+#
+# Ni la valeur ni sa longueur exacte ne sortent : la réponse est un booléen.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mesurer le jeton machine
+        env:
+          RECOMPUTE_TOKEN: ${{ secrets.RECOMPUTE_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ -z "${RECOMPUTE_TOKEN}" ]; then
+            echo "## Jeton machine : ABSENT des secrets GitHub" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::error::RECOMPUTE_TOKEN absent des secrets GitHub."
+            exit 1
+          fi
+          if [ "${#RECOMPUTE_TOKEN}" -lt 32 ]; then
+            echo "## Jeton machine : MOINS de 32 caractères" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::error::RECOMPUTE_TOKEN compte moins de 32 caractères — le prochain déploiement de l'API s'arrêtera. En poser un neuf : openssl rand -hex 32."
+            exit 1
+          fi
+          echo "## Jeton machine : 32 caractères ou plus" | tee -a "$GITHUB_STEP_SUMMARY"
