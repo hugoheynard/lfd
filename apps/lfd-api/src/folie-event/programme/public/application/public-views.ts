@@ -1,7 +1,9 @@
 import type {
   FolieEventLiveSaleView,
   FolieEventLiveTicketTypeView,
+  FolieEventPublicEventSummaryView,
   FolieEventPublicEventView,
+  FolieEventTeaserSaleView,
 } from "@lfd/folie-event-contracts";
 
 import type { SeatsTaken } from "../../../ticketing/channels/index.js";
@@ -10,7 +12,6 @@ import { nextPrice, priceAt } from "../../event/domain/entities/price-ladder.js"
 import { seatsLeft } from "../../event/domain/entities/seats-in-use.js";
 import type { TicketType } from "../../event/domain/entities/ticket-type-list.js";
 import { salesEndAt } from "../../event/domain/value-objects/late-sales.js";
-import type { FolieEventPublicEventSummaryView } from "./public-event.views.js";
 
 /** `null` : aucune séance à venir, et l'événement n'entre pas dans la liste. */
 export function publicSummaryView(
@@ -89,6 +90,32 @@ export function liveSaleView(
       open: published && salesEndAt(event, session) > at,
     })),
     ticketTypes: shown(event).map((type) => liveTicketType(type, taken, published, at)),
+  };
+}
+
+/**
+ * La même vente, réduite à ce qu'une carte montre. Bâtie sur `liveSaleView` :
+ * l'accueil ne peut pas annoncer un autre prix que la page.
+ */
+export function teaserSaleView(
+  event: PublishedEvent,
+  taken: SeatsTaken,
+  at: Date,
+): FolieEventTeaserSaleView {
+  const { sessions, ticketTypes } = liveSaleView(event, taken, at);
+  const open = sessions.filter((session) => session.open);
+  const onSale = ticketTypes.filter((type) => type.onSale);
+  const seats = open.some(({ remaining }) => remaining > 0);
+  const takeable = seats ? onSale.filter(({ remaining }) => remaining !== 0) : [];
+  const prices = takeable.map(({ priceCents }) => priceCents);
+  const from = prices.length === 0 ? null : Math.min(...prices);
+  return {
+    slug: event.slug,
+    state: from !== null ? "open" : open.length > 0 && onSale.length > 0 ? "sold_out" : "closed",
+    fromPriceCents: from,
+    mayCostMore:
+      from !== null &&
+      takeable.some((type) => type.priceCents !== from || type.nextPriceCents !== null),
   };
 }
 

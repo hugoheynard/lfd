@@ -1,8 +1,16 @@
 import type { Routes } from '@angular/router';
 
+import { homeResolver } from './home.resolver';
 import { publishedEventResolver } from './published-event.resolver';
 
 export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Folie Events',
+    resolve: { programme: homeResolver },
+    loadComponent: () => import('./home-page/home-page').then((m) => m.HomePage),
+  },
   {
     path: 'evenements/:slug',
     resolve: { event: publishedEventResolver },

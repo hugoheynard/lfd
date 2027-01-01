@@ -1,6 +1,6 @@
 # L'habillage du site de Folie Events
 
-> 📝 **Plan, 2027-01-01. Les lots H1 (fold 0.43.0), H2 (le thème, les polices, le ton, le nom) H3 (la soirée, l'achat, le billet) et H4 (la couleur d'une soirée, le prix suivant) sont bâtis ; le site n'est toujours pas en ligne.** Il dit comment le site public prend le design « l'affiche est
+> 📝 **Plan, 2027-01-01. Les lots H1 (fold 0.43.0), H2 (le thème, les polices, le ton, le nom) H3 (la soirée, l'achat, le billet) H4 (la couleur d'une soirée, le prix suivant) et H5 (l'accueil) sont bâtis ; le site n'est toujours pas en ligne.** Il dit comment le site public prend le design « l'affiche est
 > le billet », en gardant fold et en l'améliorant là où il manque quelque chose. Le design vient d'un
 > export du 24 décembre 2026 (captures, couleurs, textes FR et EN). En cas de conflit,
 > [`concept.md`](concept.md) l'emporte sur la maquette.
@@ -98,6 +98,17 @@ Le prix suivant ne s'annonce que s'il dépend du **nombre de billets** : « Enco
 
 Revenir en arrière : le code d'abord, sans toucher la base, où l'ancien tourne ; les colonnes ensuite.
 
+### L'accueil
+
+La prochaine soirée en grand, les neuf suivantes en billets, le reste sur demande, puis les questions. Le
+rendu lit la liste (`upcoming`, une minute de fraîcheur, une heure de secours) ; **les prix se lisent dans le
+navigateur, en un seul appel** pour toutes les cartes (`/folie-event/public/event-sales`). S'ils ne
+viennent pas, chaque billet mène quand même à sa soirée. Programme vide et programme illisible ne se
+disent pas pareil ; le second répond 503.
+
+Restent, pour ouvrir le site (`plan-mise-en-ligne.md`, étape 3) : l'anti-robots, `robots.txt` et le plan du
+site.
+
 ## 4. Où l'on ne suit pas la maquette
 
 | La maquette                                                                              | Le site                                                          |
@@ -117,7 +128,7 @@ Revenir en arrière : le code d'abord, sans toucher la base, où l'ancien tourne
 | H2  | ✅ Site : le thème, les polices, le tutoiement, le nom ; **toutes** les pages relues au téléphone                             | H1        |
 | H3  | ✅ Site : la page d'une soirée, l'achat, le billet reçu, à la forme de la maquette                                            | H2        |
 | H4  | ✅ API : la couleur sur le thème et l'événement (colonnes ajoutées, `null` permis), le prix suivant ; écran de gestion ; site | H3        |
-| H5  | L'accueil : la lecture du rendu, les cartes, les questions fréquentes, le pied de page                                        | H4        |
+| H5  | ✅ L'accueil : la lecture du rendu, les cartes, les questions fréquentes, le pied de page                                     | H4        |
 | H6  | L'anglais : adresses `/en/…`, textes, dates et prix par langue                                                                | H5        |
 | H7  | Les e-mails des billets et les refus de l'API au même ton, et les e-mails aux mêmes couleurs                                  | H2        |
 

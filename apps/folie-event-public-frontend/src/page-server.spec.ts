@@ -1,6 +1,6 @@
 import type { FolieEventPublicEventView } from '@lfd/folie-event-contracts';
 
-import type { EventReading } from './app/event.views';
+import type { RenderContext } from './app/event.views';
 import { FRESH_MS } from './kept-reading';
 import { MemoryStore } from './memory-store';
 import { type PageDependencies, servePage } from './page-server';
@@ -40,9 +40,10 @@ function world() {
     now: state.now,
     api: {
       find: (slug) => answer(slug, pages.get(slug) ?? null),
+      upcoming: () => answer('upcoming', []),
       addresses: () => answer('addresses', [...pages.keys()]),
     },
-    render: (path: string, reading: EventReading | null) => {
+    render: (path: string, reading: RenderContext['reading']) => {
       rendered.push(path);
       return Promise.resolve(
         state.renderFails
@@ -72,6 +73,31 @@ describe('servir une page', () => {
     expect(second.headers.get('cache-control')).toBe('no-cache');
     expect(w.rendered).toHaveLength(1);
     expect(w.asked).toEqual(['addresses', 'soiree']);
+  });
+
+  it("l'accueil se garde, puis se rend de nouveau quand sa liste est relue", async () => {
+    const w = world();
+    expect(await (await w.visit('/')).text()).toBe('/ programme');
+    expect((await w.visit('/?utm_source=x')).status).toBe(200);
+    expect(w.rendered).toEqual(['/']);
+    w.state.now += FRESH_MS;
+    await w.visit('/');
+    expect(w.asked).toEqual(['upcoming', 'upcoming']);
+    expect(w.rendered).toEqual(['/', '/']);
+  });
+
+  it("l'accueil sert la liste d'avant si l'API tombe, et dit 503 s'il n'a rien", async () => {
+    const w = world();
+    await w.visit('/');
+    w.state.now += FRESH_MS;
+    w.state.down = true;
+    expect((await w.visit('/')).status).toBe(200);
+    const bare = world();
+    bare.state.down = true;
+    const response = await bare.visit('/');
+    expect(response.status).toBe(503);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.text()).toBe('/ unreadable');
   });
 
   it("mille adresses inventées ne coûtent ni lecture ni rendu de plus qu'une", async () => {

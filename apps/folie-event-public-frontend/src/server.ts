@@ -1,6 +1,6 @@
 import { AngularAppEngine } from '@angular/ssr';
 
-import type { EventReading, PublishedEventPages, RenderContext } from './app/event.views';
+import type { PublishedEventPages, RenderContext } from './app/event.views';
 import { contentPolicy } from './content-policy';
 import { servePage } from './page-server';
 
@@ -20,7 +20,7 @@ const angular = new AngularAppEngine();
  * sans cookie, ni en-tête, ni paramètre du visiteur. Les données sont déjà
  * lues ; Angular n'appelle rien.
  */
-async function render(path: string, reading: EventReading | null): Promise<Response> {
+async function render(path: string, reading: RenderContext['reading']): Promise<Response> {
   const context: RenderContext = { reading };
   try {
     const rendered = await angular.handle(new Request(`${PUBLIC_ORIGIN}${path}`), context);

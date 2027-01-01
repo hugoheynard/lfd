@@ -1,7 +1,7 @@
 /**
  * **Ce que le site de Folie Event peut demander à l'API pendant un rendu**
- * (`documentation/folie-event/plan-front.md`, § 9 bis) : une page publiée, et la
- * liste des adresses qui répondent. Deux lectures publiques, et rien d'autre.
+ * (`documentation/folie-event/plan-front.md`, § 9 bis) : une page publiée, les
+ * soirées à venir, et les adresses qui répondent. Trois lectures publiques, et rien d'autre.
  *
  * La requête est **fabriquée ici** : méthode, chemin et en-têtes. Rien de ce que
  * le visiteur a envoyé n'arrive jusque-là, ni IP, ni cookie, ni paramètre. Sans
@@ -33,6 +33,11 @@ export async function findPublishedPage(ask: AskBackend, slug: string): Promise<
     return null;
   }
   return readBody(response);
+}
+
+/** Les soirées à venir, la plus proche d'abord, pour l'accueil. */
+export async function listUpcomingEvents(ask: AskBackend): Promise<unknown> {
+  return readBody(await ask(readRequest(PAGES_PATH)));
 }
 
 /** Les adresses qui répondent, anciennes comprises. */

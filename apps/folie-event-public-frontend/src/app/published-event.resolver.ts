@@ -18,7 +18,10 @@ export const publishedEventResolver: ResolveFn<EventReading> = () => {
   if (context === null) {
     return state.get(READING, { kind: 'unreadable' });
   }
-  const reading = context.reading ?? { kind: 'missing' };
+  const reading: EventReading =
+    context.reading === null || context.reading.kind === 'programme'
+      ? { kind: 'missing' }
+      : context.reading;
   state.set(READING, reading);
   if (reading.kind === 'found') {
     showHead(reading.event);

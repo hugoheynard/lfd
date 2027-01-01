@@ -135,8 +135,10 @@ import { TicketingReadingsModule } from "../ticketing/channels/ticketing-reading
 import { ProgrammeReadingsModule } from "./channels/programme-readings.module.js";
 import { GetPublicAvailabilityHandler } from "./public/application/get-public-availability.js";
 import { GetPublicEventHandler } from "./public/application/get-public-event.js";
+import { ListPublicSalesHandler } from "./public/application/list-public-sales.js";
 import { ListPublicAddressesHandler } from "./public/application/list-public-addresses.js";
 import { ListPublicEventsHandler } from "./public/application/list-public-events.js";
+import { PublicEventSalesController } from "./public/http/public-event-sales.controller.js";
 import { PublicEventAddressesController } from "./public/http/public-event-addresses.controller.js";
 import { PublicEventsController } from "./public/http/public-events.controller.js";
 
@@ -156,6 +158,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     PublicLegalTextsController,
     PublicEventsController,
     PublicEventAddressesController,
+    PublicEventSalesController,
     AdminCompanyAccessController,
     AdminManagedCompaniesController,
     AdminEventVenuesController,
@@ -270,6 +273,7 @@ import { PublicEventsController } from "./public/http/public-events.controller.j
     { provide: VenueRepository, useClass: PrismaVenueRepository },
     ListPublicEventsHandler,
     ListPublicAddressesHandler,
+    ListPublicSalesHandler,
     GetPublicEventHandler,
     GetPublicAvailabilityHandler,
   ],

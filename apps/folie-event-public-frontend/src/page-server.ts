@@ -1,4 +1,4 @@
-import type { EventReading, PublishedEventPages } from './app/event.views';
+import type { EventReading, PublishedEventPages, RenderContext } from './app/event.views';
 import { type EdgeStore, keptReading, readingKey, RESCUE_SECONDS } from './kept-reading';
 
 /** Ce dont servir une page a besoin, sans connaître ni Angular ni Cloudflare. */
@@ -7,12 +7,14 @@ export interface PageDependencies {
   readonly version: string;
   readonly now: number;
   readonly api: PublishedEventPages;
-  /** Rend `path` ; `reading` pour une page d'événement, sinon `null`. */
-  readonly render: (path: string, reading: EventReading | null) => Promise<Response>;
+  /** Rend `path` ; `reading` pour l'accueil et une page d'événement, sinon `null`. */
+  readonly render: (path: string, reading: RenderContext['reading']) => Promise<Response>;
   /** Laisse finir un travail après la réponse. */
   readonly later: (work: Promise<void>) => void;
 }
 
+const HOME = '/';
+const UPCOMING = 'upcoming';
 const EVENTS = '/evenements/';
 /** La forme d'une adresse au programme : toute autre écriture n'est l'adresse de rien. */
 const SLUG = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/u;
@@ -56,6 +58,9 @@ export async function servePage(request: Request, on: PageDependencies): Promise
     return new Response(null, { status: METHOD_NOT_ALLOWED, headers: { allow: 'GET, HEAD' } });
   }
   const path = canonicalPath(new URL(request.url).pathname);
+  if (path === HOME) {
+    return homePage(on);
+  }
   if (PERSONAL_PAGES.has(path)) {
     return personalPage(path, on);
   }
@@ -71,6 +76,16 @@ export async function servePage(request: Request, on: PageDependencies): Promise
 
 export function canonicalPath(pathname: string): string {
   return pathname.replace(/\/+$/u, '') || '/';
+}
+
+/** L'accueil, rendu de nouveau quand sa liste a été relue. En panne sans rien de gardé, 503. */
+async function homePage(on: PageDependencies): Promise<Response> {
+  const upcoming = await keptReading(on.store, UPCOMING, on.now, () => on.api.upcoming());
+  if (upcoming === null) {
+    return withStatus(await on.render(HOME, { kind: 'unreadable' }), UNAVAILABLE);
+  }
+  const reading = { kind: 'programme', events: upcoming.value } as const;
+  return keptPage(`accueil/${upcoming.readAt}`, on, () => on.render(HOME, reading));
 }
 
 /**

@@ -1,0 +1,83 @@
+:host {
+  --_width: 76rem;
+
+  display: grid;
+  gap: var(--fold-space-5xl);
+}
+
+main {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--fold-space-5xl);
+  width: 100%;
+  max-width: var(--_width);
+  margin: 0 auto;
+  padding: var(--fold-space-lg);
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h2 {
+  font-family: var(--fold-font-display);
+  font-size: clamp(44px, 6vw, 84px);
+  font-stretch: 75%;
+  font-weight: var(--site-display-weight);
+  line-height: var(--site-display-leading);
+  text-wrap: balance;
+}
+
+.programme {
+  display: grid;
+  gap: var(--fold-space-3xl);
+  justify-items: start;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--fold-space-2xl);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+}
+
+/* La bande jaune : une couleur d'affiche, toujours en aplat. */
+.questions {
+  padding: var(--fold-space-5xl) var(--fold-space-lg);
+  background: var(--site-band);
+  color: var(--site-on-highlight);
+
+  > div {
+    display: grid;
+    gap: var(--fold-space-4xl);
+    max-width: calc(var(--_width) - 2 * var(--fold-space-lg));
+    margin: 0 auto;
+  }
+}
+
+dl {
+  display: grid;
+  gap: var(--fold-space-2xl);
+}
+
+dt {
+  font-size: var(--fold-text-xl);
+  font-weight: var(--fold-weight-extrabold);
+}
+
+@media (min-width: 800px) {
+  .questions > div {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -7,7 +7,8 @@ const APP = fileURLToPath(new URL('../src/app/', import.meta.url));
 
 /** « Vous » reste juste quand on s'adresse à une tablée entière. */
 const TO_A_PARTY = ['n’a pas pu vous réunir', 'Vous êtes une tablée de'];
-const FORMAL = /(?<!\p{L})(?:vous|votre|vos|vôtres?)(?!\p{L})/iu;
+/** Un « rendez-vous » n'est pas un vouvoiement. */
+const FORMAL = /(?<!\p{L}|rendez-)(?:vous|votre|vos|vôtres?)(?!\p{L})/iu;
 
 /** Le site tutoie (décidé par Hugo le 2027-01-01) : aucune phrase ne mélange les deux. */
 test('le site ne vouvoie personne, sauf une tablée', () => {

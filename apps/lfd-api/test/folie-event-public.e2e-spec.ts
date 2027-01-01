@@ -7,9 +7,13 @@
  */
 import { addDays } from "@lfd/contracts";
 
-import type { FolieEventLiveSaleView, FolieEventPublicEventView } from "@lfd/folie-event-contracts";
+import type {
+  FolieEventLiveSaleView,
+  FolieEventPublicEventSummaryView,
+  FolieEventPublicEventView,
+  FolieEventTeaserSaleView,
+} from "@lfd/folie-event-contracts";
 
-import type { FolieEventPublicEventSummaryView } from "../src/folie-event/programme/public/application/public-event.views.js";
 import { ADMIN_VERIFIER_OVERRIDE } from "./delivery-rounds-scene.js";
 import { bootstrapE2e, jsonBody, type E2eContext } from "./e2e-harness.js";
 import { eventScene, poster } from "./folie-event-scene.js";
@@ -79,6 +83,14 @@ describe("Folie Events — les soirées pour le public", () => {
     expect(list.map(({ slug }) => slug).sort()).toEqual([shown.slug, other.slug].sort());
     expect(list[0]).toMatchObject({ venue: { name: "La Terrasse", city: "Bourg" } });
     assertNothingInternal(response.text, [shown.id, other.id, draft.id, later.id]);
+
+    // Les prix de l'accueil : les mêmes soirées, à part, jamais gardés.
+    const sold = await visitor().get("/folie-event/public/event-sales").expect(200);
+    expect(sold.headers["cache-control"]).toBe("no-store");
+    const sales = jsonBody<readonly FolieEventTeaserSaleView[]>(sold);
+    expect(sales.map(({ slug }) => slug)).toEqual(list.map(({ slug }) => slug));
+    expect(sales[0]).toMatchObject({ state: "open" });
+    assertNothingInternal(sold.text, [shown.id, other.id, draft.id, later.id]);
   });
 
   it("la page dit séances et tarifs ; une ancienne adresse rend la courante", async () => {

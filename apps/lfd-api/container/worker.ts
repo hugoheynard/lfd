@@ -16,7 +16,11 @@ import { guardedFetch } from "./edge-guard";
 import type { RateLimiter } from "./edge-guard";
 import { withServerTiming } from "./server-timing";
 import { answerInternalObjectsCall } from "./internal-objects-gateway";
-import { findPublishedPage, listPublishedAddresses } from "./published-event-pages";
+import {
+  findPublishedPage,
+  listPublishedAddresses,
+  listUpcomingEvents,
+} from "./published-event-pages";
 import { PRO_SHELVES_INSTANCE } from "./pro-shelves";
 import {
   isPublicPurgeCall,
@@ -1136,6 +1140,10 @@ function dispatchCron(cron: string, env: Env): Promise<void> {
 export class PublishedEventPages extends workersModule.WorkerEntrypoint<Env> {
   find(slug: string): Promise<unknown> {
     return findPublishedPage((request) => backend(this.env).fetch(request), slug);
+  }
+
+  upcoming(): Promise<unknown> {
+    return listUpcomingEvents((request) => backend(this.env).fetch(request));
   }
 
   addresses(): Promise<unknown> {

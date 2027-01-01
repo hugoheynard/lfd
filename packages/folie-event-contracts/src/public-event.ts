@@ -119,3 +119,28 @@ export interface FolieEventLiveSaleView {
   readonly ticketTypes: readonly FolieEventLiveTicketTypeView[];
   readonly resales: readonly FolieEventLiveResaleView[];
 }
+
+/** Une soirée sur l'accueil : de quoi la montrer et y mener. **Ni prix ni places.** */
+export interface FolieEventPublicEventSummaryView {
+  /** L'adresse de sa page. */
+  readonly slug: string;
+  readonly title: FolieEventPublicText;
+  readonly posterUrl: string | null;
+  readonly posterColor: string | null;
+  /** Le début de la prochaine séance où l'on peut encore venir. */
+  readonly startsAt: string;
+  readonly venue: { readonly name: string; readonly city: string } | null;
+}
+
+/**
+ * La vente d'une soirée en deux mots, pour sa carte. `closed` : rien n'est en
+ * vente, sans être complet. Une revente ne se dit que sur la page de la soirée.
+ */
+export interface FolieEventTeaserSaleView {
+  readonly slug: string;
+  readonly state: "open" | "sold_out" | "closed";
+  /** Le tarif le moins cher qu'on peut prendre ; `null` quand ce n'est pas `open`. */
+  readonly fromPriceCents: number | null;
+  /** D'autres places coûtent plus cher : le prix se dit « à partir de ». */
+  readonly mayCostMore: boolean;
+}

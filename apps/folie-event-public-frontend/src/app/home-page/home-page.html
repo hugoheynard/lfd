@@ -1,0 +1,63 @@
+<main>
+  @if (next(); as evening) {
+    <app-event-ticket leading [event]="evening" [sale]="saleOf(evening.slug)" data-next />
+    @if (others().length > 0) {
+      <section class="programme" aria-labelledby="programme">
+        <h2 id="programme">Les prochaines folies</h2>
+        <ul>
+          @for (event of others(); track event.slug) {
+            <li><app-event-ticket [event]="event" [sale]="saleOf(event.slug)" /></li>
+          }
+        </ul>
+        @if (more() > 0) {
+          <button
+            foldButton
+            type="button"
+            emphasis="outline"
+            intent="neutral"
+            size="xl"
+            (click)="all.set(true)"
+            data-more
+          >
+            Voir {{ more() > 1 ? 'les ' + more() + ' suivantes' : 'la suivante' }}
+          </button>
+        }
+      </section>
+    }
+  } @else {
+    <h1>Folie Events</h1>
+    @if (readable()) {
+      <p data-empty>Rien au programme pour l’instant. Reviens bientôt.</p>
+    } @else {
+      <fold-callout variant="alert">
+        Le programme ne s’affiche pas pour l’instant. Réessaie dans une minute.
+      </fold-callout>
+    }
+  }
+</main>
+<section class="questions" aria-labelledby="questions">
+  <div>
+    <h2 id="questions">Tu prends ta place sans te poser de questions</h2>
+    <dl>
+      <div>
+        <dt>Et les frais ?</dt>
+        <dd>Le prix affiché est tout compris. Rien ne s’ajoute au moment de payer.</dd>
+      </div>
+      <div>
+        <dt>Il faut un compte ?</dt>
+        <dd>Non, un e-mail suffit. Tes billets y arrivent, avec un lien pour les retrouver.</dd>
+      </div>
+      <div>
+        <dt>Et si je ne peux plus venir ?</dt>
+        <dd>
+          Quand la soirée le permet, tu donnes ton billet à un ami ou tu le remets en vente, depuis
+          « Mes billets ».
+        </dd>
+      </div>
+      <div>
+        <dt>Et si la soirée est annulée ?</dt>
+        <dd>Les billets payés sont remboursés, sur la carte qui les a payés.</dd>
+      </div>
+    </dl>
+  </div>
+</section>

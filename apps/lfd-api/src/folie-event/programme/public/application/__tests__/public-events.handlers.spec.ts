@@ -12,6 +12,7 @@ import {
   GetPublicAvailabilityQuery,
 } from "../get-public-availability.js";
 import { GetPublicEventHandler, GetPublicEventQuery } from "../get-public-event.js";
+import { ListPublicSalesHandler } from "../list-public-sales.js";
 import { ListPublicEventsHandler } from "../list-public-events.js";
 
 // L'horloge est fixée ; les séances se placent avant ou après elle.
@@ -141,6 +142,48 @@ describe("Les lectures publiques des soirées", () => {
         venue: { name: "La Terrasse", city: "Bourg" },
       },
     ]);
+  });
+
+  describe("la vente sur l'accueil", () => {
+    const roomy = published().sessions.map((session) => ({ ...session, capacity: 100 }));
+    const type = (over: Partial<PublishedEvent["ticketTypes"][number]>) =>
+      published()
+        .ticketTypes.slice(0, 1)
+        .map((one) => ({ ...one, id: "t9", quota: null, priceCents: 1500, ...over }));
+    const sales = (over: Partial<PublishedEvent>) =>
+      new ListPublicSalesHandler(new Published([published(over)]), new Taken(), clock).execute();
+
+    it("dit le tarif le moins cher, et si d'autres places coûtent plus", async () => {
+      const two = [...type({ id: "t8", priceCents: 2500 }), ...type({})];
+      expect(await sales({ sessions: roomy, ticketTypes: two })).toEqual([
+        { slug: "annees-80", state: "open", fromPriceCents: 1500, mayCostMore: true },
+      ]);
+      expect(await sales({ sessions: roomy, ticketTypes: type({}) })).toMatchObject([
+        { fromPriceCents: 1500, mayCostMore: false },
+      ]);
+      const steps = [{ id: "m", fromAt: null, manualBy: null, fromRank: 5, priceCents: 2000 }];
+      expect(await sales({ sessions: roomy, ticketTypes: type({ steps }) })).toMatchObject([
+        { fromPriceCents: 1500, mayCostMore: true },
+      ]);
+    });
+
+    it("complète quand les places manquent, fermée quand rien ne se vend", async () => {
+      const full = [{ state: "sold_out", fromPriceCents: null }];
+      expect(await sales({})).toMatchObject(full);
+      expect(await sales({ sessions: roomy, soldOut: true })).toMatchObject(full);
+      const later = type({ salesOpenAt: SOON });
+      expect(await sales({ sessions: roomy, ticketTypes: later })).toMatchObject([
+        { state: "closed", fromPriceCents: null, mayCostMore: false },
+      ]);
+    });
+
+    it("sans soirée, ne compte aucune place", async () => {
+      const taken = new Taken();
+      expect(await new ListPublicSalesHandler(new Published([]), taken, clock).execute()).toEqual(
+        [],
+      );
+      expect(taken.walls).toEqual([]);
+    });
   });
 
   it("la page ne porte ni identifiant d'événement, ni société, et lit à l'heure de l'horloge", async () => {

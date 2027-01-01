@@ -1,4 +1,8 @@
-import { findPublishedPage, listPublishedAddresses } from "../published-event-pages";
+import {
+  findPublishedPage,
+  listPublishedAddresses,
+  listUpcomingEvents,
+} from "../published-event-pages";
 
 /** Un conteneur qui répond toujours pareil, et retient ce qu'on lui a demandé. */
 function backend(status: number, body: unknown = {}) {
@@ -39,6 +43,13 @@ describe("Le point d'entrée du site de Folie Events", () => {
     expect(await findPublishedPage(backend(404).ask, "soiree")).toBeNull();
     await expect(findPublishedPage(backend(500).ask, "soiree")).rejects.toThrow("500");
     await expect(findPublishedPage(backend(429).ask, "soiree")).rejects.toThrow("429");
+  });
+
+  it("lit les soirées de l'accueil, et lève si elles ne se lisent pas", async () => {
+    const { ask, asked } = backend(200, [{ slug: "a" }]);
+    expect(await listUpcomingEvents(ask)).toEqual([{ slug: "a" }]);
+    expect(new URL(asked[0]?.url ?? "").pathname).toBe("/folie-event/public/events");
+    await expect(listUpcomingEvents(backend(500).ask)).rejects.toThrow("500");
   });
 
   it("lit la liste des adresses, et lève si elle ne se lit pas", async () => {

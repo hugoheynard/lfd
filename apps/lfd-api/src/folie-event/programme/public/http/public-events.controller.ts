@@ -1,4 +1,8 @@
-import type { FolieEventLiveSaleView, FolieEventPublicEventView } from "@lfd/folie-event-contracts";
+import type {
+  FolieEventLiveSaleView,
+  FolieEventPublicEventSummaryView,
+  FolieEventPublicEventView,
+} from "@lfd/folie-event-contracts";
 import { Controller, Get, Header, Param } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { SkipThrottle } from "@nestjs/throttler";
@@ -6,7 +10,6 @@ import { SkipThrottle } from "@nestjs/throttler";
 import { Public } from "../../../../platform/auth/public.decorator.js";
 import { GetPublicAvailabilityQuery } from "../application/get-public-availability.js";
 import { GetPublicEventQuery } from "../application/get-public-event.js";
-import type { FolieEventPublicEventSummaryView } from "../application/public-event.views.js";
 import { ListPublicEventsQuery } from "../application/list-public-events.js";
 
 /**
@@ -22,7 +25,9 @@ import { ListPublicEventsQuery } from "../application/list-public-events.js";
 export class PublicEventsController {
   constructor(private readonly queries: QueryBus) {}
 
+  /** L'accueil. Le Worker du site la lit pour tous, sans IP : hors du compteur, comme la page. */
   @Get()
+  @SkipThrottle()
   list(): Promise<readonly FolieEventPublicEventSummaryView[]> {
     return this.queries.execute<ListPublicEventsQuery, readonly FolieEventPublicEventSummaryView[]>(
       new ListPublicEventsQuery(),

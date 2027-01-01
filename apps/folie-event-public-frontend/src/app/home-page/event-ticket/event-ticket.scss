@@ -1,0 +1,74 @@
+:host {
+  display: grid;
+}
+
+fold-ticket {
+  /* L'affiche est en 16:9 : sa boîte en prend la hauteur, et rien n'en est coupé. */
+  --fold-ticket-art-min-height: min(calc(56.25vw - 18px), 214px);
+}
+
+/* La prochaine soirée : le titre prend la taille d'une affiche. */
+:host(.leading) fold-ticket {
+  --fold-ticket-heading-size: clamp(var(--fold-text-display-md), 9vw, 120px);
+  --fold-ticket-art-min-height: calc(56.25vw - 18px);
+}
+
+@media (min-width: 452px) {
+  /* Couché : l'affiche n'a que la moitié du billet. */
+  :host(.leading) fold-ticket {
+    --fold-ticket-art-min-height: min(28.125vw, 334px);
+  }
+}
+
+.label {
+  font-family: var(--fold-font-display);
+  font-size: clamp(var(--fold-text-2xl), 5vw, 64px);
+  font-stretch: 75%;
+  font-weight: var(--site-display-weight);
+  line-height: var(--site-display-leading);
+}
+
+.facts {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+}
+
+p {
+  margin: 0;
+}
+
+.place {
+  font-weight: var(--fold-weight-bold);
+}
+
+/* Hauteur réservée : le prix arrive après, sans rien déplacer. */
+.price {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 4rem;
+  font-family: var(--fold-font-display);
+  font-size: var(--fold-text-display-sm);
+  font-stretch: 75%;
+  font-weight: var(--site-display-weight);
+  line-height: var(--site-display-leading);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Un état se lit, un prix se crie : il ne pousse pas le lieu hors du billet. */
+.said {
+  font-size: var(--fold-text-2xl);
+}
+
+small {
+  color: var(--fold-color-text-secondary);
+  font-family: var(--fold-font-sans);
+  font-size: var(--fold-text-base);
+  font-stretch: normal;
+  font-weight: var(--fold-weight-regular);
+  line-height: var(--fold-leading-normal);
+}

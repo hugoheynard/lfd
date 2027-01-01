@@ -1,6 +1,7 @@
 import { RenderMode, type ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
+  { path: '', renderMode: RenderMode.Server },
   { path: 'evenements/:slug', renderMode: RenderMode.Server },
   { path: 'achat', renderMode: RenderMode.Server },
   { path: 'billets', renderMode: RenderMode.Server },

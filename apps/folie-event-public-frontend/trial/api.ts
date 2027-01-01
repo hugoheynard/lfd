@@ -2,11 +2,13 @@ import {
   FOLIE_EVENT_ACCESS_HEADER,
   FOLIE_EVENT_INVITATION_HEADER,
   type FolieEventLiveSaleView,
+  type FolieEventPublicEventSummaryView,
   type FolieEventPublicEventView,
   type FolieEventPublicInvitationView,
   type FolieEventPublicResaleView,
   type FolieEventPublicTicketsView,
   type FolieEventPublicTransferView,
+  type FolieEventTeaserSaleView,
   type FolieEventTransferOfferView,
 } from '@lfd/folie-event-contracts';
 import { WorkerEntrypoint } from 'cloudflare:workers';
@@ -15,6 +17,7 @@ import {
   type AskBackend,
   findPublishedPage,
   listPublishedAddresses,
+  listUpcomingEvents,
 } from '../../lfd-api/container/published-event-pages';
 
 import { purchase } from './purchase';
@@ -84,6 +87,36 @@ function trialEvent(slug: string): FolieEventPublicEventView {
       { ...ticketType, id: 'type-3', name: { fr: 'Entrée libre' } },
     ],
   };
+}
+
+/** L'accueil : une soirée en grand, puis treize, pour que le bouton « les suivantes » serve. */
+const ON_HOME = [EVENT, ...Array.from({ length: 13 }, (_, n) => `essai-${n}`)];
+const HOME_COLORS = ['#ffc72e', '#2350ff', null, '#ffb7d5'];
+
+function trialProgramme(): readonly FolieEventPublicEventSummaryView[] {
+  return ON_HOME.map((slug, index) => {
+    const { title, posterUrl, venue, sessions } = trialEvent(slug);
+    return {
+      slug,
+      title,
+      posterUrl,
+      posterColor: HOME_COLORS[index % HOME_COLORS.length] ?? null,
+      startsAt: sessions[0]?.startsAt ?? '',
+      venue: venue === null ? null : { name: venue.name, city: venue.city },
+    };
+  });
+}
+
+function trialSales(): readonly FolieEventTeaserSaleView[] {
+  return ON_HOME.map((slug, index) => {
+    const state = index === 2 ? 'sold_out' : index === 3 ? 'closed' : 'open';
+    return {
+      slug,
+      state,
+      fromPriceCents: state !== 'open' ? null : index === 4 ? 0 : TRIAL_PRICE_CENTS,
+      mayCostMore: index < 2,
+    };
+  });
 }
 
 const SALE: FolieEventLiveSaleView = {
@@ -363,6 +396,12 @@ async function invented(request: Request): Promise<Response> {
   if (pathname === '/folie-event/public/event-addresses') {
     return Response.json(ADDRESSES);
   }
+  if (pathname === '/folie-event/public/events') {
+    return Response.json(trialProgramme());
+  }
+  if (pathname === '/folie-event/public/event-sales') {
+    return Response.json(trialSales(), { headers: { 'cache-control': 'no-store' } });
+  }
   const [slug, rest] = pathname.startsWith(PAGES) ? pathname.slice(PAGES.length).split('/') : [];
   if (slug === undefined || !ADDRESSES.includes(slug)) {
     return new Response(null, { status: 404 });
@@ -389,6 +428,10 @@ export class PublishedEventPages extends WorkerEntrypoint<TrialEnv> {
 
   find(slug: string): Promise<unknown> {
     return findPublishedPage(this.backend, slug);
+  }
+
+  upcoming(): Promise<unknown> {
+    return listUpcomingEvents(this.backend);
   }
 
   addresses(): Promise<unknown> {

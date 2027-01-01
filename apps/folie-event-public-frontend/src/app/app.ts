@@ -5,10 +5,11 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   selector: 'app-root',
   imports: [RouterLink, RouterOutlet],
   template: `
-    <header>Folie Events</header>
+    <header><a href="/">Folie Events</a></header>
     <router-outlet />
     <footer>
-      <nav aria-label="Informations légales">
+      <nav aria-label="Pied de page">
+        <a href="/billets/retrouver">Retrouver mes billets</a>
         <a routerLink="/mentions-legales">Mentions légales</a>
         <a routerLink="/cgu">Conditions d’utilisation</a>
         <a routerLink="/confidentialite">Confidentialité</a>
@@ -40,6 +41,11 @@ import { RouterLink, RouterOutlet } from '@angular/router';
       text-transform: uppercase;
     }
 
+    header a {
+      color: inherit;
+      text-decoration: none;
+    }
+
     nav {
       display: flex;
       flex-wrap: wrap;
@@ -50,7 +56,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
       padding: var(--fold-space-lg);
     }
 
-    a {
+    nav a {
       color: var(--fold-color-text-muted);
     }
   `,

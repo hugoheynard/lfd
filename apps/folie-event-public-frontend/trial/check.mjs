@@ -114,6 +114,16 @@ async function askServer() {
     `${second.ms} ms`,
   );
   check('même page pour deux visiteurs', second.html === first.html);
+  const home = await get('/');
+  check(
+    "l'accueil est rendu, avec ses soirées et sans prix",
+    home.response.status === 200 &&
+      home.html.includes("La Soirée d'essai") &&
+      home.html.includes('Les prochaines folies') &&
+      LIVE_FIGURES.every((figure) => !home.html.includes(figure)),
+    `${home.response.status}, ${home.html.length} caractères`,
+  );
+  check("l'accueil se garde", (await get('/?utm=x')).from === 'cache');
   const missing = await get('/evenements/inconnue');
   check(
     'soirée inconnue : vrai 404, jamais gardé',
@@ -160,6 +170,37 @@ async function askServer() {
     `${script} ${asset.status} ${asset.headers.get('cache-control')}`,
   );
   return first;
+}
+
+/** L'accueil : les prix arrivent, les suivantes se déplient, un billet mène à sa soirée. */
+async function visitHome(page, name) {
+  await page.goto(ORIGIN);
+  await page.locator('[data-next]').getByText('41,73').waitFor({ timeout: 8_000 });
+  const cards = page.locator('li app-event-ticket');
+  check(
+    `${name} : l'accueil dit prix, complet, pas en vente et gratuit`,
+    (await cards.nth(1).innerText()).includes('Complet') &&
+      (await cards.nth(2).innerText()).includes('Pas en vente') &&
+      (await cards.nth(3).innerText()).includes('Gratuit'),
+  );
+  if (process.env.TRIAL_SHOTS !== undefined) {
+    await page.screenshot({
+      path: `${process.env.TRIAL_SHOTS}/${name}-accueil.png`,
+      fullPage: true,
+    });
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  check(`${name} : l'accueil ne déborde pas de l'écran`, overflow <= 0, `${overflow} px`);
+  const before = await cards.count();
+  await page.locator('[data-more]').click();
+  check(`${name} : les suivantes se déplient`, (await cards.count()) > before);
+  await page.locator('[data-next] a').click();
+  await page.waitForURL(`**${PAGE}`, { timeout: 8_000 });
+  // La page lit ses prix : la quitter avant couperait la lecture, et le navigateur s'en plaindrait.
+  await page.getByText('41,73').first().waitFor({ timeout: 8_000 });
+  check(`${name} : le billet de l'accueil mène à sa soirée`, true);
 }
 
 /** Réserver une place gratuite, comme un visiteur. */
@@ -380,6 +421,7 @@ async function visit(browser, name) {
     if (message.type() === 'error' || message.type() === 'warning') complaints.push(message.text());
   });
   page.on('pageerror', (error) => complaints.push(String(error)));
+  await visitHome(page, name);
   await page.goto(`${ORIGIN}${PAGE}`);
   await page.getByText('41,73').first().waitFor({ timeout: 10_000 });
   check(`${name} : le prix arrive dans le navigateur`, true);

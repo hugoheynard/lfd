@@ -1,0 +1,47 @@
+<fold-ticket
+  [heading]="event().title.fr"
+  [headingLevel]="leading() ? 1 : 3"
+  [color]="event().posterColor ?? undefined"
+  [orientation]="leading() ? 'horizontal' : 'vertical'"
+>
+  @if (event().posterUrl; as poster) {
+    <img
+      foldTicketArt
+      [src]="poster | mediaWidth: 900"
+      alt=""
+      width="1200"
+      height="675"
+      [attr.fetchpriority]="leading() ? 'high' : null"
+      [attr.loading]="leading() ? null : 'lazy'"
+    />
+  }
+  <span slot="eyebrow">{{ when() }}</span>
+  @if (leading()) {
+    <p class="label">La prochaine folie</p>
+  }
+  <div class="facts">
+    @if (place(); as where) {
+      <p class="place">{{ where }}</p>
+    }
+    <p class="price" data-price>
+      @if (status(); as said) {
+        <span class="said">{{ said }}</span>
+      } @else if (price(); as from) {
+        @if (sale()?.mayCostMore) {
+          <small>à partir de</small>
+        }
+        {{ from }}
+      }
+    </p>
+  </div>
+  <a
+    foldButton
+    intent="primary"
+    size="xl"
+    block
+    [href]="'/evenements/' + event().slug"
+    [attr.aria-label]="action() + ' : ' + event().title.fr"
+  >
+    {{ action() }}
+  </a>
+</fold-ticket>
