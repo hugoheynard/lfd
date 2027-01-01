@@ -17,6 +17,11 @@ export interface AccountInvoicesCopy {
   /** Le bandeau de la page. */
   readonly title: string;
   readonly lead: string;
+  /**
+   * Un site facturé par son compte principal : ses commandes au compte n'ont
+   * pas de facture ici, et une liste vide ne le dirait pas. `{payer}` le nomme.
+   */
+  readonly billedByParent: string;
   /** Aucune pièce du tout — le titre ; `none` en est le corps. */
   readonly noneTitle: string;
   readonly none: string;
@@ -167,6 +172,8 @@ export const ACCOUNT_INVOICES_FR: AccountInvoicesCopy = {
   loadFailedBody: 'La lecture a échoué — vos factures, elles, sont intactes.',
   title: 'Mes factures',
   lead: 'Vos factures et avoirs, leur règlement, et leurs PDF.',
+  billedByParent:
+    'Vos commandes au compte sont facturées au compte principal, {payer} : leur facture du mois lui est adressée. Vous trouvez ici les factures qui ne portent que vos commandes.',
   noneTitle: 'Aucune facture',
   none: 'Aucune facture pour l’instant. La facture du mois est émise le dernier jour du mois.',
   noneFilteredTitle: 'Aucune pièce pour ces filtres',
@@ -279,6 +286,8 @@ export const ACCOUNT_INVOICES_EN: AccountInvoicesCopy = {
   loadFailedBody: 'Loading failed — your invoices themselves are intact.',
   title: 'My invoices',
   lead: 'Your invoices and credit notes, their payment, and their PDFs.',
+  billedByParent:
+    'Your orders on account are invoiced to the main account, {payer}: their monthly invoice is sent to it. Here you find the invoices that carry only your own orders.',
   noneTitle: 'No invoice',
   none: 'No invoice yet. The monthly invoice is issued on the last day of the month.',
   noneFilteredTitle: 'Nothing matches these filters',
@@ -390,6 +399,8 @@ export const ACCOUNT_INVOICES_IT: AccountInvoicesCopy = {
   loadFailedBody: 'La lettura non è riuscita — le fatture, invece, sono intatte.',
   title: 'Le mie fatture',
   lead: 'Le fatture e le note di credito, il loro pagamento e i loro PDF.',
+  billedByParent:
+    'I vostri ordini a conto sono fatturati al conto principale, {payer}: la loro fattura del mese gli è indirizzata. Qui trovate le fatture che riportano solo i vostri ordini.',
   noneTitle: 'Nessuna fattura',
   none: 'Nessuna fattura per ora. La fattura del mese è emessa l’ultimo giorno del mese.',
   noneFilteredTitle: 'Nessun documento per questi filtri',

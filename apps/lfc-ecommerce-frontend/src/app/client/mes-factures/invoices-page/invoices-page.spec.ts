@@ -44,6 +44,7 @@ let fixture: ComponentFixture<InvoicesPage>;
 
 async function render(
   role: 'owner' | 'billing' | 'admin' | 'orders' = 'owner',
+  company: typeof TOMMEUSES = TOMMEUSES,
 ): Promise<HTMLElement> {
   reads = [];
   archives = [];
@@ -57,7 +58,7 @@ async function render(
   });
   fixture = bootCard(
     InvoicesPage,
-    [asRole(role, TOMMEUSES)],
+    [asRole(role, company)],
     [
       {
         provide: ClientInvoices,
@@ -98,6 +99,32 @@ afterEach(() => {
 });
 
 describe('InvoicesPage', () => {
+  /**
+   * Régression : un site facturé par son principal ne lit plus la facture
+   * groupée du mois, et sa liste vide se lisait comme « rien n'a été facturé ».
+   */
+  it('dit à un site que ses commandes au compte sont facturées à son principal, même liste vide', async () => {
+    const site = { ...TOMMEUSES, billedByParent: true, payerName: 'Chalets du Lac' };
+    answer = () =>
+      Promise.resolve({
+        invoices: [],
+        amountDue: { totalCents: 0, invoiceCount: 0, rejectedCount: 0, rejectedCents: 0 },
+      });
+
+    const el = await render('billing', site);
+
+    const notice = text(el, '[data-billed-by-parent]');
+    expect(notice).toContain('Chalets du Lac');
+    expect(notice).toContain('facturées au compte principal');
+    expect(el.querySelector('[data-invoices-none]')).not.toBeNull();
+  });
+
+  it('ne dit rien du compte principal à une société facturée à son propre nom', async () => {
+    const el = await render();
+
+    expect(el.querySelector('[data-billed-by-parent]')).toBeNull();
+  });
+
   beforeEach(() => {
     answer = () => Promise.resolve(VIEW);
     archiveAnswer = () =>

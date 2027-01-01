@@ -12424,6 +12424,13 @@
           "variables": []
         },
         {
+          "key": "account.invoices.billedByParent",
+          "fr": "Vos commandes au compte sont facturées au compte principal, {payer} : leur facture du mois lui est adressée. Vous trouvez ici les factures qui ne portent que vos commandes.",
+          "en": "Your orders on account are invoiced to the main account, {payer}: their monthly invoice is sent to it. Here you find the invoices that carry only your own orders.",
+          "it": "I vostri ordini a conto sono fatturati al conto principale, {payer}: la loro fattura del mese gli è indirizzata. Qui trovate le fatture che riportano solo i vostri ordini.",
+          "variables": ["payer"]
+        },
+        {
           "key": "account.invoices.noneTitle",
           "fr": "Aucune facture",
           "en": "No invoice",

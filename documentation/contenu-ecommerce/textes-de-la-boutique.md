@@ -4,7 +4,7 @@
 >
 > La base de la reformulation (plan [`plan-textes-de-la-boutique.md`](plan-textes-de-la-boutique.md), §7 bis). Il dit le texte **du code**. `∅` : la clé manque dans cette langue ; `_(vide)_` : elle y vaut la chaîne vide.
 
-## Sommaire — 2319 textes
+## Sommaire — 2320 textes
 
 Clés présentes dans une langue et absentes d'une autre : 0.
 
@@ -44,7 +44,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Annuler une commande — Mes commandes et la page invité](#espace-ordercancel) | `orderCancel` | 58 |
 | [Payer par lien — la page publique /payer](#espace-paylink) | `payLink` | 25 |
 | [Fidélité](#espace-loyalty) | `loyalty` | 38 |
-| [Mon compte (factures comprises)](#espace-account) | `account` | 548 |
+| [Mon compte (factures comprises)](#espace-account) | `account` | 549 |
 | [Le compte pro — le dictionnaire général](#espace-pro) | `pro` | 8 |
 | [Le compte pro — l’écran](#espace-proaccount) | `proAccount` | 27 |
 | [Mes sites — la carte de chaque site, réglée par le compte principal](#espace-sitemenu) | `siteMenu` | 78 |
@@ -55,7 +55,7 @@ Clés présentes dans une langue et absentes d'une autre : 0.
 | [Les cases des e-mails marketing, « Mes e-mails » et le pied de page](#espace-marketingconsent) | `marketingConsent` | 29 |
 | [Les documents légaux](#espace-legaldocument) | `legalDocument` | 14 |
 | [Le suivi des corrections d’accessibilité — sous la déclaration](#espace-accessibilityfollowup) | `accessibilityFollowUp` | 28 |
-| **Total** | | **2319** |
+| **Total** | | **2320** |
 
 ## Le parcours de commande
 
@@ -1664,7 +1664,7 @@ Source : `screens/loyalty.copy.ts` · 38 textes.
 
 ### Mon compte (factures comprises) — `account`
 
-Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 548 textes.
+Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 549 textes.
 
 | Clé | FR | EN | IT | Variables |
 | --- | --- | --- | --- | --- |
@@ -2116,6 +2116,7 @@ Source : `screens/account.{fr,en,it}.ts · screens/account-invoices.copy.ts` · 
 | `account.invoices.loadFailedBody` | La lecture a échoué — vos factures, elles, sont intactes. | Loading failed — your invoices themselves are intact. | La lettura non è riuscita — le fatture, invece, sono intatte. |  |
 | `account.invoices.title` | Mes factures | My invoices | Le mie fatture |  |
 | `account.invoices.lead` | Vos factures et avoirs, leur règlement, et leurs PDF. | Your invoices and credit notes, their payment, and their PDFs. | Le fatture e le note di credito, il loro pagamento e i loro PDF. |  |
+| `account.invoices.billedByParent` | Vos commandes au compte sont facturées au compte principal, {payer} : leur facture du mois lui est adressée. Vous trouvez ici les factures qui ne portent que vos commandes. | Your orders on account are invoiced to the main account, {payer}: their monthly invoice is sent to it. Here you find the invoices that carry only your own orders. | I vostri ordini a conto sono fatturati al conto principale, {payer}: la loro fattura del mese gli è indirizzata. Qui trovate le fatture che riportano solo i vostri ordini. | `{payer}` |
 | `account.invoices.noneTitle` | Aucune facture | No invoice | Nessuna fattura |  |
 | `account.invoices.none` | Aucune facture pour l’instant. La facture du mois est émise le dernier jour du mois. | No invoice yet. The monthly invoice is issued on the last day of the month. | Nessuna fattura per ora. La fattura del mese è emessa l’ultimo giorno del mese. |  |
 | `account.invoices.noneFilteredTitle` | Aucune pièce pour ces filtres | Nothing matches these filters | Nessun documento per questi filtri |  |

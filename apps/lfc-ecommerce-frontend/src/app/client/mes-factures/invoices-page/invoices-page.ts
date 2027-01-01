@@ -110,6 +110,15 @@ export class InvoicesPage {
   protected readonly copy = computed(() => this.t().account.invoices);
   private readonly companyId = computed(() => this.client.company()?.id ?? null);
   protected readonly allowed = computed(() => this.client.readsBilling(INVOICE_ROLES));
+  /**
+   * Un site facturé par son principal ne lit ici que les pièces qui ne portent
+   * que ses commandes : la facture groupée du mois est au principal. Sans ce
+   * mot, sa liste vide se lirait comme « rien n'a été facturé ».
+   */
+  protected readonly billedByParent = computed(() => {
+    const payer = this.client.billedBy();
+    return payer === null ? null : fill(this.copy().billedByParent, { payer });
+  });
 
   protected readonly status = signal<ReadStatus>('loading');
   protected readonly refreshing = signal(false);

@@ -29,6 +29,10 @@
         </fold-empty-state>
       }
       @default {
+        @if (billedByParent(); as notice) {
+          <fold-callout variant="info" data-billed-by-parent>{{ notice }}</fold-callout>
+        }
+
         @if (due(); as amount) {
           <fold-card data-amount-due>
             <fold-element-title
