@@ -18,6 +18,11 @@ export default tslint.config(
     rules: {
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
       '@typescript-eslint/no-explicit-any': 'error',
+      // `interface FoldCustomIcons extends Record<…>` : la seule façon d'ajouter nos icônes à fold.
+      '@typescript-eslint/no-empty-object-type': [
+        'error',
+        { allowInterfaces: 'with-single-extends' },
+      ],
     },
   },
   { files: ['trial/*.mjs', 'tools/*.mjs'], languageOptions: { globals: { ...globals.node } } },

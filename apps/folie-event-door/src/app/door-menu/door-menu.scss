@@ -1,0 +1,48 @@
+.more {
+  display: grid;
+  place-items: center;
+  width: var(--door-touch);
+  height: var(--door-touch);
+  padding: 0;
+  border: 1px solid var(--door-line);
+  border-radius: 50%;
+  background: var(--door-surface);
+  color: var(--door-text);
+  cursor: pointer;
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--door-text);
+  outline-offset: 2px;
+}
+
+dialog {
+  width: 100%;
+  max-width: var(--door-column);
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--door-line);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--door-surface);
+  color: var(--door-text);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.inside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xl);
+  padding: var(--fold-space-xl) var(--door-gutter)
+    max(var(--fold-space-xl), env(safe-area-inset-bottom));
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--door-text-strong);
+  letter-spacing: var(--door-tracking-strong);
+}

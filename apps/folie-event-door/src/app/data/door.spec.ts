@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { opened, ServerDouble, ticket } from './__tests__/door-fixture';
-import { Door } from './door';
+import { Door, UNDO_MS } from './door';
 import { DoorApi } from './door-api';
 import { DoorDesk } from './door-desk';
 import { type Kept, type KeptChange, MemoryDoorStore, NOTHING_KEPT } from './door-store';
@@ -241,6 +241,153 @@ describe('un envoi qui ne passe pas', () => {
     await later(MINUTE_MS);
     expect(server.passages).toHaveLength(BATCH_MAX + 20);
     expect(Math.max(...server.sent.map(({ passages }) => passages.length))).toBe(BATCH_MAX);
+  });
+});
+
+describe('annuler un comptage', () => {
+  it('compte tout de suite, mais ne part qu’après le temps d’annuler', async () => {
+    const server = new ServerDouble();
+    const it = await atTheDoor(server);
+    await later(READ_EVERY_MS);
+    await it.door.count('walk_in');
+    expect(present(it)).toBe(1);
+    await later(UNDO_MS - 1);
+    expect(server.passages).toHaveLength(0);
+    await later(SEND_EVERY_MS + 1);
+    expect(server.passages).toHaveLength(1);
+    expect(present(it)).toBe(1);
+  });
+
+  it('annulé, le passage quitte le téléphone et le serveur n’en sait rien', async () => {
+    const server = new ServerDouble();
+    const store = new StoreDouble();
+    const it = await atTheDoor(server, store);
+    const passage = await it.door.count('exit');
+    await expect(it.door.undo(passage)).resolves.toBe(true);
+    await later(MINUTE_MS);
+    expect(server.passages).toEqual([]);
+    expect((await store.load()).passages).toEqual([]);
+  });
+
+  it('trop tard, il reste : il est peut-être déjà parti', async () => {
+    const it = await atTheDoor(new ServerDouble());
+    const passage = await it.door.count('walk_in');
+    await later(UNDO_MS);
+    await expect(it.door.undo(passage)).resolves.toBe(false);
+    expect(it.desk.passages()).toHaveLength(1);
+  });
+
+  it('une entrée par billet n’attend pas une sortie retenue', async () => {
+    const server = new ServerDouble([ticket('t1')]);
+    const it = await atTheDoor(server);
+    await later(READ_EVERY_MS + 2_000);
+    await it.door.count('exit');
+    await enter(it, 't1');
+    await later(SEND_EVERY_MS - 2_000);
+    expect(server.passages.map(({ kind }) => kind)).toEqual(['ticket_entry']);
+  });
+
+  it('un téléphone éteint pendant ce temps envoie le passage au réveil', async () => {
+    const server = new ServerDouble();
+    const store = new StoreDouble();
+    await (await atTheDoor(server, store)).door.count('walk_in');
+    await phone(server, store);
+    await later(SEND_EVERY_MS);
+    expect(server.passages).toHaveLength(1);
+  });
+
+  it('rendre le téléphone n’attend pas et ne perd rien', async () => {
+    const server = new ServerDouble();
+    const it = await atTheDoor(server);
+    await it.door.count('walk_in');
+    await expect(it.door.sendAll()).resolves.toBe(0);
+    expect(server.passages).toHaveLength(1);
+  });
+
+  it('recharger la liste pendant ce temps ne compte pas deux fois', async () => {
+    const it = await atTheDoor(new ServerDouble());
+    await it.door.count('walk_in');
+    await expect(it.door.loadList()).resolves.toBe(true);
+    expect(present(it)).toBe(1);
+    await later(MINUTE_MS);
+    expect(present(it)).toBe(1);
+  });
+});
+
+describe('les refus et le bilan', () => {
+  it('compte un refus sans garder qui, et pas un code quelconque', async () => {
+    const store = new StoreDouble();
+    const it = await atTheDoor(new ServerDouble([ticket('t1', { state: 'cancelled' })]), store);
+    await it.door.refuse(it.door.find('t1'));
+    await it.door.refuse(await it.door.read('https://exemple.test'));
+    const kept = await store.load();
+    expect(kept.access?.refusals).toBe(1);
+    expect(JSON.stringify(kept.access)).not.toContain('t1');
+    expect(it.desk.refusals()).toMatchObject([{ ticketId: 't1', kind: 'cancelled' }]);
+  });
+
+  it('le nombre de refus survit à un échange avec le serveur et à un rechargement', async () => {
+    const server = new ServerDouble([ticket('t1', { state: 'cancelled' }), ticket('t2')]);
+    const store = new StoreDouble();
+    const it = await atTheDoor(server, store);
+    await it.door.refuse(it.door.find('t1'));
+    await enter(it, 't2');
+    await later(SEND_EVERY_MS);
+    await it.door.loadList();
+    expect((await phone(server, store)).desk.access()?.refusals).toBe(1);
+  });
+
+  it('tout reçu, le bilan reste à l’écran et le téléphone est vide', async () => {
+    const server = new ServerDouble([ticket('t1'), ticket('t2', { state: 'cancelled' })]);
+    const store = new StoreDouble();
+    const it = await atTheDoor(server, store);
+    await enter(it, 't1');
+    await it.door.count('walk_in');
+    await it.door.count('exit');
+    await it.door.refuse(it.door.find('t2'));
+    await later(MINUTE_MS);
+    server.over = true;
+    await later(61 * MINUTE_MS);
+    expect(await store.load()).toEqual(NOTHING_KEPT);
+    expect(it.desk.recap()).toMatchObject({ door: 'Porte A', entries: 2, refusals: 1 });
+    await it.desk.closeRecap();
+    expect(it.desk.recap()).toBeNull();
+    expect(it.desk.ended()).toBe('all_received');
+  });
+
+  /** Régression : le bouton ne faisait rien entre le dernier envoi et l'échange suivant. */
+  it('se ferme dès que tout est reçu, sans attendre le dernier échange', async () => {
+    const server = new ServerDouble([ticket('t1')]);
+    const store = new StoreDouble();
+    const it = await atTheDoor(server, store);
+    await enter(it, 't1');
+    await it.sync.flush();
+    await it.desk.leave(it.desk.access()?.accessId ?? '', 'over');
+    expect(it.desk.recap()).toMatchObject({ entries: 1 });
+    await it.desk.closeRecap();
+    await later(MINUTE_MS);
+    expect(it.desk.recap()).toBeNull();
+    expect(await store.load()).toEqual(NOTHING_KEPT);
+  });
+
+  it('un téléphone rendu en pleine soirée ne montre pas de bilan', async () => {
+    const it = await atTheDoor(new ServerDouble());
+    await it.door.giveBack();
+    expect(it.desk.recap()).toBeNull();
+  });
+});
+
+describe('recharger sur « à vérifier »', () => {
+  it('sans réseau, le dit ; un billet trouvé par son nom ne se relit pas', async () => {
+    const server = new ServerDouble([ticket('t1')]);
+    const it = await atTheDoor(server);
+    const verdict = {
+      ...it.door.find('t9'),
+      designated: { by: 'qr', qr: 'k1.t9.AAAA', ticketId: 't9', signature: 'genuine' },
+    } as const;
+    server.failures.push('unreachable');
+    await expect(it.door.reread(verdict)).resolves.toBeNull();
+    await expect(it.door.reread(it.door.find('t1'))).resolves.toBeNull();
   });
 });
 

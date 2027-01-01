@@ -13,25 +13,20 @@ import { Door } from '../data/door';
 import { DoorFailure, type DoorFailureKind } from '../data/door-api';
 import { DoorDesk } from '../data/door-desk';
 import { AppVersion } from '../device/app-version';
+import { DoorMenu } from '../door-menu/door-menu';
 import { QrCamera } from '../qr-camera/qr-camera';
-
-const NOT_NOW = 'Le service ne répond pas. Vérifiez le réseau de ce téléphone, puis réessayez.';
-const REFUSALS: Readonly<Partial<Record<DoorFailureKind, string>>> = {
-  not_found:
-    'Ce code n’ouvre rien : il a déjà servi, il a expiré, ou ce n’est pas un code d’ouverture. Demandez-en un nouveau au responsable.',
-  invalid: 'Ce code n’ouvre rien. Demandez-en un nouveau au responsable.',
-  throttled: 'Trop d’essais à la suite. Patientez une minute, puis réessayez.',
-};
+import { Words } from '../words/words';
 
 /** **Ouvrir la porte sur ce téléphone** : lire le QR du responsable, ou taper son code. */
 @Component({
   selector: 'app-opening-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, FoldCalloutComponent, FoldInputComponent, QrCamera],
+  imports: [DoorMenu, FoldButtonComponent, FoldCalloutComponent, FoldInputComponent, QrCamera],
   templateUrl: './opening-screen.html',
 })
 export class OpeningScreen {
   private readonly door = inject(Door);
+  protected readonly t = inject(Words).t;
   protected readonly version = inject(AppVersion);
   protected readonly ended = inject(DoorDesk).ended;
 
@@ -43,9 +38,24 @@ export class OpeningScreen {
   private readonly sending = signal(false);
   protected readonly busy = computed(() => this.sending() || this.door.arriving());
   /** Un code envoyé par « Scanner » et refusé se dit comme un code tapé. */
-  protected readonly refusal = linkedSignal<string | null>(() => {
+  private readonly refused = linkedSignal<DoorFailureKind | null>(() => {
     const kind = this.door.arrivalRefusal();
-    return kind === null || kind === 'other_session' ? null : (REFUSALS[kind] ?? NOT_NOW);
+    return kind === 'other_session' ? null : kind;
+  });
+  protected readonly refusal = computed(() => {
+    const { notFound, invalid, throttled, notNow } = this.t().open;
+    switch (this.refused()) {
+      case null:
+        return null;
+      case 'not_found':
+        return notFound;
+      case 'invalid':
+        return invalid;
+      case 'throttled':
+        return throttled;
+      default:
+        return notNow;
+    }
   });
 
   protected async open(code: string): Promise<void> {
@@ -53,12 +63,12 @@ export class OpeningScreen {
       return;
     }
     this.sending.set(true);
-    this.refusal.set(null);
+    this.refused.set(null);
     try {
       await this.door.openWith(code);
     } catch (error) {
       this.reading.set(false);
-      this.refusal.set((error instanceof DoorFailure ? REFUSALS[error.kind] : null) ?? NOT_NOW);
+      this.refused.set(error instanceof DoorFailure ? error.kind : 'unreachable');
     } finally {
       this.sending.set(false);
     }

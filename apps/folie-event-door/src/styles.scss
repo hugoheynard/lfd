@@ -1,4 +1,5 @@
 @import 'fold-ng/tokens.css';
+@import './door-tokens.css';
 
 *,
 *::before,
@@ -6,27 +7,19 @@
   box-sizing: border-box;
 }
 
-/**
- * La porte se tient de nuit, à bout de bras : le thème sombre de fold, son
- * défaut, et des textes un cran plus grands que sur un bureau.
- */
-:root {
-  --fold-text-2xs: 13px;
-  --fold-text-xs: 14px;
-  --fold-text-sm: 15px;
-  --fold-text-base: 16px;
-  --fold-text-md: 17px;
-  /* Blanc sur le turquoise du thème sombre n'atteint que 3,1:1 ; l'encre du fond, plus de 6:1. */
-  --fold-color-on-primary: var(--fold-color-bg-page);
-}
-
 body {
   margin: 0;
-  background: var(--fold-color-bg-page);
-  color: var(--fold-color-text);
+  background: var(--door-bg);
+  color: var(--door-text);
   font-family: var(--fold-font-sans);
+  font-size: var(--door-text-body);
+  -webkit-font-smoothing: antialiased;
   // Deux touches rapprochées ne zooment pas : on compte des entrées vite.
   touch-action: manipulation;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /** Une page de la porte : une colonne, à portée du pouce. */
@@ -34,11 +27,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--fold-space-lg);
-  max-width: 34rem;
+  max-width: var(--door-column);
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(var(--fold-space-lg), env(safe-area-inset-top)) var(--fold-space-lg)
-    max(var(--fold-space-lg), env(safe-area-inset-bottom));
+  padding: max(var(--fold-space-lg), env(safe-area-inset-top)) var(--door-gutter)
+    max(var(--fold-space-xl), env(safe-area-inset-bottom));
 
   h1,
   h2,
@@ -47,13 +40,41 @@ body {
   }
 
   h1 {
-    font-size: var(--fold-text-xl);
-    line-height: var(--fold-leading-tight);
+    font-size: var(--door-text-title);
+    font-weight: var(--fold-weight-extrabold);
+    letter-spacing: var(--door-tracking-title);
+    line-height: var(--fold-leading-none);
   }
+}
 
-  h2 {
-    font-size: var(--fold-text-md);
-  }
+/** La ligne du haut : qui on est, et le menu. */
+.door-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+  min-height: var(--door-touch);
+}
+
+/** Les gestes de la page, toujours en bas. */
+.door-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  margin-top: auto;
+}
+
+.door-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fold-space-md);
+}
+
+.door-card {
+  padding: var(--fold-space-lg);
+  border: 1px solid var(--door-line);
+  border-radius: var(--door-radius-card);
+  background: var(--door-surface);
 }
 
 .door-form {
@@ -63,5 +84,61 @@ body {
 }
 
 .door-muted {
-  color: var(--fold-color-text-secondary);
+  color: var(--door-text-2);
+}
+
+.door-pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--door-surface-2);
+  color: var(--door-text-2);
+  font: inherit;
+  font-size: var(--door-text-pill);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--door-weight-label);
+  white-space: nowrap;
+
+  &.ok {
+    background: var(--door-ok-bg);
+    color: var(--door-ok);
+  }
+
+  &.warn {
+    background: var(--door-warn-bg);
+    color: var(--door-warn);
+  }
+
+  &.bad {
+    background: var(--door-bad-bg);
+    color: var(--door-bad);
+  }
+}
+
+button.fold-button.outline.neutral {
+  border-color: var(--door-button-line);
+  background: var(--door-button-surface);
+  color: var(--door-button-ink);
+}
+
+button.fold-button.lg {
+  --fold-button-min-height: var(--door-btn-main);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .door-pop {
+    animation: door-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+
+@keyframes door-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
 }

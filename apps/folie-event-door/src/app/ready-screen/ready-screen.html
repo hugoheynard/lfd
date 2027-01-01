@@ -1,54 +1,109 @@
 <main class="door-page">
-  @if (desk.session() === null) {
-    <h1>{{ desk.access()?.label }}</h1>
-    <fold-callout variant="warning" announce data-no-list>
-      L’accès est ouvert, mais la liste des billets n’est pas encore là. Rapprochez-vous du réseau,
-      puis chargez-la.
-    </fold-callout>
-  } @else {
-    <div>
-      <h1>{{ title() }}</h1>
-      <p class="door-muted">{{ desk.access()?.label }} · {{ when() }}</p>
+  <div class="door-top">
+    <span class="door-name">{{ desk.session() === null ? '' : desk.access()?.label }}</span>
+    <div class="state">
+      <app-link-pills class="quiet" />
+      <app-door-menu
+        ><p class="door-muted">{{ t().ready.trial }}</p></app-door-menu
+      >
     </div>
-  }
+  </div>
+  <div class="title">
+    <h1>{{ title() }}</h1>
+    @if (when() !== '') {
+      <p class="door-muted">{{ when() }}</p>
+    }
+  </div>
   @if (otherAsked()) {
     <fold-callout variant="warning" announce data-other-asked>
-      Ce téléphone tient déjà cette porte. Pour en scanner une autre, rendez-le d’abord : ses
-      passages partiront.
+      {{ t().ready.otherAsked }}
     </fold-callout>
   }
-  <fold-checklist [items]="items()" [stateLabels]="stateLabels" data-checks />
+  <section class="door-card score" data-score>
+    <svg
+      viewBox="0 0 64 64"
+      role="img"
+      [class.not-ready]="!score().listed"
+      [attr.aria-label]="score().ring"
+    >
+      <circle class="track" cx="32" cy="32" r="27" />
+      <circle
+        class="part"
+        cx="32"
+        cy="32"
+        r="27"
+        transform="rotate(-90 32 32)"
+        [attr.stroke-dasharray]="ring"
+        [attr.stroke-dashoffset]="score().gap"
+      />
+    </svg>
+    <div>
+      <p class="score-title">{{ score().title }}</p>
+      <p class="door-muted">{{ score().rest }}</p>
+    </div>
+  </section>
+  @for (check of blocking(); track check.key) {
+    <section class="blocking" role="status" data-state="todo" [attr.data-check]="check.key">
+      <span class="tile" aria-hidden="true">
+        <fold-icon [name]="check.key === 'camera' ? 'camera' : 'attention'" [size]="22" />
+      </span>
+      <div>
+        <strong>{{ check.label }}</strong>
+        <p class="door-muted">{{ check.value }}</p>
+      </div>
+      @if (check.key === 'list') {
+        <button foldButton [loading]="loading()" (click)="reload()" data-load>
+          {{ t().ready.load }}
+        </button>
+      } @else if (check.key === 'camera' && canAsk()) {
+        <button foldButton (click)="allowCamera()" data-allow-camera>
+          {{ t().ready.allow }}
+        </button>
+      }
+    </section>
+  }
+  <ul class="checks" data-checks>
+    @for (check of others(); track check.key) {
+      <li [attr.data-check]="check.key" [attr.data-state]="check.state">
+        <span class="mark" aria-hidden="true">
+          <fold-icon [name]="check.state === 'done' ? 'tick' : 'attention'" [size]="14" />
+        </span>
+        <span class="fold-visually-hidden">{{ t().ready.states[check.state] }}</span>
+        <span class="label">{{ check.label }}</span>
+        <span class="value">{{ check.value }}</span>
+      </li>
+    }
+  </ul>
   @if (loadFailed()) {
     <fold-callout variant="alert" announce data-load-failed>
-      La liste n’a pas pu être chargée. Vérifiez le réseau, puis réessayez.
+      {{ t().ready.loadFailed }}
     </fold-callout>
   }
-  <button
-    foldButton
-    block
-    size="lg"
-    intent="primary"
-    icon="qr-code"
-    [disabled]="desk.session() === null"
-    (click)="start()"
-    data-start
-  >
-    Commencer à scanner
-  </button>
-  <button
-    foldButton
-    block
-    size="lg"
-    emphasis="outline"
-    icon="reload"
-    [loading]="loading()"
-    (click)="reload()"
-    data-reload
-  >
-    {{ desk.session() === null ? 'Charger la liste' : 'Recharger la liste' }}
-  </button>
-  <p class="door-muted">
-    Pour essayer, lisez un code quelconque : un vrai billet scanné compte comme entré.
-  </p>
-  <app-give-back />
+  <div class="door-actions">
+    <button
+      foldButton
+      block
+      size="lg"
+      intent="primary"
+      [disabled]="desk.session() === null"
+      (click)="start()"
+      data-start
+    >
+      {{ t().ready.start }}
+    </button>
+    <div class="door-pair">
+      <button
+        foldButton
+        block
+        emphasis="outline"
+        intent="neutral"
+        [loading]="loading()"
+        (click)="reload()"
+        data-reload
+      >
+        {{ desk.session() === null ? t().ready.loadList : t().ready.reload }}
+      </button>
+      <app-give-back />
+    </div>
+  </div>
 </main>

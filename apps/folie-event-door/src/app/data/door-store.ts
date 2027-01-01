@@ -29,6 +29,8 @@ export interface KeptChange {
   /** Ajoutés, ou remplacés par leur identifiant. */
   readonly tickets?: readonly FolieEventDoorTicketView[];
   readonly passages?: readonly KeptPassage[];
+  /** Un passage annulé avant de partir, par son `clientId` : le serveur n'en a rien su. */
+  readonly undone?: string;
   readonly seats?: readonly KeptSeat[];
   /** Vidés d'abord : la liste s'efface à la fin de la séance, les passages restent. */
   readonly clear?: readonly KeptPart[];
@@ -81,8 +83,18 @@ export function changed(kept: Kept, change: KeptChange): Kept {
     session: change.session ?? base.session,
     tickets: merged(base.tickets, change.tickets, ({ id }) => id),
     seats: merged(base.seats, change.seats, ({ ticketId }) => ticketId),
-    passages: merged(base.passages, change.passages, ({ clientId }) => clientId),
+    passages: withoutUndone(
+      merged(base.passages, change.passages, ({ clientId }) => clientId),
+      change.undone,
+    ),
   };
+}
+
+function withoutUndone(
+  passages: readonly KeptPassage[],
+  undone: string | undefined,
+): readonly KeptPassage[] {
+  return undone === undefined ? passages : passages.filter(({ clientId }) => clientId !== undone);
 }
 
 function merged<T>(

@@ -5,12 +5,13 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideFoldCommonLabels } from 'fold-ng';
+import { provideFoldCommonLabels, provideFoldIcons } from 'fold-ng';
 
 import { takeArrival } from './data/arrival';
 import { Door } from './data/door';
 import { IndexedDbDoorStore } from './data/indexed-db-door-store';
 import { AppVersion } from './device/app-version';
+import { DOOR_ICONS } from './device/door-icons';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
       clear: 'Effacer',
       loading: 'Chargement…',
     }),
+    provideFoldIcons(DOOR_ICONS),
     provideHttpClient(withFetch()),
     provideAppInitializer(() => {
       // Sans attendre : l'écran dit « ouverture » pendant ce temps.

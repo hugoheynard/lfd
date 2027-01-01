@@ -21,6 +21,8 @@ import {
   NOTHING_KEPT,
 } from './door-store';
 import { accessIdOf, isWaiting, type KeptAccess, type KeptPassage, type KeptSession } from './kept';
+import type { VerdictKind } from './judge';
+import { type NightRecap, nightRecap } from './night';
 import { plusPassages, presenceOf } from './presence';
 
 /** Le curseur d'un téléphone qui n'a encore rien lu. */
@@ -28,6 +30,15 @@ const NOTHING_READ = '0';
 
 /** Un passage à garder, avant que le téléphone le numérote et le date. */
 export type NewPassage = Pick<KeptPassage, 'kind' | 'qr' | 'ticketId' | 'forced'>;
+
+/** Un refus suivi d'effet, pour les derniers passages : en mémoire seulement. */
+export interface Refusal {
+  readonly at: string;
+  readonly ticketId: string | null;
+  readonly kind: VerdictKind;
+}
+/** L'écran n'en montre que trois. */
+const REFUSALS_SHOWN_MAX = 3;
 
 /**
  * **Ce que la porte sait et garde** (`plan-scan.md`, § 2 et § 4) : l'état en
@@ -46,12 +57,23 @@ export class DoorDesk {
   /** Pourquoi le téléphone est vide : l'écran d'ouverture le dit une fois. */
   readonly ended = signal<'all_received' | 'given_back' | null>(null);
 
+  /** Les derniers refus, le plus récent à la fin. */
+  readonly refusals = signal<readonly Refusal[]>([]);
+  /** Les passages qu'on peut encore annuler : gardés, mais retenus. Éteint, le téléphone les enverra. */
+  private readonly held = signal<ReadonlySet<string>>(new Set());
+  /** Le bilan d'une soirée toute reçue : le téléphone n'en garde rien, l'écran seul le montre. */
+  private readonly finished = signal<NightRecap | null>(null);
+
   readonly access = computed(() => this.kept().access);
   readonly session = computed(() => this.kept().session);
   readonly tickets = computed(() => new Map(this.kept().tickets.map((t) => [t.id, t])));
   readonly seats = computed(() => new Map(this.kept().seats.map((s) => [s.ticketId, s])));
   readonly passages = computed(() => this.kept().passages);
   readonly waiting = computed(() => this.passages().filter(isWaiting));
+  /** Ce qui peut partir maintenant. */
+  readonly sendable = computed(() =>
+    this.waiting().filter(({ clientId }) => !this.held().has(clientId)),
+  );
   readonly setAside = computed(() => this.passages().filter(({ setAside }) => setAside));
   /** Les entrées faites ici, par billet : la première. */
   readonly entriesHere = computed(
@@ -75,6 +97,12 @@ export class DoorDesk {
         !forced && kind === 'ticket_entry' && outcome !== null && outcome !== 'admitted',
     ),
   );
+
+  /** Le bilan de la porte, une fois la séance finie. */
+  readonly recap = computed(() => {
+    const access = this.access();
+    return access?.state === 'over' ? this.recapOf(access) : this.finished();
+  });
 
   /** Reprend ce que le téléphone gardait ; une séance finie s'efface avant tout affichage. */
   async start(store: DoorStore): Promise<void> {
@@ -108,6 +136,7 @@ export class DoorDesk {
       clockOffset: this.clock.offset(),
     };
     this.ended.set(null);
+    this.finished.set(null);
     await this.write({ clear: ALL_PARTS, access }, NOTHING_KEPT);
   }
 
@@ -132,8 +161,11 @@ export class DoorDesk {
     }
   }
 
-  /** Garde un passage ; résolu quand il est écrit, ou quand on sait qu'il ne le sera pas. */
-  async record(passage: NewPassage): Promise<KeptPassage> {
+  /**
+   * Garde un passage ; résolu quand il est écrit, ou quand on sait qu'il ne le sera pas.
+   * @param hold retenu jusqu'à `release` : il compte déjà, mais ne part pas.
+   */
+  async record(passage: NewPassage, hold = false): Promise<KeptPassage> {
     const recorded: KeptPassage = {
       ...passage,
       clientId: crypto.randomUUID(),
@@ -142,8 +174,38 @@ export class DoorDesk {
       seen: false,
       setAside: false,
     };
+    if (hold) {
+      this.held.update((held) => new Set([...held, recorded.clientId]));
+    }
     await this.write({ passages: [recorded] });
     return recorded;
+  }
+
+  /** Ce passage peut partir ; sans nom, tous le peuvent. */
+  release(clientId?: string): void {
+    this.held.update(
+      (held) => new Set(clientId === undefined ? [] : [...held].filter((id) => id !== clientId)),
+    );
+  }
+
+  /** Retire un passage encore retenu ; `false` : il est peut-être déjà parti, il reste. */
+  async undo(clientId: string): Promise<boolean> {
+    if (!this.held().has(clientId)) {
+      return false;
+    }
+    await this.write({ undone: clientId });
+    this.release(clientId);
+    return true;
+  }
+
+  /** On n'a pas fait entrer : le nombre se garde, le billet non. */
+  async refuse(ticketId: string | null, kind: VerdictKind): Promise<void> {
+    const at = this.clock.now().toISOString();
+    this.refusals.update((past) => [...past, { at, ticketId, kind }].slice(-REFUSALS_SHOWN_MAX));
+    const access = this.access();
+    if (access?.state === 'open') {
+      await this.write({ access: { ...access, refusals: (access.refusals ?? 0) + 1 } });
+    }
   }
 
   /** Les changements reçus, et le classement de ce qu'on vient d'envoyer. */
@@ -204,14 +266,34 @@ export class DoorDesk {
   /** La liste et ses noms s'effacent ; les passages restent. */
   async leave(accessId: string, state: 'over' | 'cut'): Promise<void> {
     if (this.access()?.accessId === accessId) {
+      this.refusals.set([]);
       await this.write(leaving(this.kept(), state));
     }
   }
 
-  /** Plus rien sur ce téléphone. */
+  /** Plus rien sur ce téléphone ; tout reçu, le bilan reste à l'écran. */
   async forget(why: 'all_received' | 'given_back'): Promise<void> {
+    const access = this.access();
+    this.finished.set(why === 'all_received' && access !== null ? this.recapOf(access) : null);
+    this.refusals.set([]);
     this.ended.set(why);
     await this.write({ clear: ALL_PARTS }, NOTHING_KEPT);
+  }
+
+  /** Le bilan est lu. Tout est reçu, mais l'accès attend encore son dernier échange : il part aussi. */
+  async closeRecap(): Promise<void> {
+    if (
+      this.access()?.state === 'over' &&
+      this.waiting().length === 0 &&
+      this.setAside().length === 0
+    ) {
+      await this.forget('all_received');
+    }
+    this.finished.set(null);
+  }
+
+  private recapOf({ label, refusals }: KeptAccess): NightRecap {
+    return nightRecap(label, this.passages(), refusals ?? 0);
   }
 
   /**

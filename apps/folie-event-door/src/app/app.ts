@@ -3,9 +3,12 @@ import { FoldCalloutComponent, FoldLoadingStateComponent } from 'fold-ng';
 
 import { ClosingScreen } from './closing-screen/closing-screen';
 import { Door } from './data/door';
+import { DoorDesk } from './data/door-desk';
+import { PhonePreferences } from './device/phone-preferences';
 import { OpeningScreen } from './opening-screen/opening-screen';
 import { ReadyScreen } from './ready-screen/ready-screen';
 import { ScanScreen } from './scan-screen/scan-screen';
+import { Words } from './words/words';
 
 /**
  * Un seul écran à la fois, choisi par l'état du téléphone : aucune adresse à
@@ -25,18 +28,22 @@ import { ScanScreen } from './scan-screen/scan-screen';
   template: `
     @switch (door.phase()) {
       @case ('starting') {
-        <main class="door-page"><fold-loading message="Ouverture…" /></main>
+        <main class="door-page"><fold-loading [message]="t().opening" /></main>
       }
       @case ('another_tab') {
         <main class="door-page">
-          <h1>La porte est déjà ouverte</h1>
+          <h1>{{ t().anotherTab.title }}</h1>
           <fold-callout variant="warning">
-            Un autre onglet de ce téléphone tient la porte. Fermez celui-ci et gardez l’autre.
+            {{ t().anotherTab.text }}
           </fold-callout>
         </main>
       }
       @case ('closed') {
-        <app-opening-screen />
+        @if (desk.recap() !== null) {
+          <app-closing-screen />
+        } @else {
+          <app-opening-screen />
+        }
       }
       @case ('open') {
         @if (scanning()) {
@@ -53,9 +60,16 @@ import { ScanScreen } from './scan-screen/scan-screen';
 })
 export class App {
   protected readonly door = inject(Door);
+  protected readonly desk = inject(DoorDesk);
+  protected readonly t = inject(Words).t;
   /** Chaque accès commence par l'écran « prêt », un téléphone rallumé aussi : le son demande un geste. */
   protected readonly scanning = linkedSignal({
     source: this.door.phase,
     computation: () => false,
   });
+
+  constructor() {
+    // Le thème et la langue se posent dès l'ouverture, avant tout écran qui les règle.
+    inject(PhonePreferences);
+  }
 }

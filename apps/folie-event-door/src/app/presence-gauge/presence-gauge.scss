@@ -1,0 +1,112 @@
+section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--fold-space-md) 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+p {
+  margin: 0;
+}
+
+.ring {
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
+}
+
+circle {
+  fill: none;
+  stroke-width: 8;
+}
+
+.track {
+  stroke: var(--door-surface-2);
+}
+
+.part {
+  stroke: var(--door-ok);
+  stroke-linecap: round;
+}
+
+.part.none {
+  stroke: none;
+}
+
+.nearly .part {
+  stroke: var(--door-warn);
+}
+
+text {
+  fill: var(--door-text);
+  font-size: var(--door-text-label);
+  font-weight: var(--fold-weight-bold);
+}
+
+.counts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--door-text-2);
+  font-size: var(--door-text-label);
+
+  strong {
+    color: var(--door-text);
+    font-size: var(--door-text-count);
+    font-weight: var(--fold-weight-extrabold);
+    letter-spacing: var(--fold-tracking-tightest);
+    line-height: var(--fold-leading-none);
+  }
+}
+
+.room {
+  font-size: var(--door-text-second);
+
+  &.nearly {
+    color: var(--door-warn);
+    font-weight: var(--door-weight-label);
+  }
+}
+
+.small {
+  color: var(--door-text-2);
+  font-size: var(--door-text-pill);
+}
+
+.pace {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 4px;
+  color: var(--door-text-2);
+  font-size: var(--door-text-pill);
+
+  b {
+    color: var(--door-text);
+    font-size: var(--door-text-pace);
+    letter-spacing: var(--door-tracking-strong);
+  }
+
+  svg {
+    width: 60px;
+    height: 24px;
+  }
+}
+
+polyline {
+  fill: none;
+  stroke: var(--door-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+@media (max-width: 350px) {
+  .ring {
+    display: none;
+  }
+}

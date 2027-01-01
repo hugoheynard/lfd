@@ -1,45 +1,212 @@
 :host {
+  display: block;
+}
+
+:host(.fill) {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--fold-space-md);
+  min-height: 0;
 }
 
 .frame {
   position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  aspect-ratio: 1;
-  max-height: 52dvh;
-  border-radius: var(--fold-radius-lg);
-  background: var(--fold-color-surface-sunken);
+  min-height: 22rem;
+  border-radius: 22px;
+  background: var(--door-camera);
+}
 
-  &.off {
-    display: none;
-  }
+:host(.fill) .frame {
+  flex: 1;
+  min-height: 0;
 }
 
 .preview {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+
+  &.off {
+    visibility: hidden;
+  }
+}
+
+/* Les alertes se posent par-dessus : la visée ne bouge pas quand l'une d'elles paraît. */
+.alerts {
+  position: absolute;
+  z-index: 2;
+  inset: 10px 10px auto;
+}
+
+.middle {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  padding: 44px var(--fold-space-md) var(--fold-space-md);
 }
 
 .waiting {
+  --fold-color-text-secondary: var(--door-on-camera);
+  --fold-color-text-muted: var(--door-on-camera);
+  color: var(--door-on-camera);
+}
+
+.hint {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
+  top: 12px;
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: var(--door-on-camera);
+  font-size: var(--door-text-second);
+  font-weight: var(--fold-weight-semibold);
+  text-align: center;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
 }
 
 .aim {
-  position: absolute;
-  inset: 16%;
-  border: 3px solid var(--fold-color-text);
-  border-radius: var(--fold-radius-lg);
-  opacity: 0.7;
+  position: relative;
+  aspect-ratio: 1;
+  height: min(100%, 200px);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.5));
+
+  i {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 0 solid var(--door-on-camera);
+  }
+
+  i:nth-of-type(1) {
+    top: 0;
+    left: 0;
+    border-width: 4px 0 0 4px;
+    border-top-left-radius: 18px;
+  }
+
+  i:nth-of-type(2) {
+    top: 0;
+    right: 0;
+    border-width: 4px 4px 0 0;
+    border-top-right-radius: 18px;
+  }
+
+  i:nth-of-type(3) {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 4px 4px;
+    border-bottom-left-radius: 18px;
+  }
+
+  i:nth-of-type(4) {
+    right: 0;
+    bottom: 0;
+    border-width: 0 4px 4px 0;
+    border-bottom-right-radius: 18px;
+  }
+
+  b {
+    position: absolute;
+    inset: 5% 14px;
+    opacity: 0.8;
+    transform: translateY(45%);
+  }
+
+  b::before {
+    display: block;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--door-on-camera);
+    box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.5);
+    content: '';
+  }
+}
+
+/* Assez de hauteur : la visée est au centre de l'image, où l'on présente le billet. */
+@media (min-height: 760px) {
+  :host(.fill) .middle {
+    position: static;
+  }
+
+  :host(.fill) .aim {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 200px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aim b {
+    animation: sweep 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(95%);
+  }
 }
 
 .torch {
   position: absolute;
-  right: var(--fold-space-md);
-  bottom: var(--fold-space-md);
+  top: 38px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--door-touch);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--door-camera-chip);
+  color: var(--door-on-camera);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--door-text-second);
+  font-weight: var(--fold-weight-semibold);
+
+  &[aria-pressed='true'] {
+    background: var(--door-on-camera);
+    color: var(--door-camera);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--door-on-camera);
+    outline-offset: 2px;
+  }
+}
+
+.trouble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--fold-space-md);
+  border-radius: var(--door-radius-card);
+  background: var(--door-surface);
+}
+
+.below {
+  position: relative;
+  z-index: 1;
+  padding: 0 10px 10px;
+
+  &:empty {
+    display: none;
+  }
 }

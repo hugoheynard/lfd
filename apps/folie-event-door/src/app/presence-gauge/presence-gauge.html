@@ -1,0 +1,46 @@
+<section class="door-card" [attr.aria-label]="t().gauge.label" data-present>
+  @if (room(); as full) {
+    <svg
+      class="ring"
+      viewBox="0 0 76 76"
+      role="img"
+      [class.nearly]="full.nearly"
+      [attr.aria-label]="t().gauge.ring(present(), full.max)"
+    >
+      <circle class="track" cx="38" cy="38" r="32" />
+      <circle
+        class="part"
+        [class.none]="present() === 0"
+        cx="38"
+        cy="38"
+        r="32"
+        transform="rotate(-90 38 38)"
+        [attr.stroke-dasharray]="ring"
+        [attr.stroke-dashoffset]="full.gap"
+      />
+      <text x="38" y="43" text-anchor="middle">{{ full.percent }}</text>
+    </svg>
+  }
+  <div class="counts">
+    <p>
+      <strong>{{ present() }}</strong> {{ t().gauge.present(present()) }}
+    </p>
+    @if (room(); as full) {
+      <p class="room" [class.nearly]="full.nearly" data-room>
+        {{ t().gauge.of(full.max) }}
+        @if (full.nearly) {
+          · {{ full.left === 0 ? t().gauge.full : t().gauge.left(full.left) }}
+        }
+      </p>
+    }
+    <p class="small" data-entered>{{ entered() }}</p>
+  </div>
+  <div class="pace" data-pace>
+    <span class="small">{{ t().gauge.pace }}</span>
+    <p>
+      <b>{{ pace() }}</b
+      >{{ t().gauge.perMinute }}
+    </p>
+    <svg viewBox="0 0 60 24" aria-hidden="true"><polyline [attr.points]="trace()" /></svg>
+  </div>
+</section>

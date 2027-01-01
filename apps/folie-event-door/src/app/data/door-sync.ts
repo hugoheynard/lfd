@@ -60,6 +60,8 @@ export class DoorSync {
 
   /** Tout envoyer maintenant ; `false` : il en reste. */
   async flush(): Promise<boolean> {
+    // Plus rien ne s'annule : on rend le téléphone, ou on veut tout voir parti.
+    this.desk.release();
     await this.inTurn(() => this.empty());
     this.plan();
     return this.desk.waiting().length === 0;
@@ -133,7 +135,7 @@ export class DoorSync {
     return (
       access !== null &&
       access.state !== 'cut' &&
-      (this.desk.waiting().length > 0 || access.state === 'over' || !this.document.hidden)
+      (this.desk.sendable().length > 0 || access.state === 'over' || !this.document.hidden)
     );
   }
 
@@ -141,7 +143,7 @@ export class DoorSync {
     if (this.failures > 0) {
       return this.retryAfter ?? RETRIES_MS[Math.min(this.failures, RETRIES_MS.length) - 1] ?? 0;
     }
-    return this.desk.waiting().length > 0 ? SEND_EVERY_MS : READ_EVERY_MS;
+    return this.desk.sendable().length > 0 ? SEND_EVERY_MS : READ_EVERY_MS;
   }
 
   /** Un appel attend la fin du précédent. */
@@ -159,10 +161,10 @@ export class DoorSync {
     }
     this.lastExchange = performance.now();
     try {
-      if (this.desk.waiting().length > 0) {
+      if (this.desk.sendable().length > 0) {
         await this.deposit(access);
       } else if (access.state === 'over') {
-        if (this.desk.setAside().length === 0) {
+        if (this.desk.waiting().length === 0 && this.desk.setAside().length === 0) {
           await this.desk.forget('all_received');
         }
         return true;
@@ -181,7 +183,7 @@ export class DoorSync {
   }
 
   private async deposit(access: KeptAccess): Promise<void> {
-    const sending = this.desk.waiting().slice(0, this.batch);
+    const sending = this.desk.sendable().slice(0, this.batch);
     try {
       const { results, changes } = await this.api.deposit(access.token, {
         since: access.cursor,
@@ -239,9 +241,9 @@ export class DoorSync {
 
   private async empty(): Promise<boolean> {
     let before = '';
-    while (this.desk.waiting().length > 0) {
+    while (this.desk.sendable().length > 0) {
       // Un tour qui ne règle rien et ne coupe rien ne réglera rien de plus.
-      const now = `${String(this.desk.waiting().length)}/${String(this.batch)}`;
+      const now = `${String(this.desk.sendable().length)}/${String(this.batch)}`;
       if (now === before || !(await this.exchange())) {
         return false;
       }

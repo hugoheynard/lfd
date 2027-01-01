@@ -10,10 +10,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FoldButtonComponent, FoldCalloutComponent, FoldLoadingStateComponent } from 'fold-ng';
+import {
+  FoldButtonComponent,
+  FoldCalloutComponent,
+  FoldIconComponent,
+  FoldLoadingStateComponent,
+} from 'fold-ng';
 
 import { HeldCode } from '../device/held-code';
 import { QrEngine, type QrReader } from '../device/qr-engine';
+import { Words } from '../words/words';
 
 type Stage = 'starting' | 'reading' | 'denied' | 'unavailable' | 'no_engine';
 
@@ -32,11 +38,20 @@ interface TorchSet extends MediaTrackConstraintSet {
  * **La caméra de la porte** : s'allume à l'affichage, lit en continu, s'éteint
  * quand la page se cache et se rallume au retour. Elle continue de lire
  * pendant un verdict, pour savoir quand le billet quitte l'image.
+ *
+ * Carrée, ou `class="fill"` : toute la hauteur libre. L'écran peut poser sur
+ * l'image des alertes (`[overTop]`) et une liste (`[overBottom]`) : elle ne
+ * bouge pas quand ils paraissent.
  */
 @Component({
   selector: 'app-qr-camera',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FoldButtonComponent, FoldCalloutComponent, FoldLoadingStateComponent],
+  imports: [
+    FoldButtonComponent,
+    FoldCalloutComponent,
+    FoldIconComponent,
+    FoldLoadingStateComponent,
+  ],
   templateUrl: './qr-camera.html',
   styleUrl: './qr-camera.scss',
   host: { '(document:visibilitychange)': 'followPage()' },
@@ -45,6 +60,7 @@ export class QrCamera {
   /** Un code entré dans l'image. */
   readonly scanned = output<string>();
 
+  protected readonly t = inject(Words).t;
   private readonly engine = inject(QrEngine);
   private readonly document = inject(DOCUMENT);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('preview');

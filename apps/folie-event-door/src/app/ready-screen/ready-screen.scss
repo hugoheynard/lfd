@@ -1,0 +1,141 @@
+.door-name {
+  color: var(--door-text-2);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--fold-space-sm);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+
+  svg {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+  }
+}
+
+circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.track {
+  stroke: var(--door-surface-2);
+}
+
+.part {
+  stroke: var(--door-ok);
+  stroke-linecap: round;
+}
+
+.not-ready .part {
+  stroke: var(--door-warn);
+}
+
+.score-title {
+  font-size: var(--door-text-strong);
+  font-weight: var(--fold-weight-bold);
+  letter-spacing: var(--door-tracking-strong);
+}
+
+.blocking {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-md);
+  padding: 14px;
+  border: 1px solid var(--door-warn);
+  border-radius: var(--door-radius-card);
+  background: var(--door-warn-bg);
+
+  div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .door-muted {
+    color: var(--door-text);
+    font-size: var(--door-text-second);
+  }
+}
+
+.tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--door-surface);
+  color: var(--door-warn);
+}
+
+.checks {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--door-line);
+  border-radius: var(--door-radius-card);
+  background: var(--door-surface);
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--fold-space-md);
+  min-height: 46px;
+  padding: 10px 14px;
+
+  & + li {
+    border-top: 1px solid var(--door-line);
+  }
+}
+
+.mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--door-warn-bg);
+  color: var(--door-warn);
+
+  [data-state='done'] & {
+    background: var(--door-ok-bg);
+    color: var(--door-ok);
+  }
+
+  [data-state='optional'] & {
+    background: var(--door-surface-2);
+    color: var(--door-text-2);
+  }
+}
+
+.label {
+  flex: 1 0 auto;
+}
+
+.value {
+  color: var(--door-text-2);
+  font-size: var(--door-text-second);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  text-align: right;
+}

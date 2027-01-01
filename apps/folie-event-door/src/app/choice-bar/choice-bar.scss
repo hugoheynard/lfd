@@ -1,0 +1,70 @@
+fieldset {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--door-surface-2);
+}
+
+legend,
+input {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+
+:host(.titled) legend {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0 0 var(--fold-space-sm);
+  clip-path: none;
+  color: var(--door-text-2);
+  font-size: var(--door-text-second);
+}
+
+:host(.titled) fieldset {
+  flex-wrap: wrap;
+  padding: 0;
+  background: transparent;
+}
+
+label {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: var(--door-touch);
+  padding: 0 var(--fold-space-sm);
+  border-radius: 10px;
+  color: var(--door-text-2);
+  cursor: pointer;
+  font-size: var(--door-text-second);
+  font-weight: var(--fold-weight-semibold);
+}
+
+:host(.titled) label {
+  background: var(--door-surface-2);
+}
+
+label.on,
+:host(.titled) label.on {
+  background: var(--door-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  color: var(--door-text);
+}
+
+:host(.titled) label.on {
+  background: var(--door-primary);
+  color: var(--door-on-primary);
+}
+
+label:has(input:focus-visible) {
+  outline: 2px solid var(--door-text);
+  outline-offset: 2px;
+}

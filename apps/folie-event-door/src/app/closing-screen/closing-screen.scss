@@ -1,0 +1,109 @@
+.over {
+  color: var(--door-text-2);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  h1 {
+    font-size: var(--door-text-closing);
+    letter-spacing: var(--fold-tracking-tightest);
+  }
+}
+
+.mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--door-ok-bg);
+  color: var(--door-ok);
+
+  &.waiting {
+    background: var(--door-warn-bg);
+    color: var(--door-warn);
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+
+  /* Le chiffre se lit d'abord ; son nom reste le premier pour un lecteur d'écran. */
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    padding: 14px;
+  }
+}
+
+dt {
+  color: var(--door-text-2);
+  font-size: var(--door-text-second);
+}
+
+dd {
+  margin: 0;
+  font-size: var(--door-text-figure);
+  font-weight: var(--fold-weight-extrabold);
+  letter-spacing: var(--door-tracking-title);
+  line-height: var(--fold-leading-tight);
+}
+
+.quarters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+h2 {
+  font-size: var(--door-text-second);
+  font-weight: var(--fold-weight-semibold);
+}
+
+ul {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 74px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  height: 100%;
+  max-width: 40px;
+}
+
+i {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--door-surface-2);
+
+  .top & {
+    background: var(--door-text);
+  }
+}
+
+.hours {
+  display: flex;
+  justify-content: space-between;
+  color: var(--door-text-2);
+  font-size: var(--door-text-axis);
+  font-variant-numeric: tabular-nums;
+}

@@ -26,6 +26,25 @@ export type VerdictKind =
   | 'resold'
   | 'already_in';
 
+/**
+ * Ce que la porte fait d'un verdict : laisser entrer, **vérifier**, ou refuser.
+ * Un billet hors liste ou non contrôlable n'est souvent pas une fraude (décidé
+ * par Hugo le 2027-01-01) : il se cherche avant de se refuser.
+ */
+export type VerdictLevel = 'enter' | 'check' | 'refuse';
+
+export function levelOf(kind: VerdictKind): VerdictLevel {
+  switch (kind) {
+    case 'enter':
+      return 'enter';
+    case 'not_listed':
+    case 'unverifiable':
+      return 'check';
+    default:
+      return 'refuse';
+  }
+}
+
 /** La première entrée d'un billet, pour la dire à la porte. */
 export interface EarlierEntry {
   readonly at: string;

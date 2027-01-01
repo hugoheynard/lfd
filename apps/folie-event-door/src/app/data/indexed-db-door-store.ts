@@ -72,6 +72,9 @@ export class IndexedDbDoorStore extends DoorStore {
         ...(change.seats ?? []).map((row) => tx.objectStore('seats').put(row)),
         ...(change.passages ?? []).map((row) => tx.objectStore('passages').put(row)),
       );
+      if (change.undone !== undefined) {
+        writes.push(tx.objectStore('passages').delete(change.undone));
+      }
       await Promise.all([...writes, tx.done]);
     });
   }
@@ -97,7 +100,12 @@ export class IndexedDbDoorStore extends DoorStore {
 
 function partsOf(change: KeptChange): KeptPart[] {
   const cleared = new Set(change.clear);
-  const parts = ALL_PARTS.filter((part) => cleared.has(part) || change[part] !== undefined);
+  const parts = ALL_PARTS.filter(
+    (part) =>
+      cleared.has(part) ||
+      change[part] !== undefined ||
+      (part === 'passages' && change.undone !== undefined),
+  );
   // Une transaction sans table lève : une écriture vide n'en ouvre qu'une, pour rien.
   return parts.length === 0 ? ['access'] : parts;
 }

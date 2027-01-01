@@ -221,18 +221,19 @@ export async function serve(files, door, port = 0) {
       return;
     }
     // Un renvoi se relaie tel quel : c'est au navigateur de le suivre.
-    const served = await fetch(files + url.pathname + url.search, { redirect: 'manual' }).catch(
-      () => null,
-    );
+    const served = await fetch(files + url.pathname + url.search, { redirect: 'manual' })
+      .then(async (answer) => ({ answer, content: Buffer.from(await answer.arrayBuffer()) }))
+      .catch(() => null);
     if (served === null) {
       // Le serveur de fichiers s'est fermé sous la demande : une coupure, comme en ligne.
       request.socket.destroy();
       return;
     }
-    const headers = Object.fromEntries(served.headers);
+    const { answer, content } = served;
+    const headers = Object.fromEntries(answer.headers);
     for (const name of HOP_HEADERS) delete headers[name];
-    response.writeHead(served.status, headers);
-    response.end(Buffer.from(await served.arrayBuffer()));
+    response.writeHead(answer.status, headers);
+    response.end(content);
   });
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));
   const { port: open } = server.address();

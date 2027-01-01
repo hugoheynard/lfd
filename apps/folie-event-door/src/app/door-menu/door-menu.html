@@ -1,0 +1,41 @@
+<button
+  type="button"
+  class="more"
+  aria-haspopup="dialog"
+  [attr.aria-label]="t().menu.open"
+  (click)="open()"
+  data-menu
+>
+  <fold-icon name="more" [size]="22" />
+</button>
+<dialog
+  #sheet
+  aria-labelledby="door-menu-title"
+  (close)="opened.set(false)"
+  (click)="closeOutside($event)"
+>
+  <div class="inside">
+    <h2 id="door-menu-title">{{ t().menu.title }}</h2>
+    <ng-content />
+    <app-choice-bar
+      class="titled"
+      [label]="t().menu.theme"
+      [options]="themes()"
+      [value]="preferences.theme()"
+      (valueChange)="preferences.show($event)"
+      data-theme-choice
+    />
+    <app-choice-bar
+      class="titled"
+      [label]="t().menu.language"
+      [options]="languages()"
+      [value]="preferences.language()"
+      (valueChange)="preferences.speak($event)"
+      data-language-choice
+    />
+    <ng-content select="[menuAction]" />
+    <button foldButton block emphasis="outline" intent="neutral" (click)="close()" data-close-menu>
+      {{ t().close }}
+    </button>
+  </div>
+</dialog>

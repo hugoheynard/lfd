@@ -18,6 +18,8 @@ export interface KeptAccess extends FolieEventDoorOpenedView {
   readonly cursor: string;
   /** Ce qu'il faut ajouter à l'horloge du téléphone, en millisecondes. */
   readonly clockOffset: number;
+  /** Les refus suivis d'effet : un nombre seul. Absent : aucun, ou une version qui ne comptait pas. */
+  readonly refusals?: number | undefined;
 }
 
 /** Les trois comptes d'une séance. */

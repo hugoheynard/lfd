@@ -14,32 +14,40 @@ flowchart LR
   A["Ouvrir l'accès<br/>lire le QR du responsable"] --> B["Écran « prêt »<br/>liste, caméra, stockage, heure, batterie"]
   B --> C["Scanner"]
   C -->|"valide"| V["VERT<br/>nom, tarif, table"]
+  C -->|"on ne sait pas"| O["ORANGE<br/>à vérifier"]
   C -->|"refus"| R["ROUGE<br/>et pourquoi"]
   V --> C
   R -->|"on refuse"| C
   R -->|"faire entrer quand même"| C
-  C -->|"fin de la séance"| F["La liste s'efface<br/>les passages restants partent"]
+  O -->|"chercher son nom, recharger"| C
+  C -->|"fin de la séance"| F["La liste s'efface<br/>les passages restants partent<br/>le bilan s'affiche"]
 ```
 
 - **Vert** : la personne entre. L'écran revient seul au scan.
+- **Orange, « À vérifier »** : le billet n'est pas dans la liste, ou ce téléphone ne peut pas le
+  contrôler. Ce n'est souvent pas une fraude : on cherche le nom, ou on recharge la liste.
 - **Rouge** : l'écran dit pourquoi, et reste jusqu'au geste. **La porte n'est jamais
-  bloquée** : « Faire entrer quand même » existe toujours, et l'équipe le verra.
-- **Sans billet** et **Sortie** : un geste chacun, pour le compteur.
+  bloquée** : « Maintenir pour faire entrer », une seconde, existe toujours, et l'équipe le verra.
+- **Sans billet** et **Sortie** : un geste chacun, pour le compteur, et cinq secondes pour annuler.
 - **Téléphone du client déchargé** : on cherche son nom, sans réseau aussi.
 - **Le réseau revient** : les passages partent seuls.
 
-| Ce que l'écran rouge dit           | Quand                                                               |
+| Ce que l'écran dit                 | Quand                                                               |
 | ---------------------------------- | ------------------------------------------------------------------- |
 | Déjà entré à 23 h 12, Porte B      | le billet a servi, ici ou à une autre porte                         |
 | Billet annulé / donné / revendu    | il n'est plus valable ; donné ou revendu, un autre QR existe        |
-| Pas dans la liste de ce soir       | une autre soirée, ou un billet vendu depuis la dernière mise à jour |
+| À vérifier (orange)                | une autre soirée, ou un billet vendu depuis la dernière mise à jour |
 | Faux billet                        | la signature du QR ne vient pas de nous                             |
 | Ce n'est pas un billet Folie Event | un QR quelconque                                                    |
+
+**Le menu (⋯)** règle le thème (clair, sombre ou celui du téléphone) et la langue (français ou
+anglais). Ces choix restent sur le téléphone après « Rendre le téléphone ».
 
 **Les limites à dire à l'équipe.**
 
 - Deux téléphones tous deux sans réseau ne se voient pas : une copie peut entrer une fois par
   porte, et le doublon est signalé au retour du réseau.
+- « Rythme ici », le pic et les barres du bilan ne comptent que les entrées de **ce** téléphone.
 - Un téléphone sans réseau n'apprend pas qu'on a coupé son accès : il s'arrête à la fin de la
   séance.
 - Les noms s'effacent à la fin, **si l'application est ouverte**, sinon à sa prochaine
@@ -88,6 +96,16 @@ rend aussi. Une réponse 200 qui n'a pas la forme attendue compte comme « pas d
 **reconnues comme les nôtres**, pour juger la fin et dater les passages. Plus de deux minutes
 d'écart : l'écran « prêt » le dit.
 
+**Les refus.** `access.refusals` garde un **nombre**, sans nom ni billet, pour le bilan. Un code qui
+n'est pas un billet n'y compte pas : c'est ainsi qu'on essaie la caméra. Les trois derniers refus,
+avec leur billet, ne vivent qu'en mémoire (`DoorDesk.refusals`), pour « Derniers passages ».
+
+**Le bilan** (`nightRecap`) se calcule sur les passages gardés, sans nom. Tout reçu, le téléphone
+s'efface d'abord ; le bilan ne reste qu'à l'écran, jusqu'à « Rendre le téléphone » ou un rechargement.
+
+**La langue et le thème** (`PhonePreferences`) vivent dans `localStorage` : ils
+appartiennent au téléphone, pas à la soirée.
+
 ## 3. Décider
 
 Une fonction pure, `judge`, sur la liste en mémoire. Dans l'ordre :
@@ -101,6 +119,10 @@ Une fonction pure, `judge`, sur la liste en mémoire. Dans l'ordre :
    encore dire « valide » ;
 7. valide → le passage est **écrit dans IndexedDB** (`durability: strict`), puis l'écran passe au vert.
 
+`levelOf` range ensuite le verdict : `enter`, **`check`** (« pas dans la liste », « signature non
+vérifiable » ; décidé par Hugo le 2027-01-01), ou `refuse`. Chacun a son écran, ses deux notes et sa
+vibration.
+
 Pour une clé inconnue ou un billet absent, si le réseau répond en 3 s, on rafraîchit et on
 rejuge **une** fois (la liste entière pour une clé).
 
@@ -108,7 +130,8 @@ Deux billets créés ensemble ont des identifiants **voisins** (ULID monotones) 
 prouve rien. Sans Ed25519 (WebCrypto, Safari 17, Chrome 137), l'écran « prêt » demande de mettre
 le téléphone à jour.
 
-**« Faire entrer quand même »** envoie le billet (`qr` ou `ticketId`), que le serveur classe et
+**« Faire entrer quand même »** se maintient une seconde (décidé par Hugo le 2027-01-01) ; au clavier
+et aux aides techniques, l'activer suffit. Il envoie le billet (`qr` ou `ticketId`), que le serveur classe et
 signale ; pour un QR qui n'est pas un billet, une entrée sans billet.
 
 **L'écriture échoue** (stockage plein) : la personne entre, le passage reste en mémoire et
@@ -123,6 +146,10 @@ Un seul moteur, `DoorSync`, **un échange à la fois**.
 
 - Des passages attendent : un envoi au plus toutes les 5 s, **100 au plus**. Sinon, `changes`
   toutes les 30 s, page visible seulement. Échec : 5, 10, 20, puis 60 s, ou `Retry-After`.
+- **Une entrée sans billet ou une sortie est retenue cinq secondes** (`UNDO_MS`, décidé par Hugo le
+  2027-01-01) : gardée et comptée tout de suite, mais pas envoyée, pour que « Annuler » la retire sans
+  que le serveur l'ait vue. La retenue ne vit qu'en mémoire : un téléphone éteint pendant ce temps
+  l'envoie au réveil. « Rendre le téléphone » et « Envoyer maintenant » n'attendent pas.
 - Un échec serveur ou un délai dépassé **réduit le lot de moitié**, jusqu'à un, et ne met jamais
   un passage de côté.
 - Un 400 : on renvoie un lot **vide** avec le même curseur. S'il échoue aussi, la faute n'est pas
@@ -165,6 +192,16 @@ Angular sans SSR, zoneless, fold-ng ; Worker de fichiers statiques, `_headers` a
 politique de contenu (`script-src 'self' 'wasm-unsafe-eval'`, `connect-src 'self'`), l'API sur
 la même origine sous `/api/lfd`. Aucun script tiers.
 
+**L'habillage.** La feuille des tokens de la porte tient les teintes, les tailles et la police, et surcharge les
+rôles de fold ; aucun composant n'écrit une couleur de texte ou de fond. Le thème clair est le
+`lumen` de fold, reteinté. Les verdicts ont les mêmes teintes dans les deux thèmes. Inter est servie
+par l'application (`public/fonts`) : la politique de contenu refuse une police externe, et la porte
+s'ouvre sans réseau. Les mots vivent dans deux dictionnaires, `FR` et `EN`, que le type `Dictionary`
+garde complets ; les deux partent avec l'application, on en change sans recharger.
+
+**La caméra ne bouge pas** : elle prend la hauteur libre, et les alertes, les derniers passages et la
+barre « Annuler » se posent par-dessus.
+
 **Le service worker** garde tous les fichiers du build, moteur compris, un cache par version. Un
 **pointeur** gardé à part dit laquelle servir, et **tout** worker le lit : un worker neuf qui
 s'active seul, au redémarrage du téléphone, sert donc encore la version choisie. « Mettre à jour »
@@ -177,11 +214,13 @@ La lampe quand l'appareil la donne ; l'écran reste allumé (`wakeLock`).
 
 ## 7. Ce qui est éprouvé
 
-- **Unitaires** : `judge`, le moteur d'envoi, l'horloge, le QR tenu, l'effacement.
+- **Unitaires** : `judge`, le moteur d'envoi, l'horloge, le QR tenu, l'effacement, l'annulation, le
+  bilan, l'appui maintenu, la langue et le thème.
 - **`trial/check.mjs`**, dans Chromium et WebKit en CI, sous le serveur de fichiers de Cloudflare : l'application construite, sa politique
   de contenu, une API d'essai qui signe de vrais QR. Sous Chromium, une **fausse caméra** montre
   un vrai QR. Réseau coupé puis rendu ; rechargée hors réseau ; liste rechargée entre deux scans ; accès fini hors réseau ; réponse
-  perdue ; version neuve pendant une séance ; axe sur chaque écran.
+  perdue ; version neuve pendant une séance ; un comptage annulé ; le bilan ; axe sur chaque écran, et en clair
+  et en anglais pour le scan et la recherche.
 - **Contre la vraie API**, une fois, au navigateur (2026-12-23) : le QR du responsable et deux
   billets signés par le serveur, lus par la fausse caméra, un troisième trouvé par son nom ; trois
   entrées en base, aucune en double.

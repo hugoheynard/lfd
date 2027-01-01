@@ -17,6 +17,21 @@ export async function deviceChecks(): Promise<DeviceChecks> {
   return { persisted, camera, battery };
 }
 
+/** Pose la question au téléphone, puis rend la caméra : `false`, elle n'est pas donnée. */
+export async function askCamera(): Promise<boolean> {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' },
+    });
+    for (const track of stream.getTracks()) {
+      track.stop();
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function persist(): Promise<boolean | null> {
   return 'storage' in navigator && 'persist' in navigator.storage
     ? navigator.storage.persist()
@@ -27,7 +42,8 @@ async function cameraState(): Promise<DeviceChecks['camera']> {
   return (await navigator.permissions.query({ name: 'camera' })).state;
 }
 
-async function batteryState(): Promise<DeviceChecks['battery']> {
+/** `null` : le téléphone ne le dit pas (iPhone). */
+export async function batteryState(): Promise<DeviceChecks['battery']> {
   const getBattery: unknown = Reflect.get(navigator, 'getBattery');
   if (typeof getBattery !== 'function') {
     return null;

@@ -1,37 +1,94 @@
 <main class="door-page">
   @if (cut()) {
-    <h1>Cet accès est fermé</h1>
+    <h1>{{ t().closing.cutTitle }}</h1>
     <fold-callout variant="alert" announce data-cut>
-      Le responsable a coupé cet accès, ou il a expiré. La liste est effacée de ce téléphone.
+      {{ t().closing.cut }}
       @if (count() > 0) {
-        {{ missing() }}, et ne l’acceptera plus. Dites-le au responsable.
+        {{ t().closing.cutLost(count()) }}
       }
     </fold-callout>
-    <button foldButton block size="lg" intent="primary" (click)="forget()" data-forget>
-      J’ai compris, effacer
-    </button>
-  } @else {
-    <h1>La soirée est finie</h1>
+    <div class="door-actions">
+      <button foldButton block size="lg" intent="primary" (click)="forget()" data-forget>
+        {{ t().closing.forget }}
+      </button>
+    </div>
+  } @else if (desk.recap(); as recap) {
+    <p class="over">{{ t().closing.over(recap.door) }}</p>
+    <div class="title">
+      <span class="mark door-pop" aria-hidden="true" [class.waiting]="count() > 0">
+        <fold-icon [name]="count() > 0 ? 'outgoing' : 'tick'" [size]="30" />
+      </span>
+      <h1>{{ t().closing.title }}</h1>
+    </div>
     @if (count() > 0) {
       <fold-callout variant="warning" announce data-left>
-        {{ missing() }}. Gardez l’application ouverte, avec du réseau : l’envoi se fait seul. La
-        liste des noms est déjà effacée.
+        {{ t().closing.left(count()) }}
       </fold-callout>
-      <button
-        foldButton
-        block
-        size="lg"
-        intent="primary"
-        icon="upload"
-        [loading]="busy()"
-        (click)="send()"
-        data-send
-      >
-        Envoyer maintenant
-      </button>
-      <app-give-back />
     } @else {
-      <p role="status">Tout est envoyé.</p>
+      <p class="door-muted" role="status" data-arrived>{{ t().closing.allArrived }}</p>
     }
+    <dl data-recap>
+      <div class="door-card">
+        <dt>{{ t().closing.entries(recap.entries) }}</dt>
+        <dd data-entries>{{ recap.entries }}</dd>
+      </div>
+      <div class="door-card">
+        <dt>{{ peakAt() }}</dt>
+        <dd>{{ recap.peak?.perMinute ?? 0 }}{{ t().gauge.perMinute }}</dd>
+      </div>
+      <div class="door-card">
+        <dt>{{ t().closing.refusals }}</dt>
+        <dd data-refusals>{{ recap.refusals }}</dd>
+      </div>
+      <div class="door-card">
+        <dt>{{ t().closing.pending }}</dt>
+        <dd data-pending>{{ count() }}</dd>
+      </div>
+    </dl>
+    @if (bars().length > 0) {
+      <section class="door-card quarters">
+        <h2>{{ t().closing.quarters }}</h2>
+        <ul>
+          @for (bar of bars(); track bar.at) {
+            <li [class.top]="bar.top">
+              <span class="fold-visually-hidden">{{ bar.said }}</span>
+              <i aria-hidden="true" [style.height]="bar.height"></i>
+            </li>
+          }
+        </ul>
+        <p class="hours" aria-hidden="true">
+          @for (hour of hours(); track $index) {
+            <span>{{ hour }}</span>
+          }
+        </p>
+      </section>
+    }
+    <div class="door-actions">
+      @if (count() > 0) {
+        <button
+          foldButton
+          block
+          size="lg"
+          intent="primary"
+          [loading]="busy()"
+          (click)="send()"
+          data-send
+        >
+          {{ t().closing.send }}
+        </button>
+        <app-give-back />
+      } @else {
+        <button
+          foldButton
+          block
+          size="lg"
+          intent="primary"
+          (click)="desk.closeRecap()"
+          data-close-recap
+        >
+          {{ t().giveBack.ask }}
+        </button>
+      }
+    </div>
   }
 </main>

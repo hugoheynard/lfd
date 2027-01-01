@@ -1,0 +1,155 @@
+/*
+ * Les mesures et les teintes de la porte : un seul endroit, branché sur les rôles de fold.
+ * Sombre par défaut ; clair quand `PhonePreferences` pose le thème clair de fold, `lumen`.
+ * Inter est servie par l'application : la politique de contenu n'admet que notre origine,
+ * et la porte s'ouvre sans réseau.
+ */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/InterVariable-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/InterVariable-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+:root {
+  color-scheme: dark;
+  --door-bg: #0a0a0b;
+  --door-surface: #161618;
+  --door-surface-2: #222226;
+  --door-line: #2e2e33;
+  --door-text: #f5f5f7;
+  --door-text-2: #a1a1aa;
+  --door-primary: #f5f5f7;
+  --door-primary-strong: #dcdce0;
+  --door-on-primary: #0a0a0b;
+  --door-ok: #4ade80;
+  --door-ok-bg: rgba(74, 222, 128, 0.14);
+  --door-warn: #fbbf24;
+  --door-warn-bg: rgba(251, 191, 36, 0.14);
+  --door-bad: #f87171;
+  --door-bad-bg: rgba(248, 113, 113, 0.14);
+  --door-glass: rgba(22, 22, 24, 0.82);
+}
+
+[data-theme='lumen'] {
+  color-scheme: light;
+  --door-bg: #f4f4f6;
+  --door-surface: #ffffff;
+  --door-surface-2: #ececf0;
+  --door-line: #e2e2e7;
+  --door-text: #0a0a0b;
+  --door-text-2: #55555e;
+  --door-primary: #0a0a0b;
+  --door-primary-strong: #2e2e33;
+  --door-on-primary: #ffffff;
+  --door-ok: #116932;
+  --door-ok-bg: rgba(17, 105, 50, 0.1);
+  --door-warn: #92400e;
+  --door-warn-bg: rgba(146, 64, 14, 0.1);
+  --door-bad: #b91c1c;
+  --door-bad-bg: rgba(185, 28, 28, 0.1);
+  --door-glass: rgba(255, 255, 255, 0.94);
+}
+
+:root {
+  /* Les verdicts : les mêmes dans les deux thèmes, ils se lisent de loin. */
+  --door-verdict-enter: #15803d;
+  --door-verdict-check: #f59e0b;
+  --door-verdict-refuse: #dc2626;
+  --door-verdict-ink: #0a0a0b;
+  --door-verdict-paper: #ffffff;
+  /* Le viseur reste sombre dans les deux thèmes : l'image le couvre. */
+  --door-camera: #1c1c20;
+  --door-on-camera: #ffffff;
+  --door-camera-chip: rgba(0, 0, 0, 0.6);
+
+  --door-radius-card: 18px;
+  --door-radius-btn: 14px;
+  --door-touch: 44px;
+  --door-btn-main: 58px;
+  --door-btn-thumb: 68px;
+  --door-gutter: 16px;
+  /* Un grand téléphone : au-delà, la page se centre au lieu de s'étirer. */
+  --door-column: 430px;
+
+  --door-text-verdict: clamp(40px, 16.4vw, 64px);
+  --door-text-verdict-long: clamp(36px, 14.3vw, 56px);
+  --door-text-closing: 40px;
+  --door-text-count: 38px;
+  --door-text-title: 34px;
+  --door-text-figure: 30px;
+  --door-text-strong: 22px;
+  --door-text-pace: 20px;
+  --door-text-main: 18px;
+  --door-text-row: 16.5px;
+  --door-text-body: 15.5px;
+  --door-text-label: 15px;
+  --door-text-second: 14px;
+  --door-text-pill: 13px;
+  --door-text-axis: 12px;
+  --door-weight-label: 650;
+  --door-weight-verdict: 900;
+  --door-tracking-title: -0.03em;
+  --door-tracking-strong: -0.02em;
+
+  --fold-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fold-text-2xs: var(--door-text-pill);
+  --fold-text-xs: var(--door-text-second);
+  --fold-text-sm: var(--door-text-label);
+  --fold-text-md: var(--door-text-body);
+  --fold-text-base: var(--door-text-body);
+  --fold-text-lg: var(--door-text-main);
+  --fold-radius-sm: var(--door-radius-btn);
+  --fold-radius-md: var(--door-radius-btn);
+  --fold-radius-lg: var(--door-radius-card);
+
+  --fold-color-bg-page: var(--door-bg);
+  --fold-color-surface-card: var(--door-surface);
+  --fold-color-surface-sunken: var(--door-surface-2);
+  --fold-color-surface-hover: var(--door-surface-2);
+  --fold-color-border: var(--door-line);
+  --fold-color-text: var(--door-text);
+  --fold-color-text-secondary: var(--door-text-2);
+  --fold-color-text-muted: var(--door-text-2);
+  --fold-color-primary: var(--door-primary);
+  --fold-color-primary-strong: var(--door-primary-strong);
+  --fold-color-primary-text: var(--door-text);
+  --fold-color-on-primary: var(--door-on-primary);
+  --fold-color-success: var(--door-verdict-enter);
+  --fold-color-on-success: var(--door-verdict-paper);
+  --fold-color-success-text: var(--door-ok);
+  --fold-color-success-surface: var(--door-ok-bg);
+  --fold-color-success-border: var(--door-ok);
+  --fold-color-warning-text: var(--door-warn);
+  --fold-color-warning-surface: var(--door-warn-bg);
+  --fold-color-warning-border: var(--door-warn);
+  --fold-color-alert: var(--door-verdict-refuse);
+  --fold-color-on-alert: var(--door-verdict-paper);
+  --fold-color-alert-text: var(--door-bad);
+  --fold-color-alert-surface: var(--door-bad-bg);
+  --fold-color-alert-border: var(--door-bad);
+
+  --fold-button-min-height: 50px;
+  --fold-button-radius: var(--door-radius-btn);
+  --fold-button-weight: var(--door-weight-label);
+
+  /* Un bouton secondaire : posé sur la surface des cartes. Un verdict les reteinte. */
+  --door-button-surface: var(--door-surface);
+  --door-button-ink: var(--door-text);
+  --door-button-line: var(--door-line);
+}

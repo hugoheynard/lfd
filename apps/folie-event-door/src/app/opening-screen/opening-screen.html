@@ -1,39 +1,39 @@
 <main class="door-page">
-  <h1>Ouvrir la porte</h1>
+  <div class="door-top">
+    <h1>{{ t().open.title }}</h1>
+    <app-door-menu />
+  </div>
   @switch (ended()) {
     @case ('all_received') {
       <fold-callout variant="success" announce data-all-received>
-        La soirée est finie : tous les passages sont reçus, et la liste est effacée de ce téléphone.
+        {{ t().open.allReceived }}
       </fold-callout>
     }
     @case ('given_back') {
       <fold-callout variant="success" announce data-given-back>
-        Ce téléphone ne garde plus rien de la soirée.
+        {{ t().open.givenBack }}
       </fold-callout>
     }
   }
   @if (version.updateReady()) {
     <fold-callout variant="info">
-      Une nouvelle version est prête.
+      {{ t().open.update }}
       <button foldButton actions emphasis="outline" (click)="version.update()" data-update>
-        Mettre à jour
+        {{ t().open.updateNow }}
       </button>
     </fold-callout>
   }
   @if (!installed) {
-    <fold-callout variant="warning" data-install>
-      Installez d’abord l’application : menu de partage du navigateur, « Sur l’écran d’accueil »,
-      puis ouvrez-la depuis cette icône. Sur iPhone, un accès ouvert ici ne la suivrait pas.
-    </fold-callout>
+    <fold-callout variant="warning" data-install>{{ t().open.install }}</fold-callout>
   }
-  <p>Le responsable ouvre un accès dans la gestion de l’événement : un QR s’affiche.</p>
+  <p class="door-muted">{{ t().open.how }}</p>
   @if (refusal(); as message) {
     <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
   }
   @if (reading()) {
     <app-qr-camera (scanned)="open($event)" />
-    <button foldButton block size="lg" emphasis="outline" (click)="reading.set(false)">
-      Fermer la caméra
+    <button foldButton block emphasis="outline" intent="neutral" (click)="reading.set(false)">
+      {{ t().open.closeCamera }}
     </button>
   } @else {
     <button
@@ -46,26 +46,28 @@
       (click)="reading.set(true)"
       data-read-code
     >
-      Lire le QR du responsable
+      {{ t().open.read }}
     </button>
   }
-  <form class="door-form" (submit)="$event.preventDefault(); open(code())">
+  <form class="door-form door-card" (submit)="$event.preventDefault(); open(code())">
     <fold-input
-      label="Ou taper le code"
+      size="lg"
       autocomplete="off"
-      hint="Le texte écrit sous le QR."
+      [label]="t().open.code"
+      [hint]="t().open.codeHint"
       [(value)]="code"
     />
     <button
       foldButton
       type="submit"
       emphasis="outline"
+      intent="neutral"
       block
       [disabled]="code().trim() === ''"
       [loading]="busy()"
       data-open
     >
-      Ouvrir avec ce code
+      {{ t().open.withCode }}
     </button>
   </form>
 </main>

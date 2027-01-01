@@ -1,42 +1,152 @@
+/* Tout tient sur un écran : la caméra prend ce qui reste. Plus bas que 35rem, la page défile. */
+main.door-page {
+  gap: var(--fold-space-md);
+  height: max(100dvh, 35rem);
+  min-height: 0;
+  padding-top: max(var(--fold-space-md), env(safe-area-inset-top));
+}
+
 .head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--fold-space-md);
-}
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 
-.present {
-  text-align: right;
-
-  strong {
-    font-size: var(--fold-text-2xl);
-    line-height: var(--fold-leading-none);
-    font-variant-numeric: tabular-nums;
+  h1 {
+    overflow: hidden;
+    font-size: var(--door-text-main);
+    font-weight: var(--fold-weight-bold);
+    letter-spacing: var(--fold-tracking-tight);
+    line-height: var(--fold-leading-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  span {
-    display: block;
-    font-size: var(--fold-text-sm);
+  h1 span {
+    color: var(--door-text-2);
+    font-weight: var(--fold-weight-medium);
   }
 }
 
-.counted {
-  min-height: 1.5em;
-  text-align: center;
-  font-weight: var(--fold-weight-semibold);
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.gestures {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--fold-space-md);
+.report {
+  cursor: pointer;
+}
 
-  .wide {
-    grid-column: 1 / -1;
-  }
+h3 {
+  margin: 0;
+  font-size: var(--door-text-body);
 }
 
 ul {
   margin: var(--fold-space-sm) 0 0;
   padding-left: var(--fold-space-lg);
+}
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+}
+
+/* Posée sur l'image : un fond plein, sinon elle ne se lit pas. */
+.alert {
+  background: linear-gradient(var(--tint), var(--tint)), var(--door-surface);
+
+  --tint: var(--door-bad-bg);
+
+  &[data-full],
+  &[data-aside] {
+    --tint: var(--door-warn-bg);
+  }
+}
+
+.thumb {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: var(--fold-space-sm);
+
+  > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: var(--door-btn-thumb);
+    padding: 0 4px;
+    border: 1px solid var(--door-line);
+    border-radius: var(--door-radius-btn);
+    background: var(--door-surface);
+    color: var(--door-text);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--door-text-label);
+    font-weight: var(--door-weight-label);
+
+    &:active {
+      background: var(--door-surface-2);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--door-text);
+      outline-offset: 2px;
+    }
+  }
+
+  > .main {
+    border-color: transparent;
+    background: var(--door-primary);
+    color: var(--door-on-primary);
+
+    &:active {
+      background: var(--door-primary-strong);
+    }
+  }
+}
+
+/* Au-dessus des gestes, par-dessus l'image : compter ne déplace rien sous le pouce. */
+.note {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: calc(100% + var(--fold-space-md));
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 54px;
+  padding: 5px 5px 5px 14px;
+  border-radius: var(--door-radius-btn);
+  background: var(--door-primary);
+  color: var(--door-on-primary);
+  font-weight: var(--door-weight-label);
+  visibility: hidden;
+
+  &.shown {
+    visibility: visible;
+  }
+
+  button {
+    min-height: var(--door-touch);
+    padding: 0 var(--fold-space-lg);
+    border: 0;
+    border-radius: 10px;
+    background: var(--door-on-primary);
+    color: var(--door-primary);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--door-text-second);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--door-text-2);
+    outline-offset: 1px;
+  }
 }

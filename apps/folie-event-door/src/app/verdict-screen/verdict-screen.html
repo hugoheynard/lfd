@@ -1,57 +1,122 @@
 <div
   #box
-  class="verdict"
   role="alertdialog"
   aria-modal="true"
   aria-labelledby="verdict-title"
   aria-describedby="verdict-detail"
   tabindex="-1"
-  [class.enter]="enters()"
+  [class]="'verdict ' + level()"
   [attr.data-verdict]="verdict().kind"
+  [attr.data-level]="level()"
+  (click)="touch()"
 >
   <div class="said">
-    <fold-icon [name]="enters() ? 'check-circle' : 'x-circle'" [size]="112" />
+    <span class="icon door-pop">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        @switch (level()) {
+          @case ('enter') {
+            <path class="draw" d="m5 12.5 4.5 4.5L19 7.5" />
+          }
+          @case ('check') {
+            <path d="M12 7.5v6M12 16.8v.2" />
+          }
+          @default {
+            <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+          }
+        }
+      </svg>
+    </span>
     <h1 id="verdict-title">{{ text().title }}</h1>
-    <p id="verdict-detail">{{ text().detail }}</p>
-    @if (guest(); as who) {
-      <div class="guest">
-        <p class="name">{{ who.name }}</p>
-        @if (who.host; as host) {
-          <p>{{ host }}</p>
-        }
-        <p>{{ who.type }}</p>
-        @if (who.seat; as seat) {
-          <p class="name" data-seat>{{ seat }}</p>
-        }
-      </div>
+    @if (text().reason !== '') {
+      <p class="reason">{{ text().reason }}</p>
     }
+    <div id="verdict-detail" class="detail">
+      @if (text().detail !== '') {
+        <p>{{ text().detail }}</p>
+      }
+      @if (guest(); as who) {
+        @if (level() === 'enter') {
+          <p class="name">{{ who.name }}</p>
+          @if (who.host; as host) {
+            <p>{{ host }}</p>
+          }
+          <p class="chips">
+            @if (who.type !== '') {
+              <span>{{ who.type }}</span>
+            }
+            @if (who.seat; as seat) {
+              <span data-seat>{{ seat }}</span>
+            }
+          </p>
+        } @else {
+          <div class="ticket">
+            @if (firstEntry(); as first) {
+              <p class="first">
+                <span>{{ t().verdict.firstEntry }}</span> <strong>{{ first }}</strong>
+              </p>
+            }
+            <p>
+              <strong class="who">{{ who.name }}</strong> <span>{{ who.type }}</span>
+            </p>
+            @if (who.host; as host) {
+              <p>{{ host }}</p>
+            }
+          </div>
+        }
+      } @else if (firstEntry(); as first) {
+        <p>{{ t().verdict.firstEntry }} · {{ first }}</p>
+      }
+    </div>
   </div>
-  <div class="gestures">
-    <button
-      foldButton
-      block
-      size="lg"
-      class="on-verdict"
-      emphasis="outline"
-      intent="neutral"
-      (click)="dismissed.emit()"
-      data-dismiss
-    >
-      {{ enters() ? 'Suivant' : 'Ne pas faire entrer' }}
-    </button>
-    @if (!enters()) {
-      <button
-        foldButton
-        block
-        size="lg"
-        class="on-verdict"
-        emphasis="outline"
-        intent="neutral"
-        (click)="forced.emit()"
-        data-force
-      >
-        Faire entrer quand même
-      </button>
-    }
-  </div>
+  @if (level() === 'enter') {
+    <div class="next">
+      <span class="left" aria-hidden="true"
+        ><span [style.animation-duration]="greenMs"></span
+      ></span>
+      <button type="button" data-dismiss>{{ t().verdict.next }}</button>
+    </div>
+  } @else {
+    <div class="gestures">
+      @if (level() === 'check') {
+        @if (reloadFailed()) {
+          <p role="alert" data-reload-failed>{{ t().verdict.reloadFailed }}</p>
+        }
+        <button foldButton block size="lg" icon="find" (click)="searched.emit()" data-search-name>
+          {{ t().verdict.searchName }}
+        </button>
+        <div class="door-pair">
+          <button
+            foldButton
+            block
+            emphasis="outline"
+            intent="neutral"
+            [loading]="reloading()"
+            (click)="reloaded.emit()"
+            data-reread
+          >
+            {{ t().verdict.reload }}
+          </button>
+          <button
+            foldButton
+            block
+            emphasis="outline"
+            intent="neutral"
+            (click)="dismissed.emit()"
+            data-dismiss
+          >
+            {{ t().verdict.refuse }}
+          </button>
+        </div>
+      } @else {
+        <button foldButton block size="lg" (click)="dismissed.emit()" data-dismiss>
+          {{ t().verdict.refuseAndGo }}
+        </button>
+      }
+      <app-hold-button
+        [label]="t().verdict.hold"
+        [hint]="t().verdict.holdHint"
+        (held)="forced.emit()"
+      />
+    </div>
+  }
 </div>

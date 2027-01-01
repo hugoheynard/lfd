@@ -1,0 +1,88 @@
+section {
+  padding: 6px var(--fold-space-md);
+  border-radius: 16px;
+  background: var(--door-glass);
+  backdrop-filter: blur(18px);
+  color: var(--door-text);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: var(--door-text-label);
+
+  & + li {
+    border-top: 1px solid var(--door-line);
+  }
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.who {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  strong {
+    font-weight: var(--door-weight-label);
+  }
+}
+
+.type,
+.at {
+  color: var(--door-text-2);
+}
+
+.said,
+.at {
+  flex-shrink: 0;
+  font-size: var(--door-text-pill);
+}
+
+.said {
+  color: var(--tone);
+  font-weight: var(--door-weight-label);
+}
+
+.at {
+  font-variant-numeric: tabular-nums;
+}
+
+.ok {
+  --tone: var(--door-ok);
+}
+
+.warn {
+  --tone: var(--door-warn);
+}
+
+.bad {
+  --tone: var(--door-bad);
+}
+
+.quiet {
+  --tone: var(--door-text-2);
+}
+
+/* Un petit téléphone garde la place pour viser. */
+@media (max-height: 720px) {
+  li:nth-child(n + 2) {
+    display: none;
+  }
+}

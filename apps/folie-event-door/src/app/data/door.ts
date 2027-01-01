@@ -16,6 +16,8 @@ export type DoorPhase = 'starting' | 'another_tab' | 'closed' | 'open' | 'over' 
 const LOCK = 'folie-event-door';
 /** La fin de la séance se vérifie sans réseau. */
 const END_CHECK_MS = 5_000;
+/** Le temps d'annuler une sortie ou une entrée sans billet : elle ne part pas avant. */
+export const UNDO_MS = 5_000;
 
 /** **La porte**, telle que les écrans l'utilisent : ouvrir, juger, faire entrer, rendre. */
 @Injectable({ providedIn: 'root' })
@@ -146,10 +148,37 @@ export class Door {
     this.sync.plan();
   }
 
-  /** Une entrée sans billet, ou une sortie. */
-  async count(kind: 'walk_in' | 'exit'): Promise<void> {
-    await this.desk.record({ kind, qr: null, ticketId: null, forced: false });
-    this.sync.plan();
+  /** Une entrée sans billet, ou une sortie ; rend de quoi l'annuler pendant `UNDO_MS`. */
+  async count(kind: 'walk_in' | 'exit'): Promise<string> {
+    const { clientId } = await this.desk.record(
+      { kind, qr: null, ticketId: null, forced: false },
+      true,
+    );
+    setTimeout(() => {
+      this.desk.release(clientId);
+      this.sync.plan();
+    }, UNDO_MS);
+    return clientId;
+  }
+
+  /** Annule un passage que le serveur n'a pas ; `false` : trop tard. */
+  undo(clientId: string): Promise<boolean> {
+    return this.desk.undo(clientId);
+  }
+
+  /**
+   * On ne fait pas entrer. Un code quelconque ne compte pas : c'est ainsi qu'on
+   * essaie la caméra avant l'ouverture.
+   */
+  async refuse({ kind, ticket }: Verdict): Promise<void> {
+    if (kind !== 'not_a_ticket' && kind !== 'enter') {
+      await this.desk.refuse(ticket?.id ?? null, kind);
+    }
+  }
+
+  /** Recharge la liste et juge de nouveau ; `null` : la liste n'a pas pu être relue. */
+  async reread({ designated }: Verdict): Promise<Verdict | null> {
+    return designated.by === 'qr' && (await this.loadList()) ? this.read(designated.qr) : null;
   }
 
   /** Envoie ce qui attend ; combien il en reste. */

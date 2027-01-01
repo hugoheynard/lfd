@@ -1,51 +1,60 @@
-<div class="frame" [class.off]="stage() !== 'starting' && stage() !== 'reading'">
+<div class="frame">
   <video
     #preview
     class="preview"
+    [class.off]="stage() !== 'starting' && stage() !== 'reading'"
     [muted]="true"
     playsinline
-    aria-label="Image de la caméra"
+    [attr.aria-label]="t().camera.image"
   ></video>
-  @if (stage() === 'starting') {
-    <fold-loading class="waiting" message="Ouverture de la caméra…" />
-  } @else if (stage() === 'reading') {
-    <span class="aim" aria-hidden="true" data-camera-reading></span>
-    @if (torch() !== null) {
-      <button
-        foldButton
-        class="torch"
-        emphasis="soft"
-        intent="neutral"
-        icon="lightning"
-        [attr.aria-pressed]="torch()"
-        (click)="switchTorch()"
-      >
-        Lampe
-      </button>
+  <div class="alerts"><ng-content select="[overTop]" /></div>
+  <div class="middle">
+    @switch (stage()) {
+      @case ('starting') {
+        <fold-loading class="waiting" [message]="t().camera.starting" />
+      }
+      @case ('reading') {
+        <p class="hint">{{ t().scan.aim }}</p>
+        <span class="aim" aria-hidden="true" data-camera-reading>
+          <i></i><i></i><i></i><i></i><b></b>
+        </span>
+        @if (torch() !== null) {
+          <button
+            type="button"
+            class="torch"
+            [attr.aria-pressed]="torch()"
+            (click)="switchTorch()"
+            data-torch
+          >
+            <fold-icon name="lightning" [size]="16" />{{ t().scan.torch }}
+          </button>
+        }
+      }
+      @default {
+        <div class="trouble">
+          @switch (stage()) {
+            @case ('denied') {
+              <fold-callout variant="warning" announce data-camera-denied>
+                {{ t().camera.denied }}
+              </fold-callout>
+            }
+            @case ('unavailable') {
+              <fold-callout variant="warning" announce data-camera-unavailable>
+                {{ t().camera.unavailable }}
+              </fold-callout>
+            }
+            @case ('no_engine') {
+              <fold-callout variant="warning" announce data-camera-no-engine>
+                {{ t().camera.noEngine }}
+              </fold-callout>
+            }
+          }
+          <button foldButton block emphasis="outline" intent="neutral" (click)="start()">
+            {{ t().camera.restart }}
+          </button>
+        </div>
+      }
     }
-  }
+  </div>
+  <div class="below"><ng-content select="[overBottom]" /></div>
 </div>
-@switch (stage()) {
-  @case ('denied') {
-    <fold-callout variant="warning" announce data-camera-denied>
-      L’appareil photo est refusé à cette page. Autorisez-le dans les réglages du téléphone, puis
-      relancez la caméra. En attendant, cherchez les billets par nom.
-    </fold-callout>
-  }
-  @case ('unavailable') {
-    <fold-callout variant="warning" announce data-camera-unavailable>
-      L’appareil photo ne s’ouvre pas : une autre application s’en sert peut-être. Fermez-la, puis
-      relancez la caméra.
-    </fold-callout>
-  }
-  @case ('no_engine') {
-    <fold-callout variant="warning" announce data-camera-no-engine>
-      La lecture des codes ne s’est pas chargée. Vérifiez le réseau, puis relancez la caméra.
-    </fold-callout>
-  }
-}
-@if (stage() !== 'starting' && stage() !== 'reading') {
-  <button foldButton block size="lg" emphasis="outline" icon="reload" (click)="start()">
-    Relancer la caméra
-  </button>
-}

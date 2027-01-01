@@ -1,15 +1,29 @@
 .verdict {
+  --ground: var(--door-verdict-refuse);
+  --ink: var(--door-verdict-paper);
+  --veil: rgba(0, 0, 0, 0.2);
+
+  /* Les boutons de fold prennent l'encre du verdict. */
+  --fold-color-primary: var(--ink);
+  --fold-color-primary-strong: var(--ink);
+  --fold-color-on-primary: var(--ground);
+  --fold-color-surface-hover: transparent;
+  --fold-color-border: var(--ink);
+  --door-button-surface: transparent;
+  --door-button-ink: var(--ink);
+  --door-button-line: var(--ink);
+
   position: fixed;
   z-index: 10;
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--fold-space-xl);
+  gap: var(--fold-space-lg);
   overflow-y: auto;
-  padding: max(var(--fold-space-xl), env(safe-area-inset-top)) var(--fold-space-lg)
-    max(var(--fold-space-lg), env(safe-area-inset-bottom));
-  background: var(--fold-color-alert);
-  color: var(--fold-color-on-alert);
+  padding: max(26px, env(safe-area-inset-top)) var(--fold-space-xl)
+    max(18px, env(safe-area-inset-bottom));
+  background: var(--ground);
+  color: var(--ink);
   text-align: center;
 
   &:focus {
@@ -17,18 +31,25 @@
   }
 
   &.enter {
-    background: var(--fold-color-success);
-    color: var(--fold-color-on-success);
+    --ground: var(--door-verdict-enter);
+
+    cursor: pointer;
+  }
+
+  &.check {
+    --ground: var(--door-verdict-check);
+    --ink: var(--door-verdict-ink);
+    --fold-color-on-primary: var(--door-verdict-paper);
   }
 }
 
 .said {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--fold-space-md);
+  gap: 16px;
 }
 
 h1,
@@ -36,30 +57,146 @@ p {
   margin: 0;
 }
 
+.icon {
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 14dvh, 116px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--ground);
+
+  svg {
+    width: 58%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3.2;
+  }
+
+  .enter & {
+    width: clamp(80px, 16dvh, 132px);
+  }
+}
+
+.draw {
+  stroke-dasharray: 40;
+}
+
 h1 {
-  font-size: 3rem;
+  font-size: var(--door-text-verdict-long);
+  font-weight: var(--door-weight-verdict);
+  letter-spacing: var(--fold-tracking-tightest);
   line-height: var(--fold-leading-none);
+  text-wrap: balance;
+
+  .enter & {
+    font-size: var(--door-text-verdict);
+  }
 }
 
-p {
-  max-width: 28rem;
-  font-size: var(--fold-text-lg);
+.reason {
+  font-size: var(--door-text-strong);
+  font-weight: var(--fold-weight-bold);
+  letter-spacing: var(--door-tracking-strong);
 }
 
-.guest {
-  margin-top: var(--fold-space-lg);
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  font-size: var(--door-text-row);
+  line-height: var(--fold-leading-snug);
 }
 
 .name {
-  font-size: var(--fold-text-2xl);
-  font-weight: var(--fold-weight-bold);
+  font-size: var(--door-text-title);
+  font-weight: var(--fold-weight-extrabold);
+  letter-spacing: var(--door-tracking-title);
+  line-height: var(--fold-leading-tight);
+  overflow-wrap: anywhere;
 }
 
-/** Sur le vert comme sur le rouge, un bouton prend l'encre du fond : aucune teinte de fold n'y est lisible. */
-.on-verdict {
-  border-color: currentcolor;
-  background: transparent;
-  color: inherit;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--fold-space-sm);
+
+  span {
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--veil);
+    font-weight: var(--door-weight-label);
+  }
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--veil);
+  text-align: left;
+
+  p {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .first {
+    padding-bottom: var(--fold-space-sm);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .who {
+    font-size: var(--door-text-pace);
+    letter-spacing: var(--door-tracking-strong);
+    overflow-wrap: anywhere;
+  }
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  button {
+    min-height: var(--door-touch);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--fold-weight-semibold);
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+    }
+  }
+}
+
+.left {
+  overflow: hidden;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+
+  span {
+    display: block;
+    height: 100%;
+    background: currentcolor;
+    transform-origin: left;
+  }
 }
 
 .gestures {
@@ -67,6 +204,28 @@ p {
   flex-direction: column;
   gap: var(--fold-space-md);
   width: 100%;
-  max-width: 34rem;
+  max-width: var(--door-column);
   margin: 0 auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .draw {
+    animation: draw 0.45s 0.1s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+  }
+
+  .left span {
+    animation: drain linear both;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
 }

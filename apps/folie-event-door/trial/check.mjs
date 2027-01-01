@@ -84,8 +84,27 @@ async function openDoor(page) {
 }
 async function searchAndPick(page, name) {
   await page.locator('[data-search]').click();
-  await page.locator('app-name-search input').fill(name);
+  await page.locator('app-name-search input').first().fill(name);
   await page.locator('[data-found]').first().click();
+}
+
+/** Le menu, la recherche, le thème clair et l'anglais : chacun passe aussi devant axe. */
+async function theScreens(page, name) {
+  await page.locator('[data-menu]').click();
+  await look(page, `${name}-5a-menu`);
+  await page.locator('[data-theme-choice] label').nth(1).click();
+  await page.locator('[data-language-choice] label').nth(1).click();
+  await page.locator('[data-close-menu]').click();
+  check('la porte parle anglais', (await text(page, '[data-search]')) === 'Search');
+  await look(page, `${name}-5b-clair-anglais`);
+  await page.locator('[data-search]').click();
+  await page.locator('app-name-search input').first().fill('durand');
+  await look(page, `${name}-5c-recherche`);
+  await page.locator('[data-close-search]').click();
+  await page.locator('[data-menu]').click();
+  await page.locator('[data-theme-choice] label').nth(2).click();
+  await page.locator('[data-language-choice] label').nth(0).click();
+  await page.locator('[data-close-menu]').click();
 }
 
 /** Tout ce qui ne demande pas de caméra : dans les deux navigateurs. */
@@ -112,18 +131,18 @@ async function withoutCamera(name, browser) {
   check('l’accès s’ouvre et la liste se charge', await openDoor(page));
   check(
     'l’écran « prêt » dit que l’application s’ouvre sans réseau',
-    await until(async () => (await text(page, '[data-checks]')).includes('s’ouvre sans réseau')),
+    await seen(page, '[data-check="offline"][data-state="done"]'),
   );
   check(
     'et que ce navigateur sait contrôler un billet',
-    (await text(page, '[data-checks]')).includes('sait contrôler un billet'),
+    await seen(page, '[data-check="signatures"][data-state="done"]'),
   );
   await look(page, `${name}-2-pret`);
 
   await page.locator('[data-start]').click();
   await searchAndPick(page, 'zoe');
   check('le vert : le nom', (await text(page, '[data-verdict="enter"]')).includes('Zoé Petit'));
-  check('le vert : la table', (await text(page, '[data-seat]')) === 'Table 7, place 3');
+  check('le vert : la table', (await text(page, '[data-seat]')) === 'Table 7 · place 3');
   await look(page, `${name}-3-vert`);
   check(
     'le vert s’efface seul',
@@ -135,23 +154,26 @@ async function withoutCamera(name, browser) {
   await searchAndPick(page, 'ana');
   check(
     'sans réseau, le même billet est refusé avec son heure',
-    /Déjà entré.*À \d\d:\d\d, ici/u.test(await text(page, '[data-verdict="already_in"]')),
+    /Déjà entré.*\d\d:\d\d · ici/u.test(await text(page, '[data-verdict="already_in"]')),
   );
   await look(page, `${name}-4-rouge`);
   await page.locator('[data-dismiss]').click();
   await searchAndPick(page, 'bruno');
   await page.locator('[data-dismiss]').click();
   await page.locator('[data-walk-in]').click();
+  await page.locator('[data-walk-in]').click();
+  await page.locator('[data-undo]').click();
   await page.locator('[data-exit]').click();
   check(
-    'sans réseau, le compteur suit',
+    'sans réseau, le compteur suit, un comptage annulé compris',
     await until(async () => (await text(page, '[data-present] strong')) === '2'),
   );
   check(
     'sans réseau, l’écran le dit',
-    await until(async () => (await text(page, '[data-link]')).startsWith('Sans réseau')),
+    await until(async () => (await text(page, '[data-link]')).startsWith('Hors ligne')),
   );
   await look(page, `${name}-5-sans-reseau`);
+  await theScreens(page, name);
 
   // Le serveur s'arrête pour de bon : la coupure simulée de Playwright fait échouer
   // tout rechargement dans WebKit, même servi par le service worker.
@@ -172,7 +194,7 @@ async function withoutCamera(name, browser) {
   check('le réseau revenu, tout part', await until(() => state.passages.size === 4, 40_000));
   check(
     'une réponse perdue ne compte personne deux fois',
-    await until(async () => (await text(page, '[data-link]')) === 'À jour', 40_000),
+    await until(async () => (await text(page, '[data-link]')) === '', 40_000),
   );
   check('le compteur est juste', (await text(page, '[data-present] strong')) === '2');
 
@@ -234,7 +256,14 @@ async function withoutCamera(name, browser) {
     'l’accès de scan fini, le dépôt passe quand même',
     await until(() => state.passages.size === 5, 70_000),
   );
-  check('tout reçu, le téléphone est vide', await seen(page, '[data-all-received]', 40_000));
+  check('tout reçu, le bilan s’affiche', await seen(page, '[data-arrived]', 40_000));
+  check(
+    'le bilan compte les entrées et les refus',
+    (await text(page, '[data-entries]')) === '4' && (await text(page, '[data-refusals]')) === '2',
+  );
+  await look(page, `${name}-8-bilan`);
+  await page.locator('[data-close-recap]').click();
+  check('puis le téléphone est vide', await seen(page, '[data-all-received]'));
   check('hors séance, la version neuve est proposée', await seen(page, '[data-update]'));
   await page.locator('[data-update]').click();
   check(
@@ -303,6 +332,7 @@ async function withCamera(files) {
   door.state.withdrawnKids.push('k0');
   await page.locator('[data-start]').click();
   check('la caméra lit', await seen(page, '[data-camera-reading]'));
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, 'camera-0-viseur.png') });
   const verdicts = [];
   // Chaque verdict est relevé quand il paraît ; les rouges se ferment comme à la porte.
   const deadline = Date.now() + 75_000;
