@@ -1,7 +1,7 @@
 # Refonte du récap des factures
 
-> 🟡 **En cours.** Plan accepté par Hugo le 2027-01-01. Étapes 1 à 4 bâties sur `dev`, pas encore en
-> production.
+> 🟦 **Bâtie sur `dev`, pas encore en production.** Plan accepté par Hugo le 2027-01-01 ; ses cinq
+> étapes sont faites.
 
 # Partie 1 — En simple
 
@@ -26,7 +26,7 @@ maquettes dans `maquette/`. **Là où ils contredisent le tableau ci-dessous, c'
 2. ✅ **Filtres et sélection** : une ligne, le lot, le n° de facture, « Effacer », la barre de sélection.
 3. ✅ **Impayés** : menu « ⋯ », confirmation avec motif, retrait, historique. Une migration additive.
 4. ✅ **Mobile** : cartes par jour, pastilles, panneau bas.
-5. **Accessibilité** : clavier, focus, axe.
+5. ✅ **Accessibilité** : clavier, focus, axe.
 
 # Partie 2 — La technique
 
@@ -79,6 +79,21 @@ maquettes dans `maquette/`. **Là où ils contredisent le tableau ci-dessous, c'
 - L'export et les ventes aux particuliers sont repliés : leurs alertes repousseraient la liste.
 - Le bandeau sombre est celui de l'application : l'export n'y a pas d'icône, contrairement à la maquette.
 - Renoncer à déclarer une facture impayée ramène à son détail.
+
+## Accessibilité
+
+Mesuré avec axe (WCAG 2.2 A et AA, et bonnes pratiques) le 2027-01-01, sur la page, la sélection, la
+confirmation, l'historique et le panneau du téléphone.
+
+- **Il reste deux défauts, dans fold-ng** : le texte d'un `fold-callout` d'alerte contraste à 4,4 au lieu
+  de 4,5 (les pièces qui restent à exporter), et un panneau pose `role="dialog"` sur un `<aside>`, que
+  la norme n'admet pas.
+- Le focus revient au bouton « ⋯ », ou à la carte, quand le dernier panneau se ferme. Le menu le rend à
+  son bouton **avant** d'agir : fold retient l'élément actif à l'ouverture du panneau.
+- Pendant un geste, « ⋯ » porte `aria-busy` sans être désactivé : un bouton désactivé perd le focus.
+- Ce qu'un filtre laisse est annoncé (`role="status"`).
+- Une carte n'a pas d'`aria-label`, contrairement à la spec : son nom doit contenir son texte visible.
+- Non fait : un essai avec un vrai lecteur d'écran.
 
 ## Le bug de la spec (§ 9)
 

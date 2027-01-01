@@ -22,15 +22,15 @@
         @let state = badge(row);
         <li>
           <button
+            #card
             type="button"
             class="card"
             [class.is-selected]="selecting() && selected().has(row.invoiceId)"
             [attr.role]="selecting() ? 'checkbox' : null"
             [attr.aria-checked]="selecting() ? selected().has(row.invoiceId) : null"
-            [attr.aria-label]="label(row)"
             [attr.data-card]="row.invoiceId"
             [disabled]="selecting() && !row.documentAvailable"
-            (click)="tap(row)"
+            (click)="tap(row, card)"
           >
             @if (selecting()) {
               <span class="tick" aria-hidden="true">

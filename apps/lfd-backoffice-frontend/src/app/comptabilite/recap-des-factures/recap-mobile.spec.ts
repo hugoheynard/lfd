@@ -2,14 +2,7 @@ import type { InvoiceRecapRowView } from '@lfd/backoffice-contracts';
 import { describe, expect, it } from 'vitest';
 
 import { NO_FILTERS, NO_LOT } from './recap-filters';
-import {
-  activeChip,
-  byDay,
-  cardLabel,
-  FILTER_CHIPS,
-  filtersOfChip,
-  shortLine,
-} from './recap-mobile';
+import { activeChip, byDay, FILTER_CHIPS, filtersOfChip, shortLine } from './recap-mobile';
 
 /** Des instants seulement comparés entre eux. */
 function row(overrides: Partial<InvoiceRecapRowView> = {}): InvoiceRecapRowView {
@@ -55,10 +48,6 @@ describe('les mots d’une carte', () => {
     expect(shortLine(row({ number: 'AV-CRZ-2026-000003', kind: 'credit_note' }))).toBe(
       'Avoir n° 3',
     );
-  });
-
-  it('le nom accessible dit le client, le montant et l’état', () => {
-    expect(cardLabel(row({ clientName: 'Sherpa' }), 'Payée')).toMatch(/^Sherpa, 100,00.€, payée$/u);
   });
 });
 

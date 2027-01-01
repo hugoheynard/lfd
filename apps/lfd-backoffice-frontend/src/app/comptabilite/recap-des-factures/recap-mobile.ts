@@ -1,6 +1,5 @@
 import type { InvoiceRecapPaymentMeans, InvoiceRecapRowView } from '@lfd/backoffice-contracts';
 
-import { euros } from '../invoice-dossier-format';
 import { NO_FILTERS, type RecapFilters, recapTotalsOf } from './recap-filters';
 
 /** Le seuil de la maquette : au-dessous, des cartes et un panneau bas à la place du tableau. */
@@ -37,13 +36,6 @@ export function shortLine(row: InvoiceRecapRowView): string {
   return row.kind === 'credit_note'
     ? `Avoir ${number}`
     : `${number} · ${SHORT_MEANS[row.paymentMeans]}`;
-}
-
-/** Ce qu'un lecteur d'écran dit d'une carte : « Sherpa, 812,04 €, payée ». */
-export function cardLabel(row: InvoiceRecapRowView, state: string): string {
-  const client = row.clientName ?? row.legalName;
-  const told = row.settlement === 'not_applicable' ? 'avoir' : state.toLowerCase();
-  return `${client}, ${euros(row.totalTtcCents)}, ${told}`;
 }
 
 /** Une pastille de filtre : un moyen, ou les impayées. */

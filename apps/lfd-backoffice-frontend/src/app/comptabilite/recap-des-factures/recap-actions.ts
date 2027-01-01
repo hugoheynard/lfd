@@ -1,4 +1,12 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import {
+  afterNextRender,
+  computed,
+  DOCUMENT,
+  inject,
+  Injectable,
+  Injector,
+  signal,
+} from '@angular/core';
 import type { InvoiceRecapRowView } from '@lfd/backoffice-contracts';
 import { FoldPanelHostService } from 'fold-ng';
 
@@ -39,6 +47,8 @@ export class RecapActions {
   private readonly panels = inject(FoldPanelHostService);
   private readonly permissions = inject(PermissionsStore);
   private readonly intents = new GestureIntents();
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
 
   /** Sous 900 px : les panneaux s'ouvrent en bas. */
   readonly narrow = narrowViewport(RECAP_NARROW);
@@ -101,8 +111,24 @@ export class RecapActions {
     return complete;
   }
 
-  /** La pièce dans un panneau bas ; renoncer à la déclarer impayée y ramène. */
+  /**
+   * La pièce dans un panneau bas ; renoncer à la déclarer impayée y ramène. Le
+   * focus revient à la carte une fois le dernier panneau fermé : chacun ne sait
+   * le rendre qu'au précédent, qui n'existe plus.
+   */
   async openDetail(row: InvoiceRecapRowView): Promise<void> {
+    const card = this.document.activeElement;
+    await this.detail(row);
+    afterNextRender(
+      () => {
+        const lost = this.document.activeElement === this.document.body;
+        if (lost && card instanceof HTMLElement) card.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private async detail(row: InvoiceRecapRowView): Promise<void> {
     const data: RecapDetailData = { row, canDeclare: this.canDeclare() };
     const action = await this.panels.open<RecapDetailData, RecapDetailAction>(RecapDetailSheet, {
       data,
@@ -115,15 +141,15 @@ export class RecapActions {
       case 'history':
         return this.showHistory(row);
       case 'unpaid':
-        if (!(await this.declareUnpaid(row))) await this.openDetail(row);
+        if (!(await this.declareUnpaid(row))) await this.detail(row);
         return;
       default:
         return this.settle(row, action);
     }
   }
 
-  showHistory(row: InvoiceRecapRowView): void {
-    this.panels.open(RecapHistoryPanel, { data: { row } });
+  async showHistory(row: InvoiceRecapRowView): Promise<void> {
+    await this.panels.open(RecapHistoryPanel, { data: { row } }).closed;
   }
 
   /** « Impayée » passe par une confirmation et son motif ; les deux autres gestes partent aussitôt. */
@@ -132,6 +158,8 @@ export class RecapActions {
       await this.declareUnpaid(row);
       return;
     }
+    // Le bouton reste actif pendant le geste : c'est ici qu'un second clic s'arrête.
+    if (this.busy() !== null) return;
     const subject = `declare:${row.invoiceId}:${gesture}`;
     this.busy.set(row.invoiceId);
     try {

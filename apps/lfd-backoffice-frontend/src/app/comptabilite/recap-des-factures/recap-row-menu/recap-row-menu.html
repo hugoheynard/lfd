@@ -1,5 +1,7 @@
 <fold-dropdown placement="bottom-end" [ariaLabel]="label()">
+  <!-- `aria-busy`, pas `loading` : un bouton désactivé perdrait le focus pendant le geste. -->
   <button
+    #trigger
     foldPopoverTrigger="menu"
     foldButton
     type="button"
@@ -7,33 +9,33 @@
     emphasis="outline"
     intent="neutral"
     icon="more-vertical"
-    [loading]="busy()"
+    [attr.aria-busy]="busy()"
     [attr.aria-label]="label()"
     [attr.data-row-menu]="row().invoiceId"
   ></button>
   <fold-dropdown-item
     icon="download"
     [disabled]="!row().documentAvailable"
-    (selected)="download.emit()"
+    (selected)="choose('download')"
   >
     Télécharger le PDF
   </fold-dropdown-item>
-  <fold-dropdown-item icon="clock" (selected)="history.emit()">
+  <fold-dropdown-item icon="clock" (selected)="choose('history')">
     Voir l’historique
   </fold-dropdown-item>
   @switch (gesture()) {
     @case ('unpaid') {
-      <fold-dropdown-item icon="alert" tone="danger" (selected)="settle.emit('unpaid')">
+      <fold-dropdown-item icon="alert" tone="danger" (selected)="choose('unpaid')">
         Déclarer impayée…
       </fold-dropdown-item>
     }
     @case ('withdrawn') {
-      <fold-dropdown-item (selected)="settle.emit('withdrawn')">
+      <fold-dropdown-item (selected)="choose('withdrawn')">
         Annuler la déclaration d’impayé
       </fold-dropdown-item>
     }
     @case ('paid') {
-      <fold-dropdown-item icon="check" (selected)="settle.emit('paid')">
+      <fold-dropdown-item icon="check" (selected)="choose('paid')">
         Déclarer payée
       </fold-dropdown-item>
     }

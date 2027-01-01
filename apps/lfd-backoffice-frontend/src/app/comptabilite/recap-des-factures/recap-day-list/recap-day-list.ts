@@ -3,7 +3,7 @@ import type { InvoiceRecapRowView } from '@lfd/backoffice-contracts';
 import { FoldBadgeComponent, FoldButtonComponent, FoldIconComponent } from 'fold-ng';
 
 import { day, euros } from '../../invoice-dossier-format';
-import { byDay, cardLabel, shortLine } from '../recap-mobile';
+import { byDay, shortLine } from '../recap-mobile';
 import { settlementBadge } from '../recap-wording';
 
 /**
@@ -33,11 +33,9 @@ export class RecapDayList {
   protected readonly shortLine = shortLine;
   protected readonly badge = settlementBadge;
 
-  protected label(row: InvoiceRecapRowView): string {
-    return cardLabel(row, settlementBadge(row).label);
-  }
-
-  protected tap(row: InvoiceRecapRowView): void {
+  /** Safari ne donne pas le focus au bouton qu'on touche ; le panneau doit savoir où le rendre. */
+  protected tap(row: InvoiceRecapRowView, card: HTMLElement): void {
+    card.focus({ preventScroll: true });
     if (this.selecting()) this.toggleRow.emit(row);
     else this.openRow.emit(row);
   }

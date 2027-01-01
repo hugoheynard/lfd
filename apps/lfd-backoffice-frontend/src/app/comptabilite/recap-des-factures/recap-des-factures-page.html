@@ -29,9 +29,10 @@
   @if (narrow()) {
     @if (canExportLedger() || canReadRetailSales()) {
       <!-- Repliés : leurs alertes repousseraient la liste de plusieurs écrans. -->
-      <fold-disclosure>
+      <fold-disclosure [(open)]="accountingOpen">
         <span summary>Export comptable et ventes aux particuliers</span>
-        <div class="accounting">
+        <!-- Replié, fold le cache sans le sortir du parcours de Tab. -->
+        <div class="accounting" [inert]="!accountingOpen()">
           <ng-container [ngTemplateOutlet]="accounting" />
         </div>
       </fold-disclosure>
@@ -46,6 +47,11 @@
       (filtersChange)="setFilters($event)"
     />
   }
+
+  <!-- Filtrer change la liste plus bas : on dit ce qu'il en reste. -->
+  <p class="fold-visually-hidden" role="status" data-recap-status>
+    {{ firstLoad() || months.loading() ? '' : empty() ? emptyTitle() : caption() }}
+  </p>
 
   @if (firstLoad()) {
     <fold-loading message="Lecture des pièces émises…" />

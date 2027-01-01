@@ -159,6 +159,8 @@ export class RecapDesFacturesPage {
   );
   /** Sous 900 px, la même page en cartes : mêmes lectures, mêmes filtres, même sélection. */
   protected readonly narrow = this.actions.narrow;
+  /** Au téléphone : l'export et les ventes aux particuliers sont dépliés. */
+  protected readonly accountingOpen = signal(false);
   /** Le mode sélection du téléphone : toucher une carte la coche au lieu de l'ouvrir. */
   protected readonly selecting = signal(false);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());

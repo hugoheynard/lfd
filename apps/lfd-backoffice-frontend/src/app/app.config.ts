@@ -11,6 +11,7 @@ import {
   provideFoldCommonLabels,
   provideFoldDataTableLabels,
   provideFoldInlineConfirmLabels,
+  provideFoldPanelLabels,
   provideFoldToasts,
 } from 'fold-ng';
 
@@ -97,6 +98,8 @@ export const appConfig: ApplicationConfig = {
     // Le lien d'évitement et le nom du tiroir mobile de `fold-app-shell`
     // (fold 0.34.0) : leurs défauts sont anglais.
     provideFoldAppShellLabels({ skipLink: 'Aller au contenu', drawer: 'Menu' }),
+    // La croix de chaque panneau et dialogue, lue « Close » sinon.
+    provideFoldPanelLabels({ close: 'Fermer' }),
     // Les mots que `fold-data-table` dit aux lecteurs d'écran : ses défauts
     // sont anglais (« Select all », « Sort by … »), et chaque table du
     // back-office les annonçait ainsi.

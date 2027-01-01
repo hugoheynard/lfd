@@ -17,6 +17,7 @@ import { LedgerExportsService } from '../ledger-exports.service';
 import { RetailSalesService } from '../retail-sales.service';
 import { NO_FILTERS } from './recap-filters';
 import { RecapDesFacturesPage } from './recap-des-factures-page';
+import type { RecapRowMenu } from './recap-row-menu/recap-row-menu';
 
 /** Des jours seulement affichés ou comparés entre eux : aucun n'est comparé à l'horloge. */
 function row(overrides: Partial<InvoiceRecapRowView> & { invoiceId: string }): InvoiceRecapRowView {
@@ -209,6 +210,18 @@ describe('RecapDesFacturesPage — au téléphone', () => {
     );
   });
 
+  /** Régression : replié, le bloc laissait Tab entrer dans ses boutons invisibles. */
+  it('l’export replié sort du parcours du clavier', async () => {
+    phone();
+    const h = await render([RECENT]);
+    const accounting = h.page().querySelector<HTMLElement>('.accounting');
+
+    expect(accounting?.inert).toBe(true);
+    h.debug('fold-disclosure').triggerEventHandler('openChange', true);
+    await h.settle();
+    expect(accounting?.inert).toBe(false);
+  });
+
   it('« Impayées » filtre et s’écrit dans l’adresse', async () => {
     phone();
     const h = await render([RECENT]);
@@ -346,6 +359,39 @@ describe('RecapDesFacturesPage', () => {
     expect(
       [...(table?.querySelectorAll('button') ?? [])].map((b) => b.textContent.trim()),
     ).not.toContain('Déclarer impayée');
+  });
+
+  /** Régression : le panneau fermé, le focus tombait en haut de la page. */
+  it('une entrée du menu rend le focus à son bouton « ⋯ » avant d’agir', async () => {
+    const h = await render([RECENT]);
+    document.body.append(h.page());
+    let active: Element | null = null;
+    const menu = h.debug('app-recap-row-menu').componentInstance as RecapRowMenu;
+    menu.history.subscribe(() => {
+      active = document.activeElement;
+    });
+    const menus = h.page().querySelectorAll('app-recap-row-menu');
+    const first = menus[0];
+    [...(first?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])]
+      .find((item) => item.textContent.includes('historique'))
+      ?.click();
+
+    expect(active).toBe(first?.querySelector('[data-row-menu]'));
+    h.page().remove();
+  });
+
+  it('dit aux lecteurs d’écran ce qu’un filtre laisse', async () => {
+    const h = await render([RECENT]);
+    const status = (): string =>
+      h.page().querySelector('[data-recap-status]')?.textContent.trim() ?? '';
+    expect(status()).toContain('2 pièces');
+
+    h.debug('app-recap-filter-bar').triggerEventHandler('filtersChange', {
+      ...NO_FILTERS,
+      client: 'introuvable',
+    });
+    await h.settle();
+    expect(status()).toBe('Aucune facture avec ces filtres.');
   });
 
   it('retirer une déclaration : l’appel, la relecture, et l’état relu', async () => {
