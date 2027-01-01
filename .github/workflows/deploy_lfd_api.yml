@@ -62,6 +62,19 @@ jobs:
             exit 1
           fi
 
+      # 0 bis) Le jeton des portes machine. L'API ne refuse pas de démarrer sur
+      #    un jeton court — un oubli ne fait jamais tomber la production — donc
+      #    c'est ICI qu'il se voit. 32 caractères : ce que rend
+      #    `openssl rand -hex 16`, hors de portée d'un essai systématique.
+      - name: Vérifier le jeton machine
+        env:
+          RECOMPUTE_TOKEN: ${{ secrets.RECOMPUTE_TOKEN }}
+        run: |
+          if [ "${#RECOMPUTE_TOKEN}" -lt 32 ]; then
+            echo "::error::RECOMPUTE_TOKEN compte moins de 32 caractères (ou manque) — il garde les balayages de prélèvement, de facturation et de remboursement. En poser un neuf : openssl rand -hex 32, dans les secrets GitHub, puis relancer ce déploiement."
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Exiger la reprise des hotfix

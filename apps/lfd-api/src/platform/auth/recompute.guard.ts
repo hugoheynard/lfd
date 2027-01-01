@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+
 import {
   Injectable,
   UnauthorizedException,
@@ -26,8 +28,13 @@ interface RecomputeRequest {
  * Deux chemins, comme les autres gardes :
  * - **bypass de DÉVELOPPEMENT** (`adminDevBypass`, fail-closed en prod) : on saute
  *   la vérification — pour déclencher le recompute en local sans jeton.
- * - **prod** : compare l'en-tête au `RECOMPUTE_TOKEN`. Jeton non configuré ⇒
- *   **refus** (fail-closed : jamais d'endpoint batch grand ouvert).
+ * - **prod** : compare l'en-tête au `RECOMPUTE_TOKEN`, à temps constant. Jeton
+ *   non configuré ⇒ **refus** (fail-closed : jamais d'endpoint batch grand ouvert).
+ *
+ * Du dehors, l'en-tête n'arrive que vers `/admin/ops/*` : le Worker d'entrée le
+ * retire partout ailleurs (`container/edge-guard.ts`, `withScopedMachineToken`).
+ * Sa longueur minimale se contrôle au déploiement, avant tout build — pas ici :
+ * refuser de démarrer sur un jeton court ferait tomber la production.
  */
 @Injectable()
 export class RecomputeGuard implements CanActivate {
@@ -42,13 +49,26 @@ export class RecomputeGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<RecomputeRequest>();
     const expected = this.config.recomputeToken();
     const provided = headerValue(request.headers[RECOMPUTE_HEADER]);
-    if (expected === null || provided !== expected) {
+    if (expected === null || provided === undefined || !sameSecret(provided, expected)) {
       throw new UnauthorizedException("Jeton de recompute invalide ou manquant.");
     }
 
     attachActor({ type: "system", id: "recompute-cron" });
     return true;
   }
+}
+
+/**
+ * Compare deux secrets sans que la durée de la comparaison dise où ils
+ * diffèrent. Les empreintes ont toujours la même longueur : `timingSafeEqual`
+ * ne lève donc jamais, et la longueur du jeton attendu ne se lit pas non plus.
+ */
+function sameSecret(provided: string, expected: string): boolean {
+  return timingSafeEqual(digest(provided), digest(expected));
+}
+
+function digest(value: string): Buffer {
+  return createHash("sha256").update(value, "utf8").digest();
 }
 
 /**

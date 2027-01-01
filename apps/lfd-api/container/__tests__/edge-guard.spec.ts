@@ -1,7 +1,9 @@
 import {
   CLIENT_IP_HEADER,
+  MACHINE_TOKEN_HEADER,
   guardedFetch,
   trustedClientIp,
+  withScopedMachineToken,
   withTrustedClientIp,
 } from "../edge-guard";
 import type { RateLimiter } from "../edge-guard";
@@ -141,5 +143,87 @@ describe("guardedFetch — le câblage, pas seulement le helper", () => {
 
     expect(limited).toBe(false);
     expect(seen[0]?.headers.get(CLIENT_IP_HEADER)).toBeNull();
+  });
+});
+
+/**
+ * Le jeton machine ouvre les balayages d'argent (prélèvement, facturation,
+ * remboursements). Le cron les appelle sans passer par ce Worker : du dehors,
+ * le jeton ne doit atteindre que les contrôles d'exploitation.
+ */
+describe("withScopedMachineToken — le jeton machine ne passe du dehors que vers /admin/ops", () => {
+  function machineCall(path: string): Request {
+    return new Request(`https://api.test${path}`, {
+      method: "POST",
+      headers: { [MACHINE_TOKEN_HEADER]: "jeton", "x-autre": "gardé" },
+    });
+  }
+
+  it.each([
+    "/admin/ops/logs",
+    "/admin/ops/capabilities",
+    "/admin/ops/identity-check",
+    "/admin/ops/mail-check",
+    "/admin/ops/shelf-cache",
+  ])("garde le jeton vers %s", (path) => {
+    expect(withScopedMachineToken(machineCall(path)).headers.get(MACHINE_TOKEN_HEADER)).toBe(
+      "jeton",
+    );
+  });
+
+  it("garde le jeton quand la route d'exploitation porte une requête", () => {
+    const kept = withScopedMachineToken(machineCall("/admin/ops/logs?limit=50"));
+
+    expect(kept.headers.get(MACHINE_TOKEN_HEADER)).toBe("jeton");
+  });
+
+  it.each([
+    "/admin/accounting/collection/autopilot",
+    "/admin/accounting/monthly-invoices/autopilot",
+    "/admin/card-payments/sweep",
+    "/admin/card-payments/first-payments/replay",
+    "/admin/recompute",
+    "/admin/outbox/purge",
+  ])("retire le jeton vers %s", (path) => {
+    const scoped = withScopedMachineToken(machineCall(path));
+
+    expect(scoped.headers.has(MACHINE_TOKEN_HEADER)).toBe(false);
+    expect(scoped.headers.get("x-autre")).toBe("gardé");
+    expect(scoped.method).toBe("POST");
+  });
+
+  it.each([
+    "/admin/ops/../accounting/collection/autopilot",
+    "/admin/ops/%2e%2e/accounting/collection/autopilot",
+    "/admin/ops/..%2faccounting%2fcollection%2fautopilot",
+    "/admin/ops/logs/../../recompute",
+    "/Admin/Ops/logs",
+    "/admin/ops/logs/",
+    "/admin/ops/",
+    "/admin/opsx/logs",
+    "//admin/ops/logs",
+  ])("retire le jeton d'une forme détournée : %s", (path) => {
+    expect(withScopedMachineToken(machineCall(path)).headers.has(MACHINE_TOKEN_HEADER)).toBe(false);
+  });
+
+  it("ne touche pas une requête sans jeton", () => {
+    const plain = new Request("https://api.test/orders");
+
+    expect(withScopedMachineToken(plain)).toBe(plain);
+  });
+
+  it("guardedFetch transmet la requête sans le jeton, jamais l'originale", async () => {
+    let forwarded: Request | undefined;
+
+    await guardedFetch(
+      machineCall("/admin/accounting/collection/autopilot"),
+      ALWAYS_ALLOWS,
+      (request) => {
+        forwarded = request;
+        return Promise.resolve(new Response("ok"));
+      },
+    );
+
+    expect(forwarded?.headers.has(MACHINE_TOKEN_HEADER)).toBe(false);
   });
 });

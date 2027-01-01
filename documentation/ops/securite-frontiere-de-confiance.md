@@ -66,16 +66,16 @@ vœu, et personne ne le revérifie.
 Liste **fermée**, définie dans `packages/endpoints` (`PROD_CORS_ORIGINS`).
 Vérifiée en production, préflight par préflight — **rejouée le 2026-12-16** :
 
-| Origine                    | Verdict                                          |
-| -------------------------- | ------------------------------------------------ |
-| `lafoliecoffee.info`       | autorisée — la boutique, servie par la zone      |
-| `lfc-ecommerce.pages.dev`  | autorisée — le projet Pages de la boutique       |
-| `lfd-backoffice.com`       | autorisée — **le back-office**                   |
-| `lfd-backoffice.pages.dev` | autorisée — le projet Pages du back-office       |
-| `lfc-b2b-admin.pages.dev`  | autorisée — **héritée, morte au DNS, à retirer** |
-| `lfc-b2b.pages.dev`        | refusée — une build que rien ne met plus à jour  |
-| `lfc-b2b-eu7.pages.dev`    | refusée — ancienne boutique, morte au DNS        |
-| `evil.example`             | refusée                                          |
+| Origine                    | Verdict                                         |
+| -------------------------- | ----------------------------------------------- |
+| `lafoliecoffee.info`       | autorisée — la boutique, servie par la zone     |
+| `lfc-ecommerce.pages.dev`  | autorisée — le projet Pages de la boutique      |
+| `lfd-backoffice.com`       | autorisée — **le back-office**                  |
+| `lfd-backoffice.pages.dev` | autorisée — le projet Pages du back-office      |
+| `lfc-b2b-admin.pages.dev`  | autorisée — **retirée du code, à rejouer**      |
+| `lfc-b2b.pages.dev`        | refusée — une build que rien ne met plus à jour |
+| `lfc-b2b-eu7.pages.dev`    | refusée — ancienne boutique, morte au DNS       |
+| `evil.example`             | refusée                                         |
 
 🔴 **Le tableau nomme les origines réellement servies.** Une liste blanche qui
 en oublie une se lit encore comme juste, parce que tout marche — et le jour où
@@ -85,9 +85,19 @@ on la resserre, on retire la mauvaise ligne.
 production la refuse à partir du déploiement de l'API qui porte ce retrait :
 rejouer son préflight juste après.
 
-⚠️ `lfc-b2b-admin.pages.dev`, l'ancienne adresse du back-office, reste
-**autorisée** alors qu'elle ne résout plus : la retirer est un geste sur une
-frontière de sécurité, à décider pour lui-même.
+⚠️ `lfc-b2b-admin.pages.dev` (l'ancien back-office) et `lfc-pim.pages.dev`
+(l'ancien front du référentiel, absent de ce tableau alors qu'il était dans la
+liste) sont retirées de la liste (décidé par Hugo le 2027-01-01). Aucune des
+deux ne résolvait plus, et un nom de projet Pages libéré se reprend par
+n'importe quel compte Cloudflare : l'origine laissée là aurait été celle d'un
+inconnu, admise par l'API. La production les refuse à partir du déploiement de
+l'API qui porte ce retrait : rejouer leurs deux préflights juste après, et
+passer la ligne du tableau à « refusée ».
+
+🔴 **Le CORS n'est que la moitié du geste.** Auth0 n'est pas dans ce dépôt : si
+l'une de ces deux adresses figure encore dans les URL de rappel ou les origines
+web autorisées d'une application Auth0, elle s'y retire à la main — c'est là,
+et non au CORS, qu'une origine reprise obtiendrait un jeton.
 
 La dernière ligne compte autant que les autres : élargir une liste blanche sans
 vérifier qu'elle refuse toujours le reste, c'est se contenter d'un test qui ne
@@ -98,6 +108,11 @@ l'`Origin` reste celle du front, le backend décide, la passerelle relaie.
 
 ## 4. Ce que le mur ne tient pas
 
+- **Les fronts n'ont pas de politique de contenu complète.** La boutique et le
+  back-office refusent d'être encadrés et posent `nosniff`, `Referrer-Policy`
+  et `Permissions-Policy` (§ 6), mais rien ne restreint les scripts ni les
+  appels sortants : une injection de script lirait les jetons, qui vivent en
+  `localStorage`.
 - **Pas de WAF, pas de règles de rate limiting Cloudflare** : produits de zone,
   et le compte n'a aucune zone.
 - **La passerelle est un point unique de défaillance.** Elle est triviale et
@@ -130,3 +145,67 @@ curl -si https://lafoliecoffee.info/api/lfd/folie-event/public/events
 ```bash
 curl -si https://lafoliecoffee.info/api/lfd/folie-event/admin/events
 ```
+
+## 6. Les en-têtes des fronts
+
+La boutique et le back-office sont des fichiers statiques servis par Cloudflare
+Pages ; leurs en-têtes s'écrivent dans `public/_headers` de chaque application,
+et la passerelle relaie la réponse de Pages telle quelle.
+
+| En-tête                                                            | Ce qu'il empêche                                             |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'` | l'encadrement par un site tiers ; le déplacement de la base  |
+| `X-Frame-Options: DENY`                                            | le même encadrement, pour les navigateurs anciens            |
+| `X-Content-Type-Options: nosniff`                                  | un type deviné sur le contenu                                |
+| `Referrer-Policy: strict-origin-when-cross-origin`                 | un chemin porteur d'identifiant envoyé à un autre site       |
+| `Permissions-Policy`                                               | caméra, micro, position hors de ce que l'application utilise |
+
+L'aperçu de la boutique (`preview/public/_headers`) a sa propre politique : il
+est le seul à accepter un cadre, et seulement depuis le back-office.
+
+⚠️ **Écrits, pas encore vérifiés en production** (2027-01-01). Après le
+déploiement des deux fronts : `curl -sI` sur chacune des deux adresses, et
+ouvrir un panneau qui affiche un PDF dans le back-office.
+
+Ce qui reste à bâtir est la politique complète (`script-src`, `connect-src`,
+`img-src`, `frame-src`). Elle demande la liste des origines réellement chargées
+en production — API, Auth0, paiement, Sentry, médias, tuiles de carte — et
+s'essaie d'abord en `Content-Security-Policy-Report-Only` : une politique
+écrite de mémoire couperait la boutique.
+
+## 7. Le jeton machine
+
+Les tâches planifiées n'ont pas d'utilisateur connecté : elles présentent un
+secret partagé, `RECOMPUTE_TOKEN`, dans l'en-tête `x-lfc-recompute-token`, que
+`RecomputeGuard` compare à temps constant. Un seul secret garde toutes les
+routes machine, des purges aux balayages de prélèvement, de facturation et de
+remboursement.
+
+```mermaid
+flowchart LR
+    cron["Cron du Worker"] -->|"direct, avec le jeton"| api["Conteneur de l'API"]
+    ci["CI et runbook"] -->|"/admin/ops/* avec le jeton"| worker["Worker d'entrée"]
+    tiers["Tout autre appel du dehors"] -->|"jeton retiré"| worker
+    worker --> api
+```
+
+- **Le cron parle au conteneur sans passer par le Worker d'entrée**
+  (`postSweep`, `container/worker.ts`). C'est le seul appelant des balayages.
+- **Du dehors, le jeton n'atteint que `/admin/ops/*`** — les contrôles que la CI
+  et le runbook lancent après un déploiement (`logs`, `capabilities`,
+  `identity-check`, `mail-check`, `shelf-cache`). Partout ailleurs, le Worker
+  d'entrée retire l'en-tête (`withScopedMachineToken`, `container/edge-guard.ts`),
+  et la garde refuse. Un jeton volé ne déclenche donc ni prélèvement ni
+  remboursement depuis Internet.
+- **Sa longueur se contrôle au déploiement**, avant tout build : moins de 32
+  caractères arrête `deploy_lfd_api.yml`. L'API, elle, ne refuse pas de démarrer
+  sur un jeton court — un oubli ne fait jamais tomber la production.
+
+Ce que ça ne tient pas : le secret reste unique. Qui le détient lit encore les
+journaux d'erreurs et interroge l'existence d'une adresse par `/admin/ops/*`.
+Une route d'exploitation neuve se range sous `/admin/ops/` ; un balayage neuf,
+jamais.
+
+⚠️ **Écrit, pas encore vérifié en production** (2027-01-01). Après le
+déploiement de l'API : un `curl` avec le jeton sur `/admin/ops/capabilities`
+doit répondre, le même sur `/admin/outbox/purge` doit rendre 401.

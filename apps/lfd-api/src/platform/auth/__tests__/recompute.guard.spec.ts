@@ -47,6 +47,14 @@ describe("la porte machine-à-machine du recompute", () => {
     ).toThrow();
   });
 
+  it("refuse un jeton qui ne diffère que par sa longueur ou son dernier caractère", () => {
+    const guard = new RecomputeGuard(configStub("s3cr3t"));
+
+    for (const near of ["s3cr3", "s3cr3tt", "s3cr3T", ""]) {
+      expect(() => guard.canActivate(contextWith({ "x-lfc-recompute-token": near }))).toThrow();
+    }
+  });
+
   it("ne demande rien en bypass de développement", () => {
     const guard = new RecomputeGuard(configStub(null, true));
 

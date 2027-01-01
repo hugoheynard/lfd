@@ -1,5 +1,5 @@
 // Politique d'edge du Worker d'entrée : limiter par IP, puis réécrire l'en-tête
-// d'IP cliente avant de transmettre au container.
+// d'IP cliente et borner le jeton machine avant de transmettre au container.
 //
 // Isolé de `worker.ts` pour UNE raison : le rendre testable. `worker.ts` importe
 // `@cloudflare/containers` et déclare une classe Durable Object — l'importer
@@ -14,6 +14,43 @@
 
 /** L'en-tête que le backend NestJS lit pour identifier le client (throttler). */
 export const CLIENT_IP_HEADER = "x-lfc-client-ip";
+
+/** L'en-tête où une machine présente le jeton interne (`RecomputeGuard`). */
+export const MACHINE_TOKEN_HEADER = "x-lfc-recompute-token";
+
+/**
+ * Les seules routes machine qu'un appel du dehors atteint avec le jeton : les
+ * contrôles d'exploitation, que la CI et le runbook lancent après un
+ * déploiement (`/admin/ops/logs`, `capabilities`, `identity-check`,
+ * `mail-check`, `shelf-cache`).
+ *
+ * Un segment, en minuscules, sans rien d'encodé : Express ignore la casse et la
+ * barre finale, donc une forme que ce motif ne reconnaît pas perd son jeton —
+ * elle n'en gagne jamais un.
+ */
+const OPS_ROUTE = /^\/admin\/ops\/[a-z0-9-]+$/u;
+
+/**
+ * Retire le jeton machine d'une requête venue du dehors, sauf vers une route
+ * d'exploitation.
+ *
+ * Les balayages — prélèvement, facturation, remboursements, purges — ne sont
+ * appelés que par le cron, qui parle au conteneur sans passer par ce `fetch`
+ * (`postSweep` dans `worker.ts`). Un jeton qui arrive ici pour l'une de ces
+ * routes ne vient donc jamais de nous : sans lui, `RecomputeGuard` refuse, et
+ * un jeton volé ne déclenche plus rien depuis Internet.
+ */
+export function withScopedMachineToken(request: Request): Request {
+  if (!request.headers.has(MACHINE_TOKEN_HEADER)) {
+    return request;
+  }
+  if (OPS_ROUTE.test(new URL(request.url).pathname)) {
+    return request;
+  }
+  const headers = new Headers(request.headers);
+  headers.delete(MACHINE_TOKEN_HEADER);
+  return new Request(request, { headers });
+}
 
 /** Contrat minimal du binding Rate Limiting de Cloudflare. */
 export interface RateLimiter {
@@ -82,5 +119,5 @@ export async function guardedFetch(
       return tooManyRequests();
     }
   }
-  return forward(withTrustedClientIp(request));
+  return forward(withScopedMachineToken(withTrustedClientIp(request)));
 }
