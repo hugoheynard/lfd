@@ -21,6 +21,16 @@ export class ClosureNotLatestError extends BusinessError {
   }
 }
 
+/** La préparation a dépassé son délai : la transaction est annulée, rien n'est écrit. */
+export class ConstitutionInterruptedError extends BusinessError {
+  constructor() {
+    super(
+      "accounting.collection.constitution_interrupted",
+      "La préparation du lot a pris trop de temps et s'est arrêtée : rien n'a été enregistré, aucun avis n'est parti. Réessayer dans une minute ; si cela recommence, prévenir la technique.",
+    );
+  }
+}
+
 /** Aucun fichier prêt pour cette clôture : jamais préparé, ou déjà envoyé. */
 export class NoBatchToSendError extends BusinessError {
   constructor(readonly closesAt: Date) {

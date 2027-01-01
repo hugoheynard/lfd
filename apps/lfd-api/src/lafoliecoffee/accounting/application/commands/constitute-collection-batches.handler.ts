@@ -32,6 +32,7 @@ import {
 } from "../collection-constitution-ports.js";
 import { readAssembly, type ReadAssembly } from "../collection-constitution-support.js";
 import { noticesOf } from "../collection-notice-support.js";
+import { CONSTITUTION_TRANSACTION } from "../constitution-transaction.js";
 import { CREATED_IDS_REPLAY } from "../created-id-replay.js";
 import { ConstituteCollectionBatchesCommand } from "./constitute-collection-batches.command.js";
 import { unique } from "../unique-ids.js";
@@ -143,7 +144,7 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
       const batchIds = made.batches.map((batch) => batch.id);
       await seal(batchIds);
       return batchIds;
-    });
+    }, CONSTITUTION_TRANSACTION);
   }
 
   /** Les agrégats de cette constitution — fabriqués, rien d'écrit encore. */
@@ -214,10 +215,12 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
       if (notice.needsSending) {
         await this.writers.durable.publish(new CollectionNoticeQueuedFact(notice.id).durableFact());
       }
-      if (notice.kind !== "unchanged") {
-        await this.events.publishTraced(new CollectionNoticeEvent(notice, entity, at));
-      }
     }
+    await this.events.publishTracedAll(
+      notices
+        .filter((notice) => notice.kind !== "unchanged")
+        .map((notice) => new CollectionNoticeEvent(notice, entity, at)),
+    );
   }
 
   private async publish(
@@ -232,12 +235,12 @@ export class ConstituteCollectionBatchesHandler implements ICommandHandler<
         new CollectionBatchConstitutedEvent(batch, entity, at, excludedCount),
       );
     }
-    for (const { statement, batch, debtorName } of issued) {
-      const payer = { id: statement.toPersistence().payerCompanyId, name: debtorName };
-      await this.events.publishTraced(
-        new BillingStatementIssuedEvent(statement, batch, entity, payer, at),
-      );
-    }
+    await this.events.publishTracedAll(
+      issued.map(({ statement, batch, debtorName }) => {
+        const payer = { id: statement.toPersistence().payerCompanyId, name: debtorName };
+        return new BillingStatementIssuedEvent(statement, batch, entity, payer, at);
+      }),
+    );
   }
 }
 

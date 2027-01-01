@@ -7,7 +7,7 @@ import { Clock } from "../../../platform/time/clock.js";
 import { billableSinceWhere } from "./billable-order-criterion.js";
 import { orderCollectionColumns, toOrderCollectionState } from "./order-collection.mapper.js";
 
-/** Adaptateur d'écriture des états d'encaissement — un `upsert` par commande. */
+/** Adaptateur d'écriture des états d'encaissement : un lot s'écrit en une requête. */
 @Injectable()
 export class PrismaOrderCollectionRepository extends OrderCollectionRepository {
   constructor(
@@ -62,15 +62,35 @@ export class PrismaOrderCollectionRepository extends OrderCollectionRepository {
     return rows.map((row) => OrderCollection.rehydrate(toOrderCollectionState(row)));
   }
 
+  /**
+   * Une seule requête, quel que soit le nombre de bons : un lot de fin de mois
+   * en porte plus d'un millier, et un aller-retour par bon ferait expirer la
+   * transaction.
+   */
   async saveAll(collections: readonly OrderCollection[]): Promise<void> {
-    for (const collection of collections) {
-      const state = collection.toPersistence();
-      const columns = orderCollectionColumns(state);
-      await this.prisma.orderCollection.upsert({
-        where: { orderId: state.orderId },
-        create: { orderId: state.orderId, ...columns },
-        update: columns,
-      });
+    if (collections.length === 0) {
+      return;
     }
+    const rows = collections.map((collection) => {
+      const state = collection.toPersistence();
+      return { orderId: state.orderId, ...orderCollectionColumns(state) };
+    });
+    await this.prisma.$executeRaw`
+      INSERT INTO "public"."order_collection" ("order_id", "state", "batch_id", "line_rank",
+        "exclusion_reason", "amount_cents", "settled_note", "settled_by_staff_id",
+        "bank_transfer_id", "updated_at")
+      SELECT d."orderId", d."state"::"public"."OrderCollectionState", d."batchId", d."lineRank",
+             d."exclusionReason"::"public"."CollectionExclusionReason", d."amountCents",
+             d."settledNote", d."settledByStaffId", d."bankTransferId", d."updatedAt"
+      FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS d(
+        "orderId" text, "state" text, "batchId" text, "lineRank" int, "exclusionReason" text,
+        "amountCents" int, "settledNote" text, "settledByStaffId" text, "bankTransferId" text,
+        "updatedAt" timestamptz)
+      ON CONFLICT ("order_id") DO UPDATE
+      SET "state" = EXCLUDED."state", "batch_id" = EXCLUDED."batch_id",
+          "line_rank" = EXCLUDED."line_rank", "exclusion_reason" = EXCLUDED."exclusion_reason",
+          "amount_cents" = EXCLUDED."amount_cents", "settled_note" = EXCLUDED."settled_note",
+          "settled_by_staff_id" = EXCLUDED."settled_by_staff_id",
+          "bank_transfer_id" = EXCLUDED."bank_transfer_id", "updated_at" = EXCLUDED."updated_at"`;
   }
 }

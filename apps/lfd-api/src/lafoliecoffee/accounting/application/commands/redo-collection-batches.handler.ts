@@ -12,6 +12,7 @@ import { CollectionBatchLock } from "../../domain/ports/collection-batch-lock.js
 import { CollectionBatchRepository } from "../../domain/ports/collection-batch.repository.js";
 import { constitutedBatchIds } from "../closure-batch-ids.js";
 import { loadBatchOrFail } from "../collection-batch-support.js";
+import { CONSTITUTION_TRANSACTION } from "../constitution-transaction.js";
 import { CREATED_IDS_REPLAY } from "../created-id-replay.js";
 import { CancelCollectionBatchCommand } from "./cancel-collection-batch.command.js";
 import { ConstituteCollectionBatchesCommand } from "./constitute-collection-batches.command.js";
@@ -19,8 +20,6 @@ import { RedoCollectionBatchesCommand } from "./redo-collection-batches.command.
 
 /** Le nom stable du geste, dans le registre des intentions. */
 const REDO_GESTURE = "accounting.redo-collection-batches";
-/** Annuler puis préparer tient dans une transaction : plus longue que chacune seule. */
-const REDO_TIMEOUT_MS = 20_000;
 
 /**
  * **« Refaire le fichier »** (`plan-procedure-simplifiee.md`, § 2.4) : la sortie
@@ -57,14 +56,11 @@ export class RedoCollectionBatchesHandler implements ICommandHandler<
       },
       CREATED_IDS_REPLAY,
       (seal) =>
-        this.uow.run(
-          async () => {
-            const made = await this.redo(command);
-            await seal(made);
-            return made;
-          },
-          { timeoutMs: REDO_TIMEOUT_MS },
-        ),
+        this.uow.run(async () => {
+          const made = await this.redo(command);
+          await seal(made);
+          return made;
+        }, CONSTITUTION_TRANSACTION),
     );
   }
 

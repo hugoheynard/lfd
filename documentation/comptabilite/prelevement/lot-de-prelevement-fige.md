@@ -97,6 +97,11 @@ Routes `admin/accounting/collection` (`http/admin-collection-batches.controller.
 | Télécharger        | `POST batches/:id/file.xml`, `GET … audit.csv` | le fichier stocké (**écriture** exigée : IBAN en clair, A16) ; le CSV de contrôle (IBAN masqué)                                                               |
 | Réglée autrement   | `POST orders/:orderId/settle-otherwise`        | `due` ou `excluded` → `settled_otherwise`, avec une note                                                                                                      |
 
+La constitution tient dans UNE transaction, de 60 s au plus
+(`constitution-transaction.ts`) : elle relit sous verrou tous les bons de la
+période, et leurs états s'écrivent en une requête. Au-delà du délai, rien n'est
+enregistré et l'écran le dit (`ConstitutionInterruptedError`, 409).
+
 La constitution se fait aussi **toute seule** une fois par mois
 (`POST admin/accounting/collection/autopilot`, réglage de l'entité) : voir
 [`prelevement-automatique.md`](prelevement-automatique.md).
