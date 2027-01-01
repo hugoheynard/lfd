@@ -8,6 +8,17 @@ const SHARE_LABELS: Readonly<Record<InvoiceRecapShareKind, string>> = {
   credit_note: 'Avoir',
 };
 
+/** Au téléphone, deux colonnes : les libellés longs s'y coupent. */
+const COMPACT_LABELS: Readonly<Partial<Record<InvoiceRecapShareKind, string>>> = {
+  none: 'Sans mandat',
+  sepa_debit: 'SEPA',
+  card: 'Carte',
+};
+
+export function compactLabel(share: ShareBar): string {
+  return COMPACT_LABELS[share.kind] ?? share.label;
+}
+
 /** Une part de la répartition ; `percent` à `null` : pas de segment dans la barre. */
 export interface ShareBar {
   readonly kind: InvoiceRecapShareKind;

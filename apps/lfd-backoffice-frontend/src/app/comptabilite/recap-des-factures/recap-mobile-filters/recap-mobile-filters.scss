@@ -1,0 +1,20 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-sm);
+  min-width: 0;
+}
+
+/* Une seule ligne, qui défile : six pastilles empilées repousseraient la liste. */
+.chips {
+  display: flex;
+  gap: var(--fold-space-sm);
+  overflow-x: auto;
+  padding-block: var(--fold-space-xs);
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 44px;
+}

@@ -23,6 +23,8 @@ export class RecapPeriodBar {
   readonly scope = input.required<RecapScope>();
   readonly entity = input.required<string | null>();
   readonly entities = input.required<readonly InvoiceRecapEntityView[]>();
+  /** Au téléphone : des cibles de 44 px, et le mois au milieu. */
+  readonly touch = input(false);
   readonly scopeChange = output<RecapScope>();
   readonly entityChange = output<string | null>();
 

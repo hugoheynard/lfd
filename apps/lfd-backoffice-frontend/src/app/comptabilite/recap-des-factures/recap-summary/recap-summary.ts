@@ -3,7 +3,7 @@ import type { InvoiceRecapSummaryView } from '@lfd/backoffice-contracts';
 import { FoldCardComponent } from 'fold-ng';
 
 import { euros } from '../../invoice-dossier-format';
-import { piecesLine, settledShare, shareBars } from './recap-summary-wording';
+import { compactLabel, piecesLine, settledShare, shareBars } from './recap-summary-wording';
 
 /**
  * **Les chiffres du mois** : pièces, net, encaissé, impayé, et la répartition
@@ -18,8 +18,11 @@ import { piecesLine, settledShare, shareBars } from './recap-summary-wording';
 })
 export class RecapSummary {
   readonly summary = input.required<InvoiceRecapSummaryView>();
+  /** Au téléphone : le net en grand, puis les pièces et l'impayé sur une ligne. */
+  readonly compact = input(false);
 
   protected readonly euros = euros;
+  protected readonly compactLabel = compactLabel;
   protected readonly pieceCount = computed(
     () => this.summary().invoiceCount + this.summary().creditNoteCount,
   );

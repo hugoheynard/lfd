@@ -1,0 +1,27 @@
+<div class="filters" role="search" aria-label="Filtrer les factures">
+  <fold-input
+    ariaLabel="Rechercher"
+    placeholder="Client ou n° de facture"
+    leadingIcon="search"
+    size="lg"
+    clearable
+    [value]="filters().client"
+    (valueChange)="search($event)"
+  />
+  <div class="chips" role="group" aria-label="Filtres rapides">
+    @for (chip of chips; track chip.key) {
+      <button
+        foldButton
+        type="button"
+        shape="pill"
+        class="chip"
+        [emphasis]="active() === chip.key ? 'solid' : 'outline'"
+        [intent]="active() === chip.key ? 'primary' : 'neutral'"
+        [attr.aria-pressed]="active() === chip.key"
+        (click)="choose(chip)"
+      >
+        {{ chip.label }}
+      </button>
+    }
+  </div>
+</div>

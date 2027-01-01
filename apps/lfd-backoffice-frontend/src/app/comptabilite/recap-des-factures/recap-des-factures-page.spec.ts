@@ -8,7 +8,7 @@ import type {
   InvoiceRecapView,
   StaffPermission,
 } from '@lfd/backoffice-contracts';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionsStore } from '../../auth/permissions.store';
 import { IssuedInvoicesService } from '../issued-invoices.service';
@@ -185,6 +185,60 @@ async function render(
   const debug = (selector: string): DebugElement => fixture.debugElement.query(By.css(selector));
   return { page, debug, asked, archives, declared, reads, navigate, settle, click };
 }
+
+/** Un écran de téléphone : toute question de largeur répond oui. */
+function phone(): void {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}
+
+describe('RecapDesFacturesPage — au téléphone', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('des cartes groupées par jour, sans tableau, et les mêmes totaux', async () => {
+    phone();
+    const h = await render([RECENT]);
+
+    expect(h.page().querySelector('fold-data-table')).toBeNull();
+    expect(h.page().querySelectorAll('[data-card]')).toHaveLength(2);
+    expect(h.page().querySelector('[data-recap-total="mobile"]')?.textContent).toContain(
+      '2 pièces',
+    );
+  });
+
+  it('« Impayées » filtre et s’écrit dans l’adresse', async () => {
+    phone();
+    const h = await render([RECENT]);
+    await h.click('Impayées');
+
+    expect(h.page().querySelectorAll('[data-card]')).toHaveLength(1);
+    expect(h.navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ etat: 'unpaid' }) as unknown,
+      }),
+    );
+  });
+
+  it('en mode sélection, toucher coche ; « Terminé » vide la sélection', async () => {
+    phone();
+    const h = await render([RECENT]);
+    await h.click('Sélectionner');
+    h.page().querySelector<HTMLButtonElement>('[data-card="a"]')?.click();
+    await h.settle();
+
+    expect(h.page().querySelector('[data-card="a"]')?.getAttribute('aria-checked')).toBe('true');
+    expect(h.page().querySelector('app-recap-mobile-selection')?.textContent).toContain(
+      '1 sélectionnée',
+    );
+
+    await h.click('Terminé');
+    expect(h.page().querySelector('app-recap-mobile-selection')).toBeNull();
+  });
+});
 
 describe('RecapDesFacturesPage', () => {
   it('b2b_accounting seul voit le récap, sans la barre d’export VE3 (route Finance seule)', async () => {

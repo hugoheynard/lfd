@@ -1,35 +1,48 @@
 <fold-card>
   <div class="summary" data-recap-summary>
-    <dl class="figures">
-      <div class="figure">
-        <dt>Pièces émises</dt>
-        <dd class="value">{{ pieceCount() }}</dd>
-        <dd class="note">{{ pieces() }}</dd>
+    @if (compact()) {
+      <div class="headline">
+        <span class="note">Net TTC</span>
+        <strong class="net">{{ euros(summary().netTtcCents) }}</strong>
+        <span class="facts">
+          <span>{{ pieces() }}</span>
+          <span [class.is-unpaid]="summary().unpaidCount > 0">
+            Impayé {{ euros(summary().unpaidTtcCents) }}
+          </span>
+        </span>
       </div>
-      <div class="figure">
-        <dt>Net TTC</dt>
-        <dd class="value">{{ euros(summary().netTtcCents) }}</dd>
-        <dd class="note">factures moins avoirs</dd>
-      </div>
-      <div class="figure">
-        <dt>Encaissé ou à l’échéance</dt>
-        <dd class="value">{{ euros(summary().settledTtcCents) }}</dd>
-        @if (settled(); as share) {
-          <dd class="note is-settled">{{ share }}</dd>
-        }
-      </div>
-      <div class="figure">
-        <dt>Impayé</dt>
-        <dd
-          class="value"
-          [class.is-unpaid]="summary().unpaidCount > 0"
-          [class.is-none]="summary().unpaidCount === 0"
-        >
-          {{ euros(summary().unpaidTtcCents) }}
-        </dd>
-        <dd class="note">{{ unpaid() }}</dd>
-      </div>
-    </dl>
+    } @else {
+      <dl class="figures">
+        <div class="figure">
+          <dt>Pièces émises</dt>
+          <dd class="value">{{ pieceCount() }}</dd>
+          <dd class="note">{{ pieces() }}</dd>
+        </div>
+        <div class="figure">
+          <dt>Net TTC</dt>
+          <dd class="value">{{ euros(summary().netTtcCents) }}</dd>
+          <dd class="note">factures moins avoirs</dd>
+        </div>
+        <div class="figure">
+          <dt>Encaissé ou à l’échéance</dt>
+          <dd class="value">{{ euros(summary().settledTtcCents) }}</dd>
+          @if (settled(); as share) {
+            <dd class="note is-settled">{{ share }}</dd>
+          }
+        </div>
+        <div class="figure">
+          <dt>Impayé</dt>
+          <dd
+            class="value"
+            [class.is-unpaid]="summary().unpaidCount > 0"
+            [class.is-none]="summary().unpaidCount === 0"
+          >
+            {{ euros(summary().unpaidTtcCents) }}
+          </dd>
+          <dd class="note">{{ unpaid() }}</dd>
+        </div>
+      </dl>
+    }
 
     @if (shares().length > 0) {
       <div class="shares">
@@ -45,11 +58,14 @@
             }
           </div>
         }
-        <ul class="legend">
+        <ul class="legend" [class.is-compact]="compact()">
           @for (share of shares(); track share.kind) {
             <li>
               <span class="dot" aria-hidden="true" [attr.data-kind]="share.kind"></span>
-              {{ share.label }} <strong>{{ euros(share.cents) }}</strong>
+              {{ compact() ? compactLabel(share) : share.label }}
+              @if (!compact() || share.percent === null) {
+                <strong>{{ euros(share.cents) }}</strong>
+              }
               @if (share.percent !== null) {
                 <span class="note">{{ share.percent }}</span>
               }

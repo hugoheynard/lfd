@@ -17,3 +17,21 @@
   text-align: center;
   font-weight: var(--fold-weight-semibold);
 }
+
+.is-touch {
+  align-items: center;
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .stepper {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .month {
+    min-width: 0;
+  }
+}

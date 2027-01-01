@@ -1,0 +1,7 @@
+<span class="summary" aria-live="polite">
+  <strong>{{ label() }}</strong>
+  <span class="amount">{{ euros(netTtcCents()) }}</span>
+</span>
+<button foldButton type="button" size="lg" [loading]="busy()" (click)="download.emit()">
+  Télécharger les PDF
+</button>

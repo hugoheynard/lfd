@@ -1,0 +1,57 @@
+<div class="head">
+  <span class="total" data-recap-total="mobile">{{ total() }}</span>
+  <button
+    foldButton
+    type="button"
+    emphasis="soft"
+    [attr.aria-pressed]="selecting()"
+    (click)="selectingChange.emit(!selecting())"
+  >
+    {{ selecting() ? 'Terminé' : 'Sélectionner' }}
+  </button>
+</div>
+
+@for (group of groups(); track group.day) {
+  <section class="group" [attr.aria-label]="day(group.day)">
+    <p class="day">
+      <span>{{ day(group.day) }}</span>
+      <span>{{ euros(group.netTtcCents) }}</span>
+    </p>
+    <ul class="cards">
+      @for (row of group.rows; track row.invoiceId) {
+        @let state = badge(row);
+        <li>
+          <button
+            type="button"
+            class="card"
+            [class.is-selected]="selecting() && selected().has(row.invoiceId)"
+            [attr.role]="selecting() ? 'checkbox' : null"
+            [attr.aria-checked]="selecting() ? selected().has(row.invoiceId) : null"
+            [attr.aria-label]="label(row)"
+            [attr.data-card]="row.invoiceId"
+            [disabled]="selecting() && !row.documentAvailable"
+            (click)="tap(row)"
+          >
+            @if (selecting()) {
+              <span class="tick" aria-hidden="true">
+                @if (selected().has(row.invoiceId)) {
+                  <fold-icon name="check" [size]="14" />
+                }
+              </span>
+            }
+            <span class="body">
+              <span class="line">
+                <strong class="client">{{ row.clientName ?? row.legalName }}</strong>
+                <strong class="amount">{{ euros(row.totalTtcCents) }}</strong>
+              </span>
+              <span class="line">
+                <span class="short">{{ shortLine(row) }}</span>
+                <fold-badge [variant]="state.variant" [content]="state.label" />
+              </span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}

@@ -1,0 +1,129 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.head,
+.day,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-sm);
+}
+
+.head button {
+  min-height: 44px;
+}
+
+.total,
+.day,
+.short {
+  color: var(--fold-color-text-muted);
+}
+
+.total {
+  font-size: var(--fold-text-md);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+}
+
+.day {
+  margin: 0;
+  font-size: var(--fold-text-sm);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.cards {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
+  background: var(--fold-color-surface-card);
+
+  li + li {
+    border-block-start: 1px solid var(--fold-color-border-subtle);
+  }
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-md);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--fold-space-md) var(--fold-space-lg);
+  border: 0;
+  background: none;
+  color: var(--fold-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &.is-selected {
+    background: var(--fold-color-primary-surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fold-color-primary);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    color: var(--fold-color-text-muted);
+    cursor: not-allowed;
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--fold-space-xs);
+  min-width: 0;
+}
+
+.client,
+.short {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client,
+.amount {
+  font-size: var(--fold-text-base);
+  font-weight: var(--fold-weight-semibold);
+}
+
+.amount {
+  flex: none;
+}
+
+.short {
+  font-size: var(--fold-text-md);
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--fold-color-border-field);
+  border-radius: var(--fold-radius-xs);
+
+  .is-selected & {
+    border-color: var(--fold-color-primary);
+    background: var(--fold-color-primary);
+    color: var(--fold-color-on-primary);
+  }
+}

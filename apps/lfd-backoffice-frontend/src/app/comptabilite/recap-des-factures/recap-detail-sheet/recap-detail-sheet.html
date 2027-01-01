@@ -1,0 +1,84 @@
+<fold-panel-header [title]="client()" [subtitle]="row().legalName" />
+
+<fold-panel-body>
+  <div class="sheet">
+    <p class="amount">
+      <strong>{{ euros(row().totalTtcCents) }}</strong>
+      <fold-badge [variant]="badge().variant" [content]="badge().label" />
+    </p>
+    <dl class="facts">
+      @for (fact of facts(); track fact.label) {
+        <dt>{{ fact.label }}</dt>
+        <dd>{{ fact.value }}</dd>
+      }
+    </dl>
+    <div class="actions">
+      <button
+        foldButton
+        type="button"
+        size="lg"
+        block
+        emphasis="outline"
+        icon="download"
+        [disabled]="!row().documentAvailable"
+        (click)="act('download')"
+      >
+        {{ row().documentAvailable ? 'Télécharger le PDF' : 'PDF pas encore produit' }}
+      </button>
+      <button
+        foldButton
+        type="button"
+        size="lg"
+        block
+        emphasis="outline"
+        intent="neutral"
+        icon="clock"
+        (click)="act('history')"
+      >
+        Voir l’historique
+      </button>
+      @switch (gesture()) {
+        @case ('unpaid') {
+          <button
+            foldButton
+            type="button"
+            size="lg"
+            block
+            emphasis="outline"
+            intent="danger"
+            icon="alert"
+            (click)="act('unpaid')"
+          >
+            Déclarer impayée
+          </button>
+        }
+        @case ('withdrawn') {
+          <button
+            foldButton
+            type="button"
+            size="lg"
+            block
+            emphasis="outline"
+            intent="neutral"
+            (click)="act('withdrawn')"
+          >
+            Annuler la déclaration d’impayé
+          </button>
+        }
+        @case ('paid') {
+          <button
+            foldButton
+            type="button"
+            size="lg"
+            block
+            emphasis="outline"
+            icon="check"
+            (click)="act('paid')"
+          >
+            Déclarer payée
+          </button>
+        }
+      }
+    </div>
+  </div>
+</fold-panel-body>

@@ -5,6 +5,7 @@
   </p>
   <app-recap-period-bar
     pageActions
+    [touch]="narrow()"
     [scope]="months.scope()"
     [entity]="months.entity()"
     [entities]="months.entities()"
@@ -13,22 +14,38 @@
   />
 
   @if (months.summary(); as summary) {
-    <app-recap-summary [summary]="summary" />
+    <app-recap-summary [summary]="summary" [compact]="narrow()" />
   }
 
-  @if (canExportLedger()) {
-    <app-ledger-export-bar (generated)="retailSalesPanel()?.load()" />
-  }
-  @if (canReadRetailSales()) {
-    <app-retail-sales-panel (changed)="ledgerExportBar()?.load()" />
-  }
+  <ng-template #accounting>
+    @if (canExportLedger()) {
+      <app-ledger-export-bar (generated)="retailSalesPanel()?.load()" />
+    }
+    @if (canReadRetailSales()) {
+      <app-retail-sales-panel (changed)="ledgerExportBar()?.load()" />
+    }
+  </ng-template>
 
-  <app-recap-filter-bar
-    [filters]="filters()"
-    [lots]="lots()"
-    [bounds]="monthBounds()"
-    (filtersChange)="setFilters($event)"
-  />
+  @if (narrow()) {
+    @if (canExportLedger() || canReadRetailSales()) {
+      <!-- Repliés : leurs alertes repousseraient la liste de plusieurs écrans. -->
+      <fold-disclosure>
+        <span summary>Export comptable et ventes aux particuliers</span>
+        <div class="accounting">
+          <ng-container [ngTemplateOutlet]="accounting" />
+        </div>
+      </fold-disclosure>
+    }
+    <app-recap-mobile-filters [filters]="filters()" (filtersChange)="setFilters($event)" />
+  } @else {
+    <ng-container [ngTemplateOutlet]="accounting" />
+    <app-recap-filter-bar
+      [filters]="filters()"
+      [lots]="lots()"
+      [bounds]="monthBounds()"
+      (filtersChange)="setFilters($event)"
+    />
+  }
 
   @if (firstLoad()) {
     <fold-loading message="Lecture des pièces émises…" />
@@ -45,6 +62,16 @@
       <fold-empty-state [title]="emptyTitle()">
         <fold-icon empty-icon name="receipt" />
       </fold-empty-state>
+    } @else if (narrow()) {
+      <app-recap-day-list
+        [rows]="rows()"
+        [total]="total().pieces + ' · ' + total().net"
+        [selecting]="selecting()"
+        [selected]="selected()"
+        (openRow)="actions.openDetail($event)"
+        (toggleRow)="toggle($event, !isSelected($event))"
+        (selectingChange)="setSelecting($event)"
+      />
     } @else {
       <fold-card>
         <fold-data-table
@@ -63,7 +90,7 @@
             [count]="selection().count"
             [netTtcCents]="selection().netTtcCents"
             [selectable]="selectableCount()"
-            [busy]="busy() === 'zip'"
+            [busy]="actions.busy() === 'zip'"
             (pick)="quickPick($event)"
             (download)="downloadSelection()"
           />
@@ -96,11 +123,11 @@
                   size="sm"
                   icon="download"
                   [emphasis]="of(row).downloads.length > 0 ? 'soft' : 'outline'"
-                  [disabled]="busy() === of(row).invoiceId"
+                  [disabled]="actions.busy() === of(row).invoiceId"
                   [attr.aria-label]="downloadLabel(of(row))"
                   [attr.title]="downloadLabel(of(row))"
                   [attr.data-download]="of(row).invoiceId"
-                  (click)="download(of(row))"
+                  (click)="actions.download(of(row))"
                 ></button>
               } @else {
                 <span class="secondary">PDF pas encore produit</span>
@@ -118,11 +145,11 @@
           <ng-template foldCell="actions" let-row>
             <app-recap-row-menu
               [row]="of(row)"
-              [canDeclare]="canDeclare()"
-              [busy]="busy() === of(row).invoiceId"
-              (download)="download(of(row))"
-              (history)="showHistory(of(row))"
-              (settle)="settle(of(row), $event)"
+              [canDeclare]="actions.canDeclare()"
+              [busy]="actions.busy() === of(row).invoiceId"
+              (download)="actions.download(of(row))"
+              (history)="actions.showHistory(of(row))"
+              (settle)="actions.settle(of(row), $event)"
             />
           </ng-template>
           <ng-template foldCell="payment" let-row>
@@ -167,6 +194,15 @@
           Charger plus
         </button>
       </div>
+    }
+
+    @if (narrow() && selection().count > 0) {
+      <app-recap-mobile-selection
+        [count]="selection().count"
+        [netTtcCents]="selection().netTtcCents"
+        [busy]="actions.busy() === 'zip'"
+        (download)="downloadSelection()"
+      />
     }
   }
 </fold-page-layout>

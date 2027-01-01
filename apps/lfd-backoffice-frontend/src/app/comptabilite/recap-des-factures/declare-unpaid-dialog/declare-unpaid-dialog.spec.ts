@@ -27,7 +27,7 @@ const ROW: InvoiceRecapRowView = {
 };
 
 /** `failures` : combien de premiers envois le serveur refuse. */
-async function open(failures = 0) {
+async function open(failures = 0, touch = false) {
   const sent: { body: unknown; key: string }[] = [];
   const close = vi.fn();
   TestBed.configureTestingModule({
@@ -45,7 +45,7 @@ async function open(failures = 0) {
     ],
   });
   const fixture = TestBed.createComponent(DeclareUnpaidDialog);
-  fixture.componentRef.setInput('data', { row: ROW });
+  fixture.componentRef.setInput('data', { row: ROW, touch });
   await fixture.whenStable();
   const page = fixture.nativeElement as HTMLElement;
   const click = async (selector: string): Promise<void> => {
@@ -87,5 +87,19 @@ describe('DeclareUnpaidDialog', () => {
     expect(d.sent[1]?.key).toBe(d.sent[0]?.key);
     expect(d.sent[2]?.key).not.toBe(d.sent[0]?.key);
     expect(d.close).toHaveBeenCalledWith(true);
+  });
+
+  it('au téléphone, les motifs sont quatre choix visibles', async () => {
+    const d = await open(0, true);
+    const cards = [...d.page.querySelectorAll<HTMLElement>('[role="radio"]')];
+    expect(cards.map((card) => card.textContent.trim())).toEqual([
+      'Rejet bancaire',
+      'Client injoignable',
+      'Litige sur la livraison',
+      'Autre',
+    ]);
+    cards[1]?.click();
+    await d.click('[data-declare-unpaid]');
+    expect(d.sent[0]?.body).toEqual({ state: 'unpaid', reason: 'client_unreachable' });
   });
 });

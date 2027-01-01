@@ -1,6 +1,6 @@
 # Refonte du récap des factures
 
-> 🟡 **En cours.** Plan accepté par Hugo le 2027-01-01. Étapes 1 à 3 bâties sur `dev`, pas encore en
+> 🟡 **En cours.** Plan accepté par Hugo le 2027-01-01. Étapes 1 à 4 bâties sur `dev`, pas encore en
 > production.
 
 # Partie 1 — En simple
@@ -25,7 +25,7 @@ maquettes dans `maquette/`. **Là où ils contredisent le tableau ci-dessous, c'
 1. ✅ **Structure et données** : chiffres et entités servis, période, tableau, total.
 2. ✅ **Filtres et sélection** : une ligne, le lot, le n° de facture, « Effacer », la barre de sélection.
 3. ✅ **Impayés** : menu « ⋯ », confirmation avec motif, retrait, historique. Une migration additive.
-4. **Mobile** : cartes par jour, pastilles, panneau bas.
+4. ✅ **Mobile** : cartes par jour, pastilles, panneau bas.
 5. **Accessibilité** : clavier, focus, axe.
 
 # Partie 2 — La technique
@@ -69,6 +69,16 @@ maquettes dans `maquette/`. **Là où ils contredisent le tableau ci-dessous, c'
 - **Au déploiement** : une API d'avant lit `withdrawn` comme « payée », et un écran d'avant l'affiche
   « Déclarée payée ». L'API et l'écran se déploient ensemble. Le retour arrière est dans
   `apps/lfd-api/prisma/rollback/20270106100000_le_motif_et_le_retrait_d_un_impaye.sql`.
+
+## Au téléphone
+
+- Sous 900 px (`RECAP_NARROW`), la même page change de mise en page : mêmes lectures, mêmes filtres,
+  même sélection. Les cartes sont groupées par jour d'émission.
+- Une pastille remplace tous les filtres, sauf la recherche. Un lot ou des dates venus d'un lien restent
+  appliqués, et n'allument aucune pastille ; « Toutes » les retire.
+- L'export et les ventes aux particuliers sont repliés : leurs alertes repousseraient la liste.
+- Le bandeau sombre est celui de l'application : l'export n'y a pas d'icône, contrairement à la maquette.
+- Renoncer à déclarer une facture impayée ramène à son détail.
 
 ## Le bug de la spec (§ 9)
 

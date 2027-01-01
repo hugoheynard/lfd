@@ -9,13 +9,30 @@
       <strong>{{ summary() }}</strong
       >. La facture passera en impayé et la déclaration sera inscrite à l’historique.
     </p>
-    <fold-listbox
-      label="Motif"
-      [options]="motives"
-      [value]="motive()"
-      [disabled]="saving()"
-      (selectionChange)="motive.set($event)"
-    />
+    @if (data().touch === true) {
+      <!-- Écrites une à une : le groupe lit la valeur d'une carte avant qu'un `@for` ne l'ait
+           posée, et lève (fold-ng 0.42, vérifié le 2027-01-01). -->
+      <fold-choice-group
+        label="Motif"
+        [columns]="1"
+        [value]="motive()"
+        [disabled]="saving()"
+        (valueChange)="choose($event)"
+      >
+        <fold-choice-card value="bank_rejection" title="Rejet bancaire" />
+        <fold-choice-card value="client_unreachable" title="Client injoignable" />
+        <fold-choice-card value="delivery_dispute" title="Litige sur la livraison" />
+        <fold-choice-card value="other" title="Autre" />
+      </fold-choice-group>
+    } @else {
+      <fold-listbox
+        label="Motif"
+        [options]="motives"
+        [value]="motive()"
+        [disabled]="saving()"
+        (selectionChange)="motive.set($event)"
+      />
+    }
   </div>
 </fold-panel-body>
 

@@ -4,6 +4,8 @@ import { httpErrorMessage } from '@lfd/endpoints';
 import {
   FoldButtonComponent,
   FoldCalloutComponent,
+  FoldChoiceCardComponent,
+  FoldChoiceGroupComponent,
   FoldListboxComponent,
   FoldPanelBodyComponent,
   type FoldPanelDefaults,
@@ -20,6 +22,8 @@ import { MOTIVE_OPTIONS } from '../recap-gestures';
 /** La pièce à déclarer. */
 export interface DeclareUnpaidData {
   readonly row: InvoiceRecapRowView;
+  /** Au téléphone : les motifs en gros choix, tous visibles, au lieu d'une liste à ouvrir. */
+  readonly touch?: boolean;
 }
 
 /**
@@ -32,6 +36,8 @@ export interface DeclareUnpaidData {
   imports: [
     FoldButtonComponent,
     FoldCalloutComponent,
+    FoldChoiceCardComponent,
+    FoldChoiceGroupComponent,
     FoldListboxComponent,
     FoldPanelBodyComponent,
     FoldPanelFooterComponent,
@@ -58,6 +64,12 @@ export class DeclareUnpaidDialog {
     const { clientName, legalName, totalTtcCents } = this.data().row;
     return `${clientName ?? legalName} · ${euros(totalTtcCents)}`;
   });
+
+  /** Le groupe de choix ne rend qu'un texte : on y retrouve le motif. */
+  protected choose(value: string | null): void {
+    const option = MOTIVE_OPTIONS.find((known) => known.value === value);
+    if (option !== undefined) this.motive.set(option.value);
+  }
 
   protected async submit(): Promise<void> {
     if (this.saving()) return;

@@ -1,0 +1,30 @@
+:host {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+  padding: var(--fold-space-md) var(--fold-space-lg);
+  padding-block-end: calc(var(--fold-space-md) + env(safe-area-inset-bottom));
+  border: 1px solid var(--fold-color-border);
+  border-radius: var(--fold-radius-md);
+  background: var(--fold-color-surface-card);
+  box-shadow: var(--fold-shadow-md);
+}
+
+:host button {
+  min-height: 44px;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount {
+  color: var(--fold-color-text-muted);
+  font-size: var(--fold-text-md);
+}
