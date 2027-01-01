@@ -78,8 +78,8 @@ export class GuestRow {
     const link = this.link();
     return link === null
       ? null
-      : `Voici votre page personnelle pour ${this.evening()}. Elle est à vous seul, ne la ` +
-          `partagez pas : ${this.origin}/convive#${link}`;
+      : `Voici ta page personnelle pour ${this.evening()}. Elle est à toi, ne la ` +
+          `partage pas : ${this.origin}/convive#${link}`;
   });
 
   protected start(mode: Naming): void {

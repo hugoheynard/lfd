@@ -5,7 +5,6 @@
   } @else if (token(); as access) {
     @if (view(); as mine) {
       <p>Au nom de {{ mine.holderName }}</p>
-      <app-entry-rules [minimumAge]="mine.minimumAge" [conditions]="mine.entryConditions" />
       @for (ticket of mine.tickets; track ticket.id) {
         <app-ticket-card
           [ticket]="ticket"
@@ -16,6 +15,7 @@
       } @empty {
         <fold-callout>Aucun billet pour ce lien.</fold-callout>
       }
+      <app-entry-rules [minimumAge]="mine.minimumAge" [conditions]="mine.entryConditions" />
       <app-table-section [token]="access" [tickets]="mine.tickets" />
       @if (hasPaid()) {
         <div class="invoice">
@@ -47,7 +47,7 @@
     }
   } @else {
     <fold-callout data-no-link>
-      Ouvrez le lien reçu par e-mail, en entier : c’est lui qui affiche vos billets.
+      Ouvre le lien reçu par e-mail, en entier : c’est lui qui affiche tes billets.
     </fold-callout>
     <a routerLink="/billets/retrouver">Je ne retrouve pas mon e-mail</a>
   }

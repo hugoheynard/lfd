@@ -10,6 +10,17 @@ const MINUTE_S = 60;
 @Component({
   selector: 'app-countdown',
   template: `<span role="timer">{{ label() }}</span>`,
+  styles: `
+    span {
+      display: inline-block;
+      padding: var(--fold-space-xs) var(--fold-space-md);
+      border-radius: var(--fold-radius-pill);
+      background: var(--site-highlight);
+      color: var(--site-on-highlight);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--fold-weight-extrabold);
+    }
+  `,
 })
 export class Countdown {
   /** L'heure de la lecture, puis l'échéance, toutes deux de l'API. */

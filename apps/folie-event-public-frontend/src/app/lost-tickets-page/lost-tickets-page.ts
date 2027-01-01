@@ -16,13 +16,14 @@ import { PublicApi } from '../shared/public-api';
       <h1>Retrouver mes billets</h1>
       @if (sentTo(); as address) {
         <fold-callout variant="success" announce data-sent>
-          Si {{ address }} a des billets à venir, leur lien vient de partir. Regardez aussi dans les
+          Si {{ address }} a des billets à venir, leur lien vient de partir. Regarde aussi dans les
           indésirables.
         </fold-callout>
       } @else {
         <form (submit)="$event.preventDefault(); submit()">
           <fold-input
             label="E-mail"
+            size="lg"
             type="email"
             autocomplete="email"
             required

@@ -6,7 +6,7 @@
   "scripts": {
     "ng": "ng",
     "build": "ng build",
-    "test": "ng test --watch=false && node --test trial/configs.test.mjs",
+    "test": "ng test --watch=false && node --test trial/configs.test.mjs trial/wording.test.mjs",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.trial.json --noEmit",
     "lint": "eslint src trial --fix",
     "lint:ci": "eslint src trial",
@@ -22,6 +22,8 @@
     "@angular/platform-server": "catalog:",
     "@angular/router": "catalog:",
     "@angular/ssr": "catalog:",
+    "@fontsource-variable/anybody": "6.0.2",
+    "@fontsource-variable/figtree": "6.0.1",
     "@lfd/folie-event-contracts": "workspace:*",
     "@lfd/front-ops": "workspace:*",
     "@stripe/stripe-js": "catalog:",

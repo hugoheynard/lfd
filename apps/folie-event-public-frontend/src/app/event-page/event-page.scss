@@ -6,12 +6,10 @@ main {
   gap: var(--fold-space-lg);
 }
 
-.poster {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+/* L'affiche garde sa forme 16:9 : sa boîte en prend la hauteur exacte, et rien
+   n'en est coupé. */
+fold-ticket {
+  --fold-ticket-art-min-height: min(calc(56.25vw - 18px), 387px);
 }
 
 h1,
@@ -41,12 +39,17 @@ ul {
 }
 
 li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--fold-space-sm);
+  gap: var(--fold-space-sm) var(--fold-space-md);
+  padding-block: var(--fold-space-md);
   /* Hauteur réservée : le prix arrive après, sans rien déplacer. */
   min-height: 4rem;
+}
+
+li + li {
+  border-top: 1px solid var(--fold-color-border);
 }
 
 section {
@@ -54,16 +57,49 @@ section {
   gap: var(--fold-space-sm);
 }
 
-.name {
-  flex: 1 1 auto;
+small {
+  display: block;
+  color: var(--fold-color-text-secondary);
+  font-size: var(--fold-text-base);
+  font-weight: var(--fold-weight-regular);
+}
 
-  small {
-    display: block;
-  }
+.name {
+  font-weight: var(--fold-weight-bold);
 }
 
 .price {
   min-width: 6rem;
-  text-align: right;
+  font-size: var(--fold-text-xl);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--fold-weight-extrabold);
+  line-height: var(--fold-leading-tight);
+  text-align: right;
+}
+
+.count {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: 10rem;
+}
+
+.promise {
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+
+  fold-icon {
+    flex: none;
+    color: var(--fold-color-primary-text);
+  }
+}
+
+@media (min-width: 600px) {
+  li {
+    grid-template-columns: minmax(0, 1fr) auto 10rem;
+  }
+
+  .count {
+    grid-column: 3;
+  }
 }

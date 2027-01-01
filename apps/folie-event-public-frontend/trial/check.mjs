@@ -99,7 +99,7 @@ async function askServer() {
     first.response.status === 200 && first.html.includes("La Soirée d'essai"),
     `${first.from}, ${first.ms} ms, ${first.html.length} caractères`,
   );
-  check('fold-ng est rendu dans le HTML', /<fold-card[^>]*>[\s\S]*Billets/u.test(first.html));
+  check('fold-ng est rendu dans le HTML', /<fold-ticket[^>]*>[\s\S]*Billets/u.test(first.html));
   check(
     'ni prix ni places dans le HTML',
     LIVE_FIGURES.every((figure) => !first.html.includes(figure)),
@@ -174,7 +174,7 @@ async function book(page, name) {
     });
   }
   await page.getByRole('button', { name: 'Réserver ma place' }).click();
-  await page.getByText('Vos billets arrivent par e-mail').waitFor({ timeout: 5_000 });
+  await page.getByText('Tes billets arrivent par e-mail').waitFor({ timeout: 5_000 });
   check(`${name} : réserver une place gratuite`, true);
 }
 
@@ -279,7 +279,7 @@ async function buyResale(page, name) {
 async function sell(page, name) {
   await page.goto(`${ORIGIN}/billets#v-jeton-d-essai`);
   await page.locator('[data-sell]').click({ timeout: 8_000 });
-  await page.getByLabel('Votre prix, en euros').fill('30');
+  await page.getByLabel('Ton prix, en euros').fill('30');
   const receives = await page.locator('[data-receives]').innerText();
   check(`${name} : ce que le vendeur recevra se lit avant de vendre`, /28,00/u.test(receives));
   if (process.env.TRIAL_SHOTS !== undefined) {

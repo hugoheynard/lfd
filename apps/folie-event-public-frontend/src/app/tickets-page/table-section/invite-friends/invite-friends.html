@@ -2,11 +2,11 @@
 @if (spelled(); as code) {
   <p class="code" data-code>{{ code }}</p>
   @if (open()) {
-    <p>Vos amis prennent leur billet, puis entrent ce code dans « Mes billets ».</p>
+    <p>Tes amis prennent leur billet, puis entrent ce code dans « Mes billets ».</p>
     <app-share-text [text]="message()" />
   }
 } @else if (open()) {
-  <p>Vos amis ont leurs propres billets ? Donnez-leur un code pour être à la même table.</p>
+  <p>Tes amis ont leurs propres billets ? Donne-leur un code pour être à la même table.</p>
   <button
     foldButton
     type="button"

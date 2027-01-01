@@ -10,7 +10,7 @@ export const routes: Routes = [
   },
   {
     path: 'achat',
-    title: 'Votre achat — Folie Events',
+    title: 'Ton achat — Folie Events',
     loadComponent: () => import('./checkout-page/checkout-page').then((m) => m.CheckoutPage),
   },
   {
@@ -20,13 +20,13 @@ export const routes: Routes = [
   },
   {
     path: 'billets/recevoir',
-    title: 'On vous donne un billet — Folie Events',
+    title: 'On te donne un billet — Folie Events',
     loadComponent: () =>
       import('./receive-ticket-page/receive-ticket-page').then((m) => m.ReceiveTicketPage),
   },
   {
     path: 'billets/invitation',
-    title: 'Vous êtes invité — Folie Events',
+    title: 'Tu es invité — Folie Events',
     loadComponent: () =>
       import('./accept-invitation-page/accept-invitation-page').then((m) => m.AcceptInvitationPage),
   },
@@ -43,7 +43,7 @@ export const routes: Routes = [
   },
   {
     path: 'convive',
-    title: 'Votre soirée — Folie Events',
+    title: 'Ta soirée — Folie Events',
     loadComponent: () => import('./guest-page/guest-page').then((m) => m.GuestPage),
   },
   {

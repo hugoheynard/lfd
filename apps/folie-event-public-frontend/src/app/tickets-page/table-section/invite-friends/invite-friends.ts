@@ -36,7 +36,7 @@ export class InviteFriends {
   });
   protected readonly message = computed(
     () =>
-      `Pour être à ma table : ${this.evening()}. Prenez votre billet, puis entrez le code ` +
+      `Pour être à ma table : ${this.evening()}. Prends ton billet, puis entre le code ` +
       `${this.spelled() ?? ''} dans « Mes billets ». ${this.origin}/invitation#${this.code() ?? ''}`,
   );
 

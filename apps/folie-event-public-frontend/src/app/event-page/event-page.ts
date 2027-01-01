@@ -6,15 +6,17 @@ import {
   FoldBadgeComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
-  FoldCardComponent,
+  FoldIconComponent,
   FoldNumberInputComponent,
+  FoldTicketArtDirective,
+  FoldTicketComponent,
 } from 'fold-ng';
 
 import type { EventReading } from '../event.views';
 import { MissingPage } from '../missing-page/missing-page';
 import { PurchaseForm } from '../purchase-form/purchase-form';
 import { type ChosenSeats, RegistrationForm } from '../registration-form/registration-form';
-import { formatHour, formatMoment, formatPrice } from '../shared/format';
+import { formatHour, formatMoment, formatPoster, formatPrice } from '../shared/format';
 import { PUBLIC_API } from '../shared/public-api';
 import { KeptSelections } from '../shared/purchase/kept-selections';
 import { PurchaseApi } from '../shared/purchase/purchase-api';
@@ -43,8 +45,10 @@ const resaleKey = (ticketTypeId: string): string => `revente:${ticketTypeId}`;
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldCardComponent,
+    FoldIconComponent,
     FoldNumberInputComponent,
+    FoldTicketArtDirective,
+    FoldTicketComponent,
     MissingPage,
     PurchaseForm,
     RegistrationForm,
@@ -63,6 +67,12 @@ export class EventPage {
   protected readonly found = computed(() => {
     const reading = this.event();
     return reading.kind === 'found' ? reading.event : null;
+  });
+
+  /** Une seule date : elle se lit au-dessus du titre, pas dans une liste. */
+  protected readonly onlySession = computed(() => {
+    const sessions = this.found()?.sessions ?? [];
+    return sessions.length === 1 ? (sessions[0] ?? null) : null;
   });
 
   /** Faux au serveur et pendant l'hydratation : le HTML gardé n'a ni prix ni places. */
@@ -113,6 +123,7 @@ export class EventPage {
         // Le prix montera pendant une commande : le total viendra de la sélection.
         mayRise:
           now !== undefined && now.leftAtPrice !== null && now.leftAtPrice < type.maxPerOrder,
+        left: now?.onSale === true && !soldOut ? now.leftAtPrice : null,
         soldOut,
         closed: now?.onSale === false,
         free: now?.priceCents === 0,
@@ -179,6 +190,7 @@ export class EventPage {
   protected readonly ongoing = signal(false);
 
   protected readonly moment = formatMoment;
+  protected readonly poster = formatPoster;
   protected readonly hour = formatHour;
 
   constructor() {

@@ -106,6 +106,30 @@ describe('la page d’achat', () => {
     http.expectNone(SELECTION);
   });
 
+  it('montre le temps qui reste avant de payer, plus une fois payé', async () => {
+    const before = open();
+    await before.answer({});
+    await before.appears('total');
+    expect(before.host.querySelector('app-countdown')?.textContent).toMatch(/^(10:00|9:59)$/u);
+    expect(before.seen('no-withdrawal')).not.toBeNull();
+    TestBed.resetTestingModule();
+    const after = open();
+    await after.answer({ state: 'paying', payment: 'paid' });
+    await after.appears('paid');
+    expect(after.host.querySelector('app-countdown')).toBeNull();
+    expect(after.host.querySelector('h1')?.textContent).toContain('tu viens');
+  });
+
+  it('garde le champ du code fermé tant qu’on ne le demande pas', async () => {
+    const page = open();
+    await page.answer({});
+    await page.appears('promo');
+    expect(page.host.querySelector('form.promo')).toBeNull();
+    page.host.querySelector<HTMLButtonElement>('[data-promo]')?.click();
+    TestBed.tick();
+    expect(page.host.querySelector('form.promo')).not.toBeNull();
+  });
+
   it('la case des conditions, puis le paiement : ce qui était affiché part tel quel', async () => {
     const page = open();
     await page.answer({
@@ -217,7 +241,7 @@ describe('la page d’achat', () => {
     await vi.waitFor(() => expect(page.desk.shown).toHaveBeenCalled());
     page.host.querySelector<HTMLButtonElement>('[data-pay]')?.click();
     await page.appears('waiting');
-    expect(page.host.textContent).toContain('ne payez pas de');
+    expect(page.host.textContent).toContain('ne paie pas de');
   });
 
   it('un montant débité différent du total vu se dit avant de payer', async () => {

@@ -46,7 +46,7 @@
         [hint]="
           current === 'correction'
             ? 'Laissé vide, l’adresse déjà donnée reste.'
-            : 'Rien n’est envoyé à cette adresse : c’est vous qui envoyez le lien.'
+            : 'Rien n’est envoyé à cette adresse : c’est toi qui envoies le lien.'
         "
         [(value)]="email"
       />
@@ -105,7 +105,7 @@
       </button>
     </div>
     @if (message(); as text) {
-      <p>Le lien de {{ guest().name }} est prêt. Envoyez-le à cette personne seulement.</p>
+      <p>Le lien de {{ guest().name }} est prêt. Envoie-le à cette personne seulement.</p>
       <app-share-text [text]="text" />
       <fold-inline-confirm
         message="Le lien déjà envoyé ne marchera plus."

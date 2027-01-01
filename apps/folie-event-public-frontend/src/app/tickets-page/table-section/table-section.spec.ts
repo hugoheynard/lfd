@@ -53,7 +53,7 @@ function open(...tickets: FolieEventPublicTicketView[]) {
   return { ...screen, mine };
 }
 
-describe('votre table', () => {
+describe('ta table', () => {
   it('sans plan, n’affiche rien, pas même une erreur', async () => {
     const { host, http, settled } = open(ticket('t1'));
     http.expectOne(URL).flush({ message: 'Pas de table.' }, { status: 404, statusText: 'x' });

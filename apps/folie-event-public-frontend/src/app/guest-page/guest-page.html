@@ -1,5 +1,5 @@
 <main>
-  <h1>Votre soirée</h1>
+  <h1>Ta soirée</h1>
   @if (!inBrowser()) {
     <fold-loading />
   } @else if (token(); as access) {
@@ -15,24 +15,24 @@
       </fold-card>
 
       @if (mine.open) {
-        <p data-deadline>Vous pouvez tout changer jusqu’au {{ moment(mine.closesAt) }}.</p>
+        <p data-deadline>Tu peux tout changer jusqu’au {{ moment(mine.closesAt) }}.</p>
       } @else {
         <fold-callout data-closed>
           Les changements en ligne sont terminés depuis le {{ moment(mine.closesAt) }}. L’équipe
-          peut encore changer : écrivez à l’organisateur.
+          peut encore changer : écris à l’organisateur.
         </fold-callout>
       }
 
       <fold-card>
         @if (mine.open) {
           <form (submit)="$event.preventDefault(); saveName(access)">
-            <h2>Votre nom</h2>
+            <h2>Ton nom</h2>
             <fold-input label="Nom" size="lg" autocomplete="name" required [(value)]="name" />
             @if (naming.refusal(); as message) {
               <fold-callout variant="alert" announce data-name-refusal>{{ message }}</fold-callout>
             } @else if (nameSaved() && !nameReady()) {
               <fold-callout variant="success" announce data-name-saved>
-                Votre nom est enregistré.
+                Ton nom est enregistré.
               </fold-callout>
             }
             <button
@@ -49,7 +49,7 @@
           </form>
         } @else {
           <div class="block">
-            <h2>Votre nom</h2>
+            <h2>Ton nom</h2>
             <p>{{ mine.name ?? 'Pas encore donné' }}</p>
           </div>
         }
@@ -64,7 +64,7 @@
       />
     } @else if (dead()) {
       <fold-callout variant="alert" announce data-dead>
-        Ce lien ne s’ouvre plus : demandez-en un nouveau à la personne qui a acheté les billets.
+        Ce lien ne s’ouvre plus : demandes-en un nouveau à la personne qui a acheté les billets.
       </fold-callout>
     } @else if (failure() === null) {
       <fold-loading />
@@ -77,7 +77,7 @@
     }
   } @else {
     <fold-callout data-no-link>
-      Ouvrez le lien que vous avez reçu, en entier : c’est lui qui affiche votre page.
+      Ouvre le lien que tu as reçu, en entier : c’est lui qui affiche ta page.
     </fold-callout>
   }
 </main>

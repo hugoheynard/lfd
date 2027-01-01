@@ -1,8 +1,8 @@
 @if (options() !== null || received() || done() !== null) {
-  <h2 #heading tabindex="-1">{{ options() === null ? 'Votre réponse' : 'Vos allergies' }}</h2>
+  <h2 #heading tabindex="-1">{{ options() === null ? 'Ta réponse' : 'Tes allergies' }}</h2>
 
   @if (done() === 'erased') {
-    <fold-callout variant="success" announce data-erased>Votre réponse est effacée.</fold-callout>
+    <fold-callout variant="success" announce data-erased>Ta réponse est effacée.</fold-callout>
   }
   @if (received()) {
     <fold-callout variant="success" [announce]="done() === 'sent'" data-received>
@@ -10,8 +10,7 @@
     </fold-callout>
     @if (options() !== null) {
       <p>
-        Nous ne la montrons à personne ici, pas même à vous : un lien peut passer par d’autres
-        mains.
+        Nous ne la montrons à personne ici, pas même à toi : un lien peut passer par d’autres mains.
       </p>
     }
     @if (!replacing()) {
@@ -43,14 +42,14 @@
       </div>
     }
   } @else if (options() !== null && !open()) {
-    <p data-too-late>L’équipe peut encore noter vos allergies : écrivez à l’organisateur.</p>
+    <p data-too-late>L’équipe peut encore noter tes allergies : écris à l’organisateur.</p>
   }
 
   @if (options(); as asked) {
     @if (asking()) {
       <form autocomplete="off" (submit)="$event.preventDefault(); send(asked)">
         <app-choice-list
-          label="Avez-vous une allergie alimentaire ?"
+          label="As-tu une allergie alimentaire ?"
           [choices]="answers"
           [(value)]="answer"
         />

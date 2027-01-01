@@ -48,7 +48,7 @@ describe('recevoir un billet', () => {
   it('ouvrir le lien n’accepte rien ; accepter mène à « mes billets » avec le même jeton', async () => {
     const { host, http } = await open(OFFER);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    expect(host.textContent).toContain('Ana Lopez vous donne ce billet');
+    expect(host.textContent).toContain('Ana Lopez te donne ce billet');
     expect(host.querySelector('[data-paid]')).not.toBeNull();
     http.expectNone(`${API}/accept`);
 

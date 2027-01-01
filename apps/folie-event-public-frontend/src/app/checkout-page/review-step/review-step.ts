@@ -9,6 +9,7 @@ import {
   FoldCheckboxComponent,
   FoldInputComponent,
   FoldSelectComponent,
+  FoldTicketComponent,
 } from 'fold-ng';
 
 import { EntryRules } from '../../shared/entry-rules/entry-rules';
@@ -31,6 +32,7 @@ import { COUNTRIES } from './countries';
     FoldCheckboxComponent,
     FoldInputComponent,
     FoldSelectComponent,
+    FoldTicketComponent,
   ],
   templateUrl: './review-step.html',
   styleUrl: './review-step.scss',
@@ -48,6 +50,8 @@ export class ReviewStep {
   /** La sélection a changé : à relire. */
   readonly changed = output();
 
+  /** Le champ du code reste fermé : vide et visible, il ferait chercher un code qu'on n'a pas. */
+  protected readonly typingCode = signal(false);
   protected readonly code = signal('');
   private readonly billing = computed(() => this.selection().billing);
   protected readonly line1 = linkedSignal(() => this.billing()?.line1 ?? '');

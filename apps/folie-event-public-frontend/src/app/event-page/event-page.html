@@ -1,39 +1,46 @@
 @if (found(); as evening) {
   <main>
-    @if (evening.posterUrl; as poster) {
-      <img
-        class="poster"
-        [src]="poster | mediaWidth: 900"
-        alt=""
-        width="1200"
-        height="675"
-        fetchpriority="high"
-      />
-    }
-    <header>
-      <h1>{{ evening.title.fr }}</h1>
-      @for (session of evening.sessions; track session.id) {
-        <p class="when">{{ moment(session.startsAt) }} (portes à {{ hour(session.doorsAt) }})</p>
+    <fold-ticket [heading]="evening.title.fr" [headingLevel]="1">
+      @if (evening.posterUrl; as poster) {
+        <img
+          foldTicketArt
+          [src]="poster | mediaWidth: 900"
+          alt=""
+          width="1200"
+          height="675"
+          fetchpriority="high"
+        />
       }
-      @if (evening.venue; as venue) {
-        <p>{{ venue.name }}, {{ venue.line1 }}, {{ venue.city }}</p>
+      @if (onlySession(); as session) {
+        <span slot="eyebrow">{{ poster(session.startsAt) }}</span>
       }
-    </header>
-    @if (evening.text; as text) {
-      <p class="text">{{ text.fr }}</p>
-    }
-    <app-entry-rules [minimumAge]="evening.minimumAge" [conditions]="evening.entryConditions" />
-    @if (status() === 'cancelled') {
-      <fold-callout variant="alert" announce>Cette soirée est annulée.</fold-callout>
-    } @else if (status() === 'paused') {
-      <fold-callout announce>La vente est suspendue pour l’instant.</fold-callout>
-    }
-    <fold-card>
+      <header>
+        @for (session of evening.sessions; track session.id) {
+          @if (onlySession() !== null) {
+            <p class="when">Portes à {{ hour(session.doorsAt) }}</p>
+          } @else {
+            <p class="when">
+              {{ moment(session.startsAt) }} (portes à {{ hour(session.doorsAt) }})
+            </p>
+          }
+        }
+        @if (evening.venue; as venue) {
+          <p>{{ venue.name }}, {{ venue.line1 }}, {{ venue.city }}</p>
+        }
+      </header>
+      @if (evening.text; as text) {
+        <p class="text">{{ text.fr }}</p>
+      }
+      @if (status() === 'cancelled') {
+        <fold-callout variant="alert" announce>Cette soirée est annulée.</fold-callout>
+      } @else if (status() === 'paused') {
+        <fold-callout announce>La vente est suspendue pour l’instant.</fold-callout>
+      }
       <div class="booking">
         <h2>Billets</h2>
         @if (openSessions().length > 1) {
           <fieldset>
-            <legend>Choisissez une séance</legend>
+            <legend>Choisis une séance</legend>
             @for (session of openSessions(); track session.id) {
               <label>
                 <input
@@ -54,7 +61,12 @@
         <ul>
           @for (offer of offers(); track offer.id) {
             <li>
-              <span class="name">{{ offer.name }}</span>
+              <span class="name">
+                {{ offer.name }}
+                @if (offer.left; as left) {
+                  <small>Encore {{ left }} à ce prix</small>
+                }
+              </span>
               <span class="price" data-price>
                 @if (offer.closed) {
                   <fold-badge content="Fermé" />
@@ -62,7 +74,7 @@
                   <fold-badge content="Complet" />
                 } @else {
                   @if (offer.mayRise) {
-                    à partir de
+                    <small>à partir de</small>
                   }
                   {{ offer.price ?? '…' }}
                 }
@@ -71,6 +83,7 @@
                 <fold-number-input
                   class="count"
                   integer
+                  size="lg"
                   controls="outside"
                   align="center"
                   [ariaLabel]="'Nombre de places : ' + offer.name"
@@ -86,9 +99,7 @@
         @if (resales().length > 0) {
           <section data-resales>
             <h3>Billets revendus par d’autres clients</h3>
-            <p>
-              Vous recevez un billet neuf, à votre nom. Le premier mis en vente part le premier.
-            </p>
+            <p>Tu reçois un billet neuf, à ton nom. Le premier mis en vente part le premier.</p>
             <ul>
               @for (resale of resales(); track resale.id) {
                 <li>
@@ -100,13 +111,15 @@
                   </span>
                   <span class="price">
                     @if (resale.from) {
-                      à partir de
+                      <small>à partir de</small>
                     }
                     {{ resale.price }}
                   </span>
                   <fold-number-input
                     class="count"
                     integer
+                    size="lg"
+                    size="lg"
                     controls="outside"
                     align="center"
                     [ariaLabel]="'Nombre de billets revendus : ' + resale.name"
@@ -130,7 +143,7 @@
           <fold-callout data-ongoing>
             Un achat est en cours pour cette soirée.
             <a [href]="'/achat#' + evening.slug">Le reprendre</a>. En choisir d’autres remplacera
-            les places que vous gardez.
+            les places que tu gardes.
           </fold-callout>
         }
         @if (paying() && chosen(); as seats) {
@@ -145,7 +158,12 @@
           }
         }
       </div>
-    </fold-card>
+      <p class="promise">
+        <fold-icon name="check" />Le prix affiché est tout compris, sans frais ajoutés
+      </p>
+      <p class="promise"><fold-icon name="check" />Pas de compte à créer, un e-mail suffit</p>
+      <app-entry-rules [minimumAge]="evening.minimumAge" [conditions]="evening.entryConditions" />
+    </fold-ticket>
     <app-partner-logos [partners]="evening.partners" />
   </main>
 } @else if (event().kind === 'missing') {
@@ -154,7 +172,7 @@
   <main>
     <h1>Un instant…</h1>
     <fold-callout variant="alert">
-      La page de cette soirée ne s’affiche pas pour l’instant. Réessayez dans une minute.
+      La page de cette soirée ne s’affiche pas pour l’instant. Réessaie dans une minute.
     </fold-callout>
   </main>
 }

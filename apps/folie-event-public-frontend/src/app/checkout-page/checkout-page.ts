@@ -94,9 +94,15 @@ export class CheckoutPage {
     }
     return screenOf(selection, this.sent());
   });
-  protected readonly deadline = computed(() => {
+  /** Le temps qui reste, tant qu'il y a quelque chose à faire avant la fin. */
+  protected readonly holding = computed(() => {
     const selection = this.selection();
-    return selection === null ? null : (selection.payingUntil ?? selection.expiresAt);
+    const screen = this.screen();
+    if (selection === null || this.key() === null || (screen !== 'review' && screen !== 'card')) {
+      return null;
+    }
+    const until = selection.payingUntil ?? selection.expiresAt;
+    return until === null ? null : { from: selection.readAt, until };
   });
 
   private timer: ReturnType<typeof setTimeout> | undefined;

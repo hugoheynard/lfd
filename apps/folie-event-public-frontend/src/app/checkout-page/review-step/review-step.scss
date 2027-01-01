@@ -1,5 +1,4 @@
 :host,
-section,
 form {
   display: grid;
   gap: var(--fold-space-md);
@@ -35,6 +34,43 @@ small {
   font-variant-numeric: tabular-nums;
 }
 
-.total {
-  font-weight: 700;
+fold-ticket {
+  --fold-ticket-art-min-height: 0;
+  --fold-ticket-heading-size: var(--fold-text-display-sm);
+}
+
+.promo-opener {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--fold-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.to-pay {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--fold-space-md);
+  margin-top: var(--fold-space-lg);
+}
+
+.figure {
+  font-family: var(--fold-font-display);
+  font-size: clamp(var(--fold-text-display-sm), 15vw, 68px);
+  font-stretch: 75%;
+  font-weight: var(--site-display-weight);
+  line-height: var(--site-display-leading);
+  white-space: nowrap;
+}
+
+.notice {
+  color: var(--fold-color-text-secondary);
+  font-size: var(--fold-text-base);
 }

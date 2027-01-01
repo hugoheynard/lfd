@@ -11,6 +11,21 @@ p {
   margin: 0;
 }
 
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fold-space-sm) var(--fold-space-md);
+}
+
+h1 {
+  font-size: var(--fold-text-display-sm);
+}
+
 .deadline {
-  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: var(--fold-space-sm);
+  font-weight: var(--fold-weight-bold);
 }

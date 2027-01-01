@@ -13,7 +13,7 @@ import { InviteFriends } from './invite-friends/invite-friends';
 import { JoinFriends } from './join-friends/join-friends';
 
 /**
- * **Votre table**, sous les billets d'une soirée qui en a un plan. Sans plan,
+ * **Ta table**, sous les billets d'une soirée qui en a un plan. Sans plan,
  * l'API répond 404 et rien ne s'affiche.
  *
  * ⚠️ « A répondu / n'a pas encore répondu » ne s'écrit pas : la vue ne dit pas si

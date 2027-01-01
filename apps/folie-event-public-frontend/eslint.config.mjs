@@ -6,7 +6,7 @@ import globals from 'globals';
 
 /** Lint du site de Folie Event : la même forme que les autres fronts du dépôt. */
 export default tslint.config(
-  { ignores: ['node_modules', 'dist', '.angular', '.wrangler', 'eslint.config.mjs'] },
+  { ignores: ['node_modules', 'dist', '.angular', '**/.wrangler', 'eslint.config.mjs'] },
   eslint.configs.recommended,
   ...tslint.configs.recommended,
   eslintPluginPrettierRecommended,

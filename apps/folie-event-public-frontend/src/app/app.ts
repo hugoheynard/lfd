@@ -5,6 +5,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
   selector: 'app-root',
   imports: [RouterLink, RouterOutlet],
   template: `
+    <header>Folie Events</header>
     <router-outlet />
     <footer>
       <nav aria-label="Informations légales">
@@ -15,6 +16,30 @@ import { RouterLink, RouterOutlet } from '@angular/router';
     </footer>
   `,
   styles: `
+    /* Le pied de page reste en bas pendant qu'une page lit ses données : posé
+       sous un contenu encore vide, il sauterait à l'arrivée du vrai. */
+    :host {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    footer {
+      margin-top: auto;
+    }
+
+    header {
+      padding: var(--fold-space-lg) var(--fold-space-lg) var(--fold-space-sm);
+      font-family: var(--fold-font-display);
+      font-size: var(--fold-text-xl);
+      font-stretch: 125%;
+      font-weight: var(--site-display-weight);
+      letter-spacing: var(--fold-tracking-tighter);
+      line-height: var(--fold-leading-none);
+      text-align: center;
+      text-transform: uppercase;
+    }
+
     nav {
       display: flex;
       flex-wrap: wrap;

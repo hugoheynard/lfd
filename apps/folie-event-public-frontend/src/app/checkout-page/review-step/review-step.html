@@ -1,17 +1,14 @@
-<section>
-  <h2>Vos places</h2>
+<fold-ticket [heading]="event()?.title?.fr ?? 'Tes places'">
   <ul>
     @for (line of lines(); track line.id) {
       <li>
         <span>
-          {{ line.count }} × {{ line.name }}
+          <strong>{{ line.count }} × {{ line.name }}</strong>
           @if (line.moment; as moment) {
             <small>{{ moment }}</small>
           }
           @if (line.resale) {
-            <small
-              >Billet revendu par un autre client. Vous recevez un billet neuf, à votre nom.</small
-            >
+            <small>Billet revendu par un autre client. Tu reçois un billet neuf, à ton nom.</small>
           }
         </span>
         <span class="amount">{{ line.unit }} la place</span>
@@ -24,25 +21,29 @@
       ><span>− {{ amount }}</span>
     </p>
   }
-  <p class="row total" data-total>
-    <span>Total</span><span>{{ total() }}</span>
-  </p>
-</section>
+</fold-ticket>
 
 @if (selection().promo === null) {
-  <form class="promo" (submit)="$event.preventDefault(); applyCode()">
-    <fold-input label="Code promo" optional [(value)]="code" />
-    <button
-      foldButton
-      type="submit"
-      emphasis="outline"
-      intent="neutral"
-      [disabled]="code().trim() === ''"
-      [loading]="promoGesture.busy()"
-    >
-      Appliquer
+  @if (typingCode()) {
+    <form class="promo" (submit)="$event.preventDefault(); applyCode()">
+      <fold-input label="Code promo" size="lg" optional [(value)]="code" />
+      <button
+        foldButton
+        type="submit"
+        size="lg"
+        emphasis="outline"
+        intent="neutral"
+        [disabled]="code().trim() === ''"
+        [loading]="promoGesture.busy()"
+      >
+        Appliquer
+      </button>
+    </form>
+  } @else {
+    <button class="promo-opener" type="button" (click)="typingCode.set(true)" data-promo>
+      J’ai un code promo
     </button>
-  </form>
+  }
   @if (promoGesture.refusal(); as message) {
     <fold-callout variant="alert" announce data-promo-refusal>{{ message }}</fold-callout>
   }
@@ -50,11 +51,23 @@
 
 <form class="billing" (submit)="$event.preventDefault(); pay()">
   <h2>Adresse de facturation</h2>
-  <fold-input label="Adresse" autocomplete="address-line1" required [(value)]="line1" />
-  <fold-input label="Complément" autocomplete="address-line2" optional [(value)]="line2" />
-  <fold-input label="Code postal" autocomplete="postal-code" required [(value)]="postalCode" />
-  <fold-input label="Ville" autocomplete="address-level2" required [(value)]="city" />
-  <fold-select label="Pays" [(value)]="country">
+  <fold-input label="Adresse" size="lg" autocomplete="address-line1" required [(value)]="line1" />
+  <fold-input
+    label="Complément"
+    size="lg"
+    autocomplete="address-line2"
+    optional
+    [(value)]="line2"
+  />
+  <fold-input
+    label="Code postal"
+    size="lg"
+    autocomplete="postal-code"
+    required
+    [(value)]="postalCode"
+  />
+  <fold-input label="Ville" size="lg" autocomplete="address-level2" required [(value)]="city" />
+  <fold-select label="Pays" size="lg" [(value)]="country">
     @for (one of countries; track one.code) {
       <option [value]="one.code">{{ one.name }}</option>
     }
@@ -63,12 +76,13 @@
   @if (asCompany()) {
     <fold-input
       label="Raison sociale"
+      size="lg"
       autocomplete="organization"
       required
       [(value)]="companyName"
     />
-    <fold-input label="SIREN" hint="Neuf chiffres." required [(value)]="siren" />
-    <fold-input label="Numéro de TVA" optional [(value)]="vatNumber" />
+    <fold-input label="SIREN" size="lg" hint="Neuf chiffres." required [(value)]="siren" />
+    <fold-input label="Numéro de TVA" size="lg" optional [(value)]="vatNumber" />
   }
   @if (terms(); as text) {
     <app-entry-rules [minimumAge]="text.minimumAge" [conditions]="text.entryConditions" />
@@ -84,20 +98,29 @@
   } @else {
     <fold-callout variant="alert" data-no-terms>
       Cette soirée ne peut pas encore être payée : l’organisateur doit publier ses conditions de
-      vente. Réessayez plus tard.
+      vente. Réessaie plus tard.
     </fold-callout>
   }
   @if (payGesture.refusal(); as message) {
     <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
   }
+  <p class="to-pay" data-total>
+    <span><strong>À payer</strong><small>Tout compris, rien de plus</small></span>
+    <span class="figure">{{ total() }}</span>
+  </p>
   <button
     foldButton
     type="submit"
     intent="primary"
+    size="xl"
+    block
     [disabled]="!ready()"
     [loading]="payGesture.busy()"
     data-to-card
   >
     Continuer vers le paiement
   </button>
+  <p class="notice" data-no-withdrawal>
+    Billet daté : pas de droit de rétractation après le paiement.
+  </p>
 </form>

@@ -1,7 +1,17 @@
 <main>
-  <h1>Votre achat</h1>
+  <div class="top">
+    <h1>{{ screen() === 'paid' ? 'C’est bon, tu viens !' : 'Ton achat' }}</h1>
+    @if (holding(); as held) {
+      <p class="deadline">
+        Places gardées
+        <app-countdown [from]="held.from" [until]="held.until" (over)="reload()" />
+      </p>
+    }
+  </div>
   @if (event(); as evening) {
-    <p>{{ evening.title.fr }}</p>
+    @if (screen() !== 'review') {
+      <p>{{ evening.title.fr }}</p>
+    }
   }
   @switch (screen()) {
     @case ('loading') {
@@ -9,7 +19,7 @@
     }
     @case ('nothing') {
       <fold-callout data-nothing>
-        Aucun achat en cours dans ce navigateur. Vous avez déjà payé ? Vos billets sont dans vos
+        Aucun achat en cours dans ce navigateur. Tu as déjà payé ? Tes billets sont dans tes
         e-mails.
       </fold-callout>
       <a href="/billets/retrouver">Retrouver mes billets</a>
@@ -23,32 +33,32 @@
     @case ('waiting') {
       <fold-callout announce data-waiting>
         @if (long()) {
-          La confirmation prend plus de temps que d’habitude. Vos billets arriveront par e-mail :
-          <strong>ne payez pas de nouveau.</strong>
+          La confirmation prend plus de temps que d’habitude. Tes billets arriveront par e-mail :
+          <strong>ne paie pas de nouveau.</strong>
         } @else if (sent() === 'unknown') {
-          Nous vérifions si votre paiement est passé. Gardez cette page ouverte, et ne payez pas de
+          Nous vérifions si ton paiement est passé. Garde cette page ouverte, et ne paie pas de
           nouveau.
         } @else {
-          Paiement reçu. Nous attendons la confirmation de votre banque : gardez cette page ouverte.
+          Paiement reçu. Nous attendons la confirmation de ta banque : garde cette page ouverte.
         }
       </fold-callout>
       <fold-loading />
     }
     @case ('paid') {
       <fold-callout variant="success" announce data-paid>
-        C’est payé. Vos billets et votre facture arrivent par e-mail.
+        C’est payé. Tes billets et ta facture arrivent par e-mail.
       </fold-callout>
       <a href="/billets/retrouver">Je n’ai rien reçu</a>
     }
     @case ('without_tickets') {
       <fold-callout variant="alert" announce data-without-tickets>
-        Votre paiement est bien arrivé, mais aucune place n’a pu vous être donnée. L’organisateur
-        est prévenu et doit vous rembourser : <strong>ne payez pas de nouveau.</strong>
+        Ton paiement est bien arrivé, mais aucune place n’a pu t’être donnée. L’organisateur est
+        prévenu et doit te rembourser : <strong>ne paie pas de nouveau.</strong>
       </fold-callout>
     }
     @case ('refunded') {
       <fold-callout announce data-refunded>
-        Cet achat a été remboursé. Votre banque peut mettre quelques jours à l’afficher.
+        Cet achat a été remboursé. Ta banque peut mettre quelques jours à l’afficher.
       </fold-callout>
     }
     @case ('expired') {
@@ -60,12 +70,6 @@
     @default {
       @if (selection(); as mine) {
         @if (key(); as opened) {
-          @if (deadline(); as until) {
-            <p class="deadline">
-              Vos places sont gardées encore
-              <app-countdown [from]="mine.readAt" [until]="until" (over)="reload()" />
-            </p>
-          }
           @if (screen() === 'review') {
             <app-review-step
               [selection]="mine"

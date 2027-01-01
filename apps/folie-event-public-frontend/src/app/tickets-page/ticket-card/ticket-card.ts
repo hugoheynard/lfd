@@ -4,16 +4,19 @@ import {
   FoldBadgeComponent,
   FoldButtonComponent,
   FoldCalloutComponent,
-  FoldCardComponent,
   FoldInlineConfirmComponent,
+  FoldTicketComponent,
 } from 'fold-ng';
 
-import { formatDay, formatHour, formatMoment, formatPrice } from '../../shared/format';
+import { formatDay, formatHour, formatPoster, formatPrice } from '../../shared/format';
 import { Gesture } from '../../shared/gesture';
 import { PublicApi } from '../../shared/public-api';
 import { GiveTicket } from '../give-ticket/give-ticket';
 import { SellTicket } from '../sell-ticket/sell-ticket';
 import { QrCode } from '../../shared/qr-code/qr-code';
+
+/** Un billet qui n'entre plus perd sa couleur d'affiche : on ne le tend pas à la porte. */
+const DEAD_COVER = '#c9d8e9';
 
 const MENTIONS = { free: 'Gratuit', invitation: 'Invitation', paid: null } as const;
 
@@ -29,8 +32,8 @@ const MENTIONS = { free: 'Gratuit', invitation: 'Invitation', paid: null } as co
     FoldBadgeComponent,
     FoldButtonComponent,
     FoldCalloutComponent,
-    FoldCardComponent,
     FoldInlineConfirmComponent,
+    FoldTicketComponent,
     GiveTicket,
     QrCode,
     SellTicket,
@@ -69,6 +72,12 @@ export class TicketCard {
     return resale?.state === 'sold' ? null : resale;
   });
 
+  protected readonly cover = computed(() =>
+    this.ticket().state === 'cancelled' || this.given() !== null || this.sold() !== null
+      ? DEAD_COVER
+      : undefined,
+  );
+
   protected readonly price = computed(() => {
     const { mention, priceCents } = this.ticket();
     return MENTIONS[mention] ?? formatPrice(priceCents);
@@ -81,7 +90,7 @@ export class TicketCard {
   });
 
   protected readonly money = formatPrice;
-  protected readonly moment = formatMoment;
+  protected readonly poster = formatPoster;
   protected readonly hour = formatHour;
   protected readonly day = formatDay;
 

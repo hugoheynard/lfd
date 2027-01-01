@@ -1,13 +1,13 @@
 <h3 #heading tabindex="-1">On fête quelque chose ?</h3>
 @if (editing() && open()) {
   <form autocomplete="off" (submit)="$event.preventDefault(); save()">
-    <app-choice-list label="Que fêtez-vous ?" [choices]="kinds" [(value)]="kind" />
+    <app-choice-list label="Que fêtes-tu ?" [choices]="kinds" [(value)]="kind" />
     <fold-textarea
       label="Un détail"
       size="lg"
       [required]="kind() === 'other'"
       [optional]="kind() !== 'other'"
-      hint="Par exemple : 40 ans, bougies au dessert. N’écrivez pas d’allergie ici."
+      hint="Par exemple : 40 ans, bougies au dessert. N’écris pas d’allergie ici."
       [(value)]="note"
     />
     <fold-select label="Qui est fêté ?" size="lg" [(value)]="ticketId">
@@ -21,8 +21,8 @@
     </fold-checkbox>
     @if (surprise()) {
       <p class="help" data-surprise-help>
-        Rien n’apparaît sur la page personnelle des convives. Cette page-ci le montre : ne partagez
-        pas le lien de vos billets.
+        Rien n’apparaît sur la page personnelle des convives. Cette page-ci le montre : ne partage
+        pas le lien de tes billets.
       </p>
     }
     <p class="help">C’est une information, pas une commande.</p>

@@ -1,5 +1,5 @@
 <main>
-  <h1>On vous donne un billet</h1>
+  <h1>On te donne un billet</h1>
   @if (!inBrowser()) {
     <fold-loading />
   } @else if (token(); as access) {
@@ -14,7 +14,7 @@
           <p>{{ gift.ticketTypeName.fr }} · organisé par {{ gift.organizer }}</p>
           @switch (gift.state) {
             @case ('offered') {
-              <p>{{ gift.giverName }} vous donne ce billet. Acceptez-le pour recevoir le vôtre.</p>
+              <p>{{ gift.giverName }} te donne ce billet. Accepte-le pour recevoir le tien.</p>
               @if (gift.paid) {
                 <p data-paid>
                   Si la soirée est annulée, c’est la personne qui l’a payé qui est remboursée.
@@ -37,7 +37,7 @@
               }
             }
             @case ('accepted') {
-              <p>Ce billet est à vous.</p>
+              <p>Ce billet est à toi.</p>
               <button
                 foldButton
                 type="button"
@@ -51,7 +51,7 @@
             @default {
               <fold-callout data-closed>
                 Ce billet n’est plus à prendre : {{ gift.giverName }} l’a repris, ou il a changé
-                depuis. Demandez-lui de vous le proposer de nouveau.
+                depuis. Demande-lui de te le proposer de nouveau.
               </fold-callout>
             }
           }
@@ -67,7 +67,7 @@
     }
   } @else {
     <fold-callout data-no-link>
-      Ouvrez le lien reçu par e-mail, en entier : c’est lui qui affiche le billet.
+      Ouvre le lien reçu par e-mail, en entier : c’est lui qui affiche le billet.
     </fold-callout>
   }
 </main>

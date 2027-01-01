@@ -30,5 +30,11 @@ export function centsOf(typed: string): number | null {
     : Number(match[1]) * CENTS_PER_EURO + Number((match[2] ?? '').padEnd(2, '0'));
 }
 
+/** « Samedi 23 janvier 2027, 22:00 », la ligne au-dessus d'un titre d'affiche. */
+export const formatPoster = (iso: string): string => {
+  const night = formatNight(iso);
+  return `${night.charAt(0).toUpperCase()}${night.slice(1)}, ${formatHour(iso)}`;
+};
+
 /** « samedi 23 janvier 2027 à 22:00 ». */
 export const formatMoment = (iso: string): string => `${formatNight(iso)} à ${formatHour(iso)}`;

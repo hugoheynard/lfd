@@ -1,15 +1,15 @@
 @if (resale().state === 'listed') {
   <p data-listed>
-    En vente. Le billet reste à vous, et il entre, tant que personne ne l’a acheté.
+    En vente. Le billet reste à toi, et il entre, tant que personne ne l’a acheté.
     @if (terms().opens === 'sold_out') {
       Il est proposé quand il n’y a plus de place à ce tarif.
     }
   </p>
   <p>
     @if (terms().receivesCents; as received) {
-      Vendu maintenant, vous recevriez {{ money(received) }} sur la carte qui l’a payé.
+      Vendu maintenant, tu recevrais {{ money(received) }} sur la carte qui l’a payé.
     } @else {
-      Au prix du moment, il ne vous resterait rien : il n’est pas proposé.
+      Au prix du moment, il ne te resterait rien : il n’est pas proposé.
     }
     La vente ferme {{ moment(terms().closesAt) }}.
   </p>
@@ -29,8 +29,8 @@
     @switch (terms().price) {
       @case ('seller') {
         <fold-input
-          label="Votre prix, en euros"
-          [hint]="'Au plus ' + money(terms().paidCents) + ', le prix que vous avez payé.'"
+          label="Ton prix, en euros"
+          [hint]="'Au plus ' + money(terms().paidCents) + ', le prix que tu as payé.'"
           autocomplete="off"
           required
           [(value)]="euros"
@@ -38,30 +38,30 @@
       }
       @case ('current') {
         <p>
-          Il se vendra au prix du moment, qui peut changer jusqu’à la vente. Vous ne recevrez jamais
-          plus que ce que vous avez payé.
+          Il se vendra au prix du moment, qui peut changer jusqu’à la vente. Tu ne recevras jamais
+          plus que ce que tu as payé.
         </p>
       }
       @case ('paid') {
-        <p>Il se vendra au prix que vous avez payé.</p>
+        <p>Il se vendra au prix que tu as payé.</p>
       }
     }
     @if (receivesCents(); as received) {
       <p data-receives>
-        {{ terms().price === 'current' ? 'Vendu maintenant, vous recevriez' : 'Vous recevrez' }}
+        {{ terms().price === 'current' ? 'Vendu maintenant, tu recevrais' : 'Tu recevras' }}
         {{ money(received) }} sur la carte qui l’a payé.
         @if (terms().feeCents > 0) {
           Les frais de {{ money(terms().feeCents) }} sont déjà retirés.
         }
       </p>
     } @else if (terms().price === 'current') {
-      <p>Au prix du moment, il ne vous resterait rien : il ne serait pas proposé.</p>
+      <p>Au prix du moment, il ne te resterait rien : il ne serait pas proposé.</p>
     }
     <p>
       @if (terms().opens === 'sold_out') {
         Il est proposé quand il n’y a plus de place à ce tarif.
       }
-      Pas vendu {{ moment(terms().closesAt) }}, il vous reste.
+      Pas vendu {{ moment(terms().closesAt) }}, il te reste.
     </p>
     <app-terms-of-use-box [tick]="tick" />
     <div class="gestures">

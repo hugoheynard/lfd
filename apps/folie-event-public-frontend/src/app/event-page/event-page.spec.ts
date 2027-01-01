@@ -91,6 +91,17 @@ describe("la page d'une soirée", () => {
     expect(rows[1]?.textContent).not.toContain('à partir de');
   });
 
+  it('dit combien de places restent à ce prix, seulement quand il va changer', async () => {
+    const { rows } = await selling({
+      ticketTypes: [
+        { ...OFFER, leftAtPrice: 5 },
+        { ...OFFER, id: 'b' },
+      ],
+    });
+    expect(rows[0]?.textContent).toContain('Encore 5 à ce prix');
+    expect(rows[1]?.textContent).not.toContain('Encore');
+  });
+
   it("l'état lu à l'instant l'emporte sur la page gardée", async () => {
     const { host, rows } = await selling({
       status: 'cancelled',
@@ -108,7 +119,7 @@ describe("la page d'une soirée", () => {
 
   it("ne dit pas qu'une soirée n'existe pas quand l'API est en panne", () => {
     const { host } = create({ kind: 'unreadable' });
-    expect(host.textContent).toContain('Réessayez dans une minute');
+    expect(host.textContent).toContain('Réessaie dans une minute');
     expect(host.textContent).not.toContain('Page introuvable');
   });
 

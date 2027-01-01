@@ -1,4 +1,53 @@
 @import 'fold-ng/tokens.css';
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/figtree/index.css';
+
+/**
+ * Les titres, en attendant Anybody : une police du système à sa largeur (mesurée
+ * sur nos titres, 75 % d'Arial gras). Les lignes se coupent alors au même
+ * endroit, et l'arrivée de la vraie ne déplace pas la page.
+ */
+@font-face {
+  font-family: 'Anybody Secours';
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold');
+  font-weight: 900;
+  size-adjust: 75%;
+}
+
+/**
+ * Le thème `poster` de fold porte les couleurs et les coins. Une police ne se
+ * change pas par thème : fold laisse l'application nommer la sienne ici.
+ *
+ * Elles viennent du site lui-même : la politique de contenu n'en admet pas
+ * d'ailleurs (`content-policy.ts`).
+ */
+:root {
+  --fold-font-sans: 'Figtree Variable', Arial, sans-serif;
+  --fold-font-display: 'Anybody Variable', 'Anybody Secours', sans-serif;
+
+  --site-display-weight: 900;
+  --site-display-stretch: 60%;
+  --site-display-leading: 0.9;
+
+  /* La pastille du temps qui reste : un jaune d'affiche, toujours en aplat. */
+  --site-highlight: #ffd02e;
+  --site-on-highlight: #12141c;
+
+  --fold-button-weight: 800;
+  --fold-ticket-heading-weight: var(--site-display-weight);
+  --fold-ticket-heading-stretch: var(--site-display-stretch);
+  --fold-ticket-heading-leading: var(--site-display-leading);
+}
+
+/**
+ * La case à cocher de fold prend le coin `sm`, que `poster` porte à 14 px : sur
+ * une case de 18 px, c'est un rond, qui se lit comme un choix unique (fold
+ * 0.43.0, vérifié le 2027-01-01). À retirer quand fold bornera ce coin.
+ */
+fold-checkbox {
+  --fold-radius-sm: 5px;
+}
 
 *,
 *::before,
@@ -10,10 +59,27 @@ body {
   margin: 0;
   background: var(--fold-color-bg-page);
   color: var(--fold-color-text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--fold-font-sans);
+  font-size: var(--fold-text-lg);
+  line-height: var(--fold-leading-normal);
+}
+
+h1 {
+  font-family: var(--fold-font-display);
+  font-size: var(--fold-text-display-md);
+  font-stretch: var(--site-display-stretch);
+  font-weight: var(--site-display-weight);
+  line-height: var(--site-display-leading);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+h2,
+h3 {
+  font-weight: var(--fold-weight-extrabold);
+  line-height: var(--fold-leading-tight);
+}
+
+a {
+  color: var(--fold-color-primary-text);
 }

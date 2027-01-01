@@ -28,7 +28,7 @@ describe('on fête quelque chose ?', () => {
   it('« autre chose » demande un détail', async () => {
     const { host, http, click, type } = open(null);
     await click('[data-celebrate]');
-    expect(host.textContent).toContain('N’écrivez pas d’allergie ici');
+    expect(host.textContent).toContain('N’écris pas d’allergie ici');
     expect(host.textContent).toContain('une information, pas une commande');
     await click('[data-choice="other"]');
     const save = () => host.querySelector<HTMLButtonElement>('[data-save-celebration]');
@@ -51,7 +51,7 @@ describe('on fête quelque chose ?', () => {
     await click('[data-celebrate]');
     expect(host.querySelector('textarea')?.value).toBe('40 ans');
     expect(host.querySelector('[data-surprise-help]')?.textContent).toContain(
-      'ne partagez pas le lien de vos billets',
+      'ne partage pas le lien de tes billets',
     );
   });
 

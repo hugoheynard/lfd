@@ -48,7 +48,15 @@ import { refusalOf } from '../../shared/refusal';
     }
     <form [hidden]="!shown()" (submit)="$event.preventDefault(); pay()">
       <div #card></div>
-      <button foldButton type="submit" intent="primary" [loading]="paying()" data-pay>
+      <button
+        foldButton
+        type="submit"
+        intent="primary"
+        size="xl"
+        block
+        [loading]="paying()"
+        data-pay
+      >
         Payer {{ amount() }}
       </button>
     </form>

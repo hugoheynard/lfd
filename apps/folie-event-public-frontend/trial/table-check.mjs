@@ -110,14 +110,14 @@ export async function seatAndAnswer(browser, origin, name, check) {
   await page.locator('app-invite-friends [data-code]').waitFor({ timeout: 5_000 });
   await page.getByLabel('Le code reçu d’un ami').fill('wxyz-6789');
   await page.getByRole('button', { name: 'Rejoindre' }).click();
-  await page.getByText('Vous avez rejoint une tablée de 6.').waitFor({ timeout: 5_000 });
+  await page.getByText('Tu as rejoint une tablée de 6.').waitFor({ timeout: 5_000 });
   check(`${name} : inviter, et rejoindre une tablée`, true);
 
   await page.getByRole('button', { name: 'Le dire à l’équipe' }).click();
   await page.getByRole('button', { name: 'Un anniversaire' }).click();
   await page.locator('app-celebration-note textarea').fill('40 ans, bougies au dessert');
   await page.getByText('C’est une surprise').click();
-  await measure(page, 'app-table-section', `${name}, votre table`, check);
+  await measure(page, 'app-table-section', `${name}, ta table`, check);
   await shot(page, `${name}-table-fete`);
   await page.locator('[data-save-celebration]').click();
   await page.locator('[data-noted]').waitFor({ timeout: 5_000 });
@@ -191,7 +191,7 @@ async function guest(context, origin, name, check) {
   await shot(page, `${name}-convive-effacer`);
   await page.getByRole('button', { name: 'Effacer ma réponse' }).click();
   await page.getByRole('button', { name: 'Effacer', exact: true }).click();
-  await page.getByText('Votre réponse est effacée').waitFor({ timeout: 5_000 });
+  await page.getByText('Ta réponse est effacée').waitFor({ timeout: 5_000 });
   await page.close();
 }
 

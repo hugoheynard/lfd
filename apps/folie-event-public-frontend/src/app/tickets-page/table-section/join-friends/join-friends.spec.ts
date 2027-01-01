@@ -32,9 +32,9 @@ describe('rejoindre des amis', () => {
   beforeEach(() => sessionStorage.clear());
 
   it.each([
-    [{ outcome: 'joined', partySize: 6 }, 'Vous avez rejoint une tablée de 6.'],
-    [{ outcome: 'pending', partySize: null }, 'Votre demande est envoyée à l’équipe'],
-    [{ outcome: 'joined', partySize: null }, 'Ce code est le vôtre'],
+    [{ outcome: 'joined', partySize: 6 }, 'Tu as rejoint une tablée de 6.'],
+    [{ outcome: 'pending', partySize: null }, 'Ta demande est envoyée à l’équipe'],
+    [{ outcome: 'joined', partySize: null }, 'Ce code est le tien'],
   ])('dit la réponse %o', async (answer, words) => {
     const { enter, party, changed, settled } = open();
     const sent = await enter();

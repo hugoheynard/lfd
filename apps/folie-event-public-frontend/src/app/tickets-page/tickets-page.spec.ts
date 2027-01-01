@@ -120,6 +120,14 @@ describe('mes billets', () => {
     expect(cancelled?.querySelector('[data-give-back]')).toBeNull();
   });
 
+  it('un billet qui n’entre plus perd sa couleur d’affiche', async () => {
+    const { host } = await holding(ticket(), ticket({ id: 't2', state: 'cancelled', qr: null }));
+    const covers = [...host.querySelectorAll<HTMLElement>('fold-ticket')].map((one) =>
+      one.style.getPropertyValue('--_cover'),
+    );
+    expect(covers).toEqual(['', '#c9d8e9']);
+  });
+
   it('rend un billet gratuit après confirmation, puis relit la liste', async () => {
     const { http, click, confirm } = await holding(ticket());
     await click('[data-give-back]');

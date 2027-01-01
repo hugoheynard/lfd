@@ -16,20 +16,21 @@ import { SeatKeeping } from '../shared/purchase/seat-keeping';
   imports: [FoldButtonComponent, FoldCalloutComponent, FoldInputComponent],
   template: `
     <form (submit)="$event.preventDefault(); submit()">
-      <h3>Vos coordonnées</h3>
-      <fold-input label="Nom" autocomplete="name" required [(value)]="name" />
+      <h3>Tes coordonnées</h3>
+      <fold-input label="Nom" size="lg" autocomplete="name" required [(value)]="name" />
       <fold-input
         label="E-mail"
+        size="lg"
         type="email"
         autocomplete="email"
         required
-        hint="Vos billets et votre facture arrivent à cette adresse."
+        hint="Tes billets et ta facture arrivent à cette adresse."
         [(value)]="email"
       />
       @if (notKept()) {
         <fold-callout variant="alert" announce data-not-kept>
-          Nous n’avons pas pu garder ces places pour cette adresse. Vous avez peut-être déjà le
-          nombre maximum de billets pour cette soirée.
+          Nous n’avons pas pu garder ces places pour cette adresse. Tu as peut-être déjà le nombre
+          maximum de billets pour cette soirée.
         </fold-callout>
       } @else if (gesture.refusal(); as message) {
         <fold-callout variant="alert" announce data-refusal>{{ message }}</fold-callout>
@@ -38,6 +39,8 @@ import { SeatKeeping } from '../shared/purchase/seat-keeping';
         foldButton
         type="submit"
         intent="primary"
+        size="xl"
+        block
         [disabled]="!ready()"
         [loading]="gesture.busy()"
         data-keep

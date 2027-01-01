@@ -1,22 +1,21 @@
-<fold-card>
+<fold-ticket [heading]="ticket().eventTitle.fr" [color]="cover()">
+  <span slot="eyebrow">{{ poster(ticket().startsAt) }}</span>
   <article>
-    <h2>{{ ticket().eventTitle.fr }}</h2>
-    <p>{{ moment(ticket().startsAt) }}</p>
     @if (ticket().venueName; as venue) {
       <p>{{ venue }}</p>
     }
-    <p>{{ ticket().ticketTypeName.fr }} · {{ price() }}</p>
+    <p class="type">{{ ticket().ticketTypeName.fr }} · {{ price() }}</p>
     @if (given(); as gift) {
       <fold-badge content="Donné" />
       <p data-given>
-        Vous l’avez donné à {{ gift.recipientName }}, qui a reçu son propre billet. Celui-ci n’entre
+        Tu l’as donné à {{ gift.recipientName }}, qui a reçu son propre billet. Celui-ci n’entre
         plus.
       </p>
     } @else if (sold(); as sale) {
       <fold-badge content="Vendu" />
       <p data-sold>
-        Votre billet a été acheté : il n’entre plus. {{ money(sale.refundCents) }} sont rendus sur
-        la carte qui l’a payé, sous quelques jours selon votre banque.
+        Ton billet a été acheté : il n’entre plus. {{ money(sale.refundCents) }} sont rendus sur la
+        carte qui l’a payé, sous quelques jours selon ta banque.
       </p>
     } @else if (ticket().state === 'cancelled') {
       <fold-badge content="Annulé" />
@@ -40,7 +39,7 @@
         Demande envoyée. Le billet reste valable tant qu’elle n’est pas acceptée.
       </fold-callout>
     } @else if (given()?.refundUntil; as until) {
-      <p>La soirée a été reportée : demandez votre argent jusqu’au {{ day(until) }} inclus.</p>
+      <p>La soirée a été reportée : demande ton argent jusqu’au {{ day(until) }} inclus.</p>
       <fold-inline-confirm
         [message]="
           'Accepté, le remboursement annule le billet de ' +
@@ -74,8 +73,8 @@
       }
       @if (received() && ticket().mention === 'paid') {
         <p data-received>
-          Ce billet vous a été donné : si la soirée est annulée, c’est la personne qui l’a payé qui
-          est remboursée.
+          Ce billet t’a été donné : si la soirée est annulée, c’est la personne qui l’a payé qui est
+          remboursée.
         </p>
       } @else if (ticket().mention === 'paid' && !listed()) {
         <fold-inline-confirm
@@ -90,7 +89,7 @@
         </fold-inline-confirm>
       } @else if (ticket().mention !== 'paid') {
         <fold-inline-confirm
-          message="Votre place revient aux autres, et ce billet n’entrera plus."
+          message="Ta place revient aux autres, et ce billet n’entrera plus."
           intent="danger"
           [labels]="{ confirm: 'Rendre le billet', cancel: 'Le garder' }"
           [loading]="gesture.busy()"
@@ -103,4 +102,4 @@
       }
     }
   </article>
-</fold-card>
+</fold-ticket>

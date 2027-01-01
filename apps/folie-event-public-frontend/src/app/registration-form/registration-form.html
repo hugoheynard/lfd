@@ -1,18 +1,19 @@
 @if (sentTo(); as address) {
   <fold-callout variant="success" announce data-sent>
-    Vos billets arrivent par e-mail à {{ address }}. Rien reçu dans quelques minutes ? Regardez dans
-    les indésirables, ou <a routerLink="/billets/retrouver">redemandez votre lien</a>.
+    Tes billets arrivent par e-mail à {{ address }}. Rien reçu dans quelques minutes ? Regarde dans
+    les indésirables, ou <a routerLink="/billets/retrouver">redemande ton lien</a>.
   </fold-callout>
 } @else {
   <form (submit)="$event.preventDefault(); submit()">
-    <h3>Vos coordonnées</h3>
-    <fold-input label="Nom" autocomplete="name" required [(value)]="name" />
+    <h3>Tes coordonnées</h3>
+    <fold-input label="Nom" size="lg" autocomplete="name" required [(value)]="name" />
     <fold-input
       label="E-mail"
+      size="lg"
       type="email"
       autocomplete="email"
       required
-      hint="Vos billets arrivent à cette adresse."
+      hint="Tes billets arrivent à cette adresse."
       [(value)]="email"
     />
     <app-terms-of-use-box [tick]="tick" />
@@ -23,6 +24,8 @@
       foldButton
       type="submit"
       intent="primary"
+      size="xl"
+      block
       [disabled]="!ready()"
       [loading]="gesture.busy()"
       data-submit

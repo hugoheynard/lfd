@@ -9,7 +9,7 @@ import { Gesture } from '../../../shared/gesture';
 import { InvitedCode, spellCode } from '../../../shared/table/invited-code';
 import { TableApi } from '../../../shared/table/table-api';
 
-const PENDING = 'Votre demande est envoyée à l’équipe : c’est elle qui décide.';
+const PENDING = 'Ta demande est envoyée à l’équipe : c’est elle qui décide.';
 
 /**
  * **Rejoindre des amis** par leur code. Le code d'une invitation préremplit le
@@ -76,6 +76,6 @@ function answerTo({ outcome, partySize }: FolieEventPartyJoinedView): string {
   }
   // Réuni à personne : c'est son propre code qu'il a entré.
   return partySize === null
-    ? 'Ce code est le vôtre : ce sont vos amis qui l’entrent, depuis leurs billets.'
-    : `Vous avez rejoint une tablée de ${partySize}.`;
+    ? 'Ce code est le tien : ce sont tes amis qui l’entrent, depuis leurs billets.'
+    : `Tu as rejoint une tablée de ${partySize}.`;
 }

@@ -4,9 +4,12 @@ article {
   justify-items: start;
 }
 
-h2,
 p {
   margin: 0;
+}
+
+.type {
+  font-weight: var(--fold-weight-bold);
 }
 
 app-qr-code {

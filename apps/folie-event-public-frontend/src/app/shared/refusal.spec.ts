@@ -10,11 +10,11 @@ describe('refusalOf', () => {
   });
 
   it.each([
-    [500, 'Réessayez dans une minute'],
-    [503, 'Réessayez dans une minute'],
+    [500, 'Réessaie dans une minute'],
+    [503, 'Réessaie dans une minute'],
     [429, 'Trop de demandes'],
     [0, 'Pas de connexion'],
-    [400, 'Réessayez dans une minute'],
+    [400, 'Réessaie dans une minute'],
   ])('sur un %s, dit une phrase à nous, sans le détail de la panne', (status, words) => {
     expect(
       refusalOf(refused(status, status === 500 ? { message: 'pile Prisma' } : null)),

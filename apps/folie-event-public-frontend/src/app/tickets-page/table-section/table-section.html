@@ -1,12 +1,12 @@
 @if (view(); as table) {
   <section aria-labelledby="table-title">
-    <h2 id="table-title">Votre table</h2>
+    <h2 id="table-title">Ta table</h2>
     @if (table.open) {
-      <p data-deadline>Vous pouvez tout changer jusqu’au {{ deadline() }}.</p>
+      <p data-deadline>Tu peux tout changer jusqu’au {{ deadline() }}.</p>
     } @else {
       <fold-callout data-closed>
         Les changements en ligne sont terminés depuis le {{ deadline() }}. L’équipe peut encore
-        changer : écrivez à l’organisateur.
+        changer : écris à l’organisateur.
       </fold-callout>
     }
 
@@ -14,7 +14,7 @@
       <div class="block">
         <h3>Qui vient ?</h3>
         @if (table.open) {
-          <p>Donnez d’abord le nom, puis envoyez à chacun son lien personnel.</p>
+          <p>Donne d’abord le nom, puis envoie à chacun son lien personnel.</p>
         }
         <ul>
           @for (row of guests(); track row.guest.ticketId) {

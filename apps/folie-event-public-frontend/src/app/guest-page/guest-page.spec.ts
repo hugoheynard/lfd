@@ -95,7 +95,7 @@ describe('la page d’un convive', () => {
     http.expectOne(API).flush(null, { status: 404, statusText: 'x' });
     await settled();
     expect(host.querySelector('[data-dead]')?.textContent.trim()).toBe(
-      'Ce lien ne s’ouvre plus : demandez-en un nouveau à la personne qui a acheté les billets.',
+      'Ce lien ne s’ouvre plus : demandes-en un nouveau à la personne qui a acheté les billets.',
     );
   });
 
