@@ -27,7 +27,7 @@
   "private": true,
   "packageManager": "pnpm@10.12.1",
   "dependencies": {
-    "@angular/cdk": "22.1.2",
+    "@angular/cdk": "22.1.8",
     "@angular/common": "catalog:",
     "@angular/compiler": "catalog:",
     "@angular/core": "catalog:",
@@ -60,7 +60,7 @@
     "fold-ng": "catalog:",
     "idb": "catalog:",
     "jsqr": "1.4.0",
-    "maplibre-gl": "5.6.0",
+    "maplibre-gl": "5.24.2",
     "pmtiles": "4.3.0",
     "qrcode-generator": "catalog:",
     "rxjs": "catalog:",
