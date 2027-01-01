@@ -8,6 +8,7 @@ export const GLOSSARY_INVOICES: Readonly<Record<string, string>> = {
   settledByTransfer: 'Facture réglée par virement — date',
   byTransfer: 'Virement attendu — référence à reporter',
   byCardLink: 'Règlement par carte, sur le lien de paiement',
+  billedByParent: 'Site facturé par son compte principal — bandeau',
   noneFilteredTitle: 'Rien pour ces filtres — titre',
   noneFiltered: 'Rien pour ces filtres — texte',
   forbiddenTitle: 'Accès réservé — titre',
