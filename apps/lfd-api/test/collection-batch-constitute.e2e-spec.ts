@@ -11,6 +11,7 @@ import {
   depositDeadlineOf,
   frozenCollectionDay,
 } from "../src/lafoliecoffee/accounting/domain/services/collection-calendar.js";
+import { frozenOf } from "../src/lafoliecoffee/accounting/domain/services/collectable-order-frozen.js";
 import { simulateInvoiceDossier } from "../src/lafoliecoffee/accounting/domain/services/invoice-dossier.js";
 import { daysAgo } from "./e2e-harness.js";
 import {
@@ -214,8 +215,8 @@ describe("le prélèvement suit la facture (F2)", () => {
       await reader.collectableOrderIds(from, closesAt),
     );
     const expectedOf = (companyId: string): number =>
-      simulateInvoiceDossier(read.filter((o) => o.companyId === companyId).map((o) => o.frozen))
-        .invoice.totalCents;
+      simulateInvoiceDossier(read.filter((o) => o.companyId === companyId).map(frozenOf)).invoice
+        .totalCents;
 
     const [batchId] = await constitute(entity);
 

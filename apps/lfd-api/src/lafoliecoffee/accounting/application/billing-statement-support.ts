@@ -8,6 +8,7 @@ import {
 } from "../domain/entities/billing-statement.js";
 import type { CollectionBatch } from "../domain/entities/collection-batch.js";
 import { StatementBuyerMissingError } from "../domain/errors/billing-statement-errors.js";
+import { frozenOf } from "../domain/services/collectable-order-frozen.js";
 import type { DebitDraft } from "../domain/services/collection-assembly.js";
 import type { SepaScheme } from "../domain/value-objects/sepa-scheme.js";
 
@@ -62,7 +63,7 @@ export function buildStatements(input: StatementsInput): readonly IssuedStatemen
         seller,
         buyer,
         issuedOn,
-        orders: draft.orders.map((order) => ({ orderId: order.orderId, frozen: order.frozen })),
+        orders: draft.orders.map((order) => ({ orderId: order.orderId, frozen: frozenOf(order) })),
         invoice: draft.settles.invoice,
         ordersTotalCents: draft.ordersTotalCents,
         lineAmountCents: line.amountCents,

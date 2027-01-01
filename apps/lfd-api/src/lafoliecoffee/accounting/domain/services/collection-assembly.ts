@@ -14,6 +14,7 @@ import {
   type VerdictContext,
 } from "./collection-verdict.js";
 import { debitsByScheme, nameOf } from "./collection-debit-drafts.js";
+import { frozenOf } from "./collectable-order-frozen.js";
 import { isBillable } from "./invoice-billability.js";
 import type { Invoice } from "./invoice-dossier.types.js";
 import type { CollectionExclusionReason } from "../entities/order-collection.js";
@@ -321,7 +322,7 @@ function collectStatementOrder(order: CollectableOrder, input: AssemblyInput, ac
     { ...input, collectionMeansOf: (payerId) => input.statementMeansOf(payerId, order.settledOn) },
     input,
   );
-  if (verdict.kind === "debit" && !isBillable(order.frozen)) {
+  if (verdict.kind === "debit" && !isBillable(frozenOf(order))) {
     acc.exclusions.push({ order, reason: "unbillable" });
     return;
   }

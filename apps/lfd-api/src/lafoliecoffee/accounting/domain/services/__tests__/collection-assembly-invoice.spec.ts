@@ -1,3 +1,4 @@
+import { frozenOf } from "../collectable-order-frozen.js";
 import { lineTotalCents, pieces } from "@lfd/money";
 
 import type { CollectableOrder } from "../../ports/collection-candidates.reader.js";
@@ -49,9 +50,9 @@ function halfCentOrder(companyId: string): CollectableOrder {
   const goods = lineTotalCents(HALF_CENT_PRICE, pieces(1));
   const vat = 1;
   const frozen: FrozenInvoiceOrder = {
-    ...base.frozen,
+    ...frozenOf(base),
     lines: [
-      { ...firstLine(base.frozen), unitPriceMillicents: HALF_CENT_PRICE, lineTotalCents: goods },
+      { ...firstLine(frozenOf(base)), unitPriceMillicents: HALF_CENT_PRICE, lineTotalCents: goods },
     ],
     vatShares: [{ rate: 5.5, amountCents: vat }],
     vatCents: vat,
@@ -73,7 +74,7 @@ function withFrozen(
   change: (frozen: FrozenInvoiceOrder) => FrozenInvoiceOrder,
 ): CollectableOrder {
   const base = order(companyId);
-  return { ...base, frozen: change(base.frozen) };
+  return { ...base, frozen: change(frozenOf(base)) };
 }
 
 function debitsOf(result: ReturnType<typeof assembleCollection>) {
@@ -86,7 +87,7 @@ describe("assembleCollection — le montant d'une ligne est le total de sa factu
 
     const [line] = debitsOf(assembleCollection(input(orders)));
 
-    const dossier = simulateInvoiceDossier(orders.map((o) => o.frozen));
+    const dossier = simulateInvoiceDossier(orders.map(frozenOf));
     expect(line?.amountCents).toBe(dossier.invoice.totalCents);
     expect(line?.ordersTotalCents).toBe(24);
     // 22 c HT repris des bons + 1 c de TVA calculée une fois, contre 2 c sur
@@ -114,7 +115,7 @@ describe("assembleCollection — le montant d'une ligne est le total de sa factu
 
     expect(result.exclusions).toEqual([]);
     expect(debitsOf(result)[0]?.amountCents).toBe(
-      simulateInvoiceDossier([unventilated.frozen]).invoice.totalCents,
+      simulateInvoiceDossier([frozenOf(unventilated)]).invoice.totalCents,
     );
   });
 });

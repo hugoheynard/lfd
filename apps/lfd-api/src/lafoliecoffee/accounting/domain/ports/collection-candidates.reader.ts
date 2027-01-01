@@ -23,11 +23,11 @@ export interface CollectableOrder {
   readonly billedCompanyId: string | null;
   readonly totalCents: number;
   /**
-   * Ce que le bon a figé pour sa facture — les entrées du simulateur. Lu en
-   * F1 sans être consommé : le montant de ligne reste Σ `totalCents` jusqu'à
-   * F2 (`documentation/comptabilite/facturation/le-prelevement-suit-la-facture.md`).
+   * Ce que le bon a figé pour sa facture — les entrées du simulateur. `null` :
+   * une facture émise le porte, et c'est elle qui fait foi. Se lit par
+   * `frozenOf`, qui refuse de calculer sans lui.
    */
-  readonly frozen: FrozenInvoiceOrder;
+  readonly frozen: FrozenInvoiceOrder | null;
   /** `null` = aucune ligne d'état : la commande est `due` par défaut. */
   readonly collection: OrderCollectionState | null;
 }

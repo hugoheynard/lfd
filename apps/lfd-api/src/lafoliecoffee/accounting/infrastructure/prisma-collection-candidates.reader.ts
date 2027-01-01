@@ -21,6 +21,8 @@ import {
   toBillableInvoiceOrder,
 } from "./billable-invoice-order.mapper.js";
 import { toOrderCollectionState } from "./order-collection.mapper.js";
+import { unique } from "../application/unique-ids.js";
+import type { FrozenInvoiceOrder } from "../domain/services/invoice-dossier.types.js";
 import { LIVE_BATCH_STATUS } from "./live-batch-status.js";
 
 /** `AAAA-MM-JJ` d'une colonne `@db.Date` (minuit UTC). */
@@ -28,6 +30,11 @@ const DAY_LENGTH = 10;
 
 /** Les états qu'une constitution reprend : l'absence de ligne compte comme `due`. */
 const OPEN_STATES = ["due", "excluded"] as const;
+
+/** Par paquets : Postgres borne le nombre de paramètres d'une requête. */
+const HEAD_CHUNK = 5_000;
+/** Plus petit : un bon y vient avec ses lignes et ses envois. */
+const DETAIL_CHUNK = 500;
 
 /**
  * Ce que lit la constitution d'un lot — trois ports (candidats, calendrier,
@@ -68,36 +75,29 @@ export class PrismaCollectionCandidatesReader
     closesAt: Date,
     orderIds: readonly string[],
   ): Promise<readonly CollectableOrder[]> {
-    const orders = await this.prisma.order.findMany({
-      where: { ...billableOrderWhere(floor, closesAt), id: { in: [...orderIds] } },
-      orderBy: [{ createdAt: "asc" }, { orderNumber: "asc" }],
-      // Une seule lecture rend aussi ce que le bon a figé pour sa facture.
-      select: {
-        ...BILLABLE_INVOICE_ORDER_SELECT,
-        id: true,
-        companyId: true,
-        billedCompanyId: true,
-        settledOn: true,
-      },
-    });
+    const closed = await this.closedAmong(orderIds);
+    const orders = await this.openOrders(
+      floor,
+      closesAt,
+      orderIds.filter((orderId) => !closed.has(orderId)),
+    );
     const ids = orders.map((order) => order.id);
-    const [states, later] = await Promise.all([
-      this.prisma.orderCollection.findMany({ where: { orderId: { in: ids } } }),
+    const [stateOf, later, frozenOf] = await Promise.all([
+      this.statesOf(ids),
       this.invoicedAfter(ids, closesAt),
+      this.frozenOfUninvoiced(ids),
     ]);
-    const stateOf = new Map(states.map((row) => [row.orderId, row]));
     return orders.flatMap((order) => {
       const state = stateOf.get(order.id);
-      // `settledOn` est posé sur toute l'assiette (`billableOrderWhere`) ; le
-      // garde ne sert que le type.
-      // Ce qui est prélevé est ce qui est parti : le montant facturable (E6c2).
-      const frozen = toBillableInvoiceOrder(order);
-      // Un bon à montant facturable nul n'a rien à régler : jamais au lot.
+      // Les trois `null` sont exclus par l'assiette (`billableOrderWhere`) : les
+      // gardes ne servent que le type. Un bon à montant facturable nul n'a rien
+      // à régler : jamais au lot.
       if (
         order.companyId === null ||
         order.settledOn === null ||
+        order.billableTotalCents === null ||
+        order.billableTotalCents === 0 ||
         later.has(order.id) ||
-        frozen.totalCents === 0 ||
         (state !== undefined && !isOpen(state.state))
       ) {
         return [];
@@ -110,12 +110,84 @@ export class PrismaCollectionCandidatesReader
           placedAt: order.createdAt,
           settledOn: order.settledOn.toISOString().slice(0, DAY_LENGTH),
           billedCompanyId: order.billedCompanyId,
-          totalCents: frozen.totalCents,
-          frozen,
+          // Ce qui est prélevé est ce qui est parti : le montant facturable (E6c2).
+          totalCents: order.billableTotalCents,
+          frozen: frozenOf.get(order.id) ?? null,
           collection: state === undefined ? null : toOrderCollectionState(state),
         },
       ];
     });
+  }
+
+  /**
+   * Les bons dont l'encaissement n'est plus ouvert : tout l'historique depuis
+   * le plancher, dont on ne lit ainsi que l'identifiant.
+   */
+  private async closedAmong(orderIds: readonly string[]): Promise<ReadonlySet<string>> {
+    const rows = await this.prisma.$queryRaw<readonly { readonly order_id: string }[]>`
+      SELECT "order_id" FROM "public"."order_collection"
+       WHERE "order_id" = ANY(${[...orderIds]}::text[])
+         AND NOT ("state"::text = ANY(${[...OPEN_STATES]}::text[]))`;
+    return new Set(rows.map((row) => row.order_id));
+  }
+
+  /** L'en-tête des bons, sans leurs lignes ; l'ordre est celui de tous, pas de chaque paquet. */
+  private async openOrders(floor: Date, closesAt: Date, orderIds: readonly string[]) {
+    const orders = await inChunks(orderIds, HEAD_CHUNK, (chunk) =>
+      this.prisma.order.findMany({
+        where: { ...billableOrderWhere(floor, closesAt), id: { in: chunk } },
+        select: {
+          id: true,
+          orderNumber: true,
+          companyId: true,
+          billedCompanyId: true,
+          createdAt: true,
+          settledOn: true,
+          billableTotalCents: true,
+        },
+      }),
+    );
+    return orders.sort(
+      (left, right) =>
+        left.createdAt.getTime() - right.createdAt.getTime() ||
+        left.orderNumber.localeCompare(right.orderNumber),
+    );
+  }
+
+  private async statesOf(orderIds: readonly string[]) {
+    const rows = await inChunks(orderIds, HEAD_CHUNK, (chunk) =>
+      this.prisma.orderCollection.findMany({ where: { orderId: { in: chunk } } }),
+    );
+    return new Map(rows.map((row) => [row.orderId, row]));
+  }
+
+  /**
+   * Ce que les bons SANS facture ont figé : lignes, envois, remises. La facture
+   * émise fait foi pour les autres, et ce détail est le gros de la lecture.
+   */
+  private async frozenOfUninvoiced(
+    orderIds: readonly string[],
+  ): Promise<ReadonlyMap<string, FrozenInvoiceOrder>> {
+    const invoiced = new Set((await this.invoiceLinksOf(orderIds)).map((link) => link.orderId));
+    const rows = await inChunks(
+      orderIds.filter((orderId) => !invoiced.has(orderId)),
+      DETAIL_CHUNK,
+      (chunk) =>
+        this.prisma.order.findMany({
+          where: { id: { in: chunk } },
+          select: { ...BILLABLE_INVOICE_ORDER_SELECT, id: true },
+        }),
+    );
+    return new Map(rows.map((row) => [row.id, toBillableInvoiceOrder(row)]));
+  }
+
+  private invoiceLinksOf(orderIds: readonly string[]) {
+    return inChunks(orderIds, HEAD_CHUNK, (chunk) =>
+      this.prisma.invoiceOrder.findMany({
+        where: { orderId: { in: chunk }, invoiceType: COMMERCIAL_INVOICE },
+        select: { invoiceId: true, orderId: true },
+      }),
+    );
   }
 
   /**
@@ -209,19 +281,19 @@ export class PrismaCollectionCandidatesReader
   async invoicesOf(orderIds: readonly string[]): Promise<ReadonlyMap<string, CollectableInvoice>> {
     // Les bons → leurs factures dans `invoice_order`, puis tous les bons de
     // ces factures ; la tête au canal de la facture.
-    const invoiced = await this.prisma.invoiceOrder.findMany({
-      where: { orderId: { in: [...orderIds] }, invoiceType: COMMERCIAL_INVOICE },
-      select: { invoiceId: true },
-    });
-    const links = await this.prisma.invoiceOrder.findMany({
-      where: { invoiceId: { in: invoiced.map((link) => link.invoiceId) } },
-      select: { invoiceId: true, orderId: true },
-      orderBy: { position: "asc" },
-    });
+    const invoiceIds = unique((await this.invoiceLinksOf(orderIds)).map((link) => link.invoiceId));
+    const links = await inChunks(invoiceIds, HEAD_CHUNK, (chunk) =>
+      this.prisma.invoiceOrder.findMany({
+        where: { invoiceId: { in: chunk } },
+        select: { invoiceId: true, orderId: true },
+        orderBy: { position: "asc" },
+      }),
+    );
     const nothingDue = await this.nothingDueAmong(links.map((link) => link.orderId));
-    const rows = (await this.headers.byIds(links.map((link) => link.invoiceId))).map((header) => ({
+    const linksOf = Map.groupBy(links, (link) => link.invoiceId);
+    const rows = (await this.headers.byIds(invoiceIds)).map((header) => ({
       ...header,
-      orders: links.filter((link) => link.invoiceId === header.id),
+      orders: linksOf.get(header.id) ?? [],
     }));
     const byOrder = new Map<string, CollectableInvoice>();
     for (const row of rows) {
@@ -244,10 +316,12 @@ export class PrismaCollectionCandidatesReader
 
   /** Les bons qui n'ont rien à régler : leur ligne est `nothing_due`. */
   private async nothingDueAmong(orderIds: readonly string[]): Promise<ReadonlySet<string>> {
-    const rows = await this.prisma.orderCollection.findMany({
-      where: { orderId: { in: [...orderIds] }, state: "nothing_due" },
-      select: { orderId: true },
-    });
+    const rows = await inChunks(orderIds, HEAD_CHUNK, (chunk) =>
+      this.prisma.orderCollection.findMany({
+        where: { orderId: { in: chunk }, state: "nothing_due" },
+        select: { orderId: true },
+      }),
+    );
     return new Set(rows.map((row) => row.orderId));
   }
 
@@ -262,4 +336,19 @@ export class PrismaCollectionCandidatesReader
 
 function isOpen(state: string): boolean {
   return OPEN_STATES.some((open) => open === state);
+}
+
+/** Une lecture par paquet d'identifiants, l'une après l'autre : une transaction n'a qu'une connexion. */
+async function inChunks<Row>(
+  ids: readonly string[],
+  size: number,
+  read: (chunk: string[]) => Promise<Row[]>,
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let start = 0; start < ids.length; start += size) {
+    for (const row of await read(ids.slice(start, start + size))) {
+      rows.push(row);
+    }
+  }
+  return rows;
 }

@@ -5,6 +5,7 @@ import type {
   DebitGroup,
   ManualInvoicesShare,
 } from "./collection-assembly.js";
+import { frozenOf } from "./collectable-order-frozen.js";
 import { simulateInvoiceDossier } from "./invoice-dossier.js";
 import { SEQUENCE_ORDER, sequenceTypeOf } from "./pain008-document.js";
 
@@ -54,7 +55,7 @@ function draftOf(group: DebitGroup, input: AssemblyInput): DebitDraft {
       manualInvoices: manualShareOf(invoices),
     };
   }
-  const dossier = simulateInvoiceDossier(orders.map((order) => order.frozen));
+  const dossier = simulateInvoiceDossier(orders.map(frozenOf));
   return {
     ...common,
     settles: { kind: "statement", invoice: dossier.invoice },
