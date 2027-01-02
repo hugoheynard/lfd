@@ -64,7 +64,7 @@ vœu, et personne ne le revérifie.
 ## 3. CORS
 
 Liste **fermée**, définie dans `packages/endpoints` (`PROD_CORS_ORIGINS`).
-Vérifiée en production, préflight par préflight — **rejouée le 2026-12-16** :
+Vérifiée en production, préflight par préflight — **rejouée le 2027-01-02** :
 
 | Origine                    | Verdict                                         |
 | -------------------------- | ----------------------------------------------- |
@@ -72,7 +72,8 @@ Vérifiée en production, préflight par préflight — **rejouée le 2026-12-16
 | `lfc-ecommerce.pages.dev`  | autorisée — le projet Pages de la boutique      |
 | `lfd-backoffice.com`       | autorisée — **le back-office**                  |
 | `lfd-backoffice.pages.dev` | autorisée — le projet Pages du back-office      |
-| `lfc-b2b-admin.pages.dev`  | autorisée — **retirée du code, à rejouer**      |
+| `lfc-b2b-admin.pages.dev`  | refusée — ancien back-office, mort au DNS       |
+| `lfc-pim.pages.dev`        | refusée — ancien front du référentiel           |
 | `lfc-b2b.pages.dev`        | refusée — une build que rien ne met plus à jour |
 | `lfc-b2b-eu7.pages.dev`    | refusée — ancienne boutique, morte au DNS       |
 | `evil.example`             | refusée                                         |
@@ -86,13 +87,11 @@ production la refuse à partir du déploiement de l'API qui porte ce retrait :
 rejouer son préflight juste après.
 
 ⚠️ `lfc-b2b-admin.pages.dev` (l'ancien back-office) et `lfc-pim.pages.dev`
-(l'ancien front du référentiel, absent de ce tableau alors qu'il était dans la
-liste) sont retirées de la liste (décidé par Hugo le 2027-01-01). Aucune des
+(l'ancien front du référentiel) sont retirées de la liste (décidé par Hugo le 2027-01-01). Aucune des
 deux ne résolvait plus, et un nom de projet Pages libéré se reprend par
 n'importe quel compte Cloudflare : l'origine laissée là aurait été celle d'un
-inconnu, admise par l'API. La production les refuse à partir du déploiement de
-l'API qui porte ce retrait : rejouer leurs deux préflights juste après, et
-passer la ligne du tableau à « refusée ».
+inconnu, admise par l'API. La production les refuse (préflights rejoués le
+2027-01-02).
 
 🔴 **Le CORS n'est que la moitié du geste.** Auth0 n'est pas dans ce dépôt : si
 l'une de ces deux adresses figure encore dans les URL de rappel ou les origines
@@ -163,9 +162,10 @@ et la passerelle relaie la réponse de Pages telle quelle.
 L'aperçu de la boutique (`preview/public/_headers`) a sa propre politique : il
 est le seul à accepter un cadre, et seulement depuis le back-office.
 
-⚠️ **Écrits, pas encore vérifiés en production** (2027-01-01). Après le
-déploiement des deux fronts : `curl -sI` sur chacune des deux adresses, et
-ouvrir un panneau qui affiche un PDF dans le back-office.
+Lus en production le 2027-01-02 (`curl -sI` sur `lafoliecoffee.info` et
+`lfd-backoffice.com`) : les cinq en-têtes sont servis sur les deux fronts.
+⚠️ L'affichage d'un PDF dans un panneau du back-office n'a pas été regardé
+depuis.
 
 Ce qui reste à bâtir est la politique complète (`script-src`, `connect-src`,
 `img-src`, `frame-src`). Elle demande la liste des origines réellement chargées
@@ -206,6 +206,7 @@ journaux d'erreurs et interroge l'existence d'une adresse par `/admin/ops/*`.
 Une route d'exploitation neuve se range sous `/admin/ops/` ; un balayage neuf,
 jamais.
 
-⚠️ **Écrit, pas encore vérifié en production** (2027-01-01). Après le
-déploiement de l'API : un `curl` avec le jeton sur `/admin/ops/capabilities`
-doit répondre, le même sur `/admin/outbox/purge` doit rendre 401.
+En production depuis le 2027-01-02 : `POST /admin/outbox/purge` sans jeton
+rend 401. ⚠️ Reste à rejouer AVEC le jeton, que seule la CI détient : un
+`curl` sur `/admin/ops/capabilities` doit répondre, le même sur
+`/admin/outbox/purge` doit rendre 401.
