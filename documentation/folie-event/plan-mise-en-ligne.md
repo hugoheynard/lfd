@@ -1,6 +1,6 @@
 # La mise en ligne de Folie Event
 
-> 📝 **Plan, 2026-12-24. ML0 (§ 3) est bâti, ML1 (la fermeture) est en production ; rien d'autre n'est déployé.** Il dit dans quel ordre ouvrir la
+> 🟨 **Plan, 2026-12-24. L'étape 1 est en production depuis le 2026-12-28 : le serveur et le back-office, public fermé. Restent la porte, le site et la vente.** Il dit dans quel ordre ouvrir la
 > porte, le site gratuit, puis la vente, et comment refermer chaque étape. Les adresses, réglages
 > Cloudflare, secrets et poussées vers `main` sont à Hugo. Contredit par `vitruve` le 2026-12-24 ; ses
 > objections (trois bloquantes) sont dans le texte.
@@ -52,7 +52,7 @@ ouvert continue de scanner sans réseau, et garde ses passages jusqu'à la réou
 | `folie-events.com` est chez Cloudflare, MX posé, **aucune adresse web**                                                           | `dig`, ce jour                                  | deux enregistrements à créer ; ne pas toucher au MX                                                          |
 | Les clés des billets se créent toutes seules (`plan-cles-des-billets.md`) ; `FOLIE_EVENT_SITE_URL` **est déjà dans GitHub**       | `gh secret list`, `gh variable list`            | elle y reste (décidé par Hugo le 2026-12-26) : d'ici l'étape 3, les liens des e-mails mènent à un site fermé |
 | Un seul compte de carte, `lfc-stripe`                                                                                             | `platform/config/card-accounts.ts`              | un second est du code et une migration (§ 6)                                                                 |
-| Pas de page d'accueil ni de pages légales : `/` répond 404                                                                        | `app.routes.ts`, `page-server.ts`               | à bâtir avant l'étape 3                                                                                      |
+| La page d'accueil et les pages légales existent, pas en ligne                                                                     | `app.routes.ts`, `page-server.ts`               | reste à publier les textes légaux                                                                            |
 | La limite de débit au bord : `plan-scan.md` la dit active, `securite-frontiere-de-confiance.md` l'a mesurée inerte                | ces deux docs                                   | la mesurer à l'étape 2, et corriger celle qui a tort                                                         |
 
 ## 2. La passerelle : une table par hôte
@@ -199,8 +199,8 @@ ses billets un par un, la **retirer** (permis quand aucune place n'est prise), p
 
 ### Étape 3 — Le site gratuit
 
-**À bâtir**, un lot à la fois : la page d'accueil (soirées à venir) ; mentions légales et
-confidentialité ; Turnstile sur l'inscription et « retrouver mes billets », vérifié par l'API ;
+**À bâtir**, un lot à la fois (la page d'accueil et les pages légales le sont ; restent les textes à
+vérifier) : Turnstile sur l'inscription et « retrouver mes billets », vérifié par l'API ;
 `robots.txt` et plan du site ; l'essai sur un vrai téléphone. Le billet sans réseau
 (`plan-front.md`, § 4.3) peut suivre : le QR est dans l'e-mail.
 
@@ -256,14 +256,14 @@ renomme pas.**
 
 ## 7. Les lots
 
-| Lot | Contenu                                                                                | Dépend de         |
-| --- | -------------------------------------------------------------------------------------- | ----------------- |
-| ML0 | ✅ Les corrections du § 3                                                              | rien              |
-| ML1 | ✅ **En production** le 2026-12-24. Passerelle : la fermeture (§ 2)                    | rien              |
-| ML2 | Plan de table réuni, fusion de `dev`, lecture des migrations, essai du retour, étape 1 | ML0, ML1 en ligne |
-| ML3 | Porte : workflow, hôte, vérifications, essai de nuit                                   | ML2               |
-| ML4 | Site : accueil, pages légales, Turnstile, workflow, hôtes                              | ML3               |
-| ML5 | Vente : son propre plan                                                                | ML4, questions    |
+| Lot | Contenu                                                                                                                    | Dépend de         |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| ML0 | ✅ Les corrections du § 3                                                                                                  | rien              |
+| ML1 | ✅ **En production** le 2026-12-24. Passerelle : la fermeture (§ 2)                                                        | rien              |
+| ML2 | ✅ **En production** le 2026-12-28. Plan de table réuni, fusion de `dev`, lecture des migrations, essai du retour, étape 1 | ML0, ML1 en ligne |
+| ML3 | Porte : workflow, hôte, vérifications, essai de nuit                                                                       | ML2               |
+| ML4 | Site : accueil, pages légales, Turnstile, workflow, hôtes                                                                  | ML3               |
+| ML5 | Vente : son propre plan                                                                                                    | ML4, questions    |
 
 Chaque lot en ligne laisse ses gestes dans le runbook, écrits au présent. **Aucune poussée vers
 `main` sans l'accord de Hugo, à chaque fois.**
