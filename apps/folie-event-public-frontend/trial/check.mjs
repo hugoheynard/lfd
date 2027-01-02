@@ -195,6 +195,8 @@ async function visitHome(page, name) {
   check(`${name} : l'accueil ne déborde pas de l'écran`, overflow <= 0, `${overflow} px`);
   const before = await cards.count();
   await page.locator('[data-more]').click();
+  // `count()` n'attend pas : compter aussitôt, c'est compter avant l'affichage.
+  await page.locator('[data-more]').waitFor({ state: 'detached', timeout: 5_000 });
   check(`${name} : les suivantes se déplient`, (await cards.count()) > before);
   await page.locator('[data-next] a').click();
   await page.waitForURL(`**${PAGE}`, { timeout: 8_000 });
@@ -206,7 +208,8 @@ async function visitHome(page, name) {
 /** Réserver une place gratuite, comme un visiteur. */
 async function book(page, name) {
   await page.getByLabel('Nombre de places : Entrée libre').fill('1');
-  await page.getByLabel('Nom', { exact: false }).last().fill('Ana Essai');
+  // Pas par « Nom » : avant que le formulaire s'affiche, c'est « Nombre de places ».
+  await page.locator('input[autocomplete="name"]').fill('Ana Essai');
   await page.getByLabel('E-mail').fill('ana@example.fr');
   if (process.env.TRIAL_SHOTS !== undefined) {
     await page.screenshot({
